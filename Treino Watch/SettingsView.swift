@@ -137,9 +137,15 @@ struct SettingsView: View {
                             LabeledContent {
                                 Text(privacySummary)
                             } label: {
-                                Label("Privacidade (app Saúde)", systemImage: "hand.raised")
+                                Label("Privacidade (dados de saúde)", systemImage: "hand.raised")
                             }
                         }
+                        NavigationLink {
+                            AccountActivityView()
+                        } label: {
+                            Label("Atividade da conta", systemImage: "list.bullet.rectangle")
+                        }
+                        ExportDataRow()
                         if let message = store.cloudMessage {
                             Text(message).font(.caption).foregroundStyle(.orange)
                         } else if let last = store.lastCloudSync {
@@ -163,9 +169,9 @@ struct SettingsView: View {
 
                 Section {
                     Button {
-                        Task { await health.load() }
+                        Task { await health.allowAndLoad() }
                     } label: {
-                        Label("Ler o app Saúde de novo", systemImage: "heart.text.square")
+                        Label(health.allowed ? "Ler o app Saúde de novo" : "Ligar o app Saúde", systemImage: "heart.text.square")
                     }
                     if let message = health.message {
                         Text(message)
@@ -174,20 +180,22 @@ struct SettingsView: View {
                 } header: {
                     Text("App Saúde")
                 } footer: {
-                    Text("O app só lê seus treinos (corridas e musculação) para marcar o que foi feito e montar o histórico. Com conta, vão para o servidor o calendário e, de cada treino, a situação e o resumo do que foi feito (distância, tempo, ritmo e FC média), que seus professores veem.")
+                    Text("O app só lê seus treinos (corridas e musculação) para marcar o que foi feito e montar o histórico. Nada disso sai do iPhone, a menos que você tenha conta e autorize em Conta → Privacidade.")
                 }
+                #if DEBUG
                 Section {
-                    DisclosureGroup("Avançado") {
+                    DisclosureGroup("Avançado (só em desenvolvimento)") {
                         TextField(ServerSettings.defaultURL.absoluteString, text: $serverURL)
                             .keyboardType(.URL)
                             .textInputAutocapitalization(.never)
                             .autocorrectionDisabled()
                             .font(.footnote)
-                        Text("Endereço do servidor. Deixe vazio para usar o padrão.")
+                        Text("Endereço do servidor (https, ou localhost para testes). Deixe vazio para usar o padrão. No app publicado esta opção não existe.")
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
                 }
+                #endif
             }
             .navigationTitle("Ajustes")
             .onChange(of: autoSync) { store.scheduleSync() }
@@ -211,7 +219,7 @@ struct SettingsView: View {
             .confirmationDialog("Apagar sua conta?", isPresented: $confirmDeleteAccount, titleVisibility: .visible) {
                 Button("Apagar conta", role: .destructive) { Task { await account.deleteAccount() } }
             } message: {
-                Text("Apaga do servidor seu calendário, conexões com professores, alunos e amigos, envios e links. Os treinos no iPhone e no relógio continuam. Não tem volta.")
+                Text("Apaga do servidor, na hora, seu calendário, perfil, conexões com professores, alunos e amigos, envios, links, dados de saúde e o histórico de privacidade e atividade. Os treinos no iPhone e no relógio continuam. Não tem volta.")
             }
             .confirmationDialog("Apagar do calendário os treinos de dias anteriores a hoje?",
                                 isPresented: $confirmDeletePast, titleVisibility: .visible) {

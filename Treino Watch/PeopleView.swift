@@ -11,7 +11,7 @@ struct AccountSignInView: View {
 
     var body: some View {
         VStack(spacing: 10) {
-            if ServerSettings.appleSignInEnabled {
+            if account.appleEnabled {
             SignInWithAppleButton(.signIn) { request in
                 request.requestedScopes = [.fullName, .email]
             } onCompletion: { result in
@@ -39,7 +39,7 @@ struct AccountSignInView: View {
             .frame(height: 46)
             }
 
-            if account.googleEnabled || !ServerSettings.appleSignInEnabled {
+            if account.googleEnabled || !account.appleEnabled {
                 Button {
                     Task { await account.signInWithGoogle(using: webAuthenticationSession) }
                 } label: {

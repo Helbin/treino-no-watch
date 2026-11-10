@@ -1,0 +1,94 @@
+// Testes da lógica do app que não depende de tela: leitura da planilha, formato do servidor (TreinoDTO),
+// exportação em CSV e a montagem do treino para o relógio (WorkoutBuilder). Rodam no Mac, sem simulador:
+//   scripts/testar-app.sh
+import Foundation
+import WorkoutKit
+
+var falhas = 0
+var total = 0
+
+func confere(_ condicao: @autoclosure () -> Bool, _ nome: String, file: StaticString = #fileID, line: UInt = #line) {
+    total += 1
+    if condicao() {
+        print("✔ \(nome)")
+    } else {
+        falhas += 1
+        print("✘ \(nome)  (\(file):\(line))")
+    }
+}
+
+// MARK: - Valores da planilha
+
+confere(ValueParser.pace("6:15") == 375, "ritmo 6:15 = 375 s/km")
+confere(ValueParser.pace("5'35") == 335, "ritmo 5'35 (apóstrofo)")
+confere(ValueParser.pace("5:35/km") == 335, "ritmo com /km")
+confere(ValueParser.pace("5:35:00") == 335, "ritmo que o Excel grava como 5h35")
+confere(ValueParser.pace("0:30") == nil, "ritmo absurdo (30 s/km) é recusado")
+confere(ValueParser.goal("1 km") == .distance(meters: 1000), "meta 1 km")
+confere(ValueParser.goal("400") == .distance(meters: 400), "número sozinho acima de 50 = metros")
+confere(ValueParser.goal("10") == .distance(meters: 10000), "número sozinho até 50 = km")
+confere(ValueParser.goal("2 min") == .time(seconds: 120), "meta 2 min")
+confere(ValueParser.goal("1:30") == .time(seconds: 90), "meta 1:30 = tempo")
+confere(ValueParser.goal("livre") == .open, "meta livre")
+confere(ValueParser.kind("Desaquecimento") == .cooldown, "desaquecimento não vira aquecimento")
+confere(ValueParser.kind("Tiro") == .work, "tiro = esforço")
+confere(ValueParser.kind("trote") == .recovery, "trote = recuperação")
+confere(ValueParser.activity("Musculação") == .strength, "musculação")
+let d = ValueParser.date("12/11/2026")
+confere(d?.day == 12 && d?.month == 11 && d?.year == 2026, "data dd/mm/aaaa")
+let iso = ValueParser.date("2026-11-21")
+confere(iso?.day == 21 && iso?.month == 11 && iso?.year == 2026, "data aaaa-mm-dd")
+confere(ValueParser.nameWithoutDatePrefix("Ter 10/11 · Leve 10 km") == "Leve 10 km", "tira o prefixo de data do nome")
+confere(ValueParser.timeOfDay("06h30").map { $0.0 == 6 && $0.1 == 30 } == true, "hora 06h30")
+
+// MARK: - Planilha inteira
+
+let linhas: [[String]] = [
+    ["Treino", "Data", "Hora", "Atividade", "Etapa", "Meta", "Ritmo rápido", "Ritmo lento", "Bloco", "Repetições", "Observações"],
+    ["Intervalado 8×400", "10/11/2026", "06:00", "", "Aquecimento", "2 km", "", "", "", "", "Foco"],
+    ["", "", "", "", "Esforço", "400 m", "4:30", "4:50", "A", "8", ""],
+    ["", "", "", "", "Recuperação", "200 m", "", "", "A", "8", ""],
+    ["", "", "", "", "Desaquecimento", "1,5 km", "", "", "", "", ""],
+    ["Musculação", "11/11/2026", "18:30", "Musculação", "", "", "", "", "", "", "Agachamento 4×10"],
+]
+let resultado = PlanParser.parse(rows: linhas)
+confere(resultado.issues.isEmpty, "planilha sem problemas (\(resultado.issues.map(\.message)))")
+confere(resultado.workouts.count == 2, "dois treinos lidos")
+if let tiros = resultado.workouts.first {
+    confere(tiros.warmup?.goal == .distance(meters: 2000), "aquecimento de 2 km")
+    confere(tiros.blocks.count == 1 && tiros.blocks[0].iterations == 8, "bloco A com 8 repetições")
+    confere(tiros.blocks.first?.steps.count == 2, "bloco com esforço + recuperação")
+    confere(tiros.cooldown?.goal == .distance(meters: 1500), "desaquecimento 1,5 km")
+    confere(abs(tiros.totalMeters - 8300) < 0.5, "distância total 8,3 km")
+    confere(tiros.date?.hour == 6, "hora 06:00")
+}
+confere(resultado.workouts.last?.activity == .strength, "segundo treino é musculação")
+
+// MARK: - Formato do servidor e CSV (ida e volta sem perder nada)
+
+let dtos = resultado.workouts.map { TreinoDTO(spec: $0) }
+let json = try! JSONEncoder().encode(dtos)
+let voltaDTO = try! JSONDecoder().decode([TreinoDTO].self, from: json)
+let volta = TreinoDTO.workouts(from: voltaDTO)
+confere(volta.issues.isEmpty && volta.workouts.count == 2, "JSON do servidor volta como 2 treinos")
+confere(PlanExporter.csv(for: volta.workouts) == PlanExporter.csv(for: resultado.workouts), "CSV igual depois da ida e volta")
+let solto = try! JSONDecoder().decode(TreinoDTO.self, from: Data(#"{"nome":"X","etapas":[{"tipo":"esforco","meta":"1 km","bloco":3,"repeticoes":"4"}]}"#.utf8))
+confere(solto.etapas?.first?.bloco == "3" && solto.etapas?.first?.repeticoes == 4, "bloco e repetições aceitam número ou texto")
+
+// MARK: - Treino para o relógio
+
+func etapa(_ metros: Double, rapido: Double? = nil) -> StepSpec {
+    StepSpec(kind: .work, goal: .distance(meters: metros),
+             pace: rapido.map { PaceRange(fastSecondsPerKm: $0, slowSecondsPerKm: nil) }, blockKey: nil, repetitions: 1, sourceRow: 0)
+}
+let longao = WorkoutBuilder.expandedBlocks([BlockSpec(key: nil, steps: [etapa(10_000, rapido: 375)], iterations: 1)], onlyFast: true)
+confere(longao.count == 1 && longao[0].iterations == 10, "10 km com alerta viram 10 × 1 km")
+let quebrado = WorkoutBuilder.expandedBlocks([BlockSpec(key: nil, steps: [etapa(5_500, rapido: 375)], iterations: 1)], onlyFast: true)
+confere(quebrado.count == 2 && quebrado[0].iterations == 5, "5,5 km com alerta = 5 × 1 km + 500 m")
+let semAlerta = WorkoutBuilder.expandedBlocks([BlockSpec(key: nil, steps: [etapa(10_000)], iterations: 1)], onlyFast: true)
+confere(semAlerta.count == 1 && semAlerta[0].iterations == 1, "sem alerta, o trecho longo fica inteiro")
+let curto = WorkoutBuilder.expandedBlocks([BlockSpec(key: nil, steps: [etapa(1_000, rapido: 300)], iterations: 6)], onlyFast: true)
+confere(curto.count == 1 && curto[0].iterations == 6, "tiros de 1 km mantêm o bloco com 6 repetições")
+
+print("\n\(total - falhas) de \(total) verificações passaram.")
+exit(falhas == 0 ? 0 : 1)

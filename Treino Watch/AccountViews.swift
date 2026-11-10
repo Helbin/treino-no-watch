@@ -19,6 +19,7 @@ struct PrivacySettingsView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var coaches = false
     @State private var claude = false
+    @State private var adult = false
     @State private var saving = false
     @State private var confirmOff = false
 
@@ -27,10 +28,10 @@ struct PrivacySettingsView: View {
             Section {
                 VStack(alignment: .leading, spacing: 8) {
                     if onboarding {
-                        Text("Compartilhar o que você treinou?")
+                        Text("Compartilhar seus dados de saúde?")
                             .font(.headline)
                     }
-                    Text("O app lê no app Saúde se cada treino foi feito e um resumo: distância, tempo, ritmo e frequência cardíaca média, além do histórico das últimas semanas. Você decide quem pode ver.")
+                    Text("Dados de saúde são: o que o app lê no app Saúde (se cada treino foi feito, distância, tempo, ritmo, frequência cardíaca média e o histórico das últimas semanas) e as lesões e restrições do seu perfil de atleta. Você decide quem pode ver.")
                         .font(.subheadline)
                 }
                 .padding(.vertical, 4)
@@ -39,7 +40,16 @@ struct PrivacySettingsView: View {
                 Toggle("Meus professores", isOn: $coaches)
                 Toggle("O meu Claude", isOn: $claude)
             } footer: {
-                Text("Professores: inclui as ferramentas que eles usam, como o Claude deles. Sem nenhuma das duas opções, esses dados não saem do iPhone; se você desligar depois, eles são apagados do servidor na hora. Calendário e perfil de atleta continuam visíveis para seus professores.")
+                Text("Professores: inclui as ferramentas que eles usam, como o Claude deles. O Claude é um serviço da Anthropic, fora do Brasil. Sem nenhuma das duas opções, os dados do app Saúde não saem do iPhone e as lesões não aparecem para ninguém; se você desligar depois, os dados do Saúde são apagados do servidor na hora. Calendário e o restante do perfil continuam visíveis para seus professores. O app funciona igual sem compartilhar.")
+            }
+            if account.needsAgeConfirmation {
+                Section {
+                    Toggle("Tenho 18 anos ou mais, ou tenho autorização do meu responsável legal", isOn: $adult)
+                } header: {
+                    Text("Idade")
+                } footer: {
+                    Text("Exigido pela LGPD (art. 14). Menores de 12 anos só podem usar com o consentimento de um dos pais ou do responsável.")
+                }
             }
             Section {
                 Button {
@@ -54,13 +64,14 @@ struct PrivacySettingsView: View {
                         if saving { Spacer(); ProgressView() }
                     }
                 }
-                .disabled(saving)
+                .disabled(saving || (account.needsAgeConfirmation && !adult))
                 if onboarding {
-                    Button("Agora não") {
+                    Button("Não compartilhar") {
                         coaches = false
                         claude = false
                         Task { await save() }
                     }
+                    .disabled(saving || (account.needsAgeConfirmation && !adult))
                 }
             }
             Section {
@@ -85,7 +96,7 @@ struct PrivacySettingsView: View {
     private func save() async {
         saving = true
         defer { saving = false }
-        await account.setConsents(Consents(professores: coaches, claude: claude))
+        await account.setConsents(Consents(professores: coaches, claude: claude), confirmAge: adult)
         if onboarding || account.consentChosen { dismiss() }
     }
 }
@@ -102,6 +113,7 @@ struct AthleteProfileView: View {
     @State private var saving = false
     @State private var status: String?
     @State private var isError = false
+    @State private var healthHidden = false
 
     var body: some View {
         Form {
@@ -131,12 +143,22 @@ struct AthleteProfileView: View {
                 Text("Momento atual")
             }
             Section {
-                TextField("Lesões, dores e restrições", text: $form.restricoes, axis: .vertical)
+                if healthHidden {
+                    LabeledContent("Lesões, dores e restrições") {
+                        Text("Oculto").foregroundStyle(.secondary)
+                    }
+                } else {
+                    TextField("Lesões, dores e restrições", text: $form.restricoes, axis: .vertical)
+                }
                 TextField("Observações", text: $form.observacoes, axis: .vertical)
             } header: {
                 Text("Saúde e observações")
             } footer: {
-                Text("Fica visível para seus professores e para o Claude conectado à conta.")
+                Text(healthHidden
+                     ? "O aluno não autorizou compartilhar dados de saúde com professores, então lesões e restrições ficam ocultas (e continuam guardadas como ele deixou)."
+                     : userID == "eu"
+                        ? "Lesões e restrições são dados de saúde: seus professores e o Claude só veem se você autorizar em Ajustes → Conta → Privacidade. O restante fica visível para seus professores e para o Claude conectado à conta."
+                        : "Fica visível para você, para o aluno e para o Claude que vocês conectarem.")
             }
             Section {
                 Button {
@@ -173,6 +195,7 @@ struct AthleteProfileView: View {
         do {
             let response = try await ServerClient.profile(of: userID)
             form = ProfileForm(response.perfil)
+            healthHidden = response.restricoesOcultas ?? false
             loaded = true
         } catch {
             status = error.localizedDescription

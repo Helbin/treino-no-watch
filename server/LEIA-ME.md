@@ -1,4 +1,4 @@
-# Servidor do Treino no Watch (v2)
+# Servidor do Treino no Watch (v2.2)
 
 Cloudflare Worker + banco D1, no plano gratuito (100 mil requisições/dia, 5 GB de banco). Sem cartão, sem senha guardada em lugar nenhum.
 
@@ -21,9 +21,10 @@ Cloudflare Worker + banco D1, no plano gratuito (100 mil requisições/dia, 5 GB
 - Apagar a conta (app ou painel) remove tudo do servidor.
 
 ## Republicar depois de mudar o código
-1. `node build.mjs` (gera `dist/worker.js` com o painel embutido).
-2. Opção A, pelo painel da Cloudflare: Workers & Pages → treino-no-watch → Edit code → selecionar tudo → colar o conteúdo de `dist/worker.js` → Deploy.
-3. Opção B, pela linha de comando: preencha `database_id` em `wrangler.toml` (`0b88b77e-bc8f-4c4f-b5c0-bd01bff38b39`) e rode `npx wrangler login` e `npx wrangler deploy`.
+1. `cd server && npm ci` (uma vez) e `npm test` (sobe o Worker localmente e roda os testes).
+2. **Pelo GitHub (recomendado):** push na `main` com mudança em `server/` → `.github/workflows/servidor.yml` roda os testes e publica. Precisa dos segredos `CLOUDFLARE_API_TOKEN` e `CLOUDFLARE_ACCOUNT_ID` no repositório.
+3. **Pela linha de comando:** `npx wrangler login` e `npm run deploy`. Usa o `wrangler.toml`: variáveis, banco e Cron Trigger.
+4. **Pelo painel da Cloudflare (antigo):** `node build.mjs`, depois Workers & Pages → treino-no-watch → Edit code → colar `dist/worker.js` → Deploy. Neste caminho é preciso copiar as variáveis do `wrangler.toml` em Settings → Variables e criar o Cron Trigger diário (`0 6 * * *`) em Settings → Triggers. Sem o Cron, a limpeza roda na 1ª requisição do dia.
 
 ## Login com Google (ligado)
 - Projeto no Google Cloud: **Treino no Watch** (`treino-no-watch`), Google Auth Platform, público **Externo**.
@@ -35,4 +36,29 @@ Cloudflare Worker + banco D1, no plano gratuito (100 mil requisições/dia, 5 GB
 - Enquanto estiver em "Testando", só entram usuários de teste (até 100). Para abrir a qualquer conta Google: Público-alvo → Publicar app → Confirmar. Escopos usados (openid, e-mail, perfil) não exigem verificação do Google.
 
 ## Testes
-`src/` é testado localmente com `wrangler dev` (104 verificações em dois roteiros) (modo de teste só funciona em localhost com `TEST_MODE=1`, que nunca vai para produção): login Apple/Google com tokens assinados (inclusive rejeição de token de outro app, expirado e forjado), sync, convites, permissões professor/aluno/amigo, caixa de entrada, MCP, links, código do painel, CSRF, exclusão de conta, fluxo OAuth completo (descoberta, registro, login, permissão, PKCE, troca e rotação de tokens, revogação), consentimento do Saúde, perfil, histórico e avisos.
+`npm test` em `server/`: gera `dist/worker.js`, sobe `wrangler dev` com banco D1 temporário e `TEST_MODE=1` (só em localhost, nunca em produção) e roda `test/servidor.test.mjs` com 15 cenários:
+- CSP com nonce;
+- política de privacidade;
+- conta nova sem endereço pessoal do conector;
+- histórico de consentimentos, idade e exportação;
+- lesões ocultas para professor e para o Claude dele sem consentimento;
+- links públicos (listar e apagar);
+- limites de tamanho e de quantidade;
+- endereço pessoal com validade e desligamento;
+- observações marcadas como dado para o Claude;
+- aviso de phishing no OAuth;
+- nonce obrigatório no login Google (com tokens assinados por uma chave de teste);
+- retenção (`/auth/teste/limpeza`);
+- exclusão completa da conta.
+
+## LGPD e segurança (v2.2.0)
+- **Dados de saúde** = o que vem do app Saúde + lesões e restrições do perfil (`PERFIL_SAUDE`). Os dois seguem o mesmo consentimento (`canSeeHealth`). Quem não pode ver também não altera.
+- **Consentimentos com prova**: cada escolha e a declaração de idade vão para `consentimentos_log`, com `PRIVACY_VERSION` e a origem (app ou painel).
+- **Atividade** (`auditoria`): logins, consentimentos, conexões, conector, exportações e acessos de professores e do Claude. A pessoa vê em `GET /api/eu/atividade` (app: Ajustes → Conta → Atividade da conta).
+- **Exportação**: `GET /api/eu/exportar` devolve tudo da conta em JSON.
+- **Retenção**: `cleanup()` com os prazos de `RETENCAO`, os mesmos mostrados na política.
+- **Links públicos**: `GET /api/links` e `DELETE /api/links/:id`.
+- **Endereço pessoal antigo do conector** (`/mcp/<token>`): os existentes valem até `LEGACY_MCP_CUTOFF` (31/01/2027). Contas novas começam sem ele. Um novo vale 90 dias. `DELETE /api/eu/mcp` desliga.
+- **Variáveis novas**: `CONTROLADOR`, `CONTROLADOR_CNPJ`, `CONTROLADOR_ENDERECO`, `RESPONSAVEIS`, `CONTATO_PRIVACIDADE` e `CONTATO_TELEFONES` (política e rodapé; padrão SportOS). `APPLE_AUDIENCES` agora aceita `com.treinonowatch.app` (TestFlight do Fábio) e o bundle antigo.
+- **CSP** com nonce por resposta: todo `<script>` do HTML recebe o nonce automaticamente em `html()`. Não use `onclick=` nem outros atributos de evento, porque são bloqueados.
+- Documentos: `docs/lgpd/` (registro de operações, plano de incidentes, RIPD) e `docs/seguranca/`.

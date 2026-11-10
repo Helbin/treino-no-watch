@@ -422,3 +422,17 @@ enum ValueParser {
         return (h, m)
     }
 }
+
+/// Normalização de texto: minúsculas, sem acento, sem parênteses, espaços simples.
+enum TextNorm {
+    static func key(_ s: String) -> String {
+        var t = s.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: Locale(identifier: "pt_BR"))
+            .lowercased()
+        // remove trechos entre parênteses, ex.: "Ritmo rápido (min/km)"
+        while let open = t.firstIndex(of: "("), let close = t[open...].firstIndex(of: ")") {
+            t.removeSubrange(open...close)
+        }
+        let parts = t.split(whereSeparator: { $0.isWhitespace })
+        return parts.joined(separator: " ")
+    }
+}

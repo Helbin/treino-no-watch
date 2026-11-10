@@ -7,16 +7,23 @@ enum ServerSettings {
     static let urlKey = "servidorURLv2"
     static let defaultURL = URL(string: "https://treino-no-watch.helbert-kreitlow.workers.dev")!
     static let sessionKey = "sessao"
-    /// "Sign in with Apple" só funciona com time pago do Apple Developer Program. Com o Personal Team, fica desligado
-    /// e o login é pelo Google. Para religar: escolher um time pago em Signing & Capabilities, adicionar a capability
-    /// "Sign in with Apple" e trocar para true.
-    static let appleSignInEnabled = false
+    /// "Sign in with Apple" exige time pago (o do Fábio) e o bundle id aceito pelo servidor. O botão aparece quando o
+    /// servidor lista este bundle em `/api/config` (apple_bundles); assim um servidor antigo nunca mostra um login que
+    /// falharia. Com o Personal Team (sem a capability), deixe `appleSignInAllowed = false`.
+    static let appleSignInAllowed = true
 
+    /// Endereço alternativo do servidor só vale em build de desenvolvimento: no app publicado, a sessão nunca é
+    /// enviada para outro endereço (evita roubo de sessão por engenharia social).
     static var baseURL: URL {
+        #if DEBUG
         guard let text = UserDefaults.standard.string(forKey: urlKey)?
             .trimmingCharacters(in: .whitespacesAndNewlines), !text.isEmpty,
-              let url = URL(string: text.hasSuffix("/") ? String(text.dropLast()) : text) else { return defaultURL }
+              let url = URL(string: text.hasSuffix("/") ? String(text.dropLast()) : text),
+              url.scheme == "https" || url.host() == "localhost" || url.host() == "127.0.0.1" else { return defaultURL }
         return url
+        #else
+        return defaultURL
+        #endif
     }
 
     static var token: String? { Keychain.get(sessionKey) }
@@ -99,12 +106,35 @@ struct AccountInfo: Codable {
     let mcpURLPessoal: String?
     let login: Login
     let consentimentos: Consents?
+    /// Declaração de idade (LGPD, art. 14). `nil` = servidor antigo, que não pergunta.
+    let maioridadeConfirmada: Bool?
 
     enum CodingKeys: String, CodingKey {
         case usuario, login, consentimentos
         case mcpURL = "mcp_url"
         case mcpURLPessoal = "mcp_url_pessoal"
+        case maioridadeConfirmada = "maioridade_confirmada"
     }
+}
+
+/// Um item de "Atividade da conta": logins, privacidade e acessos de outras pessoas aos seus dados.
+struct ActivityItem: Codable, Identifiable, Hashable {
+    var id: String { quando + acao + quem }
+    let quando: String
+    let quem: String
+    let acao: String
+    let via: String?
+    let detalhe: String?
+
+    var date: Date? { ISO8601DateFormatter.withFraction.date(from: quando) }
+}
+
+extension ISO8601DateFormatter {
+    static let withFraction: ISO8601DateFormatter = {
+        let f = ISO8601DateFormatter()
+        f.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        return f
+    }()
 }
 
 /// Perfil de atleta: o que o Claude e os professores usam para montar os planos.
@@ -136,6 +166,13 @@ struct AthleteProfile: Codable, Equatable {
 struct ProfileResponse: Codable {
     let usuario: AccountUser
     let perfil: AthleteProfile
+    /// Lesões e restrições ocultas: o aluno não autorizou dados de saúde para professores.
+    let restricoesOcultas: Bool?
+
+    enum CodingKeys: String, CodingKey {
+        case usuario, perfil
+        case restricoesOcultas = "restricoes_ocultas"
+    }
 }
 
 /// Aviso de mudança feita por outra pessoa (professor) no seu calendário ou perfil.
@@ -166,7 +203,12 @@ struct HistoryItem: Encodable {
 
 struct ServerConfig: Codable {
     let googleClientID: String?
-    enum CodingKeys: String, CodingKey { case googleClientID = "google_client_id" }
+    /// Bundle ids aceitos no login com a Apple (servidores antigos não mandam).
+    let appleBundles: [String]?
+    enum CodingKeys: String, CodingKey {
+        case googleClientID = "google_client_id"
+        case appleBundles = "apple_bundles"
+    }
 }
 
 struct LoginResponse: Codable {
@@ -307,8 +349,16 @@ private struct InviteRequest: Codable { let tipo: String }
 private struct SendRequest: Codable { let para: String; let titulo: String; let treinos: [TreinoDTO] }
 private struct WorkoutPut: Codable { let treino: TreinoDTO }
 private struct ErrorBody: Codable { let erro: String }
-private struct ConsentsPatch: Codable { let consentimentos: Consents }
-private struct ConsentsResponse: Codable { let consentimentos: Consents }
+private struct ConsentsPatch: Codable { let consentimentos: Consents; let maioridade: Bool? }
+private struct ConsentsResponse: Codable {
+    let consentimentos: Consents
+    let maioridadeConfirmada: Bool?
+    enum CodingKeys: String, CodingKey {
+        case consentimentos
+        case maioridadeConfirmada = "maioridade_confirmada"
+    }
+}
+private struct ActivityResponse: Codable { let atividade: [ActivityItem] }
 private struct ProfilePut: Codable { let perfil: AthleteProfile }
 private struct NoticesResponse: Codable { let avisos: [Notice] }
 private struct NoticeIDs: Codable { let ids: [String] }
@@ -387,8 +437,21 @@ enum ServerClient {
         try await send(try request("/api/eu", method: "DELETE"))
     }
 
-    static func updateConsents(_ consents: Consents) async throws -> Consents {
-        try await post(ConsentsResponse.self, "/api/eu", ConsentsPatch(consentimentos: consents), method: "PATCH").consentimentos
+    /// Grava o compartilhamento de dados de saúde e, se `confirmAge`, a declaração de idade.
+    static func updateConsents(_ consents: Consents, confirmAge: Bool = false) async throws -> (Consents, Bool?) {
+        let r = try await post(ConsentsResponse.self, "/api/eu",
+                               ConsentsPatch(consentimentos: consents, maioridade: confirmAge ? true : nil), method: "PATCH")
+        return (r.consentimentos, r.maioridadeConfirmada)
+    }
+
+    /// Todos os dados da conta guardados no servidor, em JSON (LGPD: acesso e portabilidade).
+    static func exportData() async throws -> Data {
+        try await send(try request("/api/eu/exportar"))
+    }
+
+    /// Logins, mudanças de privacidade e acessos de professores e do Claude aos seus dados.
+    static func activity() async throws -> [ActivityItem] {
+        try await get(ActivityResponse.self, "/api/eu/atividade").atividade
     }
 
     /// Perfil de atleta: "eu" ou o id de um aluno.
