@@ -56,8 +56,9 @@ Treino | Data | Hora | Atividade | Etapa | Meta | Ritmo rápido | Ritmo lento | 
 - Fonte: `src/worker.js` + `src/painel.html`; `node build.mjs` gera `dist/worker.js` (arquivo único, painel embutido). Banco **D1** (binding `DB`), tabelas criadas sozinhas.
 - Publicado em `https://treino-no-watch.helbert-kreitlow.workers.dev` (conta Cloudflare do usuário, plano gratuito). Painel: `/painel`. Página inicial `/` e política de privacidade `/privacidade` (exigidas pelo Google).
 - Variáveis (não secretas): `APPLE_AUDIENCES` (padrão = bundle id), `GOOGLE_CLIENT_ID` (vazio = Google desligado), `TESTFLIGHT_URL`.
-- Detalhes, rotas e como republicar: `server/LEIA-ME.md`. TestFlight: `server/TESTFLIGHT.md`. Versão antiga em `server/_antigo/`.
+- Detalhes, rotas e como republicar: `server/LEIA-ME.md`. TestFlight: `PUBLICAR-TESTFLIGHT-FABIO.md` (a equipe do Fábio é Individual: Admin não acessa certificados, então quem arquiva e envia é o Fábio; em 9/11 o Xcode mostrava X em Certificates, Identifiers & Profiles). `ITSAppUsesNonExemptEncryption = NO` no Info.plist. Versão antiga em `server/_antigo/`.
 
 ## Como trabalhar neste projeto
 - Compilar e rodar no iPhone físico (WorkoutKit não envia ao relógio a partir do simulador).
 - O Claude do chat edita os arquivos direto nesta pasta, mas não compila: erros de compilação voltam por print.
+- **Repositório e TestFlight**: código em `github.com/Helbin/treino-no-watch` (privado; o Fábio é colaborador). A pasta do Mac não é um clone git: para publicar, o Claude copia o que está na pasta para o repositório e faz push na `main`, e o Xcode Cloud (conta do Fábio) gera a versão no TestFlight. Ao copiar, manter no repositório a equipe (`DEVELOPMENT_TEAM`) e o bundle id que o Fábio configurou, mesmo que a pasta do Mac esteja com o Personal Team.
