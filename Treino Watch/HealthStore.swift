@@ -1,5 +1,6 @@
 import Foundation
 import HealthKit
+import CoreLocation
 import Observation
 
 /// Lê do app Saúde os treinos feitos (corridas e musculação). Só leitura.
@@ -44,6 +45,7 @@ final class HealthStore {
     @ObservationIgnored private var workouts: [UUID: HKWorkout] = [:]
     @ObservationIgnored private var metricsCache: [UUID: WorkoutMetrics] = [:]
     @ObservationIgnored private var analysisCache: [UUID: WorkoutAnalysis] = [:]
+    @ObservationIgnored private var routeCache: [UUID: [CLLocation]] = [:]
 
     /// Maior frequência cardíaca vista nos treinos carregados; base das zonas de FC.
     private(set) var observedMaxHeartRate: Double?
@@ -74,6 +76,15 @@ final class HealthStore {
         let metrics = await WorkoutMetrics.load(workout, store: store)
         metricsCache[id] = metrics
         return metrics
+    }
+
+    /// Rota (GPS) de um treino feito; vazia na esteira ou sem permissão.
+    func route(for id: UUID) async -> [CLLocation] {
+        if let cached = routeCache[id] { return cached }
+        guard let workout = workouts[id] else { return [] }
+        let route = await RouteLoader.load(workout, store: store)
+        routeCache[id] = route
+        return route
     }
 
     /// Parciais, zonas e linha do tempo de um treino feito.
@@ -111,6 +122,7 @@ final class HealthStore {
             self.workouts = Dictionary(workouts.map { ($0.uuid, $0) }, uniquingKeysWith: { first, _ in first })
             metricsCache = metricsCache.filter { self.workouts[$0.key] != nil }
             analysisCache = [:]
+            routeCache = routeCache.filter { self.workouts[$0.key] != nil }
             observedMaxHeartRate = workouts.compactMap {
                 $0.statistics(for: HKQuantityType(.heartRate))?.maximumQuantity()?
                     .doubleValue(for: HKUnit.count().unitDivided(by: .minute()))

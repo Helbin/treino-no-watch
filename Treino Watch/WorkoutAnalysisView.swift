@@ -1,4 +1,5 @@
 import Charts
+import CoreLocation
 import SwiftUI
 
 /// Análise de um treino feito: planejado × feito, parciais por km, gráficos e zonas de FC.
@@ -10,6 +11,8 @@ struct WorkoutAnalysisView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var analysis: WorkoutAnalysis?
     @State private var isLoading = true
+    @State private var route: [CLLocation] = []
+    @State private var sharing = false
 
     var body: some View {
         NavigationStack {
@@ -30,12 +33,34 @@ struct WorkoutAnalysisView: View {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("OK") { dismiss() }
                 }
+                ToolbarItem(placement: .topBarLeading) {
+                    Button {
+                        sharing = true
+                    } label: {
+                        Label("Compartilhar", systemImage: "square.and.arrow.up")
+                    }
+                    .disabled(isLoading)
+                }
+            }
+            .sheet(isPresented: $sharing) {
+                ShareCardSheet(stats: shareStats, locations: route)
             }
         }
         .task {
             analysis = await health.analysis(for: entry.id)
             isLoading = false
+            if !entry.isIndoor {
+                route = await health.route(for: entry.id)
+            }
         }
+    }
+
+    private var shareStats: ShareCardStats {
+        ShareCardStats(title: spec?.name ?? entry.typeName,
+                       date: Fmt.format(entry.start, "EEEE, d/M"),
+                       distance: entry.meters.flatMap { $0 > 0 ? Fmt.km($0) : nil },
+                       duration: Fmt.duration(entry.duration),
+                       pace: entry.pace.map { Fmt.paceUnit($0) })
     }
 
     private func content(_ analysis: WorkoutAnalysis) -> some View {
@@ -52,11 +77,27 @@ struct WorkoutAnalysisView: View {
                 Text(Fmt.format(entry.start, "EEEE, d/M"))
             }
 
+            if route.count > 1 {
+                Section {
+                    RouteMapView(locations: route)
+                        .frame(height: 260)
+                        .listRowInsets(EdgeInsets())
+                } footer: {
+                    Text("Cores pelo ritmo: azul nos trechos mais lentos, vermelho nos mais rápidos.")
+                }
+            } else if entry.isIndoor {
+                Section {
+                    Label("Corrida na esteira: sem GPS, não há rota.", systemImage: "figure.run.treadmill")
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                }
+            }
+
             if let spec, spec.activity == .running, let plan = analysis.stepResults(for: spec) {
                 planSection(plan.results, source: plan.source)
             }
             if !analysis.splits.isEmpty {
-                splitsSection(analysis.splits)
+                splitsSection(analysis.splits, elevation: RouteLoader.elevationDeltas(route, splitMeters: analysis.splitMeters, totalMeters: analysis.totalMeters))
             }
             chartsSection(analysis)
             if !analysis.zones.isEmpty {
@@ -151,7 +192,7 @@ struct WorkoutAnalysisView: View {
 
     // MARK: - Parciais
 
-    private func splitsSection(_ splits: [WorkoutAnalysis.Split]) -> some View {
+    private func splitsSection(_ splits: [WorkoutAnalysis.Split], elevation: [Double]) -> some View {
         let fastest = splits.filter { !$0.isPartial }.map(\.pace).min() ?? splits.map(\.pace).min() ?? 1
         return Section("Parciais por \(UnitSystem.distanceSymbol)") {
             ForEach(splits) { split in
@@ -165,6 +206,12 @@ struct WorkoutAnalysisView: View {
                         .frame(width: 48, alignment: .leading)
                     ProgressView(value: min(1, fastest / split.pace))
                         .tint(split.pace <= fastest + 0.5 ? .green : .accentColor)
+                    if elevation.indices.contains(split.id - 1) {
+                        Text(elevationText(elevation[split.id - 1]))
+                            .font(.caption.monospacedDigit())
+                            .foregroundStyle(.secondary)
+                            .frame(width: 46, alignment: .trailing)
+                    }
                     if let hr = split.heartRate {
                         Label("\(Int(hr.rounded()))", systemImage: "heart.fill")
                             .labelStyle(.titleAndIcon)
@@ -175,6 +222,12 @@ struct WorkoutAnalysisView: View {
                 }
             }
         }
+    }
+
+    /// "+12 m", "−8 m" (ou em pés).
+    private func elevationText(_ meters: Double) -> String {
+        let value = Int((UnitSystem.isImperial ? meters * 3.28084 : meters).rounded())
+        return (value > 0 ? "+" : value < 0 ? "−" : "") + "\(abs(value)) " + (UnitSystem.isImperial ? "ft" : "m")
     }
 
     // MARK: - Gráficos
