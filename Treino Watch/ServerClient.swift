@@ -333,6 +333,8 @@ enum ServerClient {
         var req = URLRequest(url: url)
         req.httpMethod = method
         req.timeoutInterval = 25
+        // O servidor responde erros e avisos no idioma do app.
+        req.setValue(Bundle.main.preferredLocalizations.first ?? "pt-BR", forHTTPHeaderField: "Accept-Language")
         if authorized {
             guard let token = token ?? ServerSettings.token else { throw ServerError.notSignedIn }
             req.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")

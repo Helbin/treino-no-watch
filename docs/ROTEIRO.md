@@ -77,7 +77,13 @@ direto, bastando pedir as permissões e fazer as consultas. A decisão 8 do `CLA
   - Unidades: a folga do alerta é mostrada em s/km mesmo com milhas (ajustar junto da etapa 5).
   - Esteira: o suporte ao alerta por ritmo médio ainda é testado como corrida ao ar livre.
 
-- [ ] **5. Análise e oportunidades de ajuste**
+- [x] **5. Análise e oportunidades de ajuste** — feito em 10/11; compila, sem teste no iPhone.
+  `Insights.swift` (seção "Oportunidades de ajuste" no Histórico): volume, semana planejada, peso
+  do longão, aderência, eficiência, intensidade e VO2 máx. O histórico enviado ao servidor leva
+  parciais por km e tempo por zona das 10 corridas mais recentes (`HealthStore.prefetchDetails`,
+  coluna `historico.detalhes`), e o Claude vê isso em `ver_historico`. Pendências: padrão de
+  "rápido demais" por etapa ao longo das semanas; campo de FC máxima no perfil; folga do alerta
+  em s/mi.
   Arquivos: `HistoryView.swift`, novo `Insights.swift`; servidor: `worker.js` (tabela `historico`).
   - Tendências: ritmo na mesma FC, carga semanal e variação (regra dos 10%), distribuição
     leve × intenso (80/20), aderência ao plano, VO2 máx.
@@ -85,7 +91,11 @@ direto, bastando pedir as permissões e fazer as consultas. A decisão 8 do `CLA
   - Subir ao servidor só o resumo compacto (parciais e zonas, sem GPS), respeitando o
     consentimento existente, para o professor e o conector do Claude (`ver_historico`).
 
-- [ ] **5b. Servidor em dois idiomas**
+- [x] **5b. Servidor em dois idiomas** — feito em 10/11 (servidor v2.3.0), **falta publicar**.
+  Tradução na saída pelo `Accept-Language` (o app manda o idioma dele): erros da API, avisos,
+  página inicial, política de privacidade, páginas de treino compartilhado e de convite. O manual
+  do Claude manda responder no idioma da pessoa. Ficaram em português: painel web (`painel.html`),
+  página `/claude`, telas de login/OAuth e as respostas das ferramentas do conector.
   O app já é pt/en (`Localizable.xcstrings`), mas o servidor só fala português: avisos gravados
   na tabela `avisos`, mensagens de erro, painel web, página inicial, política de privacidade e o
   manual do conector do Claude. Guardar o idioma do usuário na conta (o app manda o seu) e

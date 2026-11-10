@@ -37,7 +37,7 @@
 
 import PAINEL_HTML from "./painel.html";
 
-const VERSION = "2.2.0";
+const VERSION = "2.3.0";
 const PROTOCOL_FALLBACK = "2025-06-18";
 const DAY = 864e5;
 const APP_SESSION_MS = 365 * DAY;
@@ -77,7 +77,7 @@ const SCHEMA = [
      claude INTEGER NOT NULL DEFAULT 0, atualizado_em INTEGER NOT NULL)`,
   `CREATE TABLE IF NOT EXISTS perfis (usuario_id TEXT PRIMARY KEY, dados TEXT NOT NULL, atualizado_em INTEGER NOT NULL, atualizado_por TEXT)`,
   `CREATE TABLE IF NOT EXISTS historico (usuario_id TEXT NOT NULL, id TEXT NOT NULL, data TEXT NOT NULL, atividade TEXT,
-     km REAL, duracao_s INTEGER, ritmo_s INTEGER, fc INTEGER, indoor INTEGER, PRIMARY KEY (usuario_id, id))`,
+     km REAL, duracao_s INTEGER, ritmo_s INTEGER, fc INTEGER, indoor INTEGER, detalhes TEXT, PRIMARY KEY (usuario_id, id))`,
   `CREATE TABLE IF NOT EXISTS avisos (id TEXT PRIMARY KEY, usuario_id TEXT NOT NULL, de_id TEXT, texto TEXT NOT NULL,
      criado_em INTEGER NOT NULL, lido_em INTEGER)`,
   `CREATE INDEX IF NOT EXISTS avisos_usuario ON avisos(usuario_id, lido_em)`,
@@ -91,6 +91,7 @@ const SCHEMA = [
 
 const MIGRATIONS = [
   "ALTER TABLE historico ADD COLUMN indoor INTEGER",
+  "ALTER TABLE historico ADD COLUMN detalhes TEXT",
 ];
 
 let schemaReady = false;
@@ -115,6 +116,113 @@ class HttpError extends Error {
     super(message);
     this.status = status;
   }
+}
+
+// ---------------------------------------------------------------- idiomas
+// O servidor escreve em português por dentro (mensagens, avisos gravados, páginas). Para quem usa o app ou
+// o navegador em inglês, a tradução acontece na saída, por tabela. Nomes de campos e de tabelas não mudam.
+
+function langOf(request) {
+  const h = (request?.headers?.get("accept-language") || "").trim().toLowerCase();
+  return h.startsWith("en") ? "en" : "pt";
+}
+
+const EN_ERRORS = {
+  "Erro interno.": "Internal error.",
+  "Assinatura do token de login inválida.": "Invalid sign-in token signature.",
+  "Chave do token de login desconhecida.": "Unknown sign-in token key.",
+  "Conta não encontrada.": "Account not found.",
+  "Convite não encontrado, já usado ou expirado.": "Invite not found, already used or expired.",
+  "Código inválido ou expirado. Gere outro no app.": "Invalid or expired code. Generate another one in the app.",
+  "Emissor do token de login inesperado.": "Unexpected sign-in token issuer.",
+  "Escolha para quem enviar.": "Choose who to send to.",
+  "Esta conta Google já está ligada a outro usuário.": "This Google account is already linked to another user.",
+  "Este convite é seu. Mande para a outra pessoa.": "This invite is yours. Send it to the other person.",
+  "Este id de treino pertence a outra pessoa.": "This workout id belongs to someone else.",
+  "Faça login.": "Sign in.",
+  "Informe um nome.": "Enter a name.",
+  "JSON inválido.": "Invalid JSON.",
+  "Login com Google não confere com esta janela. Tente de novo.": "Google sign-in doesn't match this window. Try again.",
+  "Login com Google não está ativado.": "Google sign-in is not enabled.",
+  "Muitas tentativas. Espere alguns minutos.": "Too many attempts. Wait a few minutes.",
+  "Não consegui buscar as chaves de login.": "Couldn't fetch the sign-in keys.",
+  "Não consegui gerar o código.": "Couldn't generate the code.",
+  "Não encontrado.": "Not found.",
+  "Pessoa não encontrada.": "Person not found.",
+  "Requisição recusada.": "Request refused.",
+  "Sessão expirada. Faça login de novo.": "Session expired. Sign in again.",
+  "Token de login com algoritmo inesperado.": "Sign-in token with unexpected algorithm.",
+  "Token de login emitido para outro app.": "Sign-in token issued for another app.",
+  "Token de login expirado.": "Sign-in token expired.",
+  "Token de login inválido.": "Invalid sign-in token.",
+  "Use POST.": "Use POST.",
+  "Você ainda não tem alunos.": "You don't have any students yet.",
+  "Você não é professor desta pessoa.": "You are not this person's coach.",
+  "Vocês não estão conectados.": "You are not connected.",
+  "id do treino deve ser um UUID.": "the workout id must be a UUID.",
+  "tipo deve ser aluno, professor ou amigo.": "type must be aluno, professor or amigo.",
+};
+
+function errorText(lang, message) {
+  if (lang !== "en") return message;
+  if (EN_ERRORS[message]) return EN_ERRORS[message];
+  return String(message)
+    .replace(/: número inválido\.$/, ": invalid number.")
+    .replace(/: use AAAA-MM-DD\.$/, ": use YYYY-MM-DD.")
+    .replace(/^Mais de um aluno com "/, 'More than one student matching "')
+    .replace(/^Nenhum aluno com "/, 'No student matching "');
+}
+
+/** Avisos são gravados em português; quem lê em inglês recebe a frase traduzida (nomes de treinos ficam como estão). */
+function noticeText(lang, texto) {
+  if (lang !== "en") return texto;
+  let s = String(texto).replace(/^Seu professor /, "Your coach ");
+  if (s.includes(" moveu “")) {
+    s = s.replace(" moveu “", " moved “").replace(/” de (.*?) para /, "” from $1 to ").replace(/ às (\d{1,2}:\d{2})\.$/, " at $1.");
+  }
+  return s
+    .replace(/ colocou (\d+) treino\(s\) no seu calendário/, " added $1 workout(s) to your calendar")
+    .replace(" atualizou seu perfil de atleta.", " updated your athlete profile.")
+    .replace(" colocou no seu calendário “", " added to your calendar “")
+    .replace(" alterou “", " changed “")
+    .replace(" apagou “", " deleted “");
+}
+
+/** Páginas públicas de treino e de convite: troca os textos fixos (ancorados na marcação) por inglês. */
+function enPage(lang, body) {
+  if (lang !== "en") return body;
+  const pairs = [
+    ['<html lang="pt-BR">', '<html lang="en">'],
+    [">Abrir no Treino no Watch<", ">Open in Treino no Watch<"],
+    [">Baixar planilha (.csv)<", ">Download spreadsheet (.csv)<"],
+    ["Ainda não tem o app? ", "Don't have the app yet? "],
+    [">Instale pelo TestFlight<", ">Install via TestFlight<"],
+    [">O relógio avisa quando o ritmo sai da faixa de cada etapa.<", ">The watch alerts you when your pace leaves each step's range.<"],
+    ["<h1>Convite</h1>", "<h1>Invite</h1>"],
+    ["<h1>Convite indisponível</h1>", "<h1>Invite unavailable</h1>"],
+    [">Código do convite<", ">Invite code<"],
+    [">Aceitar no app<", ">Accept in the app<"],
+    [">Aceitar no painel web<", ">Accept in the web panel<"],
+    [" convidou você para ser aluno(a) e acompanhar seus treinos no Treino no Watch.", " invited you to be their student and follow your workouts in Treino no Watch."],
+    [" convidou você para ser professor(a): você verá e poderá editar os treinos dessa pessoa.", " invited you to be their coach: you will see and be able to edit this person's workouts."],
+    [" quer trocar treinos com você no Treino no Watch.", " wants to share workouts with you in Treino no Watch."],
+    ["Convite não encontrado, já usado ou expirado.", "Invite not found, already used or expired."],
+  ];
+  let s = body;
+  for (const [pt, en] of pairs) s = s.split(pt).join(en);
+  return s
+    .replace(/class="small">Válido até /g, 'class="small">Valid until ')
+    .replace(/class="meta">(\d+) treino\(s\)</g, 'class="meta">$1 workout(s)<')
+    .replace(/class="meta">Musculação/g, 'class="meta">Strength')
+    .replace(/class="meta">Corrida/g, 'class="meta">Running')
+    .replace(/<strong>Repita (\d+)×<\/strong>/g, "<strong>Repeat $1×</strong>")
+    .replace(/<li>Aquecimento /g, "<li>Warm-up ")
+    .replace(/<li>Desaquecimento /g, "<li>Cool-down ")
+    .replace(/<li>Esforço /g, "<li>Work ")
+    .replace(/<li>Recuperação /g, "<li>Recovery ")
+    .replace(/ livre<\/li>/g, " open</li>")
+    .replace(/\(não mais rápido que ([\d:]+)\/km\)<\/li>/g, "(no faster than $1/km)</li>")
+    .replace(/\(não mais lento que ([\d:]+)\/km\)<\/li>/g, "(no slower than $1/km)</li>");
 }
 
 function json(data, status = 200, extra = {}) {
@@ -632,6 +740,26 @@ function weekStartIso(data) {
   return d.toISOString().slice(0, 10);
 }
 
+/** Parciais por km (s) e tempo em cada zona de FC (s) de uma corrida, como JSON compacto; null se não veio. */
+function historyDetails(h) {
+  const ints = (list, max) => (Array.isArray(list) ? list.slice(0, max).map((v) => Math.round(Number(v))).filter((v) => Number.isFinite(v) && v >= 0 && v < 36000) : []);
+  const parciais = ints(h.parciais, 60), zonas = ints(h.zonas, 5);
+  if (!parciais.length && zonas.length !== 5) return null;
+  return JSON.stringify({ ...(parciais.length ? { parciais } : {}), ...(zonas.length === 5 ? { zonas } : {}) });
+}
+
+function historyDetailsText(raw) {
+  if (!raw) return "";
+  let d;
+  try { d = JSON.parse(raw); } catch { return ""; }
+  const partes = [];
+  if (Array.isArray(d.parciais) && d.parciais.length) partes.push(`parciais por km: ${d.parciais.map(paceText).join(" ")}`);
+  if (Array.isArray(d.zonas) && d.zonas.some((s) => s > 0)) {
+    partes.push(`zonas de FC: ${d.zonas.map((s, i) => (s >= 30 ? `Z${i + 1} ${Math.round(s / 60)}min` : null)).filter(Boolean).join(", ")}`);
+  }
+  return partes.length ? `\n    ${partes.join("; ")}` : "";
+}
+
 async function historyText(env, owner, semanas) {
   const desde = isoDay(Date.now() - semanas * 7 * DAY);
   const rows = await all(env, "SELECT * FROM historico WHERE usuario_id = ? AND data >= ? ORDER BY data", owner.id, desde);
@@ -656,7 +784,7 @@ async function historyText(env, owner, semanas) {
   });
   const recentes = rows.slice(-12).reverse().map((r) => `- ${r.data} · ${r.atividade === "musculacao" ? "força" : r.indoor ? "corrida na esteira" : "corrida"}` +
     [r.km ? `${r.km.toFixed(1)} km` : null, durationText(r.duracao_s), r.ritmo_s ? `${paceText(r.ritmo_s)}/km` : null, r.fc ? `FC ${r.fc}` : null]
-      .filter(Boolean).map((x) => ` · ${x}`).join(""));
+      .filter(Boolean).map((x) => ` · ${x}`).join("") + historyDetailsText(r.detalhes));
   return `Por semana:\n${semanasTxt.join("\n")}\n\nÚltimos treinos:\n${recentes.join("\n")}`;
 }
 
@@ -755,14 +883,14 @@ async function sync(env, me, body) {
   }
   // Histórico do app Saúde (últimas semanas), substituído inteiro a cada envio. Só com consentimento.
   if (Array.isArray(body.historico) && healthAllowed) {
-    const ins = env.DB.prepare(`INSERT OR REPLACE INTO historico (usuario_id, id, data, atividade, km, duracao_s, ritmo_s, fc, indoor)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`);
+    const ins = env.DB.prepare(`INSERT OR REPLACE INTO historico (usuario_id, id, data, atividade, km, duracao_s, ritmo_s, fc, indoor, detalhes)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`);
     const batch = [env.DB.prepare("DELETE FROM historico WHERE usuario_id = ?").bind(me.id)];
     for (const h of body.historico.slice(0, 400)) {
       if (!h || !/^\d{4}-\d{2}-\d{2}$/.test(String(h.data || ""))) continue;
       const num = (v) => (Number.isFinite(Number(v)) ? Number(v) : null);
       batch.push(ins.bind(me.id, String(h.id || randomString(10)).slice(0, 64), h.data,
-        h.atividade === "musculacao" ? "musculacao" : "corrida", num(h.km), num(h.duracao_s), num(h.ritmo_s), num(h.fc), h.indoor ? 1 : null));
+        h.atividade === "musculacao" ? "musculacao" : "corrida", num(h.km), num(h.duracao_s), num(h.ritmo_s), num(h.fc), h.indoor ? 1 : null, historyDetails(h)));
     }
     for (let i = 0; i < batch.length; i += 100) await env.DB.batch(batch.slice(i, i + 100));
   }
@@ -941,7 +1069,7 @@ ${testflight}${cards}
 <p class="small">O relógio avisa quando o ritmo sai da faixa de cada etapa.</p>`);
 }
 
-async function handleShare(env, origin, path) {
+async function handleShare(env, origin, path, lang = "pt") {
   const m = path.match(/^\/t\/([a-z0-9]+)(\.json|\.csv)?$/);
   if (!m) return text("Não encontrado.", 404);
   const [, id, ext] = m;
@@ -953,26 +1081,26 @@ async function handleShare(env, origin, path) {
     const name = (share.titulo || "treino").replace(/[^\p{L}\p{N} _-]/gu, "").trim() || "treino";
     return text(csvFor(share.treinos), 200, "text/csv; charset=utf-8", { "content-disposition": `attachment; filename="${name}.csv"` });
   }
-  return html(sharePage(origin, id, share, env));
+  return html(enPage(lang, sharePage(origin, id, share, env)));
 }
 
-async function invitePage(env, raw) {
+async function invitePage(env, raw, lang = "pt") {
   let inv;
   try {
     inv = await loadInvite(env, raw);
   } catch (e) {
-    return html(page("Convite · Treino no Watch", `<h1>Convite indisponível</h1><p class="meta">${escapeHtml(e.message)}</p>`), 404);
+    return html(enPage(lang, page("Convite · Treino no Watch", `<h1>Convite indisponível</h1><p class="meta">${escapeHtml(e.message)}</p>`)), 404);
   }
   const codigo = prettyCode(inv.codigo);
   const appLink = `treinowatch://convite?codigo=${inv.codigo}`;
   const testflight = env.TESTFLIGHT_URL
     ? `<p class="small">Ainda não tem o app? <a href="${escapeHtml(env.TESTFLIGHT_URL)}">Instale pelo TestFlight</a>.</p>` : "";
-  return html(page("Convite · Treino no Watch", `<h1>Convite</h1>
+  return html(enPage(lang, page("Convite · Treino no Watch", `<h1>Convite</h1>
 <p>${escapeHtml(inviteText(inv.tipo, inv.nome || "Alguém"))}</p>
 <div class="card"><p class="meta">Código do convite</p><p class="code">${codigo}</p>
 <p class="small">Válido até ${new Date(inv.expira_em).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" })}.</p></div>
 <a class="btn primary" href="${appLink}">Aceitar no app</a>
-<a class="btn secondary" href="/painel#convite=${inv.codigo}">Aceitar no painel web</a>${testflight}`));
+<a class="btn secondary" href="/painel#convite=${inv.codigo}">Aceitar no painel web</a>${testflight}`)));
 }
 
 /**
@@ -1029,7 +1157,19 @@ async function googleAppReturn(request, env) {
   });
 }
 
-function homePage(env) {
+function homePage(env, lang = "pt") {
+  if (lang === "en") {
+    const tf = env.TESTFLIGHT_URL ? `<a class="btn secondary" href="${escapeHtml(env.TESTFLIGHT_URL)}">Install via TestFlight</a>` : "";
+    return enPage("en", page("Treino no Watch", `<h1>Treino no Watch</h1>
+<p class="meta">Running and strength workouts on Apple Watch, with coach and students.</p>
+<div class="card"><p>The iPhone app builds your training calendar and sends each workout to the Workout app on Apple Watch,
+with pace alerts. Coaches follow and edit their students' calendars; friends share workouts; the calendar
+is saved to your account and can be built by Claude.</p></div>
+<a class="btn primary" href="/painel">Open the web panel (in Portuguese)</a>${tf}
+<a class="btn secondary" href="/claude">Use with Claude (in Portuguese)</a>
+<p class="small">Treino no Watch runs your training plan; it does not replace assessment by a fitness or health professional.</p>
+<p class="small"><a href="/privacidade">Privacy policy</a> · Contact: helbert.kreitlow@gmail.com</p>`));
+  }
   const testflight = env.TESTFLIGHT_URL
     ? `<a class="btn secondary" href="${escapeHtml(env.TESTFLIGHT_URL)}">Instalar pelo TestFlight</a>` : "";
   return page("Treino no Watch", `<h1>Treino no Watch</h1>
@@ -1043,14 +1183,34 @@ fica salvo na conta e pode ser montado pelo Claude.</p></div>
 <p class="small"><a href="/privacidade">Política de privacidade</a> · Contato: helbert.kreitlow@gmail.com</p>`);
 }
 
-function privacyPage() {
+function privacyPage(lang = "pt") {
+  if (lang === "en") {
+    return enPage("en", page("Privacy · Treino no Watch", `<h1>Privacy policy</h1>
+<p class="meta">Treino no Watch · updated on November 10, 2026</p>
+<div class="card"><h2>What we store</h2><ul>
+<li>From your Apple or Google account: an identifier, name and email.</li>
+<li>Your training calendar (name, date, steps, paces, notes, and whether a run is outdoor or on a treadmill) and the athlete profile you fill in (goal, race, availability, paces, restrictions).</li>
+<li>Your connections with coaches, students and friends, invites, workout deliveries and notices.</li>
+<li><b>Health app data, only if you allow it</b> (Settings → Account → Privacy): each workout's status ("Done"), a summary of what was done (distance, duration, pace and average heart rate), the history of recent weeks and, for recent runs, the time of each kilometer and the time in each heart rate zone. Nothing else leaves your iPhone: GPS routes, maps and the remaining metrics stay on the device.</li></ul></div>
+<div class="card"><h2>Who sees it</h2><ul>
+<li>You, always.</li>
+<li>Your coaches: they see and edit your calendar and profile. They see Health app data only if you turn on "Share with my coaches" — this includes the tools they use, such as their own Claude.</li>
+<li>The Claude you connect to your account: it sees your calendar and profile; Health app data only with "Share with my Claude" turned on. Claude is an Anthropic service, subject to its terms and policy.</li>
+<li>Friends only receive the workouts you send. Workout links you create are public to anyone with the address.</li></ul>
+<p>We do not sell or share data with third parties and do not use data for advertising.</p></div>
+<div class="card"><h2>Turning off and deleting</h2><p>When you turn off both sharing options, Health app data is deleted from the server right away.
+Under Settings → Account → Delete account (app) or Account → Delete my account (web panel), everything is deleted. Claude connections can be revoked in the web panel.</p></div>
+<div class="card"><h2>Notice</h2><p>Treino no Watch runs the training plan that you, your coach or Claude build. It does not replace
+assessment by a fitness or health professional. Stop and seek help if you feel pain, dizziness or shortness of breath.</p></div>
+<div class="card"><h2>Where it lives</h2><p>On Cloudflare (Workers and D1), with access protected by sign-in. Questions: helbert.kreitlow@gmail.com.</p></div>`));
+  }
   return page("Privacidade · Treino no Watch", `<h1>Política de privacidade</h1>
-<p class="meta">Treino no Watch · atualizada em 9 de novembro de 2026</p>
+<p class="meta">Treino no Watch · atualizada em 10 de novembro de 2026</p>
 <div class="card"><h2>O que guardamos</h2><ul>
 <li>Da sua conta Apple ou Google: um identificador, nome e e-mail.</li>
-<li>Seu calendário de treinos (nome, data, etapas, ritmos, observações) e o perfil de atleta que você preencher (objetivo, prova, disponibilidade, ritmos, restrições).</li>
+<li>Seu calendário de treinos (nome, data, etapas, ritmos, observações e se a corrida é ao ar livre ou na esteira) e o perfil de atleta que você preencher (objetivo, prova, disponibilidade, ritmos, restrições).</li>
 <li>Suas conexões com professores, alunos e amigos, convites, envios de treinos e avisos.</li>
-<li><b>Dados do app Saúde, só se você autorizar</b> (Ajustes → Conta → Privacidade): a situação de cada treino ("Feito"), um resumo do que foi feito (distância, duração, ritmo e frequência cardíaca média) e o histórico de treinos das últimas semanas. Nada além disso sai do seu iPhone.</li></ul></div>
+<li><b>Dados do app Saúde, só se você autorizar</b> (Ajustes → Conta → Privacidade): a situação de cada treino ("Feito"), um resumo do que foi feito (distância, duração, ritmo e frequência cardíaca média) o histórico de treinos das últimas semanas e, das corridas recentes, o tempo de cada quilômetro e o tempo em cada zona de frequência cardíaca. Nada além disso sai do seu iPhone: rotas de GPS, mapas e as demais métricas ficam só no aparelho.</li></ul></div>
 <div class="card"><h2>Quem vê</h2><ul>
 <li>Você, sempre.</li>
 <li>Seus professores: veem e editam seu calendário e perfil. Veem os dados do app Saúde só se você ligar "Compartilhar com meus professores" — isso inclui as ferramentas que eles usam, como o Claude deles.</li>
@@ -1622,6 +1782,8 @@ async function callTool(name, args, env, origin, me) {
 function coachManual(me) {
   return `Treino no Watch: app de iPhone que envia treinos ao app Exercício do Apple Watch, com alertas de ritmo. Conta de ${me.nome || "usuário"}.
 
+Idioma: responda no idioma em que a pessoa escrever. Os nomes das ferramentas e dos campos (atividade, etapas, ritmo_rapido…) e os valores (corrida, musculacao, esforco, esteira…) ficam sempre em português; nomes de treinos e observações vão no idioma da pessoa.
+
 Antes de planejar:
 - Chame ver_perfil (do atleta certo: você mesmo ou um aluno). Se faltar objetivo, prova/data, dias disponíveis, volume atual, ritmos ou lesões, pergunte e ofereça salvar com atualizar_perfil.
 - Chame ver_historico e ver_calendario para basear o plano no que a pessoa realmente fez e no que já está marcado. Se não houver dados do Saúde, pergunte volume e ritmos recentes.
@@ -1881,7 +2043,8 @@ async function handleApi(request, env, url, path) {
   if (path === "/api/avisos" && method === "GET") {
     const rows = await all(env, `SELECT a.id, a.texto, a.criado_em, u.nome AS de FROM avisos a LEFT JOIN usuarios u ON u.id = a.de_id
       WHERE a.usuario_id = ? AND a.lido_em IS NULL ORDER BY a.criado_em DESC LIMIT 30`, me.id);
-    return json({ avisos: rows });
+    const lang = langOf(request);
+    return json({ avisos: rows.map((r) => ({ ...r, texto: noticeText(lang, r.texto) })) });
   }
   if (path === "/api/avisos/lidos" && method === "POST") {
     const body = await readJson(request);
@@ -2021,8 +2184,9 @@ export default {
     try {
       if (!env.DB) return text("Servidor sem banco D1 (binding DB).", 500);
       await ensureSchema(env);
-      if (path === "/") return html(homePage(env));
-      if (path === "/privacidade") return html(privacyPage());
+      const lang = langOf(request);
+      if (path === "/") return html(homePage(env, lang));
+      if (path === "/privacidade") return html(privacyPage(lang));
       if (path === "/claude") return html(claudePage(url.origin));
       if (request.method === "OPTIONS" && (path.startsWith("/.well-known/") || path.startsWith("/oauth/") || path === "/mcp")) {
         return new Response(null, { status: 204, headers: CORS });
@@ -2039,14 +2203,15 @@ export default {
       if (path.startsWith("/mcp/")) return await handleMcp(request, env, url.origin, decodeURIComponent(path.slice(5)));
       if (path.startsWith("/auth/")) return await handleAuth(request, env, url, path);
       if (path.startsWith("/api/")) return await handleApi(request, env, url, path);
-      if (path.startsWith("/t/")) return await handleShare(env, url.origin, path);
-      if (path.startsWith("/c/")) return await invitePage(env, path.slice(3));
+      if (path.startsWith("/t/")) return await handleShare(env, url.origin, path, lang);
+      if (path.startsWith("/c/")) return await invitePage(env, path.slice(3), lang);
       if (path === "/saude") return json({ ok: true, versao: VERSION });
       return text("Não encontrado.", 404);
     } catch (e) {
-      if (e instanceof HttpError) return json({ erro: e.message }, e.status);
+      const lang = langOf(request);
+      if (e instanceof HttpError) return json({ erro: errorText(lang, e.message) }, e.status);
       console.error(e);
-      return json({ erro: "Erro interno." }, 500);
+      return json({ erro: errorText(lang, "Erro interno.") }, 500);
     }
   },
 };
