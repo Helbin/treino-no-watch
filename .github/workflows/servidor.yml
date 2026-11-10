@@ -17,6 +17,7 @@ concurrency:
 jobs:
   testes:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     defaults:
       run:
         working-directory: server
@@ -32,6 +33,7 @@ jobs:
 
   publicar:
     needs: testes
+    timeout-minutes: 10
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     defaults:

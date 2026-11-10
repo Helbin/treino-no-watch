@@ -29,9 +29,13 @@ let dir;
 
 before(async () => {
   dir = mkdtempSync(join(tmpdir(), "treino-teste-"));
-  dev = spawn("npx", ["wrangler", "dev", "--port", String(PORT), "--ip", "127.0.0.1", "--persist-to", dir,
-    "--var", "TEST_MODE:1", "--var", `TEST_JWKS:${JSON.stringify({ keys: [jwk] })}`, "--show-interactive-dev-session=false"],
-  { cwd: new URL("..", import.meta.url).pathname, stdio: ["ignore", "pipe", "pipe"] });
+  // wrangler direto (sem npx) e num grupo de processos próprio: no fim, o grupo inteiro é encerrado
+  // (no Linux, matar só o npx deixava o workerd vivo e o teste nunca terminava).
+  const serverDir = new URL("..", import.meta.url).pathname;
+  dev = spawn(join(serverDir, "node_modules", ".bin", "wrangler"), ["dev", "--port", String(PORT), "--ip", "127.0.0.1",
+    "--persist-to", dir, "--var", "TEST_MODE:1", "--var", `TEST_JWKS:${JSON.stringify({ keys: [jwk] })}`,
+    "--show-interactive-dev-session=false"],
+  { cwd: serverDir, stdio: ["ignore", "pipe", "pipe"], detached: true });
   let log = "";
   await new Promise((resolve, reject) => {
     const timer = setTimeout(() => reject(new Error("wrangler dev não subiu:\n" + log)), 90e3);
@@ -46,7 +50,12 @@ before(async () => {
 });
 
 after(() => {
-  dev?.kill("SIGTERM");
+  if (dev?.pid) {
+    try { process.kill(-dev.pid, "SIGTERM"); } catch { /* já saiu */ }
+  }
+  dev?.stdout?.destroy();
+  dev?.stderr?.destroy();
+  dev?.unref();
   if (dir) rmSync(dir, { recursive: true, force: true });
 });
 
