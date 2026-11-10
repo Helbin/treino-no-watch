@@ -4,7 +4,6 @@
 import { readFileSync } from "node:fs";
 import { createPrivateKey, sign } from "node:crypto";
 
-const BUNDLE_ID = "com.treinonowatch.app";
 const versao = process.argv[2];
 const { ASC_KEY_ID: kid, ASC_ISSUER_ID: iss, ASC_KEY_PATH: keyPath } = process.env;
 if (!versao || !kid || !iss || !keyPath) {
@@ -19,21 +18,36 @@ const assinatura = sign("sha256", Buffer.from(corpo), { key: createPrivateKey(re
 const token = `${corpo}.${assinatura.toString("base64url")}`;
 
 async function api(path) {
-  const r = await fetch(`https://api.appstoreconnect.apple.com${path}`, { headers: { authorization: `Bearer ${token}` } });
-  if (!r.ok) throw new Error(`${path}: HTTP ${r.status} ${(await r.text()).slice(0, 300)}`);
-  return r.json();
+  // A API da Apple às vezes devolve 5xx passageiro: tenta de novo algumas vezes antes de desistir.
+  for (let tentativa = 1; ; tentativa++) {
+    const r = await fetch(`https://api.appstoreconnect.apple.com${path}`, { headers: { authorization: `Bearer ${token}` } });
+    if (r.ok) return r.json();
+    if (r.status < 500 || tentativa >= 4) throw new Error(`${path}: HTTP ${r.status} ${(await r.text()).slice(0, 300)}`);
+    await new Promise((ok) => setTimeout(ok, 3000 * tentativa));
+  }
 }
 
-const app = (await api(`/v1/apps?filter[bundleId]=${BUNDLE_ID}&fields[apps]=bundleId`)).data[0];
-if (!app) throw new Error(`App ${BUNDLE_ID} não encontrado no App Store Connect.`);
-const pre = (await api(`/v1/apps/${app.id}/preReleaseVersions?fields[preReleaseVersions]=version&limit=200`)).data
-  .find((v) => v.attributes.version === versao);
+// ID do app no App Store Connect (não é segredo). ASC_APP_ID permite trocar sem mexer no código.
+const appId = process.env.ASC_APP_ID || "6833029517";
 let maior = 0;
-if (pre) {
-  const builds = (await api(`/v1/preReleaseVersions/${pre.id}/builds?fields[builds]=version&limit=200`)).data;
-  for (const b of builds) {
-    const n = Number(b.attributes.version);
-    if (Number.isInteger(n) && n > maior) maior = n;
+const considera = (versaoCurta, numero) => {
+  const n = Number(numero);
+  if (versaoCurta === versao && Number.isInteger(n) && n > maior) maior = n;
+};
+// 1) Envios (inclui os que a Apple ainda está processando e por isso não aparecem como build).
+for (const u of (await api(`/v1/apps/${appId}/buildUploads?limit=200`)).data) {
+  considera(u.attributes.cfBundleShortVersionString, u.attributes.cfBundleVersion);
+}
+// 2) Builds registrados (complemento; se a Apple falhar aqui, os envios já bastam).
+try {
+  const pre = (await api(`/v1/apps/${appId}/preReleaseVersions?fields[preReleaseVersions]=version&limit=200`)).data
+    .find((v) => v.attributes.version === versao);
+  if (pre) {
+    for (const b of (await api(`/v1/preReleaseVersions/${pre.id}/builds?fields[builds]=version&limit=200`)).data) {
+      considera(versao, b.attributes.version);
+    }
   }
+} catch (e) {
+  console.error(`(aviso) consulta de builds falhou, usando só os envios: ${String(e.message).split("\n")[0]}`);
 }
 console.log(maior + 1);
