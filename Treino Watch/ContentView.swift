@@ -71,6 +71,12 @@ struct ContentView: View {
             }
         }
         .task {
+            #if DEBUG
+            // Capturas de tela automatizadas (Simulador): `-abaInicial N` abre direto na aba N (0 = Hoje … 4 = Ajustes).
+            if UserDefaults.standard.object(forKey: "abaInicial") != nil {
+                tab = UserDefaults.standard.integer(forKey: "abaInicial")
+            }
+            #endif
             // Depois do login, o calendário do iPhone sobe para a conta na hora.
             account.onSignIn = { [store, health] in await store.refreshAll(health: health) }
             await health.checkPreviousRequest()

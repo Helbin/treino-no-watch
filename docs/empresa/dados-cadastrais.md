@@ -20,4 +20,12 @@ Todo o lado burocrático do Treino no Watch aponta para a **SportOS**: política
 - App **Treino no Watch**, Apple ID `6833029517`, SKU `treinonowatch`, bundle `com.treinonowatch.app`, idioma principal Português (Brasil), também com en-US.
 - Categoria: Saúde e Fitness (secundária: Esportes). Copyright: "2026 SportOS". Política: `/privacidade` do servidor. Declaração de conteúdo: não usa conteúdo de terceiros.
 - TestFlight: grupo interno **Equipe SportOS** (Fábio e Helbert, todos os builds); informações de teste em pt-BR e en-US, com o site da SportOS.
-- Falta para a loja e para teste externo: classificação etária, "Privacidade do app" (rótulos de dados coletados, só pelo site), preço, capturas e descrição, e-mail de contato e de feedback (de preferência um e-mail da SportOS).
+- **Loja (preenchido em 10/11/2026):**
+  - subtítulo, texto promocional, descrição e palavras-chave em pt-BR e en-US;
+  - URL de suporte (página do app) e de marketing (sportos.com.br);
+  - notas para a revisão da Apple (o app funciona sem conta, então não há conta de demonstração);
+  - 3 telas por idioma (iPhone 6,9", em `docs/app/loja/`);
+  - classificação etária: sem anúncios, chat, apostas ou conteúdo adulto; tema de saúde e bem-estar = sim;
+  - privacidade do app: nome, e-mail, saúde, fitness, outro conteúdo do usuário e ID de usuário, todos para funcionamento do app, ligados à identidade e sem rastreamento (publicado);
+  - preço gratuito; disponível só no **Brasil** (evita, por ora, a declaração de "trader" do DSA na União Europeia e o GDPR); fora do Mac e do Vision Pro.
+- Falta: contato para a revisão da Apple (nome, telefone e e-mail) e e-mail de feedback do TestFlight.

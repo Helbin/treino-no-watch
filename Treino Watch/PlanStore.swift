@@ -453,6 +453,22 @@ final class PlanStore {
             }
         }
 
+        #if DEBUG
+        // Capturas de tela no Simulador (`-modoCaptura YES`): mostra os treinos da janela como agendados,
+        // como num iPhone com Apple Watch, sem pedir acesso ao relógio (o Simulador não envia treinos).
+        if UserDefaults.standard.bool(forKey: "modoCaptura") {
+            let today = Calendar.current.startOfDay(for: Date())
+            let horizon = Calendar.current.date(byAdding: .day, value: windowDays, to: today) ?? today
+            scheduledIDs = Set(workouts.filter { spec in
+                guard let d = spec.fullDate else { return false }
+                return d >= today && d < horizon
+            }.map(\.id))
+            scheduledCount = scheduledIDs.count
+            lastSync = Date()
+            return
+        }
+        #endif
+
         guard WorkoutScheduler.isSupported else {
             syncMessage = String(localized: "Este iPhone não aceita treinos agendados. Confira se o Apple Watch está pareado.")
             return
