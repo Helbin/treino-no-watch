@@ -1,0 +1,2 @@
+# Resolver automaticamente conflitos comuns no arquivo de projeto do Xcode
+*.pbxproj merge=union
