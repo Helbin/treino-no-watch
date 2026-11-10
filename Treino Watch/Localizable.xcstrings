@@ -67,6 +67,26 @@
         }
       }
     },
+    "%@ do tempo das últimas 4 semanas em corridas intensas, perto da referência de 20%%.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ of the time in the last 4 weeks in hard runs, close to the 20%% reference."
+          }
+        }
+      }
+    },
+    "%@ do tempo em corridas intensas": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ of the time in hard runs"
+          }
+        }
+      }
+    },
     "%@ enviou %lld treino(s). Abra o app para conferir antes de irem para o relógio.": {
       "localizations": {
         "en": {
@@ -89,6 +109,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@ done"
+          }
+        }
+      }
+    },
+    "%@ mais lento na mesma frequência cardíaca": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ slower at the same heart rate"
+          }
+        }
+      }
+    },
+    "%@ mais rápido na mesma frequência cardíaca": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ faster at the same heart rate"
           }
         }
       }
@@ -272,6 +312,22 @@
           "stringUnit": {
             "state": "new",
             "value": "%1$lld de %2$lld etapas mais rápidas que o alvo."
+          }
+        }
+      }
+    },
+    "%lld de %lld treinos planejados feitos": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld of %2$lld planned workouts done"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$lld de %2$lld treinos planejados feitos"
           }
         }
       }
@@ -642,6 +698,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "The spreadsheet goes by WhatsApp, email or AirDrop. The link opens a page with the workout; anyone with Treino no Watch imports it with one tap. With an account, you can also send it straight to your connected people."
+          }
+        }
+      }
+    },
+    "A referência é o treino mais longo ficar perto de 30% do volume semanal. Distribuir mais nos outros dias alivia a carga de um treino só.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The reference is for the longest run to stay close to 30% of weekly volume. Spreading more across the other days eases the load of a single run."
           }
         }
       }
@@ -1194,6 +1260,26 @@
         }
       }
     },
+    "Comparando as corridas das últimas 4 semanas com as 4 anteriores. É sinal de evolução do condicionamento.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comparing runs from the last 4 weeks with the 4 before. It is a sign your fitness is improving."
+          }
+        }
+      }
+    },
+    "Comparando as últimas 4 semanas com as 4 anteriores. Pode ser cansaço acumulado, calor ou pouco descanso: considere uma semana mais leve.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comparing the last 4 weeks with the 4 before. It may be accumulated fatigue, heat or too little rest: consider a lighter week."
+          }
+        }
+      }
+    },
     "Comparar com": {
       "localizations": {
         "en": {
@@ -1441,6 +1527,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Treadmill run: no GPS, so there is no route."
+          }
+        }
+      }
+    },
+    "Corridas com FC média acima de 80% da sua máxima, nas últimas 4 semanas. A referência é perto de 20%: mais treinos realmente leves ajudam a absorver a carga.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Runs with average HR above 80% of your max, in the last 4 weeks. The reference is close to 20%: more truly easy runs help you absorb the load."
           }
         }
       }
@@ -1965,6 +2061,42 @@
         }
       }
     },
+    "Estimativa do Apple Watch nas corridas ao ar livre, estável nas últimas semanas.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Watch estimate from outdoor runs, stable over recent weeks."
+          }
+        }
+      }
+    },
+    "Estimativa do Apple Watch nas corridas ao ar livre. A tendência importa mais que o número.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Watch estimate from outdoor runs. The trend matters more than the number."
+          }
+        }
+      }
+    },
+    "Estão planejados %@ nesta semana; na passada você correu %@. Avalie encurtar um treino leve.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ are planned this week; last week you ran %2$@. Consider shortening an easy run."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Estão planejados %1$@ nesta semana; na passada você correu %2$@. Avalie encurtar um treino leve."
+          }
+        }
+      }
+    },
     "Etapa '%@' não reconhecida. Use Aquecimento, Esforço, Recuperação ou Desaquecimento.": {
       "localizations": {
         "en": {
@@ -2277,6 +2409,16 @@
       }
     },
     "Indoor": {},
+    "Intensidade equilibrada": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Balanced intensity"
+          }
+        }
+      }
+    },
     "Intervalado": {
       "localizations": {
         "en": {
@@ -2484,6 +2626,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Long run 16 km"
+          }
+        }
+      }
+    },
+    "Longão pesou %@ da semana": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Long run was %@ of the week"
           }
         }
       }
@@ -2714,6 +2866,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "At start time"
+          }
+        }
+      }
+    },
+    "Nas últimas 4 semanas você cumpriu quase tudo. Consistência é o que mais conta.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In the last 4 weeks you did almost everything. Consistency is what counts most."
+          }
+        }
+      }
+    },
+    "Nas últimas 4 semanas. Se os mesmos dias ficam para trás, vale mover esses treinos ou reduzir o plano para o que cabe na rotina.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In the last 4 weeks. If the same days keep getting missed, move those workouts or trim the plan to what fits your routine."
           }
         }
       }
@@ -3289,6 +3461,16 @@
         }
       }
     },
+    "Oportunidades de ajuste": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adjustment opportunities"
+          }
+        }
+      }
+    },
     "Os dados do app Saúde que estão no servidor são apagados. Seus professores e o Claude deixam de ver o que você fez.": {
       "localizations": {
         "en": {
@@ -3649,6 +3831,16 @@
         }
       }
     },
+    "Quase tudo em ritmo leve": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Almost everything at easy pace"
+          }
+        }
+      }
+    },
     "Quem tem o app abre o link e aceita. Quem não tem pode digitar o código em Pessoas → Tenho um código, ou aceitar pelo painel web.": {
       "localizations": {
         "en": {
@@ -3685,6 +3877,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Recorded in the Health app"
+          }
+        }
+      }
+    },
+    "Regras práticas de treino aplicadas ao seu histórico; não substituem a avaliação de um profissional.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Training rules of thumb applied to your history; they don't replace a professional's assessment."
           }
         }
       }
@@ -4089,6 +4291,64 @@
         }
       }
     },
+    "Semana passada: %@, contra %@ de média nas três anteriores. Se não foi uma semana leve planejada, retome aos poucos.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last week: %1$@, against an average of %2$@ in the three before. If it wasn't a planned easy week, build back gradually."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Semana passada: %1$@, contra %2$@ de média nas três anteriores. Se não foi uma semana leve planejada, retome aos poucos."
+          }
+        }
+      }
+    },
+    "Semana passada: %@, contra %@ de média nas três anteriores. Subir mais de ~10%% por semana aumenta o risco de lesão: segure o volume nesta semana.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last week: %1$@, against an average of %2$@ in the three before. Increasing more than ~10%% per week raises injury risk: hold the volume this week."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Semana passada: %1$@, contra %2$@ de média nas três anteriores. Subir mais de ~10%% por semana aumenta o risco de lesão: segure o volume nesta semana."
+          }
+        }
+      }
+    },
+    "Semana passada: %@, perto da média de %@ das três anteriores.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last week: %1$@, close to the %2$@ average of the three before."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Semana passada: %1$@, perto da média de %2$@ das três anteriores."
+          }
+        }
+      }
+    },
+    "Semana planejada %@ acima da passada": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Planned week %@ above last week"
+          }
+        }
+      }
+    },
     "Servidor: %@": {
       "localizations": {
         "en": {
@@ -4226,6 +4486,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "They are of a different type, so they aren't replaced automatically. Turn on the ones that should leave the calendar (for example, if the new workout was meant to replace this one)."
+          }
+        }
+      }
+    },
+    "Só %@ do tempo das últimas 4 semanas foi em corridas intensas. Se o objetivo é melhorar o ritmo, cabe um treino de qualidade por semana.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Only %@ of the time in the last 4 weeks was in hard runs. If the goal is to improve pace, there is room for one quality session per week."
           }
         }
       }
@@ -4540,6 +4810,32 @@
         }
       }
     },
+    "VO2 máx %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "VO2 max %@"
+          }
+        }
+      }
+    },
+    "VO2 máx %@ (%@ em 4 semanas)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "VO2 max %1$@ (%2$@ in 4 weeks)"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "new",
+            "value": "VO2 máx %1$@ (%2$@ em 4 semanas)"
+          }
+        }
+      }
+    },
     "Vai para o relógio em %@": {
       "localizations": {
         "en": {
@@ -4646,6 +4942,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Current volume (km/week)"
+          }
+        }
+      }
+    },
+    "Volume caiu %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volume down %@"
+          }
+        }
+      }
+    },
+    "Volume estável": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stable volume"
+          }
+        }
+      }
+    },
+    "Volume subiu %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volume up %@"
           }
         }
       }

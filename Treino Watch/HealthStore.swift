@@ -50,6 +50,45 @@ final class HealthStore {
     /// Maior frequência cardíaca vista nos treinos carregados; base das zonas de FC.
     private(set) var observedMaxHeartRate: Double?
 
+    /// VO2 máx estimado pelo relógio: valor mais recente e o de cerca de 4 semanas antes.
+    private(set) var vo2Max: (current: Double, previous: Double?)?
+
+    /// Parciais por km (s) e tempo em cada zona (s) de uma corrida: o resumo que vai para o professor e o Claude.
+    struct HistoryDetail {
+        let splits: [Int]
+        let zones: [Int]
+    }
+
+    @ObservationIgnored private var detailCache: [UUID: HistoryDetail] = [:]
+
+    func detail(for id: UUID) -> HistoryDetail? { detailCache[id] }
+
+    /// Calcula o resumo das corridas mais recentes (só as que ainda não têm), antes de sincronizar com a nuvem.
+    func prefetchDetails(limit: Int = 10) async {
+        for entry in entries.filter({ $0.activity == .running }).prefix(limit) where detailCache[entry.id] == nil {
+            guard let analysis = await analysis(for: entry.id), !analysis.isEmpty else { continue }
+            detailCache[entry.id] = HistoryDetail(splits: analysis.kmSplitSeconds(),
+                                                  zones: analysis.zones.map { Int($0.seconds.rounded()) })
+        }
+    }
+
+    private func loadVO2Max() async {
+        let start = Calendar.current.date(byAdding: .day, value: -120, to: Date())
+        let descriptor = HKSampleQueryDescriptor(
+            predicates: [.quantitySample(type: HKQuantityType(.vo2Max),
+                                         predicate: HKQuery.predicateForSamples(withStart: start, end: nil))],
+            sortDescriptors: [SortDescriptor(\.startDate, order: .reverse)]
+        )
+        guard let samples = try? await descriptor.result(for: store), let latest = samples.first else {
+            vo2Max = nil
+            return
+        }
+        let unit = HKUnit(from: "ml/kg*min")
+        let cutoff = latest.startDate.addingTimeInterval(-28 * 86_400)
+        let previous = samples.first { $0.startDate <= cutoff }
+        vo2Max = (latest.quantity.doubleValue(for: unit), previous?.quantity.doubleValue(for: unit))
+    }
+
     /// Tudo o que o app lê do Saúde. Tipos novos fazem o iOS mostrar a folha de permissão de novo.
     static let readTypes: Set<HKObjectType> = [
         HKObjectType.workoutType(),
@@ -146,6 +185,7 @@ final class HealthStore {
                 ? String(localized: "Nenhum treino encontrado. Se você negou o acesso, libere em Ajustes > Saúde > Acesso a Dados > Treino no Watch.")
                 : nil
             lastLoad = Date()
+            await loadVO2Max()
         } catch {
             message = String(localized: "Erro ao ler o app Saúde: \(error.localizedDescription)")
         }

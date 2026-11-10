@@ -4,6 +4,7 @@ import Charts
 /// Aba "Histórico": o que foi feito, lido do app Saúde.
 struct HistoryView: View {
     @Environment(HealthStore.self) private var health
+    @Environment(PlanStore.self) private var store
     @State private var analyzing: HealthStore.Entry?
 
     var body: some View {
@@ -14,6 +15,11 @@ struct HistoryView: View {
                         Text(message)
                             .font(.footnote)
                     }
+                }
+
+                let insights = Insights.make(health: health, plan: store.workouts)
+                if !insights.isEmpty {
+                    InsightsSection(insights: insights)
                 }
 
                 let weeks = health.weeklySummaries(weeks: 12)

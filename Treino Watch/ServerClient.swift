@@ -156,9 +156,13 @@ struct HistoryItem: Encodable {
     let fc: Int?
     /// Corrida na esteira (só vai quando é verdade).
     var indoor: Bool? = nil
+    /// Segundos de cada km completo.
+    var parciais: [Int]? = nil
+    /// Segundos em cada zona de FC, da Z1 à Z5.
+    var zonas: [Int]? = nil
 
     enum CodingKeys: String, CodingKey {
-        case id, data, atividade, km, fc, indoor
+        case id, data, atividade, km, fc, indoor, parciais, zonas
         case duracaoS = "duracao_s"
         case ritmoS = "ritmo_s"
     }

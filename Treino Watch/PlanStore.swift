@@ -767,7 +767,9 @@ final class PlanStore {
                 duracaoS: Int(e.duration.rounded()),
                 ritmoS: e.pace.map { Int($0.rounded()) },
                 fc: e.averageHeartRate.map { Int($0.rounded()) },
-                indoor: e.isIndoor ? true : nil
+                indoor: e.isIndoor ? true : nil,
+                parciais: health.detail(for: e.id)?.splits,
+                zonas: health.detail(for: e.id)?.zones
             )
         }
         guard !items.isEmpty else { return nil }
@@ -775,13 +777,16 @@ final class PlanStore {
     }
 
     private func historySignature(_ items: [HistoryItem]) -> String {
-        items.map { "\($0.id)|\($0.km ?? 0)|\($0.duracaoS ?? 0)\($0.indoor == true ? "|i" : "")" }.sorted().joined(separator: ";")
+        items.map { "\($0.id)|\($0.km ?? 0)|\($0.duracaoS ?? 0)\($0.indoor == true ? "|i" : "")\($0.parciais == nil ? "" : "|d")" }.sorted().joined(separator: ";")
     }
 
     /// Rotina ao abrir o app: envios recebidos, nuvem, relógio e Calendário do iPhone.
     func refreshAll(health: HealthStore) async {
         self.health = health
         await pullInbox()
+        if ServerSettings.isSignedIn && ServerSettings.healthSharingAllowed {
+            await health.prefetchDetails()
+        }
         await syncCloud()
         await syncWatch()
         syncCalendar()

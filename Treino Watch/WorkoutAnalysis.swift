@@ -185,6 +185,11 @@ struct WorkoutAnalysis {
         return pace <= 900 ? pace : nil
     }
 
+    /// Parciais completas por km, em segundos (formato fixo para o servidor, qualquer que seja a unidade na tela).
+    func kmSplitSeconds() -> [Int] {
+        Self.splits(from: points, every: 1000).filter { !$0.isPartial }.map { Int($0.seconds.rounded()) }
+    }
+
     private static func splits(from points: [Point], every length: Double) -> [Split] {
         var result: [Split] = []
         var startSeconds = 0.0
