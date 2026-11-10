@@ -153,6 +153,22 @@
         }
       }
     },
+    "%@ planejados · %lld treino(s) na semana": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ planned · %lld workout(s) this week"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$@ planejados · %2$lld treino(s) na semana"
+          }
+        }
+      }
+    },
     "%@ ppm": {
       "localizations": {
         "en": {
@@ -228,6 +244,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld changed"
+          }
+        }
+      }
+    },
+    "%lld aluno(s) precisa(m) de atenção": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld student(s) need attention"
           }
         }
       }
@@ -312,6 +338,38 @@
           "stringUnit": {
             "state": "new",
             "value": "%1$lld de %2$lld etapas mais rápidas que o alvo."
+          }
+        }
+      }
+    },
+    "%lld de %lld feitos · %@ corridos": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld of %lld done · %@ run"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$lld de %2$lld feitos · %3$@ corridos"
+          }
+        }
+      }
+    },
+    "%lld de %lld treino(s) cumpridos até agora · %lld na semana": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld of %lld workout(s) done so far · %lld this week"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$lld de %2$lld treino(s) cumpridos até agora · %3$lld na semana"
           }
         }
       }
@@ -418,6 +476,16 @@
         }
       }
     },
+    "%lld não registrado(s)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld not recorded"
+          }
+        }
+      }
+    },
     "%lld removido(s)": {
       "localizations": {
         "en": {
@@ -464,6 +532,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld s/km"
+          }
+        }
+      }
+    },
+    "%lld semana(s) sem treino planejado antes da prova.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld week(s) with no planned workouts before the race."
           }
         }
       }
@@ -561,6 +639,16 @@
           "stringUnit": {
             "state": "new",
             "value": "%1$lld–%2$lld"
+          }
+        }
+      }
+    },
+    "+%lld%% de volume planejado": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+%lld%% planned volume"
           }
         }
       }
@@ -2081,6 +2169,16 @@
         }
       }
     },
+    "Esta semana": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This week"
+          }
+        }
+      }
+    },
     "Este iPhone não aceita treinos agendados. Confira se o Apple Watch está pareado.": {
       "localizations": {
         "en": {
@@ -2650,6 +2748,16 @@
         }
       }
     },
+    "Ligue o app Saúde (Ajustes → App Saúde) para comparar com o que você fez.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turn on the Health app (Settings → Health app) to compare with what you did."
+          }
+        }
+      }
+    },
     "Limiar": {
       "localizations": {
         "en": {
@@ -3016,6 +3124,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "On the next screen, choose what to allow. You can change it later in iPhone Settings → Health → Data Access."
+          }
+        }
+      }
+    },
+    "Nada planejado nesta semana.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing planned this week."
           }
         }
       }
@@ -3600,6 +3718,16 @@
         }
       }
     },
+    "O plano já chega até a prova.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your plan already reaches race day."
+          }
+        }
+      }
+    },
     "O que sai do calendário também sai do relógio, e os novos são enviados no lugar.": {
       "localizations": {
         "en": {
@@ -3871,6 +3999,16 @@
         }
       }
     },
+    "Planejado": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Planned"
+          }
+        }
+      }
+    },
     "Planejado × feito": {
       "localizations": {
         "en": {
@@ -4031,12 +4169,32 @@
         }
       }
     },
+    "Próxima semana: %lld treino(s)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Next week: %lld workout(s)"
+          }
+        }
+      }
+    },
     "Próximo treino": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Next workout"
+          }
+        }
+      }
+    },
+    "Próximo: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Next: %@"
           }
         }
       }
@@ -4331,6 +4489,16 @@
         }
       }
     },
+    "Rumo à prova": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Road to race day"
+          }
+        }
+      }
+    },
     "Sair": {
       "localizations": {
         "en": {
@@ -4491,6 +4659,26 @@
         }
       }
     },
+    "Sem plano para a próxima semana": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No plan for next week"
+          }
+        }
+      }
+    },
+    "Sem treinos nesta semana": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No workouts this week"
+          }
+        }
+      }
+    },
     "Semana": {
       "localizations": {
         "en": {
@@ -4575,6 +4763,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Planned week %@ above last week"
+          }
+        }
+      }
+    },
+    "Semana: %lld treino(s) · %@ planejados": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Week: %lld workout(s) · %@ planned"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Semana: %1$lld treino(s) · %2$@ planejados"
           }
         }
       }
@@ -4670,6 +4874,16 @@
       }
     },
     "Stories": {},
+    "Sua prova": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your race"
+          }
+        }
+      }
+    },
     "Sua sessão expirou. Entre de novo em Ajustes → Conta.": {
       "localizations": {
         "en": {
@@ -4826,6 +5040,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "All %lld steps with a target were on pace."
+          }
+        }
+      }
+    },
+    "Todos em dia nesta semana": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Everyone on track this week"
           }
         }
       }
@@ -5297,6 +5521,36 @@
         }
       }
     },
+    "de %@ planejados": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "of %@ planned"
+          }
+        }
+      }
+    },
+    "dia": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "day"
+          }
+        }
+      }
+    },
+    "dias": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "days"
+          }
+        }
+      }
+    },
     "e mais %lld.": {
       "localizations": {
         "en": {
@@ -5399,6 +5653,16 @@
       }
     },
     "s": {},
+    "sem dados do Saúde": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "no Health data"
+          }
+        }
+      }
+    },
     "sem data": {
       "localizations": {
         "en": {

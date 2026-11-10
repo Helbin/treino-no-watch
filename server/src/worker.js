@@ -30,6 +30,7 @@
 //   MCP:         POST /mcp (OAuth 2.1: /.well-known/*, /oauth/register|authorize|token|revoke) ou POST /mcp/:token_pessoal
 //   Perfil:      GET/PUT /api/usuarios/:uid/perfil ; avisos: GET /api/avisos, POST /api/avisos/lidos
 //   Conectores:  GET /api/eu/conectores, DELETE /api/eu/conectores/:id ; páginas /claude e /privacidade
+//   Professor:   GET /api/alunos/resumo (visão geral: semana planejado × feito, pendências e alertas em código)
 //   LGPD:        GET /api/eu/exportar (todos os dados da conta em JSON) ; GET /api/eu/atividade (quem acessou o quê)
 //                GET /api/links, DELETE /api/links/:id (links públicos que a pessoa criou)
 //                DELETE /api/eu/mcp (desliga o endereço pessoal antigo do conector)
@@ -1048,6 +1049,132 @@ async function sync(env, me, body) {
 
 // ---------------------------------------------------------------- pessoas e convites
 
+// ---------------------------------------------------------------- visão geral dos alunos (professor)
+
+/** Km de uma meta como o app grava ("6 km", "400 m", "1,5 km"); tempo ou "aberto" = 0. */
+function metaKm(meta) {
+  const m = String(meta || "").trim().toLowerCase().replace(",", ".").match(/^([\d.]+)\s*(km|k|m)?$/);
+  if (!m) return 0;
+  const v = parseFloat(m[1]);
+  if (!Number.isFinite(v) || v <= 0) return 0;
+  if (m[2] === "m") return v / 1000;
+  if (m[2] === "km" || m[2] === "k") return v;
+  return v <= 50 ? v : v / 1000; // número sozinho: mesma regra da planilha (até 50 = km)
+}
+
+/** Km planejados de um treino de corrida (metas × repetições do bloco). Musculação = 0. */
+function treinoKm(t) {
+  if ((t?.atividade || "corrida") !== "corrida") return 0;
+  let total = 0;
+  for (const g of agrupar(t.etapas)) total += g.etapas.reduce((s, e) => s + metaKm(e.meta), 0) * (g.repeticoes || 1);
+  return total;
+}
+
+function addDaysIso(data, n) {
+  const d = new Date(`${data}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + n);
+  return d.toISOString().slice(0, 10);
+}
+
+/** "Hoje" no fuso de Brasília (sem horário de verão desde 2019). */
+const hojeBR = (now = Date.now()) => isoDay(now - 3 * 3600e3);
+const km1 = (x) => Math.round(x * 10) / 10;
+
+/**
+ * Painel do professor: uma linha por aluno com a semana (planejado × feito), o que ficou sem registro, se há plano
+ * para a próxima semana e salto de volume planejado. Dados do Saúde ("Feito", km feitos) só de quem autorizou
+ * professores; sem isso, os campos vêm null. Os alertas vêm como códigos para cada tela traduzir.
+ */
+async function studentsOverview(env, me, via, now = Date.now()) {
+  const alunos = await all(env,
+    "SELECT u.* FROM vinculos v JOIN usuarios u ON u.id = v.aluno_id WHERE v.professor_id = ? ORDER BY u.nome", me.id);
+  const hoje = hojeBR(now);
+  const semana = weekStartIso(hoje);
+  const inicio = addDaysIso(semana, -28);
+  const proximaInicio = addDaysIso(semana, 7);
+  const proximaFim = addDaysIso(semana, 13);
+  const out = [];
+  for (const a of alunos) {
+    const saude = (await getConsents(env, a.id)).professores;
+    const rows = await all(env,
+      "SELECT data, treino, situacao FROM treinos WHERE usuario_id = ? AND apagado = 0 AND data >= ? AND data <= ?",
+      a.id, inicio, proximaFim);
+    const kmPorSemana = {};
+    const atual = { planejados: 0, ate_hoje: 0, feitos: 0, nao_registrados: 0, km_planejado: 0 };
+    let proxima = 0;
+    for (const r of rows) {
+      const t = JSON.parse(r.treino);
+      const ws = weekStartIso(r.data);
+      const km = treinoKm(t);
+      kmPorSemana[ws] = (kmPorSemana[ws] || 0) + km;
+      if (ws === semana) {
+        atual.planejados++;
+        atual.km_planejado += km;
+        if (r.data <= hoje) {
+          atual.ate_hoje++;
+          if (r.situacao === "Feito") atual.feitos++;
+          if (r.situacao === "Não registrado") atual.nao_registrados++;
+        }
+      } else if (r.data >= proximaInicio) {
+        proxima++;
+      }
+    }
+    // Salto de volume: km planejados nesta semana contra a média planejada das 4 anteriores (regra dos ~10%).
+    const anteriores = [1, 2, 3, 4].map((i) => kmPorSemana[addDaysIso(semana, -7 * i)] || 0);
+    const media = anteriores.reduce((s, x) => s + x, 0) / 4;
+    const salto = media >= 5 ? (atual.km_planejado - media) / media : null;
+    let kmFeito = null;
+    if (saude) {
+      const h = await one(env, `SELECT SUM(km) AS km FROM historico WHERE usuario_id = ? AND atividade = 'corrida'
+        AND data >= ? AND data <= ?`, a.id, semana, hoje);
+      kmFeito = km1(h?.km || 0);
+    }
+    const atencao = [];
+    if (atual.planejados === 0) atencao.push({ codigo: "sem_treinos_semana" });
+    if (proxima === 0) atencao.push({ codigo: "sem_plano_proxima_semana" });
+    if (saude && atual.nao_registrados > 0) atencao.push({ codigo: "nao_registrados", n: atual.nao_registrados });
+    if (salto != null && salto > 0.1) atencao.push({ codigo: "salto_volume", pct: Math.round(salto * 100) });
+    await audit(env, { usuario: a.id, ator: me.id, via, acao: saude ? "viu_calendario_com_saude" : "viu_calendario", dedupe: true });
+    out.push({
+      ...publicUser(a),
+      saude_compartilhada: saude,
+      semana: {
+        inicio: semana,
+        planejados: atual.planejados,
+        ate_hoje: atual.ate_hoje,
+        feitos: saude ? atual.feitos : null,
+        nao_registrados: saude ? atual.nao_registrados : null,
+        km_planejado: km1(atual.km_planejado),
+        km_feito: kmFeito,
+      },
+      proxima_semana: proxima,
+      salto_volume: salto == null ? null : Math.round(salto * 100) / 100,
+      atencao,
+    });
+  }
+  out.sort((x, y) => y.atencao.length - x.atencao.length || String(x.nome).localeCompare(String(y.nome), "pt-BR"));
+  return { hoje, semana_inicio: semana, alunos: out };
+}
+
+/** Texto do resumo para o Claude do professor (em português; o Claude responde no idioma da conversa). */
+function overviewText(o) {
+  if (!o.alunos.length) return "Nenhum aluno.";
+  const motivo = (x) => ({
+    sem_treinos_semana: "sem treinos nesta semana",
+    sem_plano_proxima_semana: "sem plano para a próxima semana",
+    nao_registrados: `${x.n} treino(s) não registrado(s) nesta semana`,
+    salto_volume: `plano desta semana +${x.pct}% em km sobre a média das 4 anteriores`,
+  })[x.codigo] || x.codigo;
+  return `Alunos (semana de ${o.semana_inicio.split("-").reverse().slice(0, 2).join("/")}):\n` + o.alunos.map((a) => {
+    const s = a.semana;
+    const feito = a.saude_compartilhada
+      ? `${s.feitos} de ${s.ate_hoje} feitos até hoje, ${s.km_feito} km corridos`
+      : "sem dados do app Saúde (não autorizou)";
+    return `- ${a.nome}: ${s.planejados} treino(s) e ${s.km_planejado} km planejados; ${feito}; ` +
+      `${a.proxima_semana} treino(s) na próxima semana` + (a.atencao.length ? `\n  Atenção: ${a.atencao.map(motivo).join("; ")}` : "");
+  }).join("\n");
+}
+
 async function people(env, me) {
   const professores = await all(env,
     "SELECT u.* FROM vinculos v JOIN usuarios u ON u.id = v.professor_id WHERE v.aluno_id = ? ORDER BY u.nome", me.id);
@@ -1782,7 +1909,7 @@ const TOOLS = [
   },
   {
     name: "listar_alunos",
-    description: "Lista seus alunos, professores e amigos no Treino no Watch, com os treinos dos próximos 7 dias de cada aluno.",
+    description: "Lista seus alunos (com a semana planejada × feita, pendências e quem precisa de atenção), professores e amigos no Treino no Watch.",
     inputSchema: { type: "object", properties: {} },
   },
   {
@@ -1888,10 +2015,7 @@ async function callTool(name, args, env, origin, me) {
       }
       case "listar_alunos": {
         const p = await people(env, me);
-        const out = [];
-        out.push(p.alunos.length ? "Alunos:\n" + p.alunos.map((a) =>
-          `- ${a.nome} · ${a.proximos_7_dias} treino(s) nos próximos 7 dias` +
-          (a.ultimo_feito ? ` · último feito: ${a.ultimo_feito.nome} em ${a.ultimo_feito.data}` : "")).join("\n") : "Nenhum aluno.");
+        const out = [overviewText(await studentsOverview(env, me, "claude"))];
         if (p.professores.length) out.push("Professores:\n" + p.professores.map((x) => `- ${x.nome}`).join("\n"));
         if (p.amigos.length) out.push("Amigos:\n" + p.amigos.map((x) => `- ${x.nome}`).join("\n"));
         return toolResult(out.join("\n\n"));
@@ -2400,6 +2524,8 @@ async function handleApi(request, env, url, path) {
 
   // Pessoas e convites
   if (path === "/api/pessoas" && method === "GET") return json(await people(env, me));
+  // Visão geral dos alunos (professor): semana planejado × feito, pendências e alertas.
+  if (path === "/api/alunos/resumo" && method === "GET") return json(await studentsOverview(env, me, origem));
   if ((m = path.match(/^\/api\/pessoas\/([A-Za-z0-9]+)$/)) && method === "DELETE") {
     const tipo = url.searchParams.get("tipo");
     await removeConnection(env, me, m[1], tipo);

@@ -472,16 +472,36 @@ async function openSendTo(treino) {
 
 // ------------------------------------------------------------ alunos
 
+const ATENCAO = {
+  sem_treinos_semana: () => "Sem treinos nesta semana",
+  sem_plano_proxima_semana: () => "Sem plano para a próxima semana",
+  nao_registrados: (x) => `${x.n} não registrado(s)`,
+  salto_volume: (x) => `+${x.pct}% de volume planejado`,
+};
+const kmTxt = (x) => `${String(x).replace(".", ",")} km`;
+
 async function renderStudents() {
   const view = $("#view");
-  view.innerHTML = `<h1>Alunos</h1><p class="muted">Você vê e edita o calendário dos seus alunos. As mudanças chegam ao relógio deles na próxima sincronização do app.</p><div id="list" class="list"><div class="empty">Carregando…</div></div>`;
-  const p = state.people = await api("/api/pessoas");
-  $("#list").innerHTML = p.alunos.length ? p.alunos.map((a) => `
+  view.innerHTML = `<h1>Alunos</h1><p class="muted">Visão geral da semana. Quem precisa de atenção aparece primeiro. Você vê e edita o calendário dos seus alunos; as mudanças chegam ao relógio deles na próxima sincronização do app.</p><div id="sum"></div><div id="list" class="list"><div class="empty">Carregando…</div></div>`;
+  state.people = await api("/api/pessoas");
+  const o = await api("/api/alunos/resumo");
+  const atencao = o.alunos.filter((a) => a.atencao.length).length;
+  $("#sum").innerHTML = o.alunos.length ? `<p class="small"><b>${o.alunos.length}</b> aluno(s) · ${atencao ? `<span class="badge bad">${atencao} precisa(m) de atenção</span>` : `<span class="badge ok">todos em dia</span>`} · semana de ${o.semana_inicio.split("-").reverse().slice(0, 2).join("/")}</p>` : "";
+  $("#list").innerHTML = o.alunos.length ? o.alunos.map((a) => {
+    const s = a.semana;
+    const feito = a.saude_compartilhada
+      ? `${s.feitos} de ${s.ate_hoje} feito(s) até hoje · ${kmTxt(s.km_feito)} corridos`
+      : `<span title="O aluno não autorizou compartilhar dados do app Saúde com professores">sem dados do Saúde</span>`;
+    const chips = a.atencao.map((x) => `<span class="badge bad">${esc((ATENCAO[x.codigo] || (() => x.codigo))(x))}</span>`).join(" ");
+    return `
     <div class="person"><div class="avatar">${esc(a.nome[0] || "?")}</div>
       <div style="flex:1"><b>${esc(a.nome)}</b>
-        <div class="muted small">${a.proximos_7_dias} treino(s) nos próximos 7 dias${a.ultimo_feito ? ` · último feito: ${esc(a.ultimo_feito.nome)} (${a.ultimo_feito.data.split("-").reverse().slice(0, 2).join("/")})` : ""}</div></div>
+        <div class="muted small">Semana: ${s.planejados} treino(s) · ${kmTxt(s.km_planejado)} planejados · ${feito}</div>
+        <div class="muted small">Próxima semana: ${a.proxima_semana} treino(s)</div>
+        ${chips ? `<div style="margin-top:4px">${chips}</div>` : ""}</div>
       <button class="btn small" data-perfil="${esc(a.id)}" data-nome="${esc(a.nome)}">Perfil</button>
-      <button class="btn small primary" data-cal="${esc(a.id)}" data-nome="${esc(a.nome)}">Calendário</button></div>`).join("")
+      <button class="btn small primary" data-cal="${esc(a.id)}" data-nome="${esc(a.nome)}">Calendário</button></div>`;
+  }).join("")
     : `<div class="card"><h2>Nenhum aluno ainda</h2><p class="muted">Gere um convite de aluno e mande para a pessoa. Quando ela aceitar no app, aparece aqui.</p><button class="btn primary" id="inv">Convidar aluno</button></div>`;
   view.querySelectorAll("[data-cal]").forEach((b) => b.onclick = () => { state.owner = b.dataset.cal; state.ownerName = b.dataset.nome; go("cal"); });
   view.querySelectorAll("[data-perfil]").forEach((b) => b.onclick = () => openProfile(b.dataset.perfil, b.dataset.nome));

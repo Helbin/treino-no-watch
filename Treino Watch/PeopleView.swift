@@ -189,15 +189,31 @@ struct PeopleView: View {
             let people = account.people
             Section {
                 if let alunos = people?.alunos, !alunos.isEmpty {
-                    ForEach(alunos) { s in
+                    if !account.overview.isEmpty {
+                        let attention = alunos.filter { !(account.overview[$0.id]?.atencao.isEmpty ?? true) }.count
+                        Label(attention == 0 ? String(localized: "Todos em dia nesta semana")
+                                             : String(localized: "\(attention) aluno(s) precisa(m) de atenção"),
+                              systemImage: attention == 0 ? "checkmark.circle.fill" : "exclamationmark.triangle.fill")
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(attention == 0 ? Color.green : Color.orange)
+                    }
+                    // Quem precisa de atenção primeiro (com a visão geral); senão, a ordem do servidor.
+                    let ordered = alunos.sorted {
+                        (account.overview[$0.id]?.atencao.count ?? 0) > (account.overview[$1.id]?.atencao.count ?? 0)
+                    }
+                    ForEach(ordered) { s in
                         NavigationLink {
                             StudentCalendarView(student: s)
                         } label: {
-                            VStack(alignment: .leading, spacing: 2) {
+                            VStack(alignment: .leading, spacing: 3) {
                                 Text(s.nome).font(.body.weight(.semibold))
-                                Text(studentSummary(s))
-                                    .font(.caption)
-                                    .foregroundStyle(.secondary)
+                                if let o = account.overview[s.id] {
+                                    StudentWeekSummary(overview: o)
+                                } else {
+                                    Text(studentSummary(s))
+                                        .font(.caption)
+                                        .foregroundStyle(.secondary)
+                                }
                             }
                         }
                         .swipeActions {

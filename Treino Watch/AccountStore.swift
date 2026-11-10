@@ -36,6 +36,8 @@ final class AccountStore {
     private(set) var user: AccountUser?
     private(set) var info: AccountInfo?
     private(set) var people: People?
+    /// Visão geral dos alunos (só para quem tem alunos; nil em servidor antigo).
+    private(set) var overview: [String: StudentOverview] = [:]
     private(set) var googleEnabled = false
     /// O servidor aceita o login com a Apple deste app (bundle id listado em /api/config).
     private(set) var appleEnabled = false
@@ -156,6 +158,7 @@ final class AccountStore {
         user = nil
         info = nil
         people = nil
+        overview = [:]
         notices = []
         consents = Consents(professores: false, claude: false)
         consentChosen = false
@@ -208,6 +211,12 @@ final class AccountStore {
             UserDefaults.standard.set(me.usuario.nome, forKey: Self.userNameKey)
             if let c = me.consentimentos { applyConsents(c) }
             people = try await ServerClient.people()
+            if let alunos = people?.alunos, !alunos.isEmpty,
+               let o = try? await ServerClient.studentsOverview() {
+                overview = Dictionary(o.alunos.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
+            } else {
+                overview = [:]
+            }
             notices = (try? await ServerClient.notices()) ?? notices
         } catch ServerError.unauthorized(_) {
             clearLocalSession()

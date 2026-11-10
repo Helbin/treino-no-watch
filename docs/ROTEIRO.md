@@ -91,6 +91,11 @@ direto, bastando pedir as permissões e fazer as consultas. A decisão 8 do `CLA
   - Subir ao servidor só o resumo compacto (parciais e zonas, sem GPS), respeitando o
     consentimento existente, para o professor e o conector do Claude (`ver_historico`).
 
+- [x] **Extra: dashboard (Fábio, 10/11)** — Histórico: "Esta semana" (planejado × feito, treinos
+  cumpridos, próximo treino), "Rumo à prova" (perfil) e gráfico de 12 semanas planejado × feito
+  (`PlanProgress.swift`, `DashboardViews.swift`). Professor: `GET /api/alunos/resumo` no painel (aba
+  Alunos), no app (Pessoas) e no `listar_alunos` do Claude. Testes em `Tests/LogicaDoApp` e `server/test`.
+
 - [x] **5b. Servidor em dois idiomas** — feito em 10/11 (servidor v2.3.0), **falta publicar**.
   Tradução na saída pelo `Accept-Language` (o app manda o idioma dele): erros da API, avisos,
   página inicial, política de privacidade, páginas de treino compartilhado e de convite. O manual
