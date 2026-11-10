@@ -1,0 +1,239 @@
+import SwiftUI
+import WorkoutKit
+
+/// Aba "Hoje": foco num dia. No topo, a faixa com os 7 dias da semana (hoje selecionado por
+/// padrão); tocar num dia mostra os detalhes dele. Deslizar a faixa ou usar as setas troca de semana.
+struct TodayView: View {
+    @Binding var selectedDay: Date
+    @Environment(PlanStore.self) private var store
+    @Environment(HealthStore.self) private var health
+
+    @State private var editor: EditorRequest?
+    @State private var moving: WorkoutSpec?
+
+    private var title: String {
+        Calendar.current.isDateInToday(selectedDay) ? "Hoje" : Fmt.dayTitle(selectedDay).capitalized
+    }
+
+    var body: some View {
+        NavigationStack {
+            VStack(spacing: 0) {
+                WeekStrip(selectedDay: $selectedDay)
+                    .padding(.horizontal)
+                    .padding(.bottom, 10)
+                    .background(Color(.secondarySystemGroupedBackground))
+
+                Divider()
+
+                ScrollView {
+                    VStack(spacing: 14) {
+                        NoticesCard()
+                        DayDetail(day: selectedDay, editor: $editor, moving: $moving)
+                    }
+                    .padding()
+                }
+                .background(Color(.systemGroupedBackground))
+                .refreshable {
+                    await health.load()
+                    await store.refreshAll(health: health)
+                }
+            }
+            .navigationTitle(title)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .primaryAction) {
+                    NewWorkoutMenu(day: selectedDay, onPick: { editor = $0 }) {
+                        Label("Novo treino", systemImage: "plus")
+                    }
+                }
+            }
+            .sheet(item: $editor) { request in
+                WorkoutEditorView(spec: request.spec, isNew: request.isNew)
+            }
+            .sheet(item: $moving) { spec in
+                MoveSheet(spec: spec)
+            }
+        }
+    }
+}
+
+/// Faixa com os dias da semana do dia selecionado.
+private struct WeekStrip: View {
+    @Binding var selectedDay: Date
+    @Environment(PlanStore.self) private var store
+    @Environment(HealthStore.self) private var health
+
+    private var weekStart: Date { Week.start(of: selectedDay) }
+
+    var body: some View {
+        VStack(spacing: 8) {
+            HStack {
+                Button {
+                    shift(-7)
+                } label: {
+                    Image(systemName: "chevron.left")
+                        .font(.subheadline.weight(.semibold))
+                        .frame(width: 32, height: 28)
+                }
+                .accessibilityLabel("Semana anterior")
+                Spacer()
+                Text(Week.rangeText(from: weekStart))
+                    .font(.subheadline.weight(.semibold))
+                if !Week.contains(Date(), weekStart: weekStart) || !Calendar.current.isDateInToday(selectedDay) {
+                    Button("Hoje") {
+                        withAnimation(.snappy) {
+                            selectedDay = Calendar.current.startOfDay(for: Date())
+                        }
+                    }
+                    .font(.caption.weight(.bold))
+                    .buttonStyle(.bordered)
+                    .controlSize(.mini)
+                }
+                Spacer()
+                Button {
+                    shift(7)
+                } label: {
+                    Image(systemName: "chevron.right")
+                        .font(.subheadline.weight(.semibold))
+                        .frame(width: 32, height: 28)
+                }
+                .accessibilityLabel("Próxima semana")
+            }
+
+            HStack(spacing: 4) {
+                ForEach(Week.days(from: weekStart), id: \.self) { day in
+                    DayCell(day: day,
+                            isSelected: Calendar.current.isDate(day, inSameDayAs: selectedDay),
+                            workouts: store.workouts(on: day))
+                        .onTapGesture {
+                            withAnimation(.snappy) { selectedDay = day }
+                        }
+                }
+            }
+        }
+        .contentShape(Rectangle())
+        .gesture(
+            DragGesture(minimumDistance: 30)
+                .onEnded { value in
+                    if value.translation.width < -50 {
+                        shift(7)
+                    } else if value.translation.width > 50 {
+                        shift(-7)
+                    }
+                }
+        )
+    }
+
+    private func shift(_ days: Int) {
+        guard let d = Calendar.current.date(byAdding: .day, value: days, to: selectedDay) else { return }
+        withAnimation(.snappy) { selectedDay = d }
+    }
+}
+
+/// Um dia na faixa: dia da semana, número e um ponto por treino.
+private struct DayCell: View {
+    let day: Date
+    let isSelected: Bool
+    let workouts: [WorkoutSpec]
+    @Environment(PlanStore.self) private var store
+    @Environment(HealthStore.self) private var health
+
+    private var isToday: Bool { Calendar.current.isDateInToday(day) }
+
+    var body: some View {
+        VStack(spacing: 4) {
+            Text(Fmt.format(day, "EEE").prefix(3).uppercased())
+                .font(.caption2.weight(.semibold))
+                .foregroundStyle(isToday ? Color.accentColor : Color.secondary)
+            Text(Fmt.format(day, "d"))
+                .font(.callout.weight(.bold).monospacedDigit())
+                .frame(width: 34, height: 34)
+                .background(Circle().fill(isSelected ? Color.accentColor : Color.clear))
+                .overlay(Circle().strokeBorder(isToday && !isSelected ? Color.accentColor : Color.clear, lineWidth: 1.5))
+                .foregroundStyle(isSelected ? Color.white : Color.primary)
+            HStack(spacing: 3) {
+                ForEach(workouts.prefix(3)) { spec in
+                    Circle()
+                        .fill(dotColor(spec))
+                        .frame(width: 6, height: 6)
+                }
+            }
+            .frame(height: 6)
+        }
+        .frame(maxWidth: .infinity)
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel("\(Fmt.dayTitle(day)), \(workouts.count) treino(s)")
+    }
+
+    private func dotColor(_ spec: WorkoutSpec) -> Color {
+        if store.status(for: spec, health: health) == .done { return .green }
+        return spec.activity == .strength ? .purple : .accentColor
+    }
+}
+
+/// Detalhes do dia selecionado.
+private struct DayDetail: View {
+    let day: Date
+    @Binding var editor: EditorRequest?
+    @Binding var moving: WorkoutSpec?
+    @Environment(PlanStore.self) private var store
+
+    private var isPast: Bool { day < Calendar.current.startOfDay(for: Date()) }
+
+    var body: some View {
+        let list = store.workouts(on: day)
+        VStack(alignment: .leading, spacing: 14) {
+            if list.isEmpty {
+                VStack(alignment: .leading, spacing: 10) {
+                    Label(isPast ? "Nenhum treino neste dia" : "Dia de descanso", systemImage: "bed.double.fill")
+                        .font(.title3.weight(.semibold))
+                    if !isPast {
+                        Text("Descansar também é treino.")
+                            .foregroundStyle(.secondary)
+                        NewWorkoutMenu(day: day, onPick: { editor = $0 }) {
+                            Label("Criar um treino neste dia", systemImage: "plus.circle.fill")
+                                .font(.subheadline.weight(.semibold))
+                        }
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding()
+                .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 14))
+            } else {
+                ForEach(list) { spec in
+                    WorkoutFullCard(spec: spec, editor: $editor, moving: $moving)
+                }
+                NewWorkoutMenu(day: day, onPick: { editor = $0 }) {
+                    Label("Adicionar outro treino neste dia", systemImage: "plus")
+                        .font(.footnote.weight(.semibold))
+                }
+            }
+
+            if let next = store.nextWorkout(after: day), !isPast {
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("Próximo treino")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(.secondary)
+                    NavigationLink {
+                        WorkoutDetailView(id: next.id)
+                    } label: {
+                        WorkoutRow(spec: next)
+                    }
+                    .buttonStyle(.plain)
+                    if let date = next.fullDate {
+                        Text(Fmt.dayTitle(date).capitalized)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+            }
+
+            if let message = store.syncMessage {
+                Text(message)
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+            }
+        }
+    }
+}

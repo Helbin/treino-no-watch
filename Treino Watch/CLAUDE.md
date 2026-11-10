@@ -1,0 +1,63 @@
+# Treino no Watch — contexto do projeto
+
+App iOS pessoal (SwiftUI, iOS 18+, só iPhone) que mantém um **calendário de treinos** (corrida e musculação) e o **sincroniza com o app Exercício do Apple Watch** via WorkoutKit. Lê o histórico no app Saúde (HealthKit, só leitura). Tem **contas** (Sign in with Apple; Google opcional) num servidor Cloudflare (pasta `server/`): calendário na nuvem, professor ↔ aluno, amigos, conector MCP do Claude por usuário, links públicos e painel web. Usuário: o próprio dono (conta Apple Developer paga). Interface em português do Brasil.
+
+## Abas
+1. **Hoje** (`TodayView`): faixa no topo com os 7 dias da semana (hoje selecionado ao abrir; setas/deslizar trocam de semana; ponto por treino, verde = feito, roxo = força). Abaixo, os detalhes do dia escolhido (`WorkoutFullCard`: situação, o que foi feito, descrição, Abrir no relógio, Editar, menu com Duplicar/Mover/Enviar para…/Apagar) e o próximo treino.
+2. **Semana** (`WeekView`): resumo compacto, cabe na tela sem rolar (linhas de 7 dias, um treino por linha). Tocar no dia abre a aba Hoje nele. Arrastar treino para outro dia move e reenvia ao relógio. Importar, compartilhar e + na barra. Também guarda `MoveSheet` e `IssuesBox`.
+3. **Pessoas** (`PeopleView.swift`): login; meus alunos (→ `StudentCalendarView`: semana do aluno, criar/editar/duplicar/apagar, copiar para o meu calendário), meus professores, amigos; convites (aluno/professor/amigo) e "Tenho um código".
+4. **Histórico** (`HistoryView`): km por semana (Swift Charts) e treinos recentes do app Saúde.
+5. **Ajustes** (`SettingsView`): alertas, relógio (janela de dias), notificações, Calendário do iPhone (`PhoneCalendarSection`), calendário, **Conta** (painel web por código, copiar endereço do conector do Claude, sair, apagar conta), app Saúde, Avançado (endereço alternativo do servidor).
+
+## Editor de treinos (diferencial em relação ao Runna)
+- `WorkoutEditorView.swift`: criar, editar e duplicar. `onSave` opcional manda o treino para outro destino (calendário de um aluno); sem ele, salva no calendário do app. `context` mostra de quem é o calendário.
+- `WorkoutTemplates.swift`: modelos (leve, intervalado, limiar, progressivo, longão, musculação, em branco).
+- `WorkoutBuilder.expandedBlocks`: etapas acima de 1,5 km com alerta de ritmo vão ao relógio como repetições de 1 km.
+
+## Arquivos
+- `Models.swift` — WorkoutSpec (Codable), BlockSpec, StepSpec, GoalSpec, PaceRange.
+- `PlanStore.swift` — calendário (`Application Support/calendario.json`), importação com confirmação (`PendingImport`), edição, **relógio** (`syncWatch`), **caixa de entrada** (`pullInbox`: Claude e pessoas) e **nuvem** (`syncCloud`).
+- `AccountStore.swift` — conta: login Google ativo; **login Apple em espera** (código pronto, `ServerSettings.appleSignInEnabled = false`). Para reativar quando o time do Fábio aparecer no Xcode: Team = Fabio Vasconcelos, adicionar a capability Sign in with Apple (volta a chave `com.apple.developer.applesignin` no .entitlements) e trocar a flag para true. O servidor já aceita os dois logins, `/api/eu`, pessoas, convites, envio e agendamento para alunos. Sessão no Keychain (`ServerSettings.sessionKey`).
+- `ServerClient.swift` — `ServerSettings` (endereço padrão `https://treino-no-watch.helbert-kreitlow.workers.dev`, override em `servidorURLv2`), `Keychain`, tipos e chamadas da API.
+- `PeopleView.swift` — `AccountSignInView`, `PeopleView`, `StudentCalendarView` (com perfil do aluno e aviso quando ele não compartilha o Saúde), `SendToPersonSheet`.
+- `AccountViews.swift` — `PrivacySettingsView` (consentimento do Saúde; aparece uma vez depois do login), `AthleteProfileView` (seu perfil ou de um aluno), `ConnectClaudeView` (passo a passo do conector, pedidos de exemplo, texto modelo sem conector), `NoticesCard` (avisos do professor na aba Hoje), `DisclaimerText`.
+- `HealthStore.swift`, `WorkoutBuilder.swift`, `TreinoDTO.swift` (formato JSON do servidor; `spec(id:)` converte mantendo o id), `PlanParser.swift`, `SpreadsheetReader.swift`, `PlanExporter.swift`, `Formatting.swift`, `Components.swift`, views.
+- Projeto: `Treino-Watch-Info.plist` (documentos .xlsx/.csv, esquema `treinowatch`), `Treino-Watch.entitlements` (HealthKit; Sign in with Apple em espera).
+
+## Links do app (`treinowatch://`)
+- `importar?url=<url do .json>` — importa treinos de um link público.
+- `convite?codigo=<código>` — abre a aba Pessoas com o convite para aceitar.
+- `auth?token=…` — volta do login com Google (tratada pela janela de login).
+- `treino?id=<uuid>` — abre o dia do treino na aba Hoje (link dos eventos do Calendário do iPhone).
+
+## Formato da planilha (aba "Treinos")
+Treino | Data | Hora | Atividade | Etapa | Meta | Ritmo rápido | Ritmo lento | Bloco | Repetições | Observações
+- Nome na 1ª linha do treino; linhas seguintes em branco continuam. Mesmo nome com outra data = treino novo.
+- Atividade: vazio/Corrida, ou Musculação (etapas opcionais).
+- Prefixo de data no nome ("Ter 10/11 · …") vira a data se a coluna Data estiver vazia.
+
+## Decisões tomadas de propósito (não reverter sem conversar)
+1. **Alertas pelo ritmo MÉDIO da etapa** (`metric: .average`; cai para `.current` se não suportado).
+2. **"Avisar só quando estiver rápido demais"** ligado por padrão.
+3. Trechos longos divididos em etapas de 1 km.
+4. **Relógio**: a cada mudança e ao abrir o app, o relógio fica igual ao calendário na janela de N dias (padrão 14). Assinaturas em `assinaturasAgendadas`. Casamento por `plan.id` = id do treino. Limite 50.
+5. **Importação que conflita** (mesmo dia + mesma modalidade) pede confirmação. Vale para planilha, link, Claude e envios de pessoas.
+6. **Nuvem** (`syncCloud`): o app guarda em `nuvemConhecidos` a assinatura (CSV) de cada treino como está no servidor; o que difere sobe, o que sumiu é apagado lá; o servidor devolve o que mudou desde `nuvemCursor` (horário do servidor). Quem grava por último vence; o que mudar no iPhone durante a sincronização vence e sobe na rodada seguinte. Trocar de conta zera o estado e sobe tudo.
+7. **Professor edita o calendário do aluno direto** (servidor). "Enviar para…" vai para a caixa de entrada (com confirmação); "Agendar" (só alunos) grava direto.
+8. **Dados do app Saúde só com consentimento** (Ajustes → Conta → Privacidade; chaves `compartilharSaudeProfessores`/`compartilharSaudeClaude`, espelho da conta). Sem consentimento o app manda só situações que não vêm do Saúde (sem "Feito"/"Não registrado", sem resumo, sem histórico). O servidor também filtra por quem está vendo. Nada de Strava (termos da API).
+10. **Conector do Claude com OAuth**: endereço único `…/mcp`; o endereço pessoal antigo fica em "Avançado" no painel. O servidor manda ao Claude um manual do treinador (consultar perfil e histórico, princípios de progressão, formato do app, pedir confirmação).
+13. **Avisos de mudança no plano**: com o app aberto, cartão na aba Hoje (avisos do servidor quando professor/Claude mudam; senão, resumo `CloudChanges.summary` do que chegou pela nuvem, ex.: painel web). Com o app fechado: `BackgroundRefresh` (BGAppRefreshTask `com.helbertkreitlow.treinonowatch.atualizar`, `UIBackgroundModes = fetch` no Info.plist) sincroniza, atualiza o relógio e posta notificação local; ids já notificados em `notificacoesEnviadas`. O iOS decide quando roda (não é instantâneo). **Em espera:** push instantâneo pelo servidor (APNs) — exige time pago (Personal Team não tem Push Notifications) e chave .p8 da conta do Fábio.
+12. **Ajustes pelo Claude**: `enviar_treinos` só adiciona (vai para a caixa de entrada, com revisão). Mover, trocar ou apagar treinos existentes é com `alterar_treino`/`apagar_treinos` pelo id (grava direto na nuvem; o app sincroniza e mostra aviso "Claude moveu…"). Na revisão de importação, treinos de outra modalidade nos dias que recebem treino novo aparecem em "Já estão nesses dias" para a pessoa escolher o que sai (`PendingImport.sameDay`). Motivo: em 9/11 o Claude tentou trocar longão e força de dia com `enviar_treinos` e o app duplicou.
+11. **Avisos**: mudanças do professor no calendário ou perfil do aluno geram aviso (cartão na aba Hoje, "Entendi" marca como lido).
+9. Swift 5 com isolamento padrão na MainActor; `isAuthorized` em PlanStore roda fora da MainActor.
+14. **Calendário do iPhone** (`CalendarMirror`, Ajustes → Calendário do iPhone, desligado por padrão): espelho de mão única via EventKit (acesso total, `NSCalendarsFullAccessUsageDescription` no Info.plist). Cria o calendário "Treinos" no iCloud (ou local) ou usa um escolhido pela pessoa (inclusive Google/Outlook). Evento por treino dos últimos 30 dias em diante; sem hora = dia inteiro; feito ganha ✓; lembrete configurável (padrão 30 min, só para o que ainda vai acontecer). Mapa treino→evento em `calendarioEventos`; cada evento tem o link `treinowatch://treino?id=` (recupera o mapa e abre o dia do treino na aba Hoje). Roda junto com o relógio (`scheduleSync`, `refreshAll`, `BackgroundRefresh`). Editar o evento no Calendário não muda o treino e é desfeito na próxima sincronização.
+
+## Servidor (`server/`)
+- Fonte: `src/worker.js` + `src/painel.html`; `node build.mjs` gera `dist/worker.js` (arquivo único, painel embutido). Banco **D1** (binding `DB`), tabelas criadas sozinhas.
+- Publicado em `https://treino-no-watch.helbert-kreitlow.workers.dev` (conta Cloudflare do usuário, plano gratuito). Painel: `/painel`. Página inicial `/` e política de privacidade `/privacidade` (exigidas pelo Google).
+- Variáveis (não secretas): `APPLE_AUDIENCES` (padrão = bundle id), `GOOGLE_CLIENT_ID` (vazio = Google desligado), `TESTFLIGHT_URL`.
+- Detalhes, rotas e como republicar: `server/LEIA-ME.md`. TestFlight: `server/TESTFLIGHT.md`. Versão antiga em `server/_antigo/`.
+
+## Como trabalhar neste projeto
+- Compilar e rodar no iPhone físico (WorkoutKit não envia ao relógio a partir do simulador).
+- O Claude do chat edita os arquivos direto nesta pasta, mas não compila: erros de compilação voltam por print.

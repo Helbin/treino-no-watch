@@ -1,0 +1,337 @@
+import SwiftUI
+import WorkoutKit
+
+/// Aba "Ajustes": alertas, sincronização com o relógio, servidor e calendário.
+struct SettingsView: View {
+    @Environment(PlanStore.self) private var store
+    @Environment(HealthStore.self) private var health
+
+    @AppStorage(AlertSettings.onlyFastKey) private var onlyFast = true
+    @AppStorage(PlanStore.autoSyncKey) private var autoSync = true
+    @AppStorage(PlanStore.windowKey) private var windowDays = 14
+    @Environment(AccountStore.self) private var account
+    @Environment(\.openURL) private var openURL
+    @AppStorage(ServerSettings.urlKey) private var serverURL = ""
+
+    @State private var webCode: WebCode?
+    @State private var webCodeError: String?
+    @State private var confirmSignOut = false
+    @State private var confirmDeleteAccount = false
+    @State private var confirmRemoveAll = false
+    @State private var confirmDeletePast = false
+    @State private var calendarURL: URL?
+    @AppStorage(BackgroundRefresh.enabledKey) private var notifyChanges = true
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section {
+                    Toggle("Avisar só quando estiver rápido demais", isOn: $onlyFast)
+                } header: {
+                    Text("Alertas de ritmo")
+                } footer: {
+                    Text(WorkoutBuilder.supportsAveragePace
+                         ? "O relógio compara o ritmo médio da etapa, que não oscila como o ritmo atual."
+                         : "Este relógio não aceita alerta por ritmo médio; o app usa o ritmo atual.")
+                }
+
+                Section {
+                    Toggle("Manter o relógio sincronizado", isOn: $autoSync)
+                    Stepper("Enviar os próximos \(windowDays) dias", value: $windowDays, in: 3...28)
+                    LabeledContent("Agendados no relógio", value: "\(store.scheduledCount) de \(WorkoutScheduler.maxAllowedScheduledWorkoutCount)")
+                    if let last = store.lastSync {
+                        LabeledContent("Última sincronização", value: Fmt.format(last, "d/M HH:mm"))
+                    }
+                    Button {
+                        Task { await store.syncWatch() }
+                    } label: {
+                        if store.isSyncing {
+                            ProgressView()
+                        } else {
+                            Label("Sincronizar agora", systemImage: "arrow.triangle.2.circlepath")
+                        }
+                    }
+                    Button(role: .destructive) {
+                        confirmRemoveAll = true
+                    } label: {
+                        Label("Remover todos do relógio", systemImage: "applewatch.slash")
+                    }
+                } header: {
+                    Text("Apple Watch")
+                } footer: {
+                    Text(store.syncMessage ?? "Treinos novos, movidos ou alterados são enviados sozinhos sempre que o app é aberto ou o calendário muda.")
+                }
+
+                Section {
+                    Toggle("Avisar quando meus treinos mudarem", isOn: $notifyChanges)
+                        .onChange(of: notifyChanges) { _, on in
+                            BackgroundRefresh.schedule()
+                            if on { Task { await BackgroundRefresh.requestPermission() } }
+                        }
+                } header: {
+                    Text("Notificações")
+                } footer: {
+                    Text("Com o app aberto, as mudanças aparecem na aba Hoje. Com o app fechado, o iPhone verifica de tempos em tempos (o iOS decide quando, em geral algumas vezes por dia) e avisa se o professor, o Claude ou o painel mudaram seus treinos. Precisa de \"Atualização em segundo plano\" ligada nos Ajustes do iPhone e de não fechar o app à força.")
+                }
+
+                PhoneCalendarSection()
+
+                Section {
+                    if let calendarURL {
+                        ShareLink(item: calendarURL) {
+                            Label("Exportar calendário (.csv)", systemImage: "square.and.arrow.up")
+                        }
+                    }
+                    Button(role: .destructive) {
+                        confirmDeletePast = true
+                    } label: {
+                        Label("Apagar treinos passados", systemImage: "calendar.badge.minus")
+                    }
+                } header: {
+                    Text("Calendário")
+                } footer: {
+                    Text("\(store.workouts.count) treino(s) no calendário.")
+                }
+
+                Section {
+                    if let user = account.user {
+                        LabeledContent("Conectado como", value: user.nome.isEmpty ? "—" : user.nome)
+                        Button {
+                            Task { await openWebPanel() }
+                        } label: {
+                            Label("Entrar no painel web", systemImage: "safari")
+                        }
+                        if let webCode {
+                            VStack(alignment: .leading, spacing: 4) {
+                                Text("No computador, abra \(ServerSettings.baseURL.host() ?? "")/painel e digite:")
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                                Text(webCode.codigo)
+                                    .font(.system(.title2, design: .monospaced).weight(.bold))
+                                    .textSelection(.enabled)
+                                Text("Vale 10 minutos, uma vez.")
+                                    .font(.caption2)
+                                    .foregroundStyle(.secondary)
+                            }
+                        }
+                        if let webCodeError {
+                            Text(webCodeError).font(.caption).foregroundStyle(.red)
+                        }
+                        NavigationLink {
+                            ConnectClaudeView()
+                        } label: {
+                            Label("Usar com o Claude", systemImage: "sparkles")
+                        }
+                        NavigationLink {
+                            AthleteProfileView(userID: "eu")
+                        } label: {
+                            Label("Perfil de atleta", systemImage: "figure.run.circle")
+                        }
+                        NavigationLink {
+                            PrivacySettingsView()
+                        } label: {
+                            LabeledContent {
+                                Text(privacySummary)
+                            } label: {
+                                Label("Privacidade (app Saúde)", systemImage: "hand.raised")
+                            }
+                        }
+                        if let message = store.cloudMessage {
+                            Text(message).font(.caption).foregroundStyle(.orange)
+                        } else if let last = store.lastCloudSync {
+                            LabeledContent("Nuvem sincronizada", value: Fmt.format(last, "d/M HH:mm"))
+                        }
+                        Button("Sair da conta", role: .destructive) { confirmSignOut = true }
+                        Button("Apagar conta", role: .destructive) { confirmDeleteAccount = true }
+                    } else {
+                        AccountSignInView()
+                    }
+                } header: {
+                    Text("Conta")
+                } footer: {
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text(account.isSignedIn
+                             ? "Seu calendário fica salvo na nuvem e sincroniza sozinho."
+                             : "Com a conta: calendário na nuvem, professor e alunos, troca de treinos e o conector do Claude. Sem conta, o app continua funcionando só no iPhone.")
+                        DisclaimerText()
+                    }
+                }
+
+                Section {
+                    Button {
+                        Task { await health.load() }
+                    } label: {
+                        Label("Ler o app Saúde de novo", systemImage: "heart.text.square")
+                    }
+                    if let message = health.message {
+                        Text(message)
+                            .font(.caption)
+                    }
+                } header: {
+                    Text("App Saúde")
+                } footer: {
+                    Text("O app só lê seus treinos (corridas e musculação) para marcar o que foi feito e montar o histórico. Com conta, vão para o servidor o calendário e, de cada treino, a situação e o resumo do que foi feito (distância, tempo, ritmo e FC média), que seus professores veem.")
+                }
+                Section {
+                    DisclosureGroup("Avançado") {
+                        TextField(ServerSettings.defaultURL.absoluteString, text: $serverURL)
+                            .keyboardType(.URL)
+                            .textInputAutocapitalization(.never)
+                            .autocorrectionDisabled()
+                            .font(.footnote)
+                        Text("Endereço do servidor. Deixe vazio para usar o padrão.")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+            }
+            .navigationTitle("Ajustes")
+            .onChange(of: onlyFast) { store.scheduleSync() }
+            .onChange(of: autoSync) { store.scheduleSync() }
+            .onChange(of: windowDays) { store.scheduleSync() }
+            .onChange(of: store.workouts.map(\.id), initial: true) {
+                calendarURL = store.workouts.isEmpty ? nil : PlanExporter.calendarFileURL(store.sortedWorkouts)
+            }
+            .confirmationDialog("Remover do relógio todos os treinos agendados por este app?",
+                                isPresented: $confirmRemoveAll, titleVisibility: .visible) {
+                Button("Remover todos", role: .destructive) {
+                    Task { await store.removeAllFromWatch() }
+                }
+            } message: {
+                Text("Com a sincronização ligada, os treinos dos próximos dias voltam na próxima sincronização.")
+            }
+            .confirmationDialog("Sair da conta neste iPhone?", isPresented: $confirmSignOut, titleVisibility: .visible) {
+                Button("Sair", role: .destructive) { Task { await account.signOut() } }
+            } message: {
+                Text("O calendário continua no iPhone e na nuvem. Para voltar, é só entrar de novo.")
+            }
+            .confirmationDialog("Apagar sua conta?", isPresented: $confirmDeleteAccount, titleVisibility: .visible) {
+                Button("Apagar conta", role: .destructive) { Task { await account.deleteAccount() } }
+            } message: {
+                Text("Apaga do servidor seu calendário, conexões com professores, alunos e amigos, envios e links. Os treinos no iPhone e no relógio continuam. Não tem volta.")
+            }
+            .confirmationDialog("Apagar do calendário os treinos de dias anteriores a hoje?",
+                                isPresented: $confirmDeletePast, titleVisibility: .visible) {
+                Button("Apagar treinos passados", role: .destructive) {
+                    store.deletePast()
+                }
+            }
+        }
+    }
+
+    private var privacySummary: String {
+        switch (account.consents.professores, account.consents.claude) {
+        case (true, true): return "Professores e Claude"
+        case (true, false): return "Professores"
+        case (false, true): return "Claude"
+        default: return "Não compartilha"
+        }
+    }
+
+    private func openWebPanel() async {
+        do {
+            let code = try await account.webCode()
+            webCode = code
+            webCodeError = nil
+            if let url = URL(string: code.url) { openURL(url) }
+        } catch {
+            webCodeError = error.localizedDescription
+        }
+    }
+}
+
+/// Ajustes → Calendário do iPhone: mostra os treinos no app Calendário e os mantém atualizados.
+struct PhoneCalendarSection: View {
+    @Environment(PlanStore.self) private var store
+    @Environment(\.openURL) private var openURL
+
+    @AppStorage(CalendarMirror.enabledKey) private var enabled = false
+    @AppStorage(CalendarMirror.calendarKey) private var calendarID = ""
+    @AppStorage(CalendarMirror.alertKey) private var alertMinutes = 30
+
+    @State private var options: [CalendarMirror.CalendarOption] = []
+    @State private var confirmOff = false
+    @State private var isTurningOn = false
+
+    private var mirror: CalendarMirror { CalendarMirror.shared }
+
+    var body: some View {
+        Section {
+            Toggle(isOn: Binding(
+                get: { enabled },
+                set: { on in
+                    if on { Task { await turnOn() } } else { confirmOff = true }
+                }
+            )) {
+                if isTurningOn {
+                    HStack { Text("Mostrar treinos no Calendário"); Spacer(); ProgressView() }
+                } else {
+                    Text("Mostrar treinos no Calendário")
+                }
+            }
+
+            if enabled && mirror.hasAccess {
+                Picker("Calendário", selection: $calendarID) {
+                    ForEach(options) { option in
+                        Text("\(option.title) (\(option.source))").tag(option.id)
+                    }
+                }
+                Picker("Lembrete", selection: $alertMinutes) {
+                    Text("Nenhum").tag(-1)
+                    Text("Na hora").tag(0)
+                    Text("15 min antes").tag(15)
+                    Text("30 min antes").tag(30)
+                    Text("1 h antes").tag(60)
+                    Text("2 h antes").tag(120)
+                }
+                if let last = mirror.lastSync {
+                    LabeledContent("No Calendário", value: "\(mirror.eventCount) treino(s) · \(Fmt.format(last, "d/M HH:mm"))")
+                }
+            }
+
+            if mirror.needsSettings {
+                Button {
+                    if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
+                } label: {
+                    Label("Liberar acesso nos Ajustes do iPhone", systemImage: "gear")
+                }
+            }
+        } header: {
+            Text("Calendário do iPhone")
+        } footer: {
+            VStack(alignment: .leading, spacing: 6) {
+                if let message = mirror.message {
+                    Text(message).foregroundStyle(.orange)
+                }
+                Text("Os treinos aparecem no app Calendário (e no Mac e no iPad, se o calendário for do iCloud; escolha um calendário do Google ou do Outlook para vê-los lá). Treino sem hora entra como evento de dia inteiro; feito ganha um ✓. Mão única: mude o treino no app e o evento acompanha. Tocar no link do evento abre o treino.")
+            }
+        }
+        .onAppear { options = mirror.calendarOptions() }
+        .onChange(of: mirror.revision) { options = mirror.calendarOptions() }
+        .onChange(of: calendarID) { _, new in
+            if enabled && !new.isEmpty { store.syncCalendar() }
+        }
+        .onChange(of: alertMinutes) { if enabled { store.syncCalendar() } }
+        .confirmationDialog("Parar de mostrar os treinos no Calendário?", isPresented: $confirmOff, titleVisibility: .visible) {
+            Button("Parar e tirar os treinos do Calendário", role: .destructive) {
+                mirror.turnOff(removeEvents: true)
+                enabled = false
+            }
+            Button("Parar e deixar os eventos que já estão lá") {
+                mirror.turnOff(removeEvents: false)
+                enabled = false
+            }
+        } message: {
+            Text("Se o calendário \"\(CalendarMirror.defaultTitle)\" foi criado pelo app, ele é apagado inteiro.")
+        }
+    }
+
+    private func turnOn() async {
+        isTurningOn = true
+        defer { isTurningOn = false }
+        guard await mirror.requestAccess() else { return }
+        enabled = true
+        options = mirror.calendarOptions()
+        store.syncCalendar()
+    }
+}

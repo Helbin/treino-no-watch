@@ -1,0 +1,10 @@
+.DS_Store
+xcuserdata/
+DerivedData/
+build/
+*.xcuserstate
+server/dist/
+server/node_modules/
+server/.wrangler/
+server/.dev.vars
+Claude outputs/

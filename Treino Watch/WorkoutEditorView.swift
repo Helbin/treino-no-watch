@@ -1,0 +1,505 @@
+import SwiftUI
+
+/// Criar ou editar um treino no iPhone. Ao salvar, o treino entra no calendário e,
+/// se estiver nos próximos dias, vai para o relógio sozinho.
+struct WorkoutEditorView: View {
+    let isNew: Bool
+    /// Destino diferente do calendário do app (ex.: calendário de um aluno). Nil = salva no calendário do app.
+    var onSave: ((WorkoutSpec) -> Void)? = nil
+    /// Texto acima do formulário (ex.: "Calendário de Maria").
+    var context: String? = nil
+    @Environment(PlanStore.self) private var store
+    @Environment(\.dismiss) private var dismiss
+
+    @State private var draft: WorkoutSpec
+    @State private var hasDate: Bool
+    @State private var hasTime: Bool
+    @State private var date: Date
+
+    init(spec: WorkoutSpec, isNew: Bool, context: String? = nil, onSave: ((WorkoutSpec) -> Void)? = nil) {
+        self.isNew = isNew
+        self.context = context
+        self.onSave = onSave
+        _draft = State(initialValue: spec)
+        _hasDate = State(initialValue: spec.date?.day != nil)
+        _hasTime = State(initialValue: spec.date?.hour != nil)
+        let cal = Calendar.current
+        let base = spec.fullDate ?? cal.startOfDay(for: Date())
+        let withTime = spec.date?.hour != nil ? base : (cal.date(bySettingHour: 7, minute: 0, second: 0, of: base) ?? base)
+        _date = State(initialValue: withTime)
+    }
+
+    private var isValid: Bool {
+        guard !draft.name.trimmingCharacters(in: .whitespaces).isEmpty else { return false }
+        if draft.activity == .strength { return true }
+        return !draft.blocks.isEmpty && draft.blocks.allSatisfy { !$0.steps.isEmpty }
+    }
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section {
+                    TextField("Nome do treino", text: $draft.name)
+                    Picker("Atividade", selection: $draft.activity) {
+                        Text("Corrida").tag(ActivityKind.running)
+                        Text("Musculação").tag(ActivityKind.strength)
+                    }
+                    .pickerStyle(.segmented)
+                    Toggle("Marcar no calendário", isOn: $hasDate)
+                    if hasDate {
+                        DatePicker("Dia", selection: $date, displayedComponents: .date)
+                        Toggle("Definir horário", isOn: $hasTime)
+                        if hasTime {
+                            DatePicker("Hora", selection: $date, displayedComponents: .hourAndMinute)
+                        }
+                    }
+                } header: {
+                    if let context {
+                        Text(context)
+                    }
+                } footer: {
+                    if !hasDate {
+                        Text("Sem data, o treino fica em “Sem data” na aba Semana. Envie quando quiser pelo botão “Abrir no relógio”.")
+                    }
+                }
+
+                if draft.activity == .running {
+                    runningSections
+                }
+
+                Section("Observações") {
+                    TextField(draft.activity == .strength ? "Exercícios, séries, cargas…" : "Rota, dicas, sensação esperada…",
+                              text: notesBinding, axis: .vertical)
+                        .lineLimit(2...8)
+                }
+
+                if draft.activity == .running {
+                    Section {
+                        LabeledContent("Distância total", value: draft.totalMeters > 0 ? Fmt.km(draft.totalMeters) : "—")
+                        if let estimate = estimatedDuration {
+                            LabeledContent("Tempo estimado", value: "~" + Fmt.duration(estimate))
+                        }
+                    } footer: {
+                        Text("Etapas acima de 1,5 km com alerta de ritmo vão para o relógio divididas em trechos de 1 km, para o alerta por ritmo médio reagir rápido.")
+                    }
+                }
+            }
+            .navigationTitle(isNew ? "Novo treino" : "Editar treino")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Cancelar") { dismiss() }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Salvar") { save() }
+                        .disabled(!isValid)
+                }
+            }
+        }
+    }
+
+    // MARK: - Corrida
+
+    @ViewBuilder
+    private var runningSections: some View {
+        Section {
+            Toggle("Aquecimento", isOn: Binding(
+                get: { draft.warmup != nil },
+                set: { on in
+                    draft.warmup = on ? WorkoutTemplate.step(.warmup, .distance(meters: 2000), fast: 375) : nil
+                }
+            ))
+            if let warmup = Binding($draft.warmup) {
+                StepEditor(step: warmup, allowsKind: false)
+            }
+        }
+
+        ForEach($draft.blocks) { $block in
+            Section {
+                Stepper("Repetir \(block.iterations)×", value: $block.iterations, in: 1...50)
+                ForEach($block.steps) { $step in
+                    StepEditor(step: $step, allowsKind: true)
+                }
+                .onDelete { offsets in
+                    block.steps.remove(atOffsets: offsets)
+                }
+                Button {
+                    block.steps.append(WorkoutTemplate.step(.recovery, .time(seconds: 90)))
+                } label: {
+                    Label("Adicionar etapa a este bloco", systemImage: "plus")
+                }
+                Button(role: .destructive) {
+                    let id = block.id
+                    draft.blocks.removeAll { $0.id == id }
+                } label: {
+                    Label("Remover bloco", systemImage: "trash")
+                }
+            } header: {
+                Text(blockTitle(block))
+            } footer: {
+                if block.iterations > 1 {
+                    Text("As etapas deste bloco se repetem juntas \(block.iterations) vezes. Deslize uma etapa para apagar.")
+                }
+            }
+        }
+
+        Section {
+            Menu {
+                Button("Corrida contínua") {
+                    draft.blocks.append(WorkoutTemplate.block([WorkoutTemplate.work(.distance(meters: 5000), fast: 375)]))
+                }
+                Button("Tiro + recuperação") {
+                    draft.blocks.append(WorkoutTemplate.block([
+                        WorkoutTemplate.work(.distance(meters: 400), fast: 290, slow: 300),
+                        WorkoutTemplate.step(.recovery, .time(seconds: 90)),
+                    ], times: 6))
+                }
+                Button("Recuperação") {
+                    draft.blocks.append(WorkoutTemplate.block([WorkoutTemplate.step(.recovery, .time(seconds: 120))]))
+                }
+            } label: {
+                Label("Adicionar bloco", systemImage: "plus.rectangle.on.rectangle")
+            }
+
+            Toggle("Desaquecimento", isOn: Binding(
+                get: { draft.cooldown != nil },
+                set: { on in
+                    draft.cooldown = on ? WorkoutTemplate.step(.cooldown, .distance(meters: 1000), fast: 375) : nil
+                }
+            ))
+            if let cooldown = Binding($draft.cooldown) {
+                StepEditor(step: cooldown, allowsKind: false)
+            }
+        }
+    }
+
+    private func blockTitle(_ block: BlockSpec) -> String {
+        let index = (draft.blocks.firstIndex { $0.id == block.id } ?? 0) + 1
+        return "Bloco \(index)"
+    }
+
+    private var notesBinding: Binding<String> {
+        Binding(
+            get: { draft.notes ?? "" },
+            set: { draft.notes = $0.isEmpty ? nil : $0 }
+        )
+    }
+
+    /// Tempo estimado pelas etapas com distância e ritmo (média entre os limites, ou o limite + 15 s).
+    private var estimatedDuration: TimeInterval? { draft.estimatedDuration }
+
+    // MARK: - Salvar
+
+    private func save() {
+        var spec = draft
+        spec.name = spec.name.trimmingCharacters(in: .whitespacesAndNewlines)
+        if hasDate {
+            let cal = Calendar.current
+            var comps = cal.dateComponents([.year, .month, .day], from: date)
+            if hasTime {
+                comps.hour = cal.component(.hour, from: date)
+                comps.minute = cal.component(.minute, from: date)
+            }
+            spec.date = comps
+        } else {
+            spec.date = nil
+        }
+        if spec.activity == .strength {
+            spec.warmup = nil
+            spec.cooldown = nil
+            spec.blocks = [WorkoutTemplate.block([WorkoutTemplate.work(.open)])]
+        }
+        if let onSave {
+            onSave(spec)
+        } else {
+            store.upsert(spec)
+        }
+        dismiss()
+    }
+}
+
+// MARK: - Etapa
+
+/// Uma etapa: tipo, meta (distância, tempo ou livre) e alerta de ritmo.
+struct StepEditor: View {
+    @Binding var step: StepSpec
+    let allowsKind: Bool
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            if allowsKind {
+                Picker("Tipo", selection: $step.kind) {
+                    Text("Esforço").tag(StepKind.work)
+                    Text("Recuperação").tag(StepKind.recovery)
+                }
+                .pickerStyle(.segmented)
+            } else {
+                Text(step.kind.rawValue)
+                    .font(.subheadline.weight(.semibold))
+            }
+            GoalEditor(goal: $step.goal)
+            PaceRangeEditor(pace: $step.pace)
+        }
+        .padding(.vertical, 4)
+    }
+}
+
+/// Meta da etapa.
+struct GoalEditor: View {
+    @Binding var goal: GoalSpec
+
+    private enum Kind: Hashable {
+        case distance, time, open
+    }
+
+    private var kind: Binding<Kind> {
+        Binding(
+            get: {
+                switch goal {
+                case .distance: return .distance
+                case .time: return .time
+                case .open: return .open
+                }
+            },
+            set: { newKind in
+                switch newKind {
+                case .distance: goal = .distance(meters: 1000)
+                case .time: goal = .time(seconds: 300)
+                case .open: goal = .open
+                }
+            }
+        )
+    }
+
+    private var kilometers: Binding<Double> {
+        Binding(
+            get: {
+                if case .distance(let m) = goal { return m / 1000 }
+                return 0
+            },
+            set: { goal = .distance(meters: max(0.05, $0) * 1000) }
+        )
+    }
+
+    private var minutes: Binding<Int> {
+        Binding(
+            get: {
+                if case .time(let s) = goal { return Int(s) / 60 }
+                return 0
+            },
+            set: { newValue in
+                let secs = (goalSeconds % 60)
+                goal = .time(seconds: Double(max(0, newValue) * 60 + secs))
+            }
+        )
+    }
+
+    private var seconds: Binding<Int> {
+        Binding(
+            get: { goalSeconds % 60 },
+            set: { newValue in
+                let mins = goalSeconds / 60
+                goal = .time(seconds: Double(mins * 60 + min(59, max(0, newValue))))
+            }
+        )
+    }
+
+    private var goalSeconds: Int {
+        if case .time(let s) = goal { return Int(s) }
+        return 0
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Picker("Meta", selection: kind) {
+                Text("Distância").tag(Kind.distance)
+                Text("Tempo").tag(Kind.time)
+                Text("Livre").tag(Kind.open)
+            }
+            .pickerStyle(.segmented)
+
+            switch kind.wrappedValue {
+            case .distance:
+                HStack {
+                    Text("Distância")
+                    Spacer()
+                    TextField("km", value: kilometers, format: .number.precision(.fractionLength(0...2)))
+                        .keyboardType(.decimalPad)
+                        .multilineTextAlignment(.trailing)
+                        .frame(width: 80)
+                    Text("km")
+                        .foregroundStyle(.secondary)
+                }
+                Text("Ex.: 0,4 para 400 m.")
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+            case .time:
+                HStack {
+                    Text("Tempo")
+                    Spacer()
+                    TextField("min", value: minutes, format: .number)
+                        .keyboardType(.numberPad)
+                        .multilineTextAlignment(.trailing)
+                        .frame(width: 50)
+                    Text("min")
+                        .foregroundStyle(.secondary)
+                    TextField("s", value: seconds, format: .number)
+                        .keyboardType(.numberPad)
+                        .multilineTextAlignment(.trailing)
+                        .frame(width: 40)
+                    Text("s")
+                        .foregroundStyle(.secondary)
+                }
+            case .open:
+                Text("Sem meta: você encerra a etapa no relógio.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+        }
+    }
+}
+
+/// Alerta de ritmo: limite rápido (e, se quiser, limite lento).
+struct PaceRangeEditor: View {
+    @Binding var pace: PaceRange?
+
+    private var isOn: Binding<Bool> {
+        Binding(
+            get: { pace != nil },
+            set: { on in pace = on ? PaceRange(fastSecondsPerKm: 375, slowSecondsPerKm: nil) : nil }
+        )
+    }
+
+    private var hasSlow: Binding<Bool> {
+        Binding(
+            get: { pace?.slowSecondsPerKm != nil },
+            set: { on in pace?.slowSecondsPerKm = on ? (pace?.fastSecondsPerKm ?? 375) + 20 : nil }
+        )
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Toggle("Alerta de ritmo", isOn: isOn)
+            if pace != nil {
+                PaceField(title: "Não mais rápido que", seconds: Binding(
+                    get: { pace?.fastSecondsPerKm ?? 375 },
+                    set: { pace?.fastSecondsPerKm = $0 }
+                ))
+                Toggle("Limite lento também", isOn: hasSlow)
+                    .font(.subheadline)
+                if pace?.slowSecondsPerKm != nil {
+                    PaceField(title: "Não mais lento que", seconds: Binding(
+                        get: { pace?.slowSecondsPerKm ?? 400 },
+                        set: { pace?.slowSecondsPerKm = $0 }
+                    ))
+                }
+            }
+        }
+    }
+}
+
+/// Ritmo em min:seg por km, escolhido por rolagem (de 1 em 1 segundo).
+struct PaceField: View {
+    let title: String
+    @Binding var seconds: Double
+    @State private var expanded = false
+
+    private var minutePart: Binding<Int> {
+        Binding(
+            get: { Int(seconds.rounded()) / 60 },
+            set: { seconds = Double($0 * 60 + Int(seconds.rounded()) % 60) }
+        )
+    }
+
+    private var secondPart: Binding<Int> {
+        Binding(
+            get: { Int(seconds.rounded()) % 60 },
+            set: { seconds = Double((Int(seconds.rounded()) / 60) * 60 + $0) }
+        )
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Button {
+                withAnimation { expanded.toggle() }
+            } label: {
+                HStack {
+                    Text(title)
+                        .foregroundStyle(.primary)
+                    Spacer()
+                    Text("\(Fmt.pace(seconds))/km")
+                        .monospacedDigit()
+                        .foregroundStyle(Color.accentColor)
+                }
+            }
+            .buttonStyle(.plain)
+
+            if expanded {
+                HStack(spacing: 0) {
+                    Picker("Minutos", selection: minutePart) {
+                        ForEach(2...12, id: \.self) { m in
+                            Text("\(m)").tag(m)
+                        }
+                    }
+                    .pickerStyle(.wheel)
+                    .frame(maxWidth: .infinity)
+                    Text(":")
+                        .font(.title3.weight(.semibold))
+                    Picker("Segundos", selection: secondPart) {
+                        ForEach(0..<60, id: \.self) { s in
+                            Text(String(format: "%02d", s)).tag(s)
+                        }
+                    }
+                    .pickerStyle(.wheel)
+                    .frame(maxWidth: .infinity)
+                    Text("/km")
+                        .foregroundStyle(.secondary)
+                }
+                .frame(height: 130)
+            }
+        }
+    }
+}
+
+/// Pedido para abrir o editor (novo, a partir de modelo, edição ou cópia).
+struct EditorRequest: Identifiable {
+    let id = UUID()
+    let spec: WorkoutSpec
+    let isNew: Bool
+
+    static func new(_ template: WorkoutTemplate, on day: Date?) -> EditorRequest {
+        EditorRequest(spec: template.make(on: day), isNew: true)
+    }
+
+    static func edit(_ spec: WorkoutSpec) -> EditorRequest {
+        EditorRequest(spec: spec, isNew: false)
+    }
+
+    static func duplicate(_ spec: WorkoutSpec) -> EditorRequest {
+        var copy = spec
+        copy.id = UUID()
+        copy.name = spec.name + " (cópia)"
+        return EditorRequest(spec: copy, isNew: true)
+    }
+}
+
+/// Menu com os modelos de treino.
+struct NewWorkoutMenu<Label: View>: View {
+    let day: Date?
+    let onPick: (EditorRequest) -> Void
+    @ViewBuilder let label: () -> Label
+
+    var body: some View {
+        Menu {
+            ForEach(WorkoutTemplate.allCases) { template in
+                Button {
+                    onPick(.new(template, on: day))
+                } label: {
+                    SwiftUI.Label(template.rawValue, systemImage: template.icon)
+                }
+            }
+        } label: {
+            label()
+        }
+    }
+}

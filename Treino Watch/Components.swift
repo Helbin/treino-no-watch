@@ -1,0 +1,286 @@
+import SwiftUI
+import WorkoutKit
+
+extension SyncStatus {
+    var color: Color {
+        switch self {
+        case .done: return .green
+        case .onWatch: return .blue
+        case .pending: return .orange
+        case .later, .noDate, .notSynced: return .secondary
+        case .missed: return .red
+        }
+    }
+}
+
+/// Selo com a situação do treino no relógio.
+struct StatusBadge: View {
+    let status: SyncStatus
+
+    var body: some View {
+        Label(status.label, systemImage: status.icon)
+            .font(.caption.weight(.semibold))
+            .foregroundStyle(status.color)
+            .labelStyle(.titleAndIcon)
+    }
+}
+
+/// Linha compacta de um treino (lista da semana).
+struct WorkoutRow: View {
+    let spec: WorkoutSpec
+    @Environment(PlanStore.self) private var store
+    @Environment(HealthStore.self) private var health
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 10) {
+            Image(systemName: Fmt.activityIcon(spec.activity))
+                .font(.title3)
+                .foregroundStyle(spec.activity == .strength ? Color.purple : Color.accentColor)
+                .frame(width: 28)
+            VStack(alignment: .leading, spacing: 3) {
+                Text(spec.name)
+                    .font(.body.weight(.semibold))
+                    .foregroundStyle(.primary)
+                    .multilineTextAlignment(.leading)
+                HStack(spacing: 6) {
+                    if let d = spec.fullDate, spec.date?.hour != nil {
+                        Text(Fmt.time(d))
+                    }
+                    Text(Fmt.summary(spec))
+                }
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                StatusBadge(status: store.status(for: spec, health: health))
+            }
+            Spacer(minLength: 0)
+            Image(systemName: "line.3.horizontal")
+                .foregroundStyle(.tertiary)
+                .accessibilityHidden(true)
+        }
+        .padding(.vertical, 8)
+        .padding(.horizontal, 10)
+        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 10))
+        .contentShape(RoundedRectangle(cornerRadius: 10))
+    }
+}
+
+/// Uma etapa com meta e alerta.
+struct StepLine: View {
+    let step: StepSpec
+    @AppStorage(AlertSettings.onlyFastKey) private var onlyFast = true
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text("\(step.kind.rawValue) · \(Fmt.goal(step.goal))")
+            if let range = Fmt.paceRange(step.pace, onlyFast: onlyFast) {
+                Text("Alerta: \(range)")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+        }
+    }
+}
+
+/// Descrição completa do treino: aquecimento, blocos (com repetições) e desaquecimento.
+struct StepsDescription: View {
+    let spec: WorkoutSpec
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            if spec.activity == .strength {
+                if spec.notes == nil {
+                    Text("Treino de força. O relógio registra duração, frequência cardíaca e calorias; os exercícios ficam com você.")
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                }
+            } else {
+                if let warmup = spec.warmup {
+                    StepLine(step: warmup)
+                }
+                ForEach(Array(spec.blocks.enumerated()), id: \.element.id) { _, block in
+                    VStack(alignment: .leading, spacing: 4) {
+                        if block.iterations > 1 {
+                            Text("Repita \(block.iterations)×")
+                                .font(.caption.weight(.bold))
+                                .foregroundStyle(Color.accentColor)
+                        }
+                        ForEach(block.steps) { step in
+                            StepLine(step: step)
+                        }
+                    }
+                    .padding(.leading, block.iterations > 1 ? 10 : 0)
+                    .overlay(alignment: .leading) {
+                        if block.iterations > 1 {
+                            Rectangle().fill(Color.accentColor.opacity(0.4)).frame(width: 3)
+                        }
+                    }
+                }
+                if let cooldown = spec.cooldown {
+                    StepLine(step: cooldown)
+                }
+            }
+            if let notes = spec.notes, !notes.isEmpty {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("Observações")
+                        .font(.caption.weight(.bold))
+                        .foregroundStyle(.secondary)
+                    Text(notes)
+                        .font(.subheadline)
+                }
+            }
+        }
+    }
+}
+
+/// O que foi registrado no app Saúde para o treino.
+struct DoneSummary: View {
+    let entry: HealthStore.Entry
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Label("Registrado no app Saúde", systemImage: "heart.text.square.fill")
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(.green)
+            HStack(spacing: 14) {
+                if let m = entry.meters, m > 0 { Text(Fmt.km(m)) }
+                Text(Fmt.duration(entry.duration))
+                if let p = entry.pace { Text("\(Fmt.pace(p))/km") }
+                if let hr = entry.averageHeartRate { Text("FC \(Int(hr.rounded()))") }
+            }
+            .font(.subheadline.monospacedDigit())
+        }
+    }
+}
+
+/// Semana de segunda a domingo.
+enum Week {
+    static func start(of date: Date) -> Date {
+        Calendar.mondayFirst.dateInterval(of: .weekOfYear, for: date)?.start ?? Calendar.current.startOfDay(for: date)
+    }
+
+    static func days(from start: Date) -> [Date] {
+        (0..<7).compactMap { Calendar.current.date(byAdding: .day, value: $0, to: start) }
+    }
+
+    /// "9 – 15 nov"
+    static func rangeText(from start: Date) -> String {
+        let end = Calendar.current.date(byAdding: .day, value: 6, to: start) ?? start
+        return "\(Fmt.format(start, "d")) – \(Fmt.format(end, "d MMM"))"
+    }
+
+    static func contains(_ date: Date, weekStart: Date) -> Bool {
+        Calendar.current.isDate(start(of: date), inSameDayAs: weekStart)
+    }
+}
+
+// MARK: - Treino aberto
+
+/// Cartão completo de um treino: situação, o que foi feito, descrição e ações.
+struct WorkoutFullCard: View {
+    let spec: WorkoutSpec
+    @Binding var editor: EditorRequest?
+    @Binding var moving: WorkoutSpec?
+    @Environment(PlanStore.self) private var store
+    @Environment(HealthStore.self) private var health
+    @State private var showPreview = false
+    @State private var confirmDelete = false
+    @State private var sendTo = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(alignment: .top) {
+                Image(systemName: Fmt.activityIcon(spec.activity))
+                    .font(.title2)
+                    .foregroundStyle(spec.activity == .strength ? Color.purple : Color.accentColor)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(spec.name)
+                        .font(.title3.weight(.bold))
+                    HStack(spacing: 6) {
+                        if let d = spec.fullDate, spec.date?.hour != nil {
+                            Text(Fmt.time(d))
+                        }
+                        Text(Fmt.summary(spec))
+                    }
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                }
+                Spacer()
+                Menu {
+                    Button {
+                        editor = .edit(spec)
+                    } label: {
+                        Label("Editar", systemImage: "pencil")
+                    }
+                    Button {
+                        editor = .duplicate(spec)
+                    } label: {
+                        Label("Duplicar", systemImage: "plus.square.on.square")
+                    }
+                    Button {
+                        moving = spec
+                    } label: {
+                        Label("Mover para…", systemImage: "calendar")
+                    }
+                    Button {
+                        sendTo = true
+                    } label: {
+                        Label("Enviar para…", systemImage: "paperplane")
+                    }
+                    Button(role: .destructive) {
+                        confirmDelete = true
+                    } label: {
+                        Label("Apagar", systemImage: "trash")
+                    }
+                } label: {
+                    Image(systemName: "ellipsis.circle")
+                        .font(.title3)
+                }
+            }
+
+            StatusBadge(status: store.status(for: spec, health: health))
+
+            if let done = health.match(for: spec) {
+                DoneSummary(entry: done)
+            }
+
+            Divider()
+            StepsDescription(spec: spec)
+
+            HStack {
+                Button {
+                    showPreview = true
+                } label: {
+                    Label("Abrir no relógio", systemImage: "applewatch")
+                }
+                .buttonStyle(.borderedProminent)
+
+                Button {
+                    editor = .edit(spec)
+                } label: {
+                    Label("Editar", systemImage: "pencil")
+                }
+                .buttonStyle(.bordered)
+
+                NavigationLink {
+                    WorkoutDetailView(id: spec.id)
+                } label: {
+                    Image(systemName: "info.circle")
+                }
+                .buttonStyle(.bordered)
+                .accessibilityLabel("Detalhes")
+            }
+        }
+        .padding()
+        .background(Color(.systemBackground), in: RoundedRectangle(cornerRadius: 14))
+        .workoutPreview(WorkoutBuilder.plan(for: spec), isPresented: $showPreview)
+        .sheet(isPresented: $sendTo) {
+            SendToPersonSheet(spec: spec)
+        }
+        .confirmationDialog("Apagar “\(spec.name)”? Ele também sai do relógio.",
+                            isPresented: $confirmDelete, titleVisibility: .visible) {
+            Button("Apagar", role: .destructive) {
+                store.delete(spec.id)
+            }
+        }
+    }
+}

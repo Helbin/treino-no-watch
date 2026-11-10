@@ -1,0 +1,95 @@
+import SwiftUI
+import Charts
+
+/// Aba "Histórico": o que foi feito, lido do app Saúde.
+struct HistoryView: View {
+    @Environment(HealthStore.self) private var health
+
+    var body: some View {
+        NavigationStack {
+            List {
+                if let message = health.message {
+                    Section {
+                        Text(message)
+                            .font(.footnote)
+                    }
+                }
+
+                let weeks = health.weeklySummaries(weeks: 12)
+                Section {
+                    Chart(weeks) { week in
+                        BarMark(
+                            x: .value("Semana", week.weekStart, unit: .weekOfYear),
+                            y: .value("km", week.runKm)
+                        )
+                        .foregroundStyle(Color.accentColor)
+                    }
+                    .chartYAxisLabel("km de corrida")
+                    .frame(height: 180)
+                    .padding(.vertical, 6)
+                } header: {
+                    Text("Últimas 12 semanas")
+                }
+
+                Section("Por semana") {
+                    ForEach(weeks) { week in
+                        HStack {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text("Semana de \(Fmt.format(week.weekStart, "d/M"))")
+                                    .font(.subheadline.weight(.semibold))
+                                Text("\(week.runs) corrida(s) · maior \(Fmt.km(week.longestKm * 1000)) · \(week.strengthSessions) força")
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                            }
+                            Spacer()
+                            Text(Fmt.km(week.runKm * 1000))
+                                .font(.subheadline.monospacedDigit().weight(.semibold))
+                        }
+                    }
+                }
+
+                Section("Treinos recentes") {
+                    ForEach(health.entries.prefix(30)) { entry in
+                        HStack(alignment: .top) {
+                            Image(systemName: entry.activity == .strength ? "dumbbell.fill"
+                                  : entry.activity == .running ? "figure.run" : "figure.mixed.cardio")
+                                .frame(width: 26)
+                                .foregroundStyle(.secondary)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(entry.typeName)
+                                    .font(.subheadline.weight(.semibold))
+                                Text(Fmt.format(entry.start, "EEE d/M, HH:mm"))
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                            }
+                            Spacer()
+                            VStack(alignment: .trailing, spacing: 2) {
+                                if let m = entry.meters, m > 0 {
+                                    Text(Fmt.km(m))
+                                }
+                                HStack(spacing: 6) {
+                                    Text(Fmt.duration(entry.duration))
+                                    if entry.activity == .running, let p = entry.pace {
+                                        Text("\(Fmt.pace(p))/km")
+                                    }
+                                }
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                            }
+                            .font(.subheadline.monospacedDigit())
+                        }
+                    }
+                }
+            }
+            .navigationTitle("Histórico")
+            .overlay {
+                if health.isLoading && health.entries.isEmpty {
+                    ProgressView("Lendo o app Saúde…")
+                }
+            }
+            .refreshable {
+                await health.load()
+            }
+        }
+    }
+}

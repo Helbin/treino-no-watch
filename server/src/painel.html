@@ -1,0 +1,644 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Treino no Watch · Painel</title>
+<style>
+:root{--bg:#f3f4f7;--card:#fff;--ink:#14171f;--muted:#5d6475;--line:#e3e6ec;--accent:#1f6feb;--accent-ink:#fff;--ok:#1a7f37;--warn:#b35900;--bad:#c62828;--purple:#7b3fe4;--soft:#eef3fe}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1015;--card:#181b23;--ink:#eef0f4;--muted:#9aa1b1;--line:#2a2f3a;--accent:#5b9bff;--accent-ink:#0b0d12;--ok:#4cc26b;--warn:#f0a145;--bad:#ff6b6b;--purple:#b08cff;--soft:#1d2533}}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--accent)}
+.wrap{max-width:980px;margin:0 auto;padding:0 16px 64px}
+header{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;gap:12px;padding-top:10px;padding-bottom:10px}
+.brand{font-weight:700;display:flex;align-items:center;gap:8px;white-space:nowrap}
+.brand .dot{width:22px;height:22px;border-radius:7px;background:var(--accent);display:inline-grid;place-items:center;color:var(--accent-ink);font-size:13px}
+nav{display:flex;gap:4px;overflow-x:auto;margin-left:auto}
+nav button{border:0;background:transparent;padding:7px 12px;border-radius:9px;color:var(--muted);font-weight:600;cursor:pointer;white-space:nowrap}
+nav button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:14px 0}
+h1{font-size:1.45rem;margin:20px 0 4px}h2{font-size:1.1rem;margin:0 0 8px}h3{font-size:.95rem;margin:0}
+.muted{color:var(--muted)}.small{font-size:.86rem}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.spacer{flex:1}
+.btn{border:1px solid var(--line);background:var(--card);padding:8px 14px;border-radius:10px;font-weight:600;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.danger{color:var(--bad)}
+.btn.ghost{border-color:transparent;background:transparent}
+.btn.small{padding:5px 10px;font-size:.85rem}
+.btn:disabled{opacity:.5;cursor:default}
+input[type=text],input[type=date],input[type=time],select,textarea{width:100%;border:1px solid var(--line);background:var(--bg);border-radius:9px;padding:8px 10px}
+textarea{min-height:72px;resize:vertical}
+label.f{display:block;font-size:.82rem;color:var(--muted);font-weight:600;margin:10px 0 4px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid3{display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px}
+.week{display:grid;gap:8px;margin-top:12px}
+.day{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:grid;grid-template-columns:86px 1fr auto;gap:10px;align-items:start}
+.day.today{border-color:var(--accent)}
+.day .when{font-weight:700}.day .when small{display:block;color:var(--muted);font-weight:500}
+.items{display:grid;gap:6px}
+.item{border-radius:10px;padding:8px 10px;background:var(--soft);cursor:pointer;border:1px solid transparent}
+.item:hover{border-color:var(--accent)}
+.item .t{font-weight:600}
+.item.strength{background:color-mix(in srgb,var(--purple) 12%,var(--card))}
+.badge{display:inline-block;font-size:.75rem;font-weight:700;padding:1px 8px;border-radius:99px;background:var(--line);color:var(--muted);margin-left:6px;vertical-align:1px}
+.badge.ok{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}
+.badge.warn{background:color-mix(in srgb,var(--warn) 18%,transparent);color:var(--warn)}
+.badge.bad{background:color-mix(in srgb,var(--bad) 16%,transparent);color:var(--bad)}
+.badge.info{background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent)}
+.empty{color:var(--muted);font-size:.9rem;padding:6px 0}
+.list{display:grid;gap:8px}
+.person{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.avatar{width:36px;height:36px;border-radius:50%;background:var(--soft);display:grid;place-items:center;font-weight:700;color:var(--accent);flex:none}
+.code{font:700 1.5rem ui-monospace,Menlo,monospace;letter-spacing:.08em}
+.mono{font-family:ui-monospace,Menlo,monospace;font-size:.85rem;word-break:break-all}
+dialog{border:0;border-radius:16px;padding:0;width:min(760px,96vw);max-height:92vh;background:var(--card);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(10,12,18,.55)}
+.dlg-head{position:sticky;top:0;background:var(--card);padding:14px 16px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px;z-index:2}
+.dlg-body{padding:6px 16px 16px}
+.dlg-foot{position:sticky;bottom:0;background:var(--card);padding:12px 16px;border-top:1px solid var(--line);display:flex;gap:8px;flex-wrap:wrap}
+.steps{width:100%;border-collapse:collapse;margin-top:8px}
+.steps th{font-size:.75rem;color:var(--muted);text-align:left;font-weight:700;padding:4px}
+.steps td{padding:3px 4px;vertical-align:middle}
+.steps input,.steps select{padding:6px 7px}
+.steps .w-meta{width:96px}.steps .w-pace{width:70px}.steps .w-bl{width:52px}.steps .w-rep{width:56px}
+.ml{display:none}
+.icon{border:0;background:transparent;cursor:pointer;color:var(--muted);padding:4px 6px;border-radius:6px}
+.icon:hover{background:var(--soft);color:var(--ink)}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:600;opacity:0;transition:opacity .2s;pointer-events:none;z-index:50;max-width:90vw}
+.toast.show{opacity:1}
+.login{max-width:420px;margin:8vh auto;padding:0 16px}
+.err{color:var(--bad);font-size:.9rem;margin-top:8px}
+.owner{display:flex;align-items:center;gap:10px;margin:18px 0 0}
+.chip{font-size:.8rem;font-weight:700;background:color-mix(in srgb,var(--warn) 18%,transparent);color:var(--warn);padding:3px 10px;border-radius:99px}
+@media (max-width:640px){
+ .day{grid-template-columns:1fr;gap:6px}.day .when{display:flex;gap:8px;align-items:baseline}
+ .grid3{grid-template-columns:1fr}.brand span.n{display:none}
+ .steps thead{display:none}.steps tr{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;padding:8px 0;border-bottom:1px solid var(--line)}
+ .steps td{padding:0}.ml{display:block;font-size:.7rem;color:var(--muted);font-weight:600;margin:0 0 2px 2px}.steps .w-meta,.steps .w-pace,.steps .w-bl,.steps .w-rep{width:auto}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="toast" class="toast"></div>
+
+<dialog id="editor"></dialog>
+<dialog id="modal"></dialog>
+
+<script>
+"use strict";
+const $ = (s, el = document) => el.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const state = { me: null, config: null, tab: "cal", owner: "eu", ownerName: null, weekStart: monday(new Date()), people: null, inviteCode: null };
+
+// ------------------------------------------------------------ util
+
+function monday(d) { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); const dow = (x.getDay() + 6) % 7; x.setDate(x.getDate() - dow); return x; }
+function addDays(d, n) { const x = new Date(d); x.setDate(x.getDate() + n); return x; }
+function iso(d) { return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; }
+function sameDay(a, b) { return iso(a) === iso(b); }
+const DOW = ["seg", "ter", "qua", "qui", "sex", "sáb", "dom"];
+const MON = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
+function uuid() { return (crypto.randomUUID ? crypto.randomUUID() : "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (c) => { const r = (Math.random() * 16) | 0; return (c === "x" ? r : (r & 3) | 8).toString(16); })).toUpperCase(); }
+function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("show"), 2600); }
+async function copy(text) { try { await navigator.clipboard.writeText(text); toast("Copiado."); } catch { prompt("Copie:", text); } }
+
+async function api(path, { method = "GET", body } = {}) {
+  const res = await fetch(path, {
+    method, credentials: "same-origin",
+    headers: { "x-tw": "1", ...(body ? { "content-type": "application/json" } : {}) },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  const data = await res.json().catch(() => ({}));
+  if (res.status === 401 && !path.startsWith("/auth/")) { state.me = null; renderLogin(); throw new Error(data.erro || "Faça login."); }
+  if (!res.ok) throw new Error(data.erro || `Erro ${res.status}`);
+  return data;
+}
+
+function hashParams() { return new URLSearchParams(location.hash.slice(1)); }
+function clearHash() { history.replaceState(null, "", location.pathname); }
+
+// ------------------------------------------------------------ texto dos treinos
+
+const TIPO = { aquecimento: "Aquecimento", esforco: "Esforço", recuperacao: "Recuperação", desaquecimento: "Desaquecimento" };
+function etapaTexto(e) {
+  let s = `${TIPO[e.tipo] || e.tipo} ${e.meta || "livre"}`;
+  if (e.ritmo_rapido && e.ritmo_lento) s += ` (${e.ritmo_rapido}–${e.ritmo_lento})`;
+  else if (e.ritmo_rapido) s += ` (≥ ${e.ritmo_rapido})`;
+  else if (e.ritmo_lento) s += ` (≤ ${e.ritmo_lento})`;
+  return s;
+}
+function grupos(etapas) {
+  const out = [];
+  for (const e of etapas || []) {
+    const last = out[out.length - 1];
+    if (e.bloco && last && last.bloco === e.bloco) last.etapas.push(e);
+    else out.push({ bloco: e.bloco || null, rep: e.repeticoes || 1, etapas: [e] });
+  }
+  return out;
+}
+function metaKm(meta) {
+  const m = String(meta || "").trim().toLowerCase().replace(",", ".").match(/^([\d.]+)\s*(km|m)$/);
+  if (!m) return 0; const v = parseFloat(m[1]); return m[2] === "km" ? v : v / 1000;
+}
+function totalKm(t) { return grupos(t.etapas).reduce((s, g) => s + g.etapas.reduce((a, e) => a + metaKm(e.meta), 0) * g.rep, 0); }
+function resumo(t) {
+  if (t.atividade === "musculacao") return "Musculação";
+  const km = totalKm(t);
+  const gs = grupos(t.etapas).filter((g) => g.rep > 1);
+  return [km ? `${km.toFixed(km % 1 ? 1 : 0).replace(".", ",")} km` : null, gs.length ? gs.map((g) => `${g.rep}×`).join(" + ") : null].filter(Boolean).join(" · ");
+}
+function situacaoBadge(s) {
+  if (!s) return "";
+  const cls = s === "Feito" ? "ok" : s === "Não registrado" ? "bad" : s === "No relógio" ? "info" : "";
+  return `<span class="badge ${cls}">${esc(s)}</span>`;
+}
+function realizadoTexto(r) {
+  if (!r) return "";
+  return [r.km && `${String(r.km).replace(".", ",")} km`, r.duracao, r.ritmo && `${r.ritmo}/km`, r.fc && `FC ${r.fc}`].filter(Boolean).join(" · ");
+}
+
+// ------------------------------------------------------------ login
+
+async function boot() {
+  state.config = await fetch("/api/config").then((r) => r.json()).catch(() => ({}));
+  const hp = hashParams();
+  if (hp.get("convite")) state.inviteCode = hp.get("convite");
+  if (hp.get("codigo")) {
+    try { await api("/auth/codigo", { method: "POST", body: { codigo: hp.get("codigo") } }); } catch (e) { clearHash(); return renderLogin(e.message); }
+    clearHash();
+  }
+  try { const eu = await api("/api/eu"); state.me = eu; } catch { return renderLogin(); }
+  if (state.inviteCode) clearHash();
+  renderShell();
+  if (state.inviteCode) openInvitePreview(state.inviteCode);
+}
+
+function renderLogin(error) {
+  const google = state.config?.google_client_id;
+  $("#app").innerHTML = `
+  <div class="login">
+    <div class="brand" style="font-size:1.2rem"><span class="dot">⌚︎</span> Treino no Watch</div>
+    <h1>Entrar no painel</h1>
+    <p class="muted">Acompanhe seu calendário, seus alunos e o conector do Claude.</p>
+    ${state.inviteCode ? `<div class="card small">Você abriu um convite. Entre para aceitá-lo.</div>` : ""}
+    ${google ? `<div class="card"><h2>Google</h2><div id="gbtn"></div></div>` : ""}
+    <div class="card">
+      <h2>Código do app</h2>
+      <p class="muted small">No iPhone: <b>Ajustes → Conta → Entrar no painel web</b>. O código vale 10 minutos.</p>
+      <form id="codeForm" class="row">
+        <input type="text" id="code" placeholder="ABCD-2345" autocomplete="one-time-code" style="flex:1;text-transform:uppercase;font-family:ui-monospace,Menlo,monospace;letter-spacing:.06em" maxlength="9">
+        <button class="btn primary" type="submit">Entrar</button>
+      </form>
+      <div id="loginErr" class="err">${esc(error || "")}</div>
+    </div>
+    <p class="muted small">Ainda não tem conta? Crie no app Treino no Watch (Ajustes → Conta → Entrar com a Apple)${google ? " ou entre com Google acima" : ""}.</p>
+  </div>`;
+  $("#codeForm").onsubmit = async (ev) => {
+    ev.preventDefault();
+    try { await api("/auth/codigo", { method: "POST", body: { codigo: $("#code").value } }); boot(); }
+    catch (e) { $("#loginErr").textContent = e.message; }
+  };
+  if (google) loadGoogle(() => {
+    google.accounts.id.initialize({ client_id: state.config.google_client_id, callback: async (r) => {
+      try { await api("/auth/google", { method: "POST", body: { idToken: r.credential, cliente: "web" } }); boot(); }
+      catch (e) { $("#loginErr").textContent = e.message; }
+    }});
+    google.accounts.id.renderButton($("#gbtn"), { theme: "outline", size: "large", text: "signin_with", locale: "pt-BR" });
+  });
+}
+
+function loadGoogle(cb) {
+  if (window.google?.accounts) return cb();
+  const s = document.createElement("script"); s.src = "https://accounts.google.com/gsi/client"; s.async = true; s.onload = cb; document.head.appendChild(s);
+}
+
+// ------------------------------------------------------------ estrutura
+
+function renderShell() {
+  const nome = state.me.usuario.nome;
+  $("#app").innerHTML = `
+  <header><div class="wrap">
+    <div class="brand"><span class="dot">⌚︎</span><span class="n">Treino no Watch</span></div>
+    <nav id="nav">
+      <button data-t="cal">Calendário</button>
+      <button data-t="alunos">Alunos</button>
+      <button data-t="pessoas">Pessoas</button>
+      <button data-t="conta">${esc(nome.split(" ")[0])}</button>
+    </nav>
+  </div></header>
+  <div class="wrap" id="view"></div>`;
+  $("#nav").onclick = (ev) => { const t = ev.target.closest("button")?.dataset.t; if (t) go(t); };
+  go(state.tab);
+}
+
+function go(tab) {
+  state.tab = tab;
+  document.querySelectorAll("#nav button").forEach((b) => b.classList.toggle("on", b.dataset.t === tab));
+  ({ cal: renderCalendar, alunos: renderStudents, pessoas: renderPeople, conta: renderAccount })[tab]();
+}
+
+// ------------------------------------------------------------ calendário
+
+async function renderCalendar() {
+  const view = $("#view");
+  const start = state.weekStart, end = addDays(start, 6);
+  const range = `${start.getDate()} ${MON[start.getMonth()]} – ${end.getDate()} ${MON[end.getMonth()]} ${end.getFullYear()}`;
+  const isOther = state.owner !== "eu";
+  view.innerHTML = `
+    ${isOther ? `<div class="owner"><span class="chip">Aluno(a)</span><h1 style="margin:0">${esc(state.ownerName || "")}</h1>
+      <span class="spacer"></span><button class="btn small" id="prof">Perfil</button><button class="btn small" id="backMe">Voltar ao meu calendário</button></div>
+      <p class="muted small" id="healthNote"></p>` : `<h1>Meu calendário</h1>`}
+    <div class="row" style="margin-top:12px">
+      <button class="btn small" id="prev" aria-label="Semana anterior">‹</button>
+      <strong>${range}</strong>
+      <button class="btn small" id="next" aria-label="Próxima semana">›</button>
+      <button class="btn small ghost" id="today">Hoje</button>
+      <span class="spacer"></span>
+      <button class="btn primary small" id="new">+ Novo treino</button>
+    </div>
+    <div class="week" id="week"><div class="empty">Carregando…</div></div>
+    <div id="undated"></div>`;
+  $("#prev").onclick = () => { state.weekStart = addDays(state.weekStart, -7); renderCalendar(); };
+  $("#next").onclick = () => { state.weekStart = addDays(state.weekStart, 7); renderCalendar(); };
+  $("#today").onclick = () => { state.weekStart = monday(new Date()); renderCalendar(); };
+  $("#new").onclick = () => openEditor(null, iso(sameWeek(new Date()) ? new Date() : state.weekStart));
+  if (isOther) {
+    $("#backMe").onclick = () => { state.owner = "eu"; state.ownerName = null; renderCalendar(); };
+    $("#prof").onclick = () => openProfile(state.owner, state.ownerName);
+  }
+
+  let data;
+  try { data = await api(`/api/usuarios/${state.owner}/treinos?desde=${iso(start)}&ate=${iso(end)}`); }
+  catch (e) { $("#week").innerHTML = `<div class="err">${esc(e.message)}</div>`; return; }
+  state.items = data.treinos;
+  if (isOther && $("#healthNote")) $("#healthNote").textContent = data.saude_compartilhada ? ""
+    : `${state.ownerName} não compartilha com professores o que foi feito (app Saúde). Você vê e edita o planejado.`;
+  const byDay = {};
+  for (const it of data.treinos) (byDay[it.treino.data || "_"] ||= []).push(it);
+  const today = new Date();
+  $("#week").innerHTML = Array.from({ length: 7 }, (_, i) => {
+    const d = addDays(start, i), key = iso(d), list = byDay[key] || [];
+    return `<div class="day ${sameDay(d, today) ? "today" : ""}">
+      <div class="when">${DOW[i]}<small>${d.getDate()}/${d.getMonth() + 1}</small></div>
+      <div class="items">${list.length ? list.map(itemHtml).join("") : `<div class="empty">Descanso</div>`}</div>
+      <button class="icon" title="Novo treino neste dia" data-new="${key}">＋</button>
+    </div>`;
+  }).join("");
+  const undated = byDay["_"] || [];
+  $("#undated").innerHTML = undated.length ? `<h2 style="margin-top:22px">Sem data</h2><div class="items">${undated.map(itemHtml).join("")}</div>` : "";
+  view.querySelectorAll("[data-id]").forEach((el) => el.onclick = () => openEditor(state.items.find((x) => x.id === el.dataset.id)));
+  view.querySelectorAll("[data-new]").forEach((el) => el.onclick = () => openEditor(null, el.dataset.new));
+}
+
+function sameWeek(d) { return iso(monday(d)) === iso(state.weekStart); }
+
+function itemHtml(it) {
+  const t = it.treino;
+  const r = realizadoTexto(it.realizado);
+  return `<div class="item ${t.atividade === "musculacao" ? "strength" : ""}" data-id="${esc(it.id)}">
+    <div class="t">${t.hora ? `<span class="muted">${esc(t.hora)}</span> ` : ""}${esc(t.nome)}${situacaoBadge(it.situacao)}</div>
+    <div class="muted small">${esc(resumo(t))}${r ? ` · <b>feito:</b> ${esc(r)}` : ""}</div>
+  </div>`;
+}
+
+// ------------------------------------------------------------ editor
+
+const MODELOS = {
+  leve: { nome: "Leve", etapas: [{ tipo: "esforco", meta: "8 km", ritmo_rapido: "6:10" }] },
+  intervalado: { nome: "Intervalado", etapas: [
+    { tipo: "aquecimento", meta: "2 km", ritmo_rapido: "6:15" },
+    { tipo: "esforco", meta: "1 km", ritmo_rapido: "5:00", ritmo_lento: "5:10", bloco: "1", repeticoes: 5 },
+    { tipo: "recuperacao", meta: "90 s", bloco: "1" },
+    { tipo: "desaquecimento", meta: "2 km", ritmo_rapido: "6:15" }] },
+  longao: { nome: "Longão", etapas: [{ tipo: "esforco", meta: "1 km", ritmo_rapido: "6:00", ritmo_lento: "6:20", bloco: "1", repeticoes: 16 }] },
+  forca: { nome: "Força", atividade: "musculacao", etapas: [], notas: "Agachamento 4×10\nLeg press 3×12\nPanturrilha 4×15" },
+};
+
+function openEditor(item, day, preset) {
+  const dlg = $("#editor");
+  const isNew = !item;
+  const t = item ? structuredClone(item.treino) : preset ? structuredClone(preset) : { nome: "", data: day || "", hora: "", atividade: "corrida", notas: "", etapas: [{ tipo: "esforco", meta: "5 km" }] };
+  t.etapas ||= [];
+  const id = item?.id || uuid();
+  const owner = state.owner;
+
+  function stepRow(e, i) {
+    const cell = (k, label, ph, cls, extra = "") => `<td class="${cls}"><span class="ml">${label}</span><input type="text" data-k="${k}" value="${esc(e[k] ?? "")}" placeholder="${ph}" title="${label}" ${extra}></td>`;
+    return `<tr data-i="${i}">
+      <td><span class="ml">Etapa</span><select data-k="tipo">${Object.entries(TIPO).map(([k, v]) => `<option value="${k}" ${e.tipo === k ? "selected" : ""}>${v}</option>`).join("")}</select></td>
+      ${cell("meta", "Meta", "1 km", "w-meta")}
+      ${cell("ritmo_rapido", "Limite rápido", "—", "w-pace")}
+      ${cell("ritmo_lento", "Limite lento", "—", "w-pace")}
+      ${cell("bloco", "Bloco", "—", "w-bl")}
+      ${cell("repeticoes", "Repet.", "1", "w-rep", 'inputmode="numeric"')}
+      <td style="white-space:nowrap"><button class="icon" data-act="up" title="Subir">↑</button><button class="icon" data-act="down" title="Descer">↓</button><button class="icon" data-act="del" title="Remover">✕</button></td>
+    </tr>`;
+  }
+
+  function render() {
+    const running = t.atividade !== "musculacao";
+    dlg.innerHTML = `
+      <div class="dlg-head"><h2 style="margin:0">${isNew ? "Novo treino" : "Editar treino"}</h2><span class="spacer"></span>
+        ${isNew ? `<select id="modelo" style="width:auto"><option value="">Modelo…</option><option value="leve">Leve</option><option value="intervalado">Intervalado</option><option value="longao">Longão em km</option><option value="forca">Força</option></select>` : ""}
+        <button class="icon" id="x" title="Fechar">✕</button></div>
+      <div class="dlg-body">
+        ${owner !== "eu" ? `<p class="small muted" style="margin:8px 0 0">Calendário de <b>${esc(state.ownerName)}</b>. A mudança chega ao relógio dele(a) na próxima sincronização do app.</p>` : ""}
+        <div class="grid3">
+          <div><label class="f">Nome</label><input type="text" id="nome" value="${esc(t.nome)}" maxlength="120" placeholder="Leve 10 km"></div>
+          <div><label class="f">Dia</label><input type="date" id="data" value="${esc(t.data || "")}"></div>
+          <div><label class="f">Hora</label><input type="time" id="hora" value="${esc(t.hora || "")}"></div>
+        </div>
+        <label class="f">Atividade</label>
+        <div class="row"><label><input type="radio" name="atv" value="corrida" ${running ? "checked" : ""}> Corrida</label>
+          <label><input type="radio" name="atv" value="musculacao" ${!running ? "checked" : ""}> Musculação</label></div>
+        ${running ? `
+          <label class="f">Etapas <span class="muted" style="font-weight:500">— meta: “1 km”, “400 m”, “90 s”, “10 min” ou “aberto”; limites de ritmo em min:seg por km (o relógio avisa pelo ritmo médio); etapas com o mesmo bloco se repetem juntas</span></label>
+          <table class="steps"><thead><tr><th>Etapa</th><th>Meta</th><th>Limite rápido</th><th>Limite lento</th><th>Bloco</th><th>Repet.</th><th></th></tr></thead>
+          <tbody id="steps">${t.etapas.map(stepRow).join("")}</tbody></table>
+          <div class="row" style="margin-top:8px"><button class="btn small" id="addStep">+ Etapa</button><span class="muted small" id="total"></span></div>` : ""}
+        <label class="f">Observações</label>
+        <textarea id="notas" placeholder="${running ? "Rota, dicas, sensação esperada…" : "Exercícios, séries, cargas…"}">${esc(t.notas || "")}</textarea>
+        <div id="edErr" class="err"></div>
+      </div>
+      <div class="dlg-foot">
+        <button class="btn primary" id="save">Salvar</button>
+        ${!isNew ? `<button class="btn" id="dup">Duplicar</button><button class="btn" id="send">Enviar para…</button><button class="btn" id="link">Criar link</button>` : ""}
+        <span class="spacer"></span>
+        ${!isNew ? `<button class="btn danger" id="del">Apagar</button>` : ""}
+      </div>`;
+    bind();
+    updateTotal();
+  }
+
+  function readForm() {
+    t.nome = $("#nome", dlg).value.trim();
+    t.data = $("#data", dlg).value || undefined;
+    t.hora = $("#hora", dlg).value || undefined;
+    t.notas = $("#notas", dlg).value.trim() || undefined;
+    dlg.querySelectorAll("#steps tr").forEach((tr) => {
+      const e = t.etapas[+tr.dataset.i];
+      tr.querySelectorAll("[data-k]").forEach((inp) => { const v = inp.value.trim(); e[inp.dataset.k] = v === "" ? undefined : (inp.dataset.k === "repeticoes" ? parseInt(v, 10) || 1 : v); });
+    });
+  }
+  function updateTotal() { const el = $("#total", dlg); if (el) { readFormSteps(); const km = totalKm(t); el.textContent = km ? `Total: ${km.toFixed(2).replace(".", ",")} km` : ""; } }
+  function readFormSteps() { dlg.querySelectorAll("#steps tr").forEach((tr) => { const e = t.etapas[+tr.dataset.i]; tr.querySelectorAll("[data-k]").forEach((inp) => { const v = inp.value.trim(); e[inp.dataset.k] = v === "" ? undefined : (inp.dataset.k === "repeticoes" ? parseInt(v, 10) || 1 : v); }); }); }
+
+  function bind() {
+    $("#x", dlg).onclick = () => dlg.close();
+    const modelo = $("#modelo", dlg);
+    if (modelo) modelo.onchange = () => { readForm(); const m = MODELOS[modelo.value]; if (!m) return; Object.assign(t, structuredClone(m), { data: t.data, hora: t.hora }); t.atividade = m.atividade || "corrida"; render(); };
+    dlg.querySelectorAll("input[name=atv]").forEach((r) => r.onchange = () => { readForm(); t.atividade = r.value; if (t.atividade === "corrida" && !t.etapas.length) t.etapas.push({ tipo: "esforco", meta: "5 km" }); render(); });
+    const add = $("#addStep", dlg);
+    if (add) add.onclick = () => { readForm(); t.etapas.push({ tipo: "esforco", meta: "1 km" }); render(); };
+    const steps = $("#steps", dlg);
+    if (steps) {
+      steps.oninput = updateTotal;
+      steps.onclick = (ev) => {
+        const b = ev.target.closest("[data-act]"); if (!b) return;
+        readForm(); const i = +b.closest("tr").dataset.i;
+        if (b.dataset.act === "del") t.etapas.splice(i, 1);
+        if (b.dataset.act === "up" && i > 0) [t.etapas[i - 1], t.etapas[i]] = [t.etapas[i], t.etapas[i - 1]];
+        if (b.dataset.act === "down" && i < t.etapas.length - 1) [t.etapas[i + 1], t.etapas[i]] = [t.etapas[i], t.etapas[i + 1]];
+        render();
+      };
+    }
+    $("#save", dlg).onclick = async () => {
+      readForm();
+      const treino = clean(t);
+      try { await api(`/api/usuarios/${owner}/treinos/${id}`, { method: "PUT", body: { treino } }); dlg.close(); toast("Salvo."); renderCalendar(); }
+      catch (e) { $("#edErr", dlg).textContent = e.message; }
+    };
+    const dup = $("#dup", dlg);
+    if (dup) dup.onclick = () => { readForm(); const c = structuredClone(t); c.nome = `${t.nome} (cópia)`; dlg.close(); openEditor(null, c.data, c); };
+    const del = $("#del", dlg);
+    if (del) del.onclick = async () => {
+      if (!confirm(`Apagar “${t.nome}”? ${owner === "eu" ? "Ele também sai do relógio." : "Ele sai do calendário e do relógio do aluno."}`)) return;
+      try { await api(`/api/usuarios/${owner}/treinos/${id}`, { method: "DELETE" }); dlg.close(); toast("Apagado."); renderCalendar(); }
+      catch (e) { $("#edErr", dlg).textContent = e.message; }
+    };
+    const send = $("#send", dlg);
+    if (send) send.onclick = () => { readForm(); openSendTo(clean(t)); };
+    const link = $("#link", dlg);
+    if (link) link.onclick = async () => {
+      readForm();
+      try { const r = await api("/api/share", { method: "POST", body: { titulo: t.nome, treinos: [clean(t)] } }); copy(r.url); toast("Link copiado."); }
+      catch (e) { $("#edErr", dlg).textContent = e.message; }
+    };
+  }
+
+  render();
+  dlg.showModal();
+  if (isNew) $("#nome", dlg).focus();
+}
+
+function clean(t) {
+  const out = { nome: t.nome, atividade: t.atividade || "corrida" };
+  if (t.data) out.data = t.data;
+  if (t.hora) out.hora = t.hora;
+  if (t.notas) out.notas = t.notas;
+  out.etapas = (t.atividade === "musculacao" ? [] : t.etapas).map((e) => Object.fromEntries(Object.entries(e).filter(([, v]) => v !== undefined && v !== "")));
+  return out;
+}
+
+// ------------------------------------------------------------ enviar para
+
+async function openSendTo(treino) {
+  const p = state.people || (state.people = await api("/api/pessoas"));
+  const all = [...p.alunos.map((x) => ({ ...x, papel: "aluno" })), ...p.professores.map((x) => ({ ...x, papel: "professor" })), ...p.amigos.map((x) => ({ ...x, papel: "amigo" }))];
+  const seen = new Set(); const list = all.filter((x) => !seen.has(x.id) && seen.add(x.id));
+  const dlg = $("#modal");
+  dlg.innerHTML = `<div class="dlg-head"><h2 style="margin:0">Enviar “${esc(treino.nome)}”</h2><span class="spacer"></span><button class="icon" id="mx">✕</button></div>
+    <div class="dlg-body">${list.length ? `<p class="muted small">O treino chega na caixa de entrada da pessoa; o app dela pede confirmação antes de colocar no calendário.</p>
+      <div class="list">${list.map((x) => `<div class="person"><div class="avatar">${esc(x.nome[0] || "?")}</div><div style="flex:1"><b>${esc(x.nome)}</b><div class="muted small">${x.papel}</div></div><button class="btn small" data-to="${esc(x.id)}">Enviar</button></div>`).join("")}</div>`
+      : `<p class="muted">Você ainda não está conectado a ninguém. Vá em <b>Pessoas</b> para convidar.</p>`}<div id="sendErr" class="err"></div></div>`;
+  $("#mx", dlg).onclick = () => dlg.close();
+  dlg.querySelectorAll("[data-to]").forEach((b) => b.onclick = async () => {
+    try { await api("/api/enviar", { method: "POST", body: { para: b.dataset.to, titulo: treino.nome, treinos: [treino] } }); b.textContent = "Enviado ✓"; b.disabled = true; }
+    catch (e) { $("#sendErr", dlg).textContent = e.message; }
+  });
+  dlg.showModal();
+}
+
+// ------------------------------------------------------------ alunos
+
+async function renderStudents() {
+  const view = $("#view");
+  view.innerHTML = `<h1>Alunos</h1><p class="muted">Você vê e edita o calendário dos seus alunos. As mudanças chegam ao relógio deles na próxima sincronização do app.</p><div id="list" class="list"><div class="empty">Carregando…</div></div>`;
+  const p = state.people = await api("/api/pessoas");
+  $("#list").innerHTML = p.alunos.length ? p.alunos.map((a) => `
+    <div class="person"><div class="avatar">${esc(a.nome[0] || "?")}</div>
+      <div style="flex:1"><b>${esc(a.nome)}</b>
+        <div class="muted small">${a.proximos_7_dias} treino(s) nos próximos 7 dias${a.ultimo_feito ? ` · último feito: ${esc(a.ultimo_feito.nome)} (${a.ultimo_feito.data.split("-").reverse().slice(0, 2).join("/")})` : ""}</div></div>
+      <button class="btn small" data-perfil="${esc(a.id)}" data-nome="${esc(a.nome)}">Perfil</button>
+      <button class="btn small primary" data-cal="${esc(a.id)}" data-nome="${esc(a.nome)}">Calendário</button></div>`).join("")
+    : `<div class="card"><h2>Nenhum aluno ainda</h2><p class="muted">Gere um convite de aluno e mande para a pessoa. Quando ela aceitar no app, aparece aqui.</p><button class="btn primary" id="inv">Convidar aluno</button></div>`;
+  view.querySelectorAll("[data-cal]").forEach((b) => b.onclick = () => { state.owner = b.dataset.cal; state.ownerName = b.dataset.nome; go("cal"); });
+  view.querySelectorAll("[data-perfil]").forEach((b) => b.onclick = () => openProfile(b.dataset.perfil, b.dataset.nome));
+  const inv = $("#inv"); if (inv) inv.onclick = () => createInvite("aluno");
+}
+
+// ------------------------------------------------------------ pessoas
+
+async function renderPeople() {
+  const view = $("#view");
+  view.innerHTML = `<h1>Pessoas</h1>
+    <div class="card"><h2>Convidar</h2><p class="muted small">Gere um convite e mande o link (WhatsApp, e-mail). Vale 7 dias e só uma vez.</p>
+      <div class="row"><button class="btn" data-inv="aluno">Convidar aluno(a)</button><button class="btn" data-inv="professor">Convidar professor(a)</button><button class="btn" data-inv="amigo">Convidar amigo(a)</button></div></div>
+    <div class="card"><h2>Recebi um código</h2><form id="acc" class="row"><input type="text" id="accCode" placeholder="ABCD-2345" style="flex:1;text-transform:uppercase" maxlength="9"><button class="btn primary">Ver convite</button></form><div id="accErr" class="err"></div></div>
+    <div id="lists"><div class="empty">Carregando…</div></div>`;
+  view.querySelectorAll("[data-inv]").forEach((b) => b.onclick = () => createInvite(b.dataset.inv));
+  $("#acc").onsubmit = (ev) => { ev.preventDefault(); openInvitePreview($("#accCode").value); };
+  const p = state.people = await api("/api/pessoas");
+  const section = (title, list, tipo, empty) => `<h2 style="margin-top:22px">${title}</h2>${list.length ? `<div class="list">${list.map((x) => `
+    <div class="person"><div class="avatar">${esc(x.nome[0] || "?")}</div><div style="flex:1"><b>${esc(x.nome)}</b>${x.email ? `<div class="muted small">${esc(x.email)}</div>` : ""}</div>
+    <button class="btn small danger" data-rm="${esc(x.id)}" data-tipo="${tipo}" data-nome="${esc(x.nome)}">Remover</button></div>`).join("")}</div>` : `<p class="empty">${empty}</p>`}`;
+  $("#lists").innerHTML = section("Meus professores", p.professores, "professor", "Nenhum professor. Seus professores veem e editam seus treinos.") +
+    section("Meus alunos", p.alunos, "aluno", "Nenhum aluno.") + section("Amigos", p.amigos, "amigo", "Nenhum amigo. Amigos trocam treinos, sem editar o calendário um do outro.");
+  view.querySelectorAll("[data-rm]").forEach((b) => b.onclick = async () => {
+    if (!confirm(`Remover ${b.dataset.nome} dos seus ${b.dataset.tipo === "amigo" ? "amigos" : b.dataset.tipo + "es"}?`)) return;
+    await api(`/api/pessoas/${b.dataset.rm}?tipo=${b.dataset.tipo}`, { method: "DELETE" }); toast("Removido."); renderPeople();
+  });
+}
+
+async function createInvite(tipo) {
+  const r = await api("/api/convites", { method: "POST", body: { tipo } });
+  const label = { aluno: "aluno(a)", professor: "professor(a)", amigo: "amigo(a)" }[tipo];
+  const dlg = $("#modal");
+  dlg.innerHTML = `<div class="dlg-head"><h2 style="margin:0">Convite de ${label}</h2><span class="spacer"></span><button class="icon" id="mx">✕</button></div>
+    <div class="dlg-body"><p class="muted">${tipo === "aluno" ? "Quem aceitar vira seu aluno: você vê e edita o calendário dele." : tipo === "professor" ? "Quem aceitar vira seu professor: vê e edita o seu calendário." : "Quem aceitar pode trocar treinos com você."}</p>
+      <div class="card" style="text-align:center"><div class="muted small">Código</div><div class="code">${esc(r.codigo)}</div><div class="mono" style="margin-top:6px">${esc(r.url)}</div></div>
+      <div class="row"><button class="btn primary" id="cp">Copiar mensagem</button><a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(r.texto)}">Enviar no WhatsApp</a></div></div>`;
+  $("#mx", dlg).onclick = () => dlg.close();
+  $("#cp", dlg).onclick = () => copy(r.texto);
+  dlg.showModal();
+}
+
+async function openInvitePreview(code) {
+  const dlg = $("#modal");
+  let info;
+  try { info = await api(`/api/convites/${encodeURIComponent(code.replace(/[^A-Za-z0-9]/g, ""))}`); }
+  catch (e) { const el = $("#accErr"); if (el) el.textContent = e.message; else toast(e.message); return; }
+  dlg.innerHTML = `<div class="dlg-head"><h2 style="margin:0">Convite</h2><span class="spacer"></span><button class="icon" id="mx">✕</button></div>
+    <div class="dlg-body"><p>${esc(info.texto)}</p><div id="aErr" class="err"></div></div>
+    <div class="dlg-foot"><button class="btn primary" id="ok">Aceitar</button><button class="btn" id="no">Agora não</button></div>`;
+  $("#mx", dlg).onclick = $("#no", dlg).onclick = () => dlg.close();
+  $("#ok", dlg).onclick = async () => {
+    try { await api("/api/convites/aceitar", { method: "POST", body: { codigo: code } }); dlg.close(); toast("Conectado."); state.people = null; state.inviteCode = null; go(info.tipo === "professor" ? "alunos" : "pessoas"); }
+    catch (e) { $("#aErr", dlg).textContent = e.message; }
+  };
+  dlg.showModal();
+}
+
+// ------------------------------------------------------------ conta
+
+const PERFIL = [
+  ["objetivo", "Objetivo", "Ex.: 10 km abaixo de 55 min; primeira maratona"],
+  ["prova", "Prova alvo", "Ex.: Volta da Pampulha"],
+  ["data_prova", "Data da prova", "", "date"],
+  ["distancia_prova_km", "Distância da prova (km)", "", "number"],
+  ["dias_por_semana", "Dias de corrida por semana", "", "number"],
+  ["dias_e_horarios", "Dias e horários disponíveis", "Ex.: seg–sex 7h–8h; sáb e dom livres"],
+  ["nivel", "Nível / experiência", "Ex.: corre há 2 anos; já fez 2 meias"],
+  ["volume_atual_km_semana", "Volume atual (km/semana)", "", "number"],
+  ["longao_atual_km", "Maior longão recente (km)", "", "number"],
+  ["ritmos", "Ritmos de referência", "Ex.: leve 6:10–6:30; limiar 5:15; 10 km em 52 min"],
+  ["restricoes", "Lesões, dores e restrições", "Ex.: canelite leve; evitar descidas fortes", "area"],
+  ["observacoes", "Observações", "", "area"],
+];
+
+function profileFields(perfil) {
+  return PERFIL.map(([k, label, ph, type]) => {
+    const v = perfil[k] ?? "";
+    const input = type === "area"
+      ? `<textarea data-p="${k}" placeholder="${esc(ph)}">${esc(v)}</textarea>`
+      : `<input type="${type === "date" ? "date" : "text"}" ${type === "number" ? 'inputmode="decimal"' : ""} data-p="${k}" value="${esc(v)}" placeholder="${esc(ph)}">`;
+    return `<label class="f">${label}</label>${input}`;
+  }).join("");
+}
+
+function readProfile(root) {
+  const out = {};
+  root.querySelectorAll("[data-p]").forEach((el) => { const v = el.value.trim(); if (v) out[el.dataset.p] = v; });
+  return out;
+}
+
+async function openProfile(uid, nome) {
+  const dlg = $("#modal");
+  const data = await api(`/api/usuarios/${uid}/perfil`);
+  dlg.innerHTML = `<div class="dlg-head"><h2 style="margin:0">Perfil de ${esc(nome || data.usuario.nome)}</h2><span class="spacer"></span><button class="icon" id="mx">✕</button></div>
+    <div class="dlg-body"><p class="muted small">O Claude e os professores usam este perfil para montar os planos. ${uid === "eu" ? "" : "O aluno recebe um aviso quando você muda."}</p>
+    <div id="pf">${profileFields(data.perfil)}</div><div id="pErr" class="err"></div></div>
+    <div class="dlg-foot"><button class="btn primary" id="ps">Salvar</button></div>`;
+  $("#mx", dlg).onclick = () => dlg.close();
+  $("#ps", dlg).onclick = async () => {
+    try { await api(`/api/usuarios/${uid}/perfil`, { method: "PUT", body: { perfil: readProfile($("#pf", dlg)) } }); dlg.close(); toast("Perfil salvo."); }
+    catch (e) { $("#pErr", dlg).textContent = e.message; }
+  };
+  dlg.showModal();
+}
+
+async function renderAccount() {
+  const eu = state.me = await api("/api/eu");
+  const conectores = (await api("/api/eu/conectores").catch(() => ({ conectores: [] }))).conectores;
+  const perfil = (await api("/api/usuarios/eu/perfil").catch(() => ({ perfil: {} }))).perfil;
+  const c = eu.consentimentos || {};
+  const view = $("#view");
+  view.innerHTML = `<h1>Conta</h1>
+    <div class="card"><h2>Nome</h2><form id="nf" class="row"><input type="text" id="nome" value="${esc(eu.usuario.nome)}" maxlength="80" style="flex:1"><button class="btn">Salvar</button></form>
+      <p class="muted small">É como seus alunos, professores e amigos veem você. ${eu.usuario.email ? `E-mail: ${esc(eu.usuario.email)}.` : ""}</p></div>
+    <div class="card"><h2>Perfil de atleta</h2><p class="muted small">O Claude e seus professores usam para montar seus planos.</p>
+      <div id="pf">${profileFields(perfil)}</div><div class="row" style="margin-top:10px"><button class="btn primary" id="ps">Salvar perfil</button></div></div>
+    <div class="card"><h2>Privacidade (dados do app Saúde)</h2>
+      <p class="muted small">O que você fez segundo o app Saúde: se o treino foi feito, distância, tempo, ritmo, frequência cardíaca média e o histórico das últimas semanas. Sem autorização, nada disso fica no servidor.</p>
+      <label class="row" style="margin:8px 0"><input type="checkbox" id="cp" ${c.professores ? "checked" : ""}> Compartilhar com meus professores (inclusive pelo Claude deles)</label>
+      <label class="row" style="margin:8px 0"><input type="checkbox" id="cc" ${c.claude ? "checked" : ""}> Compartilhar com o meu Claude</label>
+      <p class="muted small">Desligando as duas opções, esses dados são apagados do servidor na hora. A mudança passa a valer na próxima sincronização do app.</p></div>
+    <div class="card"><h2>Conector do Claude</h2>
+      <ol class="small"><li>No Claude: Configurações → Conectores → Adicionar conector personalizado.</li>
+      <li>Nome: Treino no Watch · Endereço: <span class="mono">${esc(eu.mcp_url)}</span> <button class="btn small" id="cpm">Copiar</button></li>
+      <li>Clique em Conectar e entre com esta conta.</li></ol>
+      <p class="small"><a href="/claude" target="_blank" rel="noopener">Guia completo e exemplos de pedidos</a></p>
+      <h3 style="margin-top:12px">Conexões ativas</h3>
+      ${conectores.length ? `<div class="list">${conectores.map((k) => `<div class="person"><div style="flex:1"><b>${esc(k.nome)}</b><div class="muted small">desde ${new Date(k.desde).toLocaleDateString("pt-BR")}</div></div><button class="btn small danger" data-rev="${esc(k.id)}">Revogar</button></div>`).join("")}</div>` : `<p class="muted small">Nenhuma.</p>`}
+      <details style="margin-top:12px"><summary class="small">Endereço pessoal (sem login, para outros apps)</summary>
+        <p class="muted small">Quem tiver este endereço acessa sua conta. Prefira o endereço acima.</p>
+        <div class="mono" id="mcp">${esc(eu.mcp_url_pessoal)}</div>
+        <div class="row" style="margin-top:8px"><button class="btn small" id="cpp">Copiar</button><button class="btn small" id="newm">Gerar endereço novo</button></div></details></div>
+    <div class="card"><h2>Login</h2>
+      <p class="small">Apple: ${eu.login.apple ? "ligado ✓" : "—"} · Google: ${eu.login.google ? "ligado ✓" : "—"}</p>
+      ${eu.google_client_id && !eu.login.google ? `<p class="muted small">Ligue sua conta Google para entrar no painel sem código.</p><div id="glink"></div>` : ""}
+      <div class="row" style="margin-top:8px"><button class="btn" id="out">Sair deste navegador</button></div></div>
+    <div class="card"><h2>Apagar conta</h2><p class="muted small">Apaga calendário, perfil, conexões, envios, links e dados do Saúde do servidor. O que está no seu iPhone continua lá.</p>
+      <button class="btn danger" id="delacc">Apagar minha conta</button></div>
+    <p class="muted small">O Treino no Watch executa o plano; não substitui a avaliação de um profissional de educação física ou de saúde. <a href="/privacidade" target="_blank" rel="noopener">Privacidade</a></p>`;
+  $("#nf").onsubmit = async (ev) => { ev.preventDefault(); await api("/api/eu", { method: "PATCH", body: { nome: $("#nome").value } }); toast("Nome salvo."); renderShell(); go("conta"); };
+  $("#ps").onclick = async () => { try { await api("/api/usuarios/eu/perfil", { method: "PUT", body: { perfil: readProfile($("#pf")) } }); toast("Perfil salvo."); } catch (e) { toast(e.message); } };
+  const saveConsent = async () => {
+    const body = { consentimentos: { professores: $("#cp").checked, claude: $("#cc").checked } };
+    if (!body.consentimentos.professores && !body.consentimentos.claude && (c.professores || c.claude) &&
+        !confirm("Desligar os dois apaga do servidor os dados do app Saúde. Continuar?")) { renderAccount(); return; }
+    await api("/api/eu", { method: "PATCH", body }); toast("Privacidade atualizada."); renderAccount();
+  };
+  $("#cp").onchange = saveConsent; $("#cc").onchange = saveConsent;
+  $("#cpm").onclick = () => copy(eu.mcp_url);
+  $("#cpp").onclick = () => copy(eu.mcp_url_pessoal);
+  view.querySelectorAll("[data-rev]").forEach((b) => b.onclick = async () => { if (!confirm("Revogar esta conexão? O Claude perde o acesso até você conectar de novo.")) return; await api(`/api/eu/conectores/${b.dataset.rev}`, { method: "DELETE" }); toast("Conexão revogada."); renderAccount(); });
+  $("#newm").onclick = async () => { if (!confirm("Gerar um endereço pessoal novo? O antigo para de funcionar.")) return; const r = await api("/api/eu/mcp", { method: "POST" }); $("#mcp").textContent = r.mcp_url; toast("Endereço novo gerado."); };
+  $("#out").onclick = async () => { await api("/auth/sair", { method: "POST" }); state.me = null; renderLogin(); };
+  $("#delacc").onclick = async () => { if (prompt('Isso não tem volta. Digite APAGAR para confirmar.') !== "APAGAR") return; await api("/api/eu", { method: "DELETE" }); state.me = null; renderLogin("Conta apagada."); };
+  if ($("#glink")) loadGoogle(() => {
+    google.accounts.id.initialize({ client_id: eu.google_client_id, callback: async (r) => { try { await api("/api/eu/google", { method: "POST", body: { idToken: r.credential } }); toast("Google ligado."); renderAccount(); } catch (e) { toast(e.message); } } });
+    google.accounts.id.renderButton($("#glink"), { theme: "outline", size: "medium", text: "continue_with", locale: "pt-BR" });
+  });
+}
+
+boot();
+</script>
+</body>
+</html>

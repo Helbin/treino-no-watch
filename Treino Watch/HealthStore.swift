@@ -1,0 +1,149 @@
+import Foundation
+import HealthKit
+import Observation
+
+/// Lê do app Saúde os treinos feitos (corridas e musculação). Só leitura.
+@MainActor
+@Observable
+final class HealthStore {
+    struct Entry: Identifiable {
+        let id: UUID
+        let start: Date
+        let duration: TimeInterval
+        let activity: ActivityKind?
+        let typeName: String
+        let meters: Double?
+        let averageHeartRate: Double?
+
+        /// Ritmo médio em segundos por km (corridas).
+        var pace: Double? {
+            guard let meters, meters > 100 else { return nil }
+            return duration / (meters / 1000)
+        }
+    }
+
+    struct WeekSummary: Identifiable {
+        var id: Date { weekStart }
+        let weekStart: Date
+        let runKm: Double
+        let runs: Int
+        let longestKm: Double
+        let strengthSessions: Int
+    }
+
+    var entries: [Entry] = []
+    var message: String?
+    var isLoading = false
+    var lastLoad: Date?
+
+    private let store = HKHealthStore()
+
+    var isAvailable: Bool { HKHealthStore.isHealthDataAvailable() }
+
+    func load(weeks: Int = 12) async {
+        guard isAvailable else {
+            message = "O app Saúde não está disponível neste aparelho."
+            return
+        }
+        isLoading = true
+        defer { isLoading = false }
+
+        let readTypes: Set<HKObjectType> = [
+            HKObjectType.workoutType(),
+            HKQuantityType(.distanceWalkingRunning),
+            HKQuantityType(.heartRate),
+        ]
+        do {
+            try await store.requestAuthorization(toShare: Set<HKSampleType>(), read: readTypes)
+        } catch {
+            message = "Não consegui pedir acesso ao app Saúde: \(error.localizedDescription)"
+            return
+        }
+
+        let start = Calendar.current.date(byAdding: .day, value: -7 * weeks, to: Date()) ?? Date()
+        let predicate = HKQuery.predicateForSamples(withStart: start, end: nil)
+        let descriptor = HKSampleQueryDescriptor(
+            predicates: [.workout(predicate)],
+            sortDescriptors: [SortDescriptor(\.startDate, order: .reverse)]
+        )
+        do {
+            let workouts = try await descriptor.result(for: store)
+            let distanceType = HKQuantityType(.distanceWalkingRunning)
+            let heartType = HKQuantityType(.heartRate)
+            let bpm = HKUnit.count().unitDivided(by: .minute())
+            entries = workouts.map { w in
+                Entry(
+                    id: w.uuid,
+                    start: w.startDate,
+                    duration: w.duration,
+                    activity: Self.activity(of: w.workoutActivityType),
+                    typeName: Self.typeName(of: w.workoutActivityType),
+                    meters: w.statistics(for: distanceType)?.sumQuantity()?.doubleValue(for: .meter()),
+                    averageHeartRate: w.statistics(for: heartType)?.averageQuantity()?.doubleValue(for: bpm)
+                )
+            }
+            message = entries.isEmpty
+                ? "Nenhum treino encontrado. Se você negou o acesso, libere em Ajustes > Saúde > Acesso a Dados > Treino no Watch."
+                : nil
+            lastLoad = Date()
+        } catch {
+            message = "Erro ao ler o app Saúde: \(error.localizedDescription)"
+        }
+    }
+
+    /// Treino feito no mesmo dia e da mesma modalidade de um treino planejado.
+    func match(for spec: WorkoutSpec) -> Entry? {
+        guard let date = spec.fullDate else { return nil }
+        let cal = Calendar.current
+        return entries.first { $0.activity == spec.activity && cal.isDate($0.start, inSameDayAs: date) }
+    }
+
+    /// Resumo por semana (segunda a domingo), da mais recente para a mais antiga.
+    func weeklySummaries(weeks: Int = 12) -> [WeekSummary] {
+        let cal = Calendar.mondayFirst
+        guard let thisWeek = cal.dateInterval(of: .weekOfYear, for: Date())?.start else { return [] }
+        return (0..<weeks).compactMap { offset in
+            guard let weekStart = cal.date(byAdding: .weekOfYear, value: -offset, to: thisWeek),
+                  let weekEnd = cal.date(byAdding: .day, value: 7, to: weekStart) else { return nil }
+            let inWeek = entries.filter { $0.start >= weekStart && $0.start < weekEnd }
+            let runs = inWeek.filter { $0.activity == .running }
+            let kms = runs.map { ($0.meters ?? 0) / 1000 }
+            return WeekSummary(weekStart: weekStart,
+                               runKm: kms.reduce(0, +),
+                               runs: runs.count,
+                               longestKm: kms.max() ?? 0,
+                               strengthSessions: inWeek.filter { $0.activity == .strength }.count)
+        }
+    }
+
+    private static func activity(of type: HKWorkoutActivityType) -> ActivityKind? {
+        switch type {
+        case .running: return .running
+        case .traditionalStrengthTraining, .functionalStrengthTraining, .coreTraining: return .strength
+        default: return nil
+        }
+    }
+
+    private static func typeName(of type: HKWorkoutActivityType) -> String {
+        switch type {
+        case .running: return "Corrida"
+        case .walking: return "Caminhada"
+        case .traditionalStrengthTraining: return "Musculação"
+        case .functionalStrengthTraining: return "Treino funcional"
+        case .coreTraining: return "Core"
+        case .swimming: return "Natação"
+        case .cycling: return "Ciclismo"
+        case .hiking: return "Trilha"
+        default: return "Outro treino"
+        }
+    }
+}
+
+extension Calendar {
+    /// Calendário com a semana começando na segunda-feira.
+    static var mondayFirst: Calendar {
+        var cal = Calendar.current
+        cal.firstWeekday = 2
+        return cal
+    }
+}

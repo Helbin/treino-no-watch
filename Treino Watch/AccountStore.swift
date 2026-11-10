@@ -1,0 +1,232 @@
+import Foundation
+import Observation
+import SwiftUI
+import AuthenticationServices
+
+/// Pessoa com quem o usuário pode trocar treinos.
+struct Contact: Identifiable, Hashable {
+    enum Role: String { case student = "Aluno(a)", coach = "Professor(a)", friend = "Amigo(a)" }
+    let id: String
+    let name: String
+    let role: Role
+}
+
+/// Conta no servidor: login (Apple ou Google), pessoas conectadas, convites e envio de treinos.
+@MainActor
+@Observable
+final class AccountStore {
+    static let userIDKey = "contaUsuarioID"
+    static let userNameKey = "contaUsuarioNome"
+
+    /// Usuário atual sem precisar da instância (usado pela sincronização do calendário).
+    static var currentUserID: String? {
+        ServerSettings.isSignedIn ? UserDefaults.standard.string(forKey: userIDKey) : nil
+    }
+
+    private(set) var user: AccountUser?
+    private(set) var info: AccountInfo?
+    private(set) var people: People?
+    private(set) var googleEnabled = false
+    /// Avisos não lidos (ex.: "Seu professor alterou o treino de quinta").
+    private(set) var notices: [Notice] = []
+    /// Com quem o atleta compartilha os dados do app Saúde (espelho da conta).
+    private(set) var consents = Consents(
+        professores: UserDefaults.standard.bool(forKey: ServerSettings.shareCoachesKey),
+        claude: UserDefaults.standard.bool(forKey: ServerSettings.shareClaudeKey)
+    )
+    /// O atleta já escolheu (sim ou não) sobre compartilhar os dados do Saúde.
+    private(set) var consentChosen = UserDefaults.standard.bool(forKey: ServerSettings.consentChosenKey)
+    var isWorking = false
+    var message: String?
+    /// Código de convite vindo de um link (treinowatch://convite?codigo=…), mostrado na aba Pessoas.
+    var pendingInvite: String?
+
+    /// Chamado depois do login para subir o calendário local.
+    @ObservationIgnored var onSignIn: (() async -> Void)?
+
+    init() {
+        if ServerSettings.isSignedIn, let id = UserDefaults.standard.string(forKey: Self.userIDKey) {
+            user = AccountUser(id: id, nome: UserDefaults.standard.string(forKey: Self.userNameKey) ?? "", email: nil)
+        }
+    }
+
+    var isSignedIn: Bool { user != nil }
+
+    /// Depois do login, pergunta uma vez sobre os dados do app Saúde.
+    var needsConsentChoice: Bool { isSignedIn && !consentChosen }
+
+    var contacts: [Contact] {
+        guard let people else { return [] }
+        var seen = Set<String>()
+        var list: [Contact] = []
+        for s in people.alunos where seen.insert(s.id).inserted { list.append(Contact(id: s.id, name: s.nome, role: .student)) }
+        for c in people.professores where seen.insert(c.id).inserted { list.append(Contact(id: c.id, name: c.nome, role: .coach)) }
+        for f in people.amigos where seen.insert(f.id).inserted { list.append(Contact(id: f.id, name: f.nome, role: .friend)) }
+        return list
+    }
+
+    // MARK: - Login
+
+    func loadConfig() async {
+        googleEnabled = ((try? await ServerClient.config())?.googleClientID ?? "").isEmpty == false
+    }
+
+    /// Login com a Apple (botão nativo). Recebe só os textos, extraídos da credencial.
+    func signInWithApple(identityToken: String, name: String?) async {
+        isWorking = true
+        defer { isWorking = false }
+        do {
+            let response = try await ServerClient.loginApple(identityToken: identityToken, name: name)
+            await finishLogin(token: response.token, user: response.usuario)
+        } catch {
+            message = "Não consegui entrar: \(error.localizedDescription)"
+        }
+    }
+
+    /// Login com Google: abre a página do servidor numa janela segura e volta por treinowatch://auth?token=…
+    func signInWithGoogle(using session: WebAuthenticationSession) async {
+        isWorking = true
+        defer { isWorking = false }
+        do {
+            let url = ServerSettings.baseURL.appendingPathComponent("auth/google/app")
+            let callback = try await session.authenticate(using: url, callbackURLScheme: "treinowatch",
+                                                          preferredBrowserSession: nil)
+            guard let token = URLComponents(url: callback, resolvingAgainstBaseURL: false)?
+                .queryItems?.first(where: { $0.name == "token" })?.value else {
+                message = "O login com Google não devolveu a sessão."
+                return
+            }
+            let me = try await ServerClient.me(token: token)
+            await finishLogin(token: token, user: me.usuario)
+        } catch let error as ASWebAuthenticationSessionError where error.code == .canceledLogin {
+            return
+        } catch {
+            message = "Não consegui entrar com Google: \(error.localizedDescription)"
+        }
+    }
+
+    private func finishLogin(token: String, user: AccountUser) async {
+        Keychain.set(token, for: ServerSettings.sessionKey)
+        UserDefaults.standard.set(user.id, forKey: Self.userIDKey)
+        UserDefaults.standard.set(user.nome, forKey: Self.userNameKey)
+        self.user = user
+        message = nil
+        await refresh()
+        await onSignIn?()
+    }
+
+    func signOut() async {
+        await ServerClient.logout()
+        clearLocalSession()
+    }
+
+    func deleteAccount() async {
+        do {
+            try await ServerClient.deleteAccount()
+            clearLocalSession()
+        } catch {
+            message = "Não consegui apagar a conta: \(error.localizedDescription)"
+        }
+    }
+
+    private func clearLocalSession() {
+        Keychain.set(nil, for: ServerSettings.sessionKey)
+        for key in [Self.userIDKey, Self.userNameKey, ServerSettings.shareCoachesKey, ServerSettings.shareClaudeKey,
+                    ServerSettings.consentChosenKey, PlanStore.historySignatureKey] {
+            UserDefaults.standard.removeObject(forKey: key)
+        }
+        user = nil
+        info = nil
+        people = nil
+        notices = []
+        consents = Consents(professores: false, claude: false)
+        consentChosen = false
+    }
+
+    // MARK: - Privacidade
+
+    private func applyConsents(_ c: Consents) {
+        consents = c
+        UserDefaults.standard.set(c.professores, forKey: ServerSettings.shareCoachesKey)
+        UserDefaults.standard.set(c.claude, forKey: ServerSettings.shareClaudeKey)
+    }
+
+    /// Grava a escolha do atleta na conta. Desligar tudo apaga do servidor os dados do Saúde.
+    func setConsents(_ c: Consents) async {
+        do {
+            let saved = try await ServerClient.updateConsents(c)
+            applyConsents(saved)
+            consentChosen = true
+            UserDefaults.standard.set(true, forKey: ServerSettings.consentChosenKey)
+            // Reenvia o histórico na próxima sincronização (ou para de enviar).
+            UserDefaults.standard.removeObject(forKey: PlanStore.historySignatureKey)
+            await onSignIn?()
+        } catch {
+            message = "Não consegui salvar a privacidade: \(error.localizedDescription)"
+        }
+    }
+
+    // MARK: - Avisos
+
+    func dismissNotices() async {
+        let ids = notices.map(\.id)
+        notices = []
+        try? await ServerClient.markNoticesRead(ids)
+    }
+
+    // MARK: - Dados da conta
+
+    func refresh() async {
+        guard ServerSettings.isSignedIn else { return }
+        do {
+            let me = try await ServerClient.me()
+            info = me
+            user = me.usuario
+            UserDefaults.standard.set(me.usuario.nome, forKey: Self.userNameKey)
+            if let c = me.consentimentos { applyConsents(c) }
+            people = try await ServerClient.people()
+            notices = (try? await ServerClient.notices()) ?? notices
+        } catch ServerError.unauthorized(_) {
+            clearLocalSession()
+            message = "Sua sessão expirou. Entre de novo."
+        } catch {
+            message = error.localizedDescription
+        }
+    }
+
+    func webCode() async throws -> WebCode {
+        try await ServerClient.webCode()
+    }
+
+    // MARK: - Pessoas
+
+    func createInvite(kind: String) async throws -> Invite {
+        try await ServerClient.createInvite(kind: kind)
+    }
+
+    func previewInvite(_ code: String) async throws -> InvitePreview {
+        try await ServerClient.previewInvite(code)
+    }
+
+    func acceptInvite(_ code: String) async throws {
+        try await ServerClient.acceptInvite(code)
+        people = try? await ServerClient.people()
+    }
+
+    func remove(_ contactID: String, kind: String) async throws {
+        try await ServerClient.removeConnection(contactID, kind: kind)
+        people = try? await ServerClient.people()
+    }
+
+    /// Manda um treino para a caixa de entrada de outra pessoa (o app dela pede confirmação).
+    func send(_ spec: WorkoutSpec, to contact: Contact) async throws {
+        try await ServerClient.send([TreinoDTO(spec: spec)], title: spec.name, to: contact.id)
+    }
+
+    /// Professor: grava o treino direto no calendário do aluno (como cópia, com id novo).
+    func schedule(_ spec: WorkoutSpec, for student: Contact) async throws {
+        var copy = spec
+        copy.id = UUID()
+        try await ServerClient.putWorkout(copy, for: student.id)
+    }
+}

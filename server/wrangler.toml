@@ -1,0 +1,18 @@
+# Configuração do Worker. O deploy foi feito pelo painel da Cloudflare; este arquivo serve para
+# quem quiser publicar pela linha de comando:  node build.mjs && npx wrangler deploy
+name = "treino-no-watch"
+main = "dist/worker.js"
+compatibility_date = "2025-06-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "treino-no-watch"
+database_id = "0b88b77e-bc8f-4c4f-b5c0-bd01bff38b39"
+
+[vars]
+# Bundle id do app (o login Apple só aceita tokens emitidos para ele).
+APPLE_AUDIENCES = "com.helbertkreitlow.treinonowatch"
+# Client ID web do Google Cloud (opcional). Vazio = login Google desligado.
+GOOGLE_CLIENT_ID = "438038673724-t6qc0i07fobbo0trlbed1ftbtp6u0nq3.apps.googleusercontent.com"
+# Link de convite do TestFlight (opcional). Aparece nas páginas de treino e de convite.
+TESTFLIGHT_URL = ""

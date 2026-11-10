@@ -1,0 +1,436 @@
+import SwiftUI
+
+/// Aviso fixo: o app executa o plano, não substitui um profissional.
+struct DisclaimerText: View {
+    var body: some View {
+        Text("O Treino no Watch executa o plano de treino; não substitui a avaliação de um profissional de educação física ou de saúde. Pare e procure ajuda se sentir dor, tontura ou falta de ar.")
+            .font(.caption)
+            .foregroundStyle(.secondary)
+    }
+}
+
+// MARK: - Privacidade
+
+/// Com quem o atleta compartilha os dados do app Saúde. Sem autorização, nada disso sai do iPhone.
+struct PrivacySettingsView: View {
+    /// Primeira vez depois do login: aparece como pergunta, com "Agora não".
+    var onboarding = false
+    @Environment(AccountStore.self) private var account
+    @Environment(\.dismiss) private var dismiss
+    @State private var coaches = false
+    @State private var claude = false
+    @State private var saving = false
+    @State private var confirmOff = false
+
+    var body: some View {
+        Form {
+            Section {
+                VStack(alignment: .leading, spacing: 8) {
+                    if onboarding {
+                        Text("Compartilhar o que você treinou?")
+                            .font(.headline)
+                    }
+                    Text("O app lê no app Saúde se cada treino foi feito e um resumo: distância, tempo, ritmo e frequência cardíaca média, além do histórico das últimas semanas. Você decide quem pode ver.")
+                        .font(.subheadline)
+                }
+                .padding(.vertical, 4)
+            }
+            Section {
+                Toggle("Meus professores", isOn: $coaches)
+                Toggle("O meu Claude", isOn: $claude)
+            } footer: {
+                Text("Professores: inclui as ferramentas que eles usam, como o Claude deles. Sem nenhuma das duas opções, esses dados não saem do iPhone; se você desligar depois, eles são apagados do servidor na hora. Calendário e perfil de atleta continuam visíveis para seus professores.")
+            }
+            Section {
+                Button {
+                    if !coaches && !claude && (account.consents.professores || account.consents.claude) {
+                        confirmOff = true
+                    } else {
+                        Task { await save() }
+                    }
+                } label: {
+                    HStack {
+                        Text("Salvar")
+                        if saving { Spacer(); ProgressView() }
+                    }
+                }
+                .disabled(saving)
+                if onboarding {
+                    Button("Agora não") {
+                        coaches = false
+                        claude = false
+                        Task { await save() }
+                    }
+                }
+            }
+            Section {
+                Link("Política de privacidade", destination: ServerSettings.baseURL.appendingPathComponent("privacidade"))
+                    .font(.footnote)
+            }
+        }
+        .navigationTitle("Privacidade")
+        .navigationBarTitleDisplayMode(.inline)
+        .interactiveDismissDisabled(onboarding)
+        .onAppear {
+            coaches = account.consents.professores
+            claude = account.consents.claude
+        }
+        .confirmationDialog("Parar de compartilhar?", isPresented: $confirmOff, titleVisibility: .visible) {
+            Button("Parar e apagar do servidor", role: .destructive) { Task { await save() } }
+        } message: {
+            Text("Os dados do app Saúde que estão no servidor são apagados. Seus professores e o Claude deixam de ver o que você fez.")
+        }
+    }
+
+    private func save() async {
+        saving = true
+        defer { saving = false }
+        await account.setConsents(Consents(professores: coaches, claude: claude))
+        if onboarding || account.consentChosen { dismiss() }
+    }
+}
+
+// MARK: - Perfil de atleta
+
+/// Perfil que o Claude e os professores usam para montar os planos. Serve para você ("eu") ou para um aluno.
+struct AthleteProfileView: View {
+    let userID: String
+    var title = "Perfil de atleta"
+
+    @State private var form = ProfileForm()
+    @State private var loaded = false
+    @State private var saving = false
+    @State private var status: String?
+    @State private var isError = false
+
+    var body: some View {
+        Form {
+            Section {
+                TextField("Ex.: 10 km abaixo de 55 min", text: $form.objetivo, axis: .vertical)
+            } header: {
+                Text("Objetivo")
+            }
+            Section("Prova") {
+                TextField("Nome da prova", text: $form.prova)
+                Toggle("Tem data marcada", isOn: $form.hasRaceDate)
+                if form.hasRaceDate {
+                    DatePicker("Data", selection: $form.raceDate, displayedComponents: .date)
+                }
+                numberField("Distância (km)", text: $form.distancia)
+            }
+            Section("Rotina") {
+                numberField("Dias de corrida por semana", text: $form.diasPorSemana)
+                TextField("Dias e horários (ex.: seg–sex 7h–8h)", text: $form.diasEHorarios, axis: .vertical)
+                TextField("Nível / experiência", text: $form.nivel, axis: .vertical)
+            }
+            Section {
+                numberField("Volume atual (km/semana)", text: $form.volume)
+                numberField("Maior longão recente (km)", text: $form.longao)
+                TextField("Ritmos de referência (ex.: leve 6:10–6:30)", text: $form.ritmos, axis: .vertical)
+            } header: {
+                Text("Momento atual")
+            }
+            Section {
+                TextField("Lesões, dores e restrições", text: $form.restricoes, axis: .vertical)
+                TextField("Observações", text: $form.observacoes, axis: .vertical)
+            } header: {
+                Text("Saúde e observações")
+            } footer: {
+                Text("Fica visível para seus professores e para o Claude conectado à conta.")
+            }
+            Section {
+                Button {
+                    Task { await save() }
+                } label: {
+                    HStack {
+                        Text("Salvar perfil")
+                        if saving { Spacer(); ProgressView() }
+                    }
+                }
+                .disabled(saving || !loaded)
+                if let status {
+                    Text(status)
+                        .font(.footnote)
+                        .foregroundStyle(isError ? Color.red : Color.secondary)
+                }
+            }
+        }
+        .navigationTitle(title)
+        .navigationBarTitleDisplayMode(.inline)
+        .task { await load() }
+    }
+
+    private func numberField(_ label: String, text: Binding<String>) -> some View {
+        LabeledContent(label) {
+            TextField("—", text: text)
+                .keyboardType(.decimalPad)
+                .multilineTextAlignment(.trailing)
+                .frame(maxWidth: 90)
+        }
+    }
+
+    private func load() async {
+        do {
+            let response = try await ServerClient.profile(of: userID)
+            form = ProfileForm(response.perfil)
+            loaded = true
+        } catch {
+            status = error.localizedDescription
+            isError = true
+        }
+    }
+
+    private func save() async {
+        saving = true
+        defer { saving = false }
+        do {
+            try await ServerClient.saveProfile(form.profile, for: userID)
+            status = "Perfil salvo."
+            isError = false
+        } catch {
+            status = "Não salvei: \(error.localizedDescription)"
+            isError = true
+        }
+    }
+}
+
+/// Campos do formulário como texto (números e datas só viram valores ao salvar).
+struct ProfileForm {
+    var objetivo = ""
+    var prova = ""
+    var hasRaceDate = false
+    var raceDate = Date()
+    var distancia = ""
+    var diasPorSemana = ""
+    var diasEHorarios = ""
+    var nivel = ""
+    var volume = ""
+    var longao = ""
+    var ritmos = ""
+    var restricoes = ""
+    var observacoes = ""
+
+    private static let isoFormatter: DateFormatter = {
+        let f = DateFormatter()
+        f.calendar = Calendar(identifier: .gregorian)
+        f.locale = Locale(identifier: "en_US_POSIX")
+        f.dateFormat = "yyyy-MM-dd"
+        return f
+    }()
+
+    init() {}
+
+    init(_ p: AthleteProfile) {
+        objetivo = p.objetivo ?? ""
+        prova = p.prova ?? ""
+        if let d = p.dataProva.flatMap({ Self.isoFormatter.date(from: $0) }) {
+            hasRaceDate = true
+            raceDate = d
+        }
+        distancia = Self.text(p.distanciaProvaKm)
+        diasPorSemana = Self.text(p.diasPorSemana)
+        diasEHorarios = p.diasEHorarios ?? ""
+        nivel = p.nivel ?? ""
+        volume = Self.text(p.volumeAtualKmSemana)
+        longao = Self.text(p.longaoAtualKm)
+        ritmos = p.ritmos ?? ""
+        restricoes = p.restricoes ?? ""
+        observacoes = p.observacoes ?? ""
+    }
+
+    var profile: AthleteProfile {
+        AthleteProfile(
+            objetivo: Self.clean(objetivo),
+            prova: Self.clean(prova),
+            dataProva: hasRaceDate ? Self.isoFormatter.string(from: raceDate) : nil,
+            distanciaProvaKm: Self.number(distancia),
+            diasPorSemana: Self.number(diasPorSemana),
+            diasEHorarios: Self.clean(diasEHorarios),
+            nivel: Self.clean(nivel),
+            volumeAtualKmSemana: Self.number(volume),
+            longaoAtualKm: Self.number(longao),
+            ritmos: Self.clean(ritmos),
+            restricoes: Self.clean(restricoes),
+            observacoes: Self.clean(observacoes)
+        )
+    }
+
+    private static func clean(_ s: String) -> String? {
+        let t = s.trimmingCharacters(in: .whitespacesAndNewlines)
+        return t.isEmpty ? nil : t
+    }
+
+    private static func number(_ s: String) -> Double? {
+        Double(s.trimmingCharacters(in: .whitespaces).replacingOccurrences(of: ",", with: "."))
+    }
+
+    private static func text(_ v: Double?) -> String {
+        guard let v else { return "" }
+        return v == v.rounded() ? String(Int(v)) : String(v).replacingOccurrences(of: ".", with: ",")
+    }
+}
+
+// MARK: - Conectar ao Claude
+
+/// Passo a passo para usar o próprio Claude para montar e ajustar treinos.
+struct ConnectClaudeView: View {
+    @Environment(AccountStore.self) private var account
+    @State private var copied: String?
+
+    private var connectorURL: String {
+        account.info?.mcpURL ?? ServerSettings.baseURL.appendingPathComponent("mcp").absoluteString
+    }
+
+    private let examples = [
+        "Veja meu perfil e meu histórico e monte as próximas 4 semanas para minha prova. Mostre o plano antes de enviar.",
+        "O treino de hoje foi pesado. Ajuste o resto da semana no Treino no Watch.",
+        "Monte a musculação de pernas de quinta, às 18h, e mande para o relógio.",
+        "Como foi a semana da minha aluna Maria? Monte a próxima, mais leve.",
+    ]
+
+    var body: some View {
+        List {
+            Section {
+                step(1, "No Claude (site ou app no computador), abra Configurações → Conectores → Adicionar conector personalizado.")
+                step(2, "Nome: Treino no Watch. Endereço:")
+                HStack {
+                    Text(connectorURL)
+                        .font(.footnote.monospaced())
+                        .textSelection(.enabled)
+                    Spacer()
+                    copyButton(connectorURL, id: "url")
+                }
+                step(3, "Toque em Conectar e entre com esta mesma conta (Google ou código do app). Depois, o conector aparece também no Claude do celular.")
+                Link("Abrir os conectores do Claude", destination: URL(string: "https://claude.ai/settings/connectors")!)
+            } header: {
+                Text("Conectar (uma vez)")
+            } footer: {
+                Text("No plano gratuito do Claude dá para ter um conector personalizado. Você pode revogar o acesso no painel web (Conta → Conexões do Claude).")
+            }
+
+            Section {
+                ForEach(examples, id: \.self) { example in
+                    HStack(alignment: .top) {
+                        Text("“\(example)”")
+                            .font(.subheadline)
+                        Spacer()
+                        copyButton(example, id: example)
+                    }
+                }
+            } header: {
+                Text("Peça assim")
+            } footer: {
+                Text("O Claude consulta seu perfil de atleta, o calendário e, se você autorizou, o histórico do app Saúde. Ele mostra o plano e pede confirmação antes de enviar. Quando chega, o app pergunta se pode substituir treinos do mesmo dia.")
+            }
+
+            Section {
+                NavigationLink("Preencher meu perfil de atleta") { AthleteProfileView(userID: "eu") }
+                NavigationLink("Privacidade: o que o Claude pode ver") { PrivacySettingsView() }
+            }
+
+            Section {
+                ShareLink(item: PromptTemplate.text) {
+                    Label("Compartilhar o texto modelo", systemImage: "square.and.arrow.up")
+                }
+                Link("Guia completo", destination: ServerSettings.baseURL.appendingPathComponent("claude"))
+            } header: {
+                Text("Sem conector")
+            } footer: {
+                Text("Use o texto modelo em qualquer IA: ela devolve uma planilha CSV. Abra o arquivo no iPhone e escolha Treino no Watch.")
+            }
+
+            Section {
+                DisclaimerText()
+            }
+        }
+        .navigationTitle("Usar com o Claude")
+        .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private func step(_ n: Int, _ text: String) -> some View {
+        HStack(alignment: .top, spacing: 10) {
+            Text("\(n)")
+                .font(.caption.weight(.bold))
+                .frame(width: 22, height: 22)
+                .background(Circle().fill(Color.accentColor.opacity(0.15)))
+            Text(text)
+                .font(.subheadline)
+        }
+    }
+
+    private func copyButton(_ value: String, id: String) -> some View {
+        Button {
+            UIPasteboard.general.string = value
+            copied = id
+        } label: {
+            Image(systemName: copied == id ? "checkmark" : "doc.on.doc")
+        }
+        .buttonStyle(.borderless)
+        .accessibilityLabel("Copiar")
+    }
+}
+
+/// Texto para usar em qualquer IA, sem conector: ela devolve a planilha no formato do app.
+enum PromptTemplate {
+    static let text = """
+    Você é meu treinador de corrida. Monte um plano de treinos e entregue como planilha CSV (separador ;) com estas colunas, nesta ordem:
+    Treino;Data;Hora;Atividade;Etapa;Meta;Ritmo rápido (min/km);Ritmo lento (min/km);Bloco;Repetições;Observações
+    Regras do formato:
+    - Uma linha por etapa. O nome do treino e a data (DD/MM/AAAA) só na primeira linha de cada treino; as linhas seguintes do mesmo treino ficam com Treino, Data, Hora e Atividade vazios.
+    - Atividade: Corrida ou Musculação. Etapa: Aquecimento, Esforço, Recuperação ou Desaquecimento.
+    - Meta: "1 km", "400 m", "90 s", "10 min" ou "aberto".
+    - Ritmo rápido = limite mais rápido permitido (o relógio avisa pelo ritmo médio da etapa). Trechos longos em ritmo constante: etapas de 1 km com o mesmo Bloco e Repetições na primeira linha do bloco.
+    - Tiros: esforço + recuperação no mesmo Bloco, com Repetições.
+    - Musculação: uma linha, exercícios e séries em Observações.
+    Antes de montar, me pergunte: objetivo e prova (data), dias e horários disponíveis, volume atual, ritmos recentes e lesões.
+    Princípios: ~80% do volume leve, no máximo 2 sessões intensas por semana, volume subindo até ~10% por semana, semana leve a cada 3–4 semanas.
+    """
+}
+
+// MARK: - Avisos
+
+/// Cartão com as mudanças que o professor fez no seu calendário ou perfil.
+struct NoticesCard: View {
+    @Environment(AccountStore.self) private var account
+    @Environment(PlanStore.self) private var store
+
+    var body: some View {
+        if account.notices.isEmpty, let changes = store.remoteChanges {
+            // Mudanças vindas da nuvem sem aviso específico (ex.: editado no painel web ou em outro aparelho).
+            HStack(alignment: .top, spacing: 10) {
+                Image(systemName: "arrow.triangle.2.circlepath")
+                    .foregroundStyle(.blue)
+                Text(changes.summary)
+                    .font(.subheadline)
+                Spacer(minLength: 0)
+                Button("OK") { store.dismissRemoteChanges() }
+                    .font(.subheadline.weight(.semibold))
+            }
+            .padding()
+            .background(Color.blue.opacity(0.1), in: RoundedRectangle(cornerRadius: 14))
+        } else if !account.notices.isEmpty {
+            VStack(alignment: .leading, spacing: 8) {
+                Label("Mudanças no seu plano", systemImage: "bell.badge.fill")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(.orange)
+                ForEach(account.notices.prefix(4)) { notice in
+                    Text(notice.texto)
+                        .font(.subheadline)
+                }
+                if account.notices.count > 4 {
+                    Text("e mais \(account.notices.count - 4).")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+                Button("Entendi") {
+                    store.dismissRemoteChanges()
+                    Task { await account.dismissNotices() }
+                }
+                .font(.subheadline.weight(.semibold))
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding()
+            .background(Color.orange.opacity(0.12), in: RoundedRectangle(cornerRadius: 14))
+        }
+    }
+}
