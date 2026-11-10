@@ -28,4 +28,4 @@ Todo o lado burocrático do Treino no Watch aponta para a **SportOS**: política
   - classificação etária: sem anúncios, chat, apostas ou conteúdo adulto; tema de saúde e bem-estar = sim;
   - privacidade do app: nome, e-mail, saúde, fitness, outro conteúdo do usuário e ID de usuário, todos para funcionamento do app, ligados à identidade e sem rastreamento (publicado);
   - preço gratuito; disponível só no **Brasil** (evita, por ora, a declaração de "trader" do DSA na União Europeia e o GDPR); fora do Mac e do Vision Pro.
-- Contato da revisão da Apple: Fábio Vasconcelos (preenchido). Falta: e-mail de feedback do TestFlight (só exigido para teste externo).
+- Contato da revisão da Apple e e-mail de feedback do TestFlight: Fábio Vasconcelos (preenchidos).
