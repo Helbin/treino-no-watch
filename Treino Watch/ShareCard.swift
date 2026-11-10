@@ -39,11 +39,11 @@ struct ShareCardStats {
     /// Marcas que a pessoa pode pôr no cartão: os professores (assessorias) aos quais está ligada.
     static func brands(_ account: AccountStore) -> [ShareBrand] {
         var list = (account.people?.professores ?? []).map {
-            ShareBrand(name: $0.marca?.nome ?? $0.nome, logo: account.brandLogos[$0.id])
+            ShareBrand(name: $0.marca?.nome ?? $0.nome, logo: account.brandLogos[$0.id], colorHex: $0.marca?.cor)
         }
         // O professor também assina os próprios treinos com a marca dele.
         if let me = account.user, let mine = account.myBrand {
-            list.insert(ShareBrand(name: mine.nome ?? me.nome, logo: account.brandLogos[me.id]), at: 0)
+            list.insert(ShareBrand(name: mine.nome ?? me.nome, logo: account.brandLogos[me.id], colorHex: mine.cor), at: 0)
         }
         return list
     }
@@ -53,6 +53,8 @@ struct ShareCardStats {
 struct ShareBrand: Hashable, Identifiable {
     let name: String
     let logo: Data?
+    /// Cor da assessoria (#RRGGBB): pinta o traçado da rota no cartão.
+    var colorHex: String? = nil
     var id: String { name }
 }
 
@@ -66,6 +68,8 @@ struct ShareCardView: View {
     let path: [CGPoint]
     /// Logo da assessoria, quando a marca escolhida tem uma.
     var logo: UIImage? = nil
+    /// Cor do traçado: a da assessoria, quando há uma; senão, laranja.
+    var accent: Color = .orange
 
     var body: some View {
         let size = options.format.size
@@ -84,7 +88,7 @@ struct ShareCardView: View {
                     p.move(to: path[0])
                     for point in path.dropFirst() { p.addLine(to: point) }
                 }
-                .stroke(Color.orange, style: StrokeStyle(lineWidth: 4, lineCap: .round, lineJoin: .round))
+                .stroke(accent, style: StrokeStyle(lineWidth: 4, lineCap: .round, lineJoin: .round))
                 .shadow(color: .black.opacity(0.5), radius: 3)
             }
             VStack(alignment: .leading, spacing: 0) {
@@ -157,7 +161,7 @@ struct ShareCardView: View {
 enum ShareCardRenderer {
     /// Gera o PNG do cartão (com transparência quando o estilo pede) e devolve a imagem e o arquivo.
     @MainActor
-    static func render(stats: ShareCardStats, locations: [CLLocation], options: ShareCardOptions, logo: UIImage? = nil) async -> (image: UIImage, url: URL)? {
+    static func render(stats: ShareCardStats, locations: [CLLocation], options: ShareCardOptions, logo: UIImage? = nil, accent: Color = .orange) async -> (image: UIImage, url: URL)? {
         let size = options.format.size
         let route = RouteLoader.simplified(options.hideEnds ? RouteLoader.trimmed(locations, meters: 200) : locations)
         // Área útil do traçado: o meio do cartão, longe do título e dos números.
@@ -172,7 +176,7 @@ enum ShareCardRenderer {
             path = projected(route, into: area)
         }
 
-        let renderer = ImageRenderer(content: ShareCardView(stats: stats, options: options, background: background, path: path, logo: logo))
+        let renderer = ImageRenderer(content: ShareCardView(stats: stats, options: options, background: background, path: path, logo: logo, accent: accent))
         renderer.scale = 3
         renderer.isOpaque = options.style == .map
         guard let image = renderer.uiImage, let data = image.pngData() else { return nil }
@@ -291,8 +295,10 @@ struct ShareCardSheet: View {
         .task(id: options) {
             image = nil
             url = nil
-            let logo = brands.first { $0.name == options.brand }?.logo.flatMap(UIImage.init(data:))
-            if let result = await ShareCardRenderer.render(stats: stats, locations: locations, options: options, logo: logo) {
+            let brand = brands.first { $0.name == options.brand }
+            let logo = brand?.logo.flatMap(UIImage.init(data:))
+            if let result = await ShareCardRenderer.render(stats: stats, locations: locations, options: options, logo: logo,
+                                                           accent: Color(hex: brand?.colorHex) ?? .orange) {
                 image = result.image
                 url = result.url
             }

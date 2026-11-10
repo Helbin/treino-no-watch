@@ -126,7 +126,15 @@ direto, bastando pedir as permissões e fazer as consultas. A decisão 8 do `CLA
     sobre a visão geral dos alunos que o Fábio fez (`/api/alunos/resumo`).
   - Marca da assessoria: o professor grava nome e logo (aba Turma → Marca da assessoria; servidor v2.4.0,
     tabela `marcas`, rotas `/api/marca`); o aluno escolhe a marca no cartão e a logo aparece.
+  - Painel web e páginas públicas com a identidade nova (azul-marinho, verde-limão, cantos arredondados). Quem tem
+    professor com marca vê a logo, o nome e a cor da assessoria no painel (`applyBrand` em `painel.html`); a cor
+    (`marcas.cor`, servidor v2.5.0) também pinta o traçado no cartão. O professor escolhe a cor em Turma → Marca.
+  - Perfil de atleta automático (`AutoProfile.swift`): volume, corridas por semana, corrida mais longa e ritmo leve
+    calculados do app Saúde; o retrato (com recordes, VO2 máx e sequência) sobe no campo `momento_saude` do perfil
+    por `PATCH /api/usuarios/eu/perfil`, só com o Saúde compartilhado, e some ao desligar. O Claude lê em `ver_perfil`.
   Falta:
+  - Editar a marca (nome, cor, logo) pelo painel web; hoje só pelo app.
+  - O retrato `momento_saude` vai em português e km, mesmo para quem usa o app em inglês ou milhas.
   - **Publicar o servidor v2.4.0** (sai sozinho quando o ramo for para a `main`) e testar no iPhone.
   - **Regra de plano pago para a logo**: hoje qualquer professor pode gravar a marca (depende da etapa 6).
   - Alertas da turma que o servidor ainda não calcula: etapas acima do alvo e recordes dos alunos.

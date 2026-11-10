@@ -114,6 +114,16 @@ struct AthleteProfileView: View {
     @State private var status: String?
     @State private var isError = false
     @State private var healthHidden = false
+    /// Retrato calculado do app Saúde que está guardado no servidor (o do aluno, para o professor).
+    @State private var savedMoment: String?
+    @Environment(HealthStore.self) private var health
+    @Environment(RecordsStore.self) private var records
+    @AppStorage(AutoProfile.enabledKey) private var automatic = true
+
+    /// Retrato do próprio atleta, quando a opção está ligada e há histórico.
+    private var snapshot: AthleteSnapshot? {
+        userID == "eu" && automatic && health.allowed ? AutoProfile.snapshot(health: health, records: records) : nil
+    }
 
     var body: some View {
         Form {
@@ -136,11 +146,36 @@ struct AthleteProfileView: View {
                 TextField("Nível / experiência", text: $form.nivel, axis: .vertical)
             }
             Section {
-                numberField(String(localized: "Volume atual (km/semana)"), text: $form.volume)
-                numberField(String(localized: "Maior longão recente (km)"), text: $form.longao)
+                if userID == "eu", health.allowed {
+                    Toggle("Preencher pelo app Saúde", isOn: $automatic)
+                }
+                if let snapshot {
+                    LabeledContent("Volume atual", value: String(localized: "\(Fmt.km(snapshot.weeklyKm * 1000)) por semana"))
+                    LabeledContent("Corridas por semana", value: String(format: "%.1f", locale: Fmt.locale, snapshot.runsPerWeek))
+                    LabeledContent("Maior corrida recente", value: Fmt.km(snapshot.longestKm * 1000))
+                    if let easy = snapshot.easyPace {
+                        LabeledContent("Ritmo leve", value: "\(Fmt.paceNumber(easy.lowerBound))–\(Fmt.paceUnit(easy.upperBound))")
+                    }
+                } else {
+                    numberField(String(localized: "Volume atual (km/semana)"), text: $form.volume)
+                    numberField(String(localized: "Maior longão recente (km)"), text: $form.longao)
+                }
                 TextField("Ritmos de referência (ex.: leve 6:10–6:30)", text: $form.ritmos, axis: .vertical)
+                if userID != "eu", let savedMoment {
+                    Text(savedMoment)
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                }
             } header: {
                 Text("Momento atual")
+            } footer: {
+                if snapshot != nil {
+                    Text("Calculado das suas corridas das últimas semanas e atualizado sozinho a cada treino. Com o app Saúde compartilhado (Perfil → Conta → Privacidade), seu professor e o Claude veem esse retrato, com seus recordes, ao montar o plano.")
+                } else if userID == "eu", automatic, health.allowed {
+                    Text("Ainda há poucas corridas recentes para calcular. Preencha à mão por enquanto.")
+                } else if userID != "eu", savedMoment != nil {
+                    Text("O texto acima é o retrato que o app do aluno calcula do app Saúde a cada treino.")
+                }
             }
             Section {
                 if healthHidden {
@@ -195,6 +230,7 @@ struct AthleteProfileView: View {
         do {
             let response = try await ServerClient.profile(of: userID)
             form = ProfileForm(response.perfil)
+            savedMoment = response.perfil.momentoSaude
             healthHidden = response.restricoesOcultas ?? false
             loaded = true
         } catch {
@@ -206,6 +242,11 @@ struct AthleteProfileView: View {
     private func save() async {
         saving = true
         defer { saving = false }
+        if let snapshot {
+            // Com o preenchimento automático, volume e longão seguem o que o app Saúde mostra.
+            form.volume = String(format: "%.1f", snapshot.weeklyKm)
+            form.longao = String(format: "%.1f", snapshot.longestKm)
+        }
         do {
             try await ServerClient.saveProfile(form.profile, for: userID)
             status = String(localized: "Perfil salvo.")

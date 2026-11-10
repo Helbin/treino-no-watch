@@ -52,3 +52,19 @@ struct NavyButtonStyle: ButtonStyle {
                         in: RoundedRectangle(cornerRadius: 14, style: .continuous))
     }
 }
+
+extension Color {
+    /// Cor a partir de "#RRGGBB" (cor da assessoria). Nil se o texto não for uma cor.
+    init?(hex: String?) {
+        guard let hex, hex.count == 7, hex.hasPrefix("#"), let value = Int(hex.dropFirst(), radix: 16) else { return nil }
+        self.init(red: Double((value >> 16) & 255) / 255, green: Double((value >> 8) & 255) / 255, blue: Double(value & 255) / 255)
+    }
+
+    /// "#RRGGBB" desta cor.
+    var hexString: String {
+        var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
+        UIColor(self).getRed(&r, green: &g, blue: &b, alpha: &a)
+        func byte(_ v: CGFloat) -> Int { Int((min(1, max(0, v)) * 255).rounded()) }
+        return String(format: "#%02x%02x%02x", byte(r), byte(g), byte(b))
+    }
+}

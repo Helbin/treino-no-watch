@@ -45,6 +45,8 @@ struct BrandEditorSection: View {
     @State private var item: PhotosPickerItem?
     @State private var newLogo: Data?
     @State private var removeLogo = false
+    @State private var useColor = false
+    @State private var color = Brand.lime
     @State private var isSaving = false
     @State private var status: String?
 
@@ -79,6 +81,10 @@ struct BrandEditorSection: View {
                     removeLogo = true
                 }
             }
+            Toggle("Usar a cor da assessoria", isOn: $useColor)
+            if useColor {
+                ColorPicker("Cor", selection: $color, supportsOpacity: false)
+            }
             Button {
                 Task { await save() }
             } label: {
@@ -91,9 +97,15 @@ struct BrandEditorSection: View {
         } header: {
             Text("Marca da assessoria")
         } footer: {
-            Text("Aparece no cartão que seus alunos compartilham nas redes. Prefira uma logo quadrada; ela é reduzida para caber.")
+            Text("Aparece no cartão que seus alunos compartilham nas redes e no painel web deles. Prefira uma logo quadrada; ela é reduzida para caber.")
         }
-        .task { name = account.myBrand?.nome ?? "" }
+        .task {
+            name = account.myBrand?.nome ?? ""
+            if let saved = Color(hex: account.myBrand?.cor) {
+                color = saved
+                useColor = true
+            }
+        }
         .onChange(of: item) { _, picked in
             guard let picked else { return }
             Task {
@@ -112,7 +124,8 @@ struct BrandEditorSection: View {
         isSaving = true
         defer { isSaving = false }
         do {
-            try await account.saveBrand(name: name.trimmingCharacters(in: .whitespaces), logo: newLogo, removeLogo: removeLogo)
+            try await account.saveBrand(name: name.trimmingCharacters(in: .whitespaces), logo: newLogo, removeLogo: removeLogo,
+                                        color: useColor ? color.hexString : "")
             newLogo = nil
             removeLogo = false
             status = String(localized: "Marca salva.")

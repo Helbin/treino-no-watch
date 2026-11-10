@@ -345,10 +345,52 @@ test("marca da assessoria: professor grava, aluno vê e baixa a logo, quem é de
   // Quem não é aluno não baixa.
   assert.equal((await call(`/api/marca/${prof.id}/logo`, { token: fora.token })).status, 403);
 
+  // Cor da assessoria: valida o formato, chega ao aluno e se mantém quando não vem no pedido.
+  assert.equal((await call("/api/marca", { token: prof.token, method: "PUT", body: { nome: "Assessoria Teste", cor: "vermelho" } })).status, 400);
+  r = await call("/api/marca", { token: prof.token, method: "PUT", body: { nome: "Assessoria Teste", cor: "#E4572E" } });
+  assert.equal(r.json.marca.cor, "#e4572e");
+  assert.equal((await call("/api/pessoas", { token: aluno.token })).json.professores[0].marca.cor, "#e4572e");
+
   // Trocar só o nome mantém a logo; remover apaga.
   r = await call("/api/marca", { token: prof.token, method: "PUT", body: { nome: "Novo Nome" } });
   assert.equal(r.json.marca.tem_logo, true);
+  assert.equal(r.json.marca.cor, "#e4572e");
   r = await call("/api/marca", { token: prof.token, method: "PUT", body: { nome: "Novo Nome", remover_logo: true } });
   assert.equal(r.json.marca.tem_logo, false);
   assert.equal((await call(`/api/marca/${prof.id}/logo`, { token: aluno.token })).status, 404);
+});
+
+test("momento atual pelo app Saúde: só o atleta escreve, segue o consentimento e sobrevive à edição do professor", async () => {
+  const aluno = await login("aluno-momento", "Aluno Momento");
+  const prof = await login("prof-momento", "Prof Momento");
+  const conv = await call("/api/convites", { token: prof.token, method: "POST", body: { tipo: "aluno" } });
+  await call("/api/convites/aceitar", { token: aluno.token, method: "POST", body: { codigo: conv.json.codigo } });
+  await call("/api/usuarios/eu/perfil", { token: aluno.token, method: "PUT", body: { perfil: { objetivo: "10 km" } } });
+
+  // O app do atleta atualiza só o momento atual, sem apagar o resto.
+  let r = await call("/api/usuarios/eu/perfil", { token: aluno.token, method: "PATCH", body: { perfil: { momento_saude: "28 km/semana", volume_atual_km_semana: 28 } } });
+  assert.equal(r.status, 200);
+  assert.deepEqual([r.json.perfil.objetivo, r.json.perfil.momento_saude, r.json.perfil.volume_atual_km_semana], ["10 km", "28 km/semana", 28]);
+  // Ninguém mais usa a atualização parcial.
+  assert.equal((await call(`/api/usuarios/${aluno.id}/perfil`, { token: prof.token, method: "PATCH", body: { perfil: { momento_saude: "x" } } })).status, 403);
+
+  // Sem consentimento, o professor não vê; ao salvar o perfil inteiro, o valor continua guardado.
+  r = await call(`/api/usuarios/${aluno.id}/perfil`, { token: prof.token });
+  assert.equal(r.json.perfil.momento_saude, undefined);
+  await call(`/api/usuarios/${aluno.id}/perfil`, { token: prof.token, method: "PUT", body: { perfil: { objetivo: "21 km" } } });
+  r = await call("/api/usuarios/eu/perfil", { token: aluno.token });
+  assert.deepEqual([r.json.perfil.objetivo, r.json.perfil.momento_saude], ["21 km", "28 km/semana"]);
+
+  // Com consentimento, o professor vê; e a edição dele (que não manda o campo) também não apaga.
+  await call("/api/eu", { token: aluno.token, method: "PATCH", body: { consentimentos: { professores: true, claude: false } } });
+  r = await call(`/api/usuarios/${aluno.id}/perfil`, { token: prof.token });
+  assert.equal(r.json.perfil.momento_saude, "28 km/semana");
+  await call(`/api/usuarios/${aluno.id}/perfil`, { token: prof.token, method: "PUT", body: { perfil: { objetivo: "21 km", nivel: "intermediário" } } });
+  r = await call("/api/usuarios/eu/perfil", { token: aluno.token });
+  assert.equal(r.json.perfil.momento_saude, "28 km/semana");
+
+  // Desligar o compartilhamento apaga o retrato do servidor (o resto do perfil fica).
+  await call("/api/eu", { token: aluno.token, method: "PATCH", body: { consentimentos: { professores: false, claude: false } } });
+  r = await call("/api/usuarios/eu/perfil", { token: aluno.token });
+  assert.deepEqual([r.json.perfil.objetivo, r.json.perfil.momento_saude], ["21 km", undefined]);
 });

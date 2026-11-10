@@ -92,8 +92,10 @@ enum ServerError: LocalizedError {
 struct BrandInfo: Codable, Hashable {
     let nome: String?
     let temLogo: Bool
+    /// Cor da assessoria (#RRGGBB), quando o professor escolheu uma.
+    var cor: String? = nil
     enum CodingKeys: String, CodingKey {
-        case nome
+        case nome, cor
         case temLogo = "tem_logo"
     }
 }
@@ -163,9 +165,12 @@ struct AthleteProfile: Codable, Equatable {
     var ritmos: String?
     var restricoes: String?
     var observacoes: String?
+    /// Retrato calculado do app Saúde pelo app do atleta; só leitura para os outros.
+    var momentoSaude: String?
 
     enum CodingKeys: String, CodingKey {
         case objetivo, prova, nivel, ritmos, restricoes, observacoes
+        case momentoSaude = "momento_saude"
         case dataProva = "data_prova"
         case distanciaProvaKm = "distancia_prova_km"
         case diasPorSemana = "dias_por_semana"
@@ -627,6 +632,7 @@ extension ServerClient {
         let nome: String
         let logo_base64: String?
         let remover_logo: Bool
+        let cor: String
     }
 
     private struct BrandResponse: Decodable {
@@ -637,8 +643,9 @@ extension ServerClient {
         try await get(BrandResponse.self, "/api/marca").marca
     }
 
-    static func saveBrand(name: String, logo: Data?, removeLogo: Bool) async throws -> BrandInfo? {
-        let body = BrandBody(nome: name, logo_base64: logo?.base64EncodedString(), remover_logo: removeLogo)
+    /// `color` vazio apaga a cor da assessoria.
+    static func saveBrand(name: String, logo: Data?, removeLogo: Bool, color: String) async throws -> BrandInfo? {
+        let body = BrandBody(nome: name, logo_base64: logo?.base64EncodedString(), remover_logo: removeLogo, cor: color)
         let data = try await send(try request("/api/marca", method: "PUT", body: try encode(body)))
         return try JSONDecoder().decode(BrandResponse.self, from: data).marca
     }
@@ -646,5 +653,24 @@ extension ServerClient {
     /// Logo de um professor (o próprio ou um professor de quem a pessoa é aluna).
     static func brandLogo(of userID: String) async throws -> Data {
         try await send(try request("/api/marca/\(userID)/logo"))
+    }
+}
+
+// MARK: - Perfil automático
+
+extension ServerClient {
+    private struct AutoProfileBody: Encodable {
+        struct Fields: Encodable {
+            let momento_saude: String
+            let volume_atual_km_semana: Double
+            let longao_atual_km: Double
+        }
+        let perfil: Fields
+    }
+
+    /// Atualiza só o momento atual do próprio perfil (calculado do app Saúde), sem tocar no resto.
+    static func patchOwnProfile(momento: String, weeklyKm: Double, longestKm: Double) async throws {
+        let body = AutoProfileBody(perfil: .init(momento_saude: momento, volume_atual_km_semana: weeklyKm, longao_atual_km: longestKm))
+        try await send(try request("/api/usuarios/eu/perfil", method: "PATCH", body: try encode(body)))
     }
 }
