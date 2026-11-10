@@ -36,3 +36,6 @@ xcrun simctl launch <id> com.treinonowatch.app -AppleLanguages "(pt-BR)" -abaIni
 xcrun simctl io <id> screenshot tela.png
 ```
 `-abaInicial N` abre direto na aba N. `-modoCaptura YES` mostra os treinos como "No relógio", sem pedir acesso ao Watch (o Simulador não envia treinos). As duas opções só existem em build Debug.
+
+## Incidentes
+- [2026-11-10 — crash ao abrir no iOS 27.2 beta](incidentes/2026-11-10-crash-ios-27-2-beta.md)

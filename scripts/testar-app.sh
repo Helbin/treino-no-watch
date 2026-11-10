@@ -7,7 +7,7 @@ mkdir -p "$OUT"
 APP="Treino Watch"
 if ! swiftc -O -o "$OUT/testes" \
   "$APP/Models.swift" "$APP/PlanParser.swift" "$APP/TreinoDTO.swift" "$APP/PlanExporter.swift" \
-  "$APP/Formatting.swift" "$APP/Units.swift" "$APP/WorkoutBuilder.swift" "$APP/PlanProgress.swift" \
+  "$APP/Formatting.swift" "$APP/Units.swift" "$APP/WorkoutBuilder.swift" "$APP/PlanProgress.swift" "$APP/Compat.swift" \
   Tests/LogicaDoApp/main.swift > "$OUT/compilacao.log" 2>&1; then
   grep -A 3 "error:" "$OUT/compilacao.log"
   exit 1
