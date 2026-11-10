@@ -37,7 +37,7 @@
 
 import PAINEL_HTML from "./painel.html";
 
-const VERSION = "2.1.0";
+const VERSION = "2.2.0";
 const PROTOCOL_FALLBACK = "2025-06-18";
 const DAY = 864e5;
 const APP_SESSION_MS = 365 * DAY;
@@ -924,7 +924,7 @@ function sharePage(origin, id, share, env) {
 <a class="btn primary" href="${escapeHtml(appLink)}">Abrir no Treino no Watch</a>
 <a class="btn secondary" href="/t/${id}.csv">Baixar planilha (.csv)</a>
 ${testflight}${cards}
-<p class="small">Alertas de ritmo usam o ritmo médio de cada etapa.</p>`);
+<p class="small">O relógio avisa quando o ritmo sai da faixa de cada etapa.</p>`);
 }
 
 async function handleShare(env, origin, path) {
@@ -1056,7 +1056,7 @@ Regras do formato:
 - Uma linha por etapa. O nome do treino e a data (DD/MM/AAAA) só na primeira linha de cada treino; as linhas seguintes do mesmo treino ficam com Treino, Data, Hora e Atividade vazios.
 - Atividade: Corrida ou Musculação. Etapa: Aquecimento, Esforço, Recuperação ou Desaquecimento.
 - Meta: "1 km", "400 m", "90 s", "10 min" ou "aberto".
-- Ritmo rápido = limite mais rápido permitido (o relógio avisa pelo ritmo médio da etapa). Trechos longos em ritmo constante: etapas de 1 km com o mesmo Bloco e Repetições na primeira linha do bloco.
+- Ritmo rápido e Ritmo lento = a faixa do alvo (o relógio avisa fora dela). Nas etapas de ritmo, preencha os dois; em treino leve, aquecimento e desaquecimento, basta o rápido.
 - Tiros: esforço + recuperação no mesmo Bloco, com Repetições.
 - Musculação: uma linha, exercícios e séries em Observações.
 Antes de montar, me pergunte: objetivo e prova (data), dias e horários disponíveis, volume atual, ritmos recentes e lesões.
@@ -1334,8 +1334,8 @@ const TREINO_SCHEMA = {
         properties: {
           tipo: { type: "string", enum: TIPOS },
           meta: { type: "string", description: "Distância ou tempo: '4 km', '2,4 km', '400 m', '90 s', '10 min' ou 'aberto'." },
-          ritmo_rapido: { type: "string", description: "Limite rápido do alerta em min:seg por km, ex.: '5:35'. O relógio avisa se o ritmo médio da etapa ficar mais rápido." },
-          ritmo_lento: { type: "string", description: "Limite lento em min:seg por km (opcional)." },
+          ritmo_rapido: { type: "string", description: "Limite rápido da faixa em min:seg por km, ex.: '5:10'. O relógio avisa se o ritmo ficar mais rápido." },
+          ritmo_lento: { type: "string", description: "Limite lento da faixa em min:seg por km, ex.: '5:30'. Preencha nas etapas de esforço com ritmo-alvo (ritmo, limiar, tiros, progressivo): sem ele o atleta fica sem referência do mínimo. Em leve, aquecimento e desaquecimento, pode deixar vazio." },
           bloco: { type: "string", description: "Etapas seguidas com o mesmo bloco se repetem juntas, ex.: tiro + recuperação." },
           repeticoes: { type: "integer", description: "Quantas vezes o bloco se repete. Informe só na primeira etapa do bloco." },
         },
@@ -1354,7 +1354,7 @@ const TOOLS = [
       "remover um treino existente use alterar_treino / apagar_treinos com o id que aparece em ver_calendario. " +
       "Para você: os treinos chegam ao app, que só pede para substituir quando o novo cai no mesmo dia E na mesma modalidade " +
       "de um existente (corrida no lugar de corrida, musculação no lugar de musculação). Para um aluno (campo 'aluno'): entram " +
-      "direto no calendário dele, que recebe um aviso. Dica: divida trechos longos em etapas de 1 km com repetições.",
+      "direto no calendário dele, que recebe um aviso. Dica: em etapas de ritmo, informe a faixa inteira (ritmo_rapido e ritmo_lento).",
     inputSchema: {
       type: "object",
       required: ["treinos"],
@@ -1620,8 +1620,9 @@ Princípios (adapte ao perfil, explique as escolhas):
 
 Formato no app (enviar_treinos):
 - Uma sessão por treino, com data AAAA-MM-DD e hora se a pessoa tiver horário fixo.
-- Aquecimento só no início e desaquecimento só no fim. Trechos longos em ritmo constante: etapas de 1 km repetidas (bloco + repetições), porque o alerta usa o ritmo MÉDIO de cada etapa.
-- Tiros: bloco com esforço + recuperação e repetições. ritmo_rapido = limite rápido do alerta (o problema mais comum é correr rápido demais).
+- Aquecimento só no início e desaquecimento só no fim. Trecho longo em ritmo constante pode ser uma etapa só (ex.: 8 km) ou etapas de 1 km repetidas (bloco + repetições), se a pessoa quiser parciais por km.
+- Ritmo: informe a FAIXA do alvo, ritmo_rapido e ritmo_lento (ex.: 5:10 e 5:30), em toda etapa de esforço com ritmo-alvo. O app avisa fora da faixa, com uma pequena folga que a pessoa ajusta. Em leve, aquecimento e desaquecimento, basta ritmo_rapido (o app só avisa se estiver rápido demais).
+- Tiros: bloco com esforço + recuperação e repetições.
 - Musculação: atividade "musculacao" com exercícios, séries e cargas em notas.
 
 Ajustar treinos que já existem (mudar de dia, trocar, remover):

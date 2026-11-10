@@ -80,7 +80,7 @@ struct WorkoutEditorView: View {
                             LabeledContent("Tempo estimado", value: "~" + Fmt.duration(estimate))
                         }
                     } footer: {
-                        Text("Etapas acima de 1,5 km com alerta de ritmo vão para o relógio divididas em trechos de 1 km, para o alerta por ritmo médio reagir rápido.")
+                        Text("Etapas de ritmo: preencha os limites rápido e lento, e o relógio avisa fora da faixa (com a folga de Ajustes → Alertas de ritmo). Só o limite rápido serve para treino leve.")
                     }
                 }
             }

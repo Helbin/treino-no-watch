@@ -6,7 +6,6 @@ struct SettingsView: View {
     @Environment(PlanStore.self) private var store
     @Environment(HealthStore.self) private var health
 
-    @AppStorage(AlertSettings.onlyFastKey) private var onlyFast = true
     @AppStorage(PlanStore.autoSyncKey) private var autoSync = true
     @AppStorage(PlanStore.windowKey) private var windowDays = 14
     @Environment(AccountStore.self) private var account
@@ -25,15 +24,7 @@ struct SettingsView: View {
     var body: some View {
         NavigationStack {
             Form {
-                Section {
-                    Toggle("Avisar só quando estiver rápido demais", isOn: $onlyFast)
-                } header: {
-                    Text("Alertas de ritmo")
-                } footer: {
-                    Text(WorkoutBuilder.supportsAveragePace
-                         ? "O relógio compara o ritmo médio da etapa, que não oscila como o ritmo atual."
-                         : "Este relógio não aceita alerta por ritmo médio; o app usa o ritmo atual.")
-                }
+                PaceAlertSection()
 
                 Section {
                     Toggle("Manter o relógio sincronizado", isOn: $autoSync)
@@ -186,7 +177,6 @@ struct SettingsView: View {
                 }
             }
             .navigationTitle("Ajustes")
-            .onChange(of: onlyFast) { store.scheduleSync() }
             .onChange(of: autoSync) { store.scheduleSync() }
             .onChange(of: windowDays) { store.scheduleSync() }
             .onChange(of: store.workouts.map(\.id), initial: true) {
@@ -237,6 +227,51 @@ struct SettingsView: View {
         } catch {
             webCodeError = error.localizedDescription
         }
+    }
+}
+
+/// Ajustes → Alertas de ritmo: com que ritmo comparar, quanta folga dar e o que fazer nas etapas leves.
+/// Qualquer mudança reenvia os treinos ao relógio.
+struct PaceAlertSection: View {
+    @Environment(PlanStore.self) private var store
+
+    @AppStorage(AlertSettings.metricKey) private var metric = "atual"
+    @AppStorage(AlertSettings.marginKey) private var margin = 10
+    @AppStorage(AlertSettings.onlyFastKey) private var onlyFast = true
+
+    var body: some View {
+        Section {
+            Picker("Comparar com", selection: $metric) {
+                Text("Ritmo atual").tag("atual")
+                Text("Ritmo médio da etapa").tag("media")
+            }
+            Picker("Folga para cada lado", selection: $margin) {
+                ForEach(AlertSettings.marginOptions, id: \.self) { seconds in
+                    Text(seconds == 0 ? "Nenhuma" : "\(seconds) s/km").tag(seconds)
+                }
+            }
+            Toggle("Aquecimento, desaquecimento e recuperação: só avisar se rápido demais", isOn: $onlyFast)
+        } header: {
+            Text("Alertas de ritmo")
+        } footer: {
+            Text(footer)
+        }
+        .onChange(of: metric) { store.scheduleSync() }
+        .onChange(of: margin) { store.scheduleSync() }
+        .onChange(of: onlyFast) { store.scheduleSync() }
+    }
+
+    private var footer: String {
+        let low = Fmt.pace(310 - Double(margin)), high = Fmt.pace(330 + Double(margin))
+        var text = "Etapas de esforço levam a faixa inteira. Ex.: alvo 5:10–5:30/km → o relógio avisa se você ficar mais rápido que \(low) ou mais lento que \(high)."
+        if metric == "atual" {
+            text += " O ritmo atual responde na hora, mas oscila com o GPS; se avisar demais, aumente a folga."
+        } else if WorkoutBuilder.supportsAveragePace {
+            text += " O ritmo médio não oscila, mas demora a reagir; por isso trechos longos vão ao relógio em etapas de 1 km."
+        } else {
+            text += " Este relógio não aceita alerta por ritmo médio; o app usa o ritmo atual."
+        }
+        return text
     }
 }
 

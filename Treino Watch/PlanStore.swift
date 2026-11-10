@@ -404,7 +404,7 @@ final class PlanStore {
     private static let signaturesKey = "assinaturasAgendadas"
 
     private func signature(_ spec: WorkoutSpec) -> String {
-        "\(spec.fullDate?.timeIntervalSince1970 ?? 0)|\(AlertSettings.onlyFast)|" + PlanExporter.csv(for: [spec])
+        "\(spec.fullDate?.timeIntervalSince1970 ?? 0)|\(AlertSettings.signature)|" + PlanExporter.csv(for: [spec])
     }
 
     /// Deixa o relógio igual ao calendário: agenda os treinos dos próximos dias,
