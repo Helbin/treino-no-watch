@@ -71,9 +71,13 @@ struct WorkoutSpec: Identifiable, Codable {
     var date: DateComponents?
     var activity: ActivityKind = .running
     var notes: String? = nil
+    /// Corrida na esteira. Vazio = ao ar livre (assim treinos antigos continuam valendo).
+    var indoor: Bool? = nil
     var warmup: StepSpec?
     var blocks: [BlockSpec] = []
     var cooldown: StepSpec?
+
+    var isIndoor: Bool { activity == .running && indoor == true }
 
     /// Data completa (6:00 quando a planilha não tem hora), se houver data.
     var fullDate: Date? {

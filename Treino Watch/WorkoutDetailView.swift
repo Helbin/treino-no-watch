@@ -30,6 +30,9 @@ struct WorkoutDetailView: View {
         List {
             Section {
                 LabeledContent("Atividade", value: spec.activity.label)
+                if spec.activity == .running {
+                    LabeledContent("Local", value: spec.isIndoor ? String(localized: "Esteira") : String(localized: "Ao ar livre"))
+                }
                 if spec.activity == .running && spec.totalMeters > 0 {
                     LabeledContent("Distância", value: Fmt.km(spec.totalMeters))
                 }

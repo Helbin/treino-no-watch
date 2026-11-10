@@ -8,6 +8,7 @@ struct ContentView: View {
     @Environment(AccountStore.self) private var account
     @Environment(\.scenePhase) private var scenePhase
     @State private var tab = 0
+    @AppStorage(UnitSystem.key) private var units = UnitSystem.automatic.rawValue
     @State private var selectedDay = Calendar.current.startOfDay(for: Date())
 
     var body: some View {
@@ -28,6 +29,8 @@ struct ContentView: View {
                 .tabItem { Label("Ajustes", systemImage: "gearshape.fill") }
                 .tag(4)
         }
+        // Trocar a unidade redesenha as abas com distâncias e ritmos na unidade nova.
+        .id(units)
         .sheet(item: Binding(
             get: { store.pendingImport },
             set: { store.pendingImport = $0 }

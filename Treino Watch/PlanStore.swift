@@ -766,7 +766,8 @@ final class PlanStore {
                 km: e.meters.map { ($0 / 10).rounded() / 100 },
                 duracaoS: Int(e.duration.rounded()),
                 ritmoS: e.pace.map { Int($0.rounded()) },
-                fc: e.averageHeartRate.map { Int($0.rounded()) }
+                fc: e.averageHeartRate.map { Int($0.rounded()) },
+                indoor: e.isIndoor ? true : nil
             )
         }
         guard !items.isEmpty else { return nil }
@@ -774,7 +775,7 @@ final class PlanStore {
     }
 
     private func historySignature(_ items: [HistoryItem]) -> String {
-        items.map { "\($0.id)|\($0.km ?? 0)|\($0.duracaoS ?? 0)" }.sorted().joined(separator: ";")
+        items.map { "\($0.id)|\($0.km ?? 0)|\($0.duracaoS ?? 0)\($0.indoor == true ? "|i" : "")" }.sorted().joined(separator: ";")
     }
 
     /// Rotina ao abrir o app: envios recebidos, nuvem, relógio e Calendário do iPhone.

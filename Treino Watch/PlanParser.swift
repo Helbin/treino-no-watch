@@ -7,7 +7,7 @@ import Foundation
 /// Atividade é opcional: vazio ou "Corrida" = corrida; "Musculação" = treino de força (etapas opcionais).
 enum PlanParser {
     enum Column: Hashable {
-        case name, date, time, activity, kind, goal, fast, slow, block, reps, notes
+        case name, date, time, activity, kind, goal, fast, slow, block, reps, notes, location
     }
 
     static let aliases: [Column: [String]] = [
@@ -22,6 +22,7 @@ enum PlanParser {
         .block: ["bloco", "block", "grupo"],
         .reps: ["repeticoes", "repeticao", "reps", "series", "vezes", "repetitions", "repeats"],
         .notes: ["notas", "observacoes", "observacao", "obs", "descricao", "exercicios", "notes", "description"],
+        .location: ["local", "ambiente", "onde", "location", "where"],
     ]
 
     static func parse(rows: [[String]]) -> ParseResult {
@@ -95,6 +96,11 @@ enum PlanParser {
                 } else {
                     issues.append(ParseIssue(row: line, message: String(localized: "Atividade '\(activityText)' não reconhecida. Use Corrida ou Musculação; considerei Corrida.")))
                 }
+            }
+
+            // Local da corrida: esteira ou ao ar livre (vazio = ao ar livre)
+            if ValueParser.indoor(value(row, .location)) == true {
+                workout.indoor = true
             }
 
             // Etapa (em musculação pode ficar vazia: vira uma etapa livre)
@@ -243,6 +249,14 @@ enum ValueParser {
         if ["muscul", "forca", "academia", "strength", "peso", "funcional", "gym", "weights"].contains(where: { k.hasPrefix($0) }) { return .strength }
         if ["corrida", "correr", "run", "corr"].contains(where: { k.hasPrefix($0) }) { return .running }
         return nil
+    }
+
+    /// Esteira (true), ao ar livre (false) ou não informado (nil).
+    static func indoor(_ raw: String) -> Bool? {
+        let k = TextNorm.key(raw)
+        guard !k.isEmpty else { return nil }
+        if ["esteira", "indoor", "treadmill", "interno", "coberto"].contains(where: { k.hasPrefix($0) }) { return true }
+        return false
     }
 
     static func goal(_ raw: String) -> GoalSpec? {

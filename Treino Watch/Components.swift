@@ -148,7 +148,7 @@ struct DoneSummary: View {
             HStack(spacing: 14) {
                 if let m = entry.meters, m > 0 { Text(Fmt.km(m)) }
                 Text(Fmt.duration(entry.duration))
-                if let p = entry.pace { Text("\(Fmt.pace(p))/km") }
+                if let p = entry.pace { Text(Fmt.paceUnit(p)) }
                 if let hr = entry.averageHeartRate { Text("FC \(Int(hr.rounded()))") }
             }
             .font(.subheadline.monospacedDigit())

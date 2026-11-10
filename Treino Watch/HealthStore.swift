@@ -14,6 +14,8 @@ final class HealthStore {
         let typeName: String
         let meters: Double?
         let averageHeartRate: Double?
+        /// Treino em ambiente fechado (esteira): não tem rota.
+        var isIndoor = false
 
         /// Ritmo médio em segundos por km (corridas).
         var pace: Double? {
@@ -76,7 +78,7 @@ final class HealthStore {
 
     /// Parciais, zonas e linha do tempo de um treino feito.
     func analysis(for id: UUID) async -> WorkoutAnalysis? {
-        if let cached = analysisCache[id] { return cached }
+        if let cached = analysisCache[id], cached.splitMeters == UnitSystem.metersPerUnit { return cached }
         guard let workout = workouts[id] else { return nil }
         let analysis = await WorkoutAnalysis.load(workout, store: store, maxHeartRate: observedMaxHeartRate ?? 190)
         analysisCache[id] = analysis
@@ -122,9 +124,10 @@ final class HealthStore {
                     start: w.startDate,
                     duration: w.duration,
                     activity: Self.activity(of: w.workoutActivityType),
-                    typeName: Self.typeName(of: w.workoutActivityType),
+                    typeName: Self.typeName(of: w.workoutActivityType, indoor: Self.isIndoor(w)),
                     meters: w.statistics(for: distanceType)?.sumQuantity()?.doubleValue(for: .meter()),
-                    averageHeartRate: w.statistics(for: heartType)?.averageQuantity()?.doubleValue(for: bpm)
+                    averageHeartRate: w.statistics(for: heartType)?.averageQuantity()?.doubleValue(for: bpm),
+                    isIndoor: Self.isIndoor(w)
                 )
             }
             message = entries.isEmpty
@@ -169,7 +172,12 @@ final class HealthStore {
         }
     }
 
-    private static func typeName(of type: HKWorkoutActivityType) -> String {
+    private static func isIndoor(_ workout: HKWorkout) -> Bool {
+        (workout.metadata?[HKMetadataKeyIndoorWorkout] as? Bool) ?? false
+    }
+
+    private static func typeName(of type: HKWorkoutActivityType, indoor: Bool = false) -> String {
+        if type == .running && indoor { return String(localized: "Corrida na esteira") }
         switch type {
         case .running: return String(localized: "Corrida")
         case .walking: return String(localized: "Caminhada")

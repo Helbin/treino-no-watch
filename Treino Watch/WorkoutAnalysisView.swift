@@ -44,7 +44,7 @@ struct WorkoutAnalysisView: View {
                 HStack(spacing: 14) {
                     if let m = entry.meters, m > 0 { Text(Fmt.km(m)) }
                     Text(Fmt.duration(entry.duration))
-                    if let p = entry.pace { Text("\(Fmt.pace(p))/km") }
+                    if let p = entry.pace { Text(Fmt.paceUnit(p)) }
                     if let hr = entry.averageHeartRate { Text("FC \(Int(hr.rounded()))") }
                 }
                 .font(.subheadline.monospacedDigit())
@@ -88,7 +88,7 @@ struct WorkoutAnalysisView: View {
                     Spacer()
                     VStack(alignment: .trailing, spacing: 2) {
                         if let pace = r.pace {
-                            Text("\(Fmt.pace(pace))/km")
+                            Text(Fmt.paceUnit(pace))
                                 .font(.subheadline.weight(.semibold).monospacedDigit())
                                 .foregroundStyle(color(of: r.verdict))
                         }
@@ -153,14 +153,14 @@ struct WorkoutAnalysisView: View {
 
     private func splitsSection(_ splits: [WorkoutAnalysis.Split]) -> some View {
         let fastest = splits.filter { !$0.isPartial }.map(\.pace).min() ?? splits.map(\.pace).min() ?? 1
-        return Section("Parciais por km") {
+        return Section("Parciais por \(UnitSystem.distanceSymbol)") {
             ForEach(splits) { split in
                 HStack(spacing: 10) {
                     Text(split.isPartial ? Fmt.goal(.distance(meters: split.meters)) : "\(split.id)")
                         .font(.subheadline.monospacedDigit())
                         .foregroundStyle(.secondary)
                         .frame(width: 52, alignment: .leading)
-                    Text(Fmt.pace(split.pace))
+                    Text(Fmt.paceNumber(split.pace))
                         .font(.subheadline.weight(.semibold).monospacedDigit())
                         .frame(width: 48, alignment: .leading)
                     ProgressView(value: min(1, fastest / split.pace))
@@ -194,7 +194,7 @@ struct WorkoutAnalysisView: View {
                     AxisMarks { value in
                         AxisGridLine()
                         AxisValueLabel {
-                            if let v = value.as(Double.self) { Text(Fmt.pace(v)) }
+                            if let v = value.as(Double.self) { Text(Fmt.paceNumber(v)) }
                         }
                     }
                 }

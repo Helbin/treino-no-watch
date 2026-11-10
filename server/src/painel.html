@@ -151,7 +151,7 @@ function resumo(t) {
   if (t.atividade === "musculacao") return "Musculação";
   const km = totalKm(t);
   const gs = grupos(t.etapas).filter((g) => g.rep > 1);
-  return [km ? `${km.toFixed(km % 1 ? 1 : 0).replace(".", ",")} km` : null, gs.length ? gs.map((g) => `${g.rep}×`).join(" + ") : null].filter(Boolean).join(" · ");
+  return [km ? `${km.toFixed(km % 1 ? 1 : 0).replace(".", ",")} km` : null, gs.length ? gs.map((g) => `${g.rep}×`).join(" + ") : null, t.local === "esteira" ? "esteira" : null].filter(Boolean).join(" · ");
 }
 function situacaoBadge(s) {
   if (!s) return "";
@@ -357,6 +357,9 @@ function openEditor(item, day, preset) {
         <label class="f">Atividade</label>
         <div class="row"><label><input type="radio" name="atv" value="corrida" ${running ? "checked" : ""}> Corrida</label>
           <label><input type="radio" name="atv" value="musculacao" ${!running ? "checked" : ""}> Musculação</label></div>
+        ${running ? `<label class="f">Local</label>
+        <div class="row"><label><input type="radio" name="local" value="rua" ${t.local !== "esteira" ? "checked" : ""}> Ao ar livre</label>
+          <label><input type="radio" name="local" value="esteira" ${t.local === "esteira" ? "checked" : ""}> Esteira</label></div>` : ""}
         ${running ? `
           <label class="f">Etapas <span class="muted" style="font-weight:500">— meta: “1 km”, “400 m”, “90 s”, “10 min” ou “aberto”; limites de ritmo em min:seg por km (o relógio avisa pelo ritmo médio); etapas com o mesmo bloco se repetem juntas</span></label>
           <table class="steps"><thead><tr><th>Etapa</th><th>Meta</th><th>Limite rápido</th><th>Limite lento</th><th>Bloco</th><th>Repet.</th><th></th></tr></thead>
@@ -381,6 +384,8 @@ function openEditor(item, day, preset) {
     t.data = $("#data", dlg).value || undefined;
     t.hora = $("#hora", dlg).value || undefined;
     t.notas = $("#notas", dlg).value.trim() || undefined;
+    const localSel = dlg.querySelector('input[name="local"]:checked');
+    t.local = localSel && localSel.value === "esteira" && t.atividade !== "musculacao" ? "esteira" : undefined;
     dlg.querySelectorAll("#steps tr").forEach((tr) => {
       const e = t.etapas[+tr.dataset.i];
       tr.querySelectorAll("[data-k]").forEach((inp) => { const v = inp.value.trim(); e[inp.dataset.k] = v === "" ? undefined : (inp.dataset.k === "repeticoes" ? parseInt(v, 10) || 1 : v); });

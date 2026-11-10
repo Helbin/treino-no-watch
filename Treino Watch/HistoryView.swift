@@ -21,11 +21,11 @@ struct HistoryView: View {
                     Chart(weeks) { week in
                         BarMark(
                             x: .value("Semana", week.weekStart, unit: .weekOfYear),
-                            y: .value("km", week.runKm)
+                            y: .value("Distância", week.runKm * 1000 / UnitSystem.metersPerUnit)
                         )
                         .foregroundStyle(Color.accentColor)
                     }
-                    .chartYAxisLabel("km de corrida")
+                    .chartYAxisLabel("\(UnitSystem.distanceSymbol) de corrida")
                     .frame(height: 180)
                     .padding(.vertical, 6)
                 } header: {
@@ -71,7 +71,7 @@ struct HistoryView: View {
                                 HStack(spacing: 6) {
                                     Text(Fmt.duration(entry.duration))
                                     if entry.activity == .running, let p = entry.pace {
-                                        Text("\(Fmt.pace(p))/km")
+                                        Text(Fmt.paceUnit(p))
                                     }
                                 }
                                 .font(.caption)

@@ -77,7 +77,7 @@ const SCHEMA = [
      claude INTEGER NOT NULL DEFAULT 0, atualizado_em INTEGER NOT NULL)`,
   `CREATE TABLE IF NOT EXISTS perfis (usuario_id TEXT PRIMARY KEY, dados TEXT NOT NULL, atualizado_em INTEGER NOT NULL, atualizado_por TEXT)`,
   `CREATE TABLE IF NOT EXISTS historico (usuario_id TEXT NOT NULL, id TEXT NOT NULL, data TEXT NOT NULL, atividade TEXT,
-     km REAL, duracao_s INTEGER, ritmo_s INTEGER, fc INTEGER, PRIMARY KEY (usuario_id, id))`,
+     km REAL, duracao_s INTEGER, ritmo_s INTEGER, fc INTEGER, indoor INTEGER, PRIMARY KEY (usuario_id, id))`,
   `CREATE TABLE IF NOT EXISTS avisos (id TEXT PRIMARY KEY, usuario_id TEXT NOT NULL, de_id TEXT, texto TEXT NOT NULL,
      criado_em INTEGER NOT NULL, lido_em INTEGER)`,
   `CREATE INDEX IF NOT EXISTS avisos_usuario ON avisos(usuario_id, lido_em)`,
@@ -89,10 +89,18 @@ const SCHEMA = [
   `CREATE INDEX IF NOT EXISTS oauth_tokens_usuario ON oauth_tokens(usuario_id)`,
 ];
 
+const MIGRATIONS = [
+  "ALTER TABLE historico ADD COLUMN indoor INTEGER",
+];
+
 let schemaReady = false;
 async function ensureSchema(env) {
   if (schemaReady) return;
   await env.DB.batch(SCHEMA.map((sql) => env.DB.prepare(sql)));
+  // Colunas novas em bancos que já existiam (o erro "duplicate column" quer dizer que já está lá).
+  for (const sql of MIGRATIONS) {
+    try { await env.DB.prepare(sql).run(); } catch (e) { /* já aplicada */ }
+  }
   schemaReady = true;
 }
 
@@ -243,6 +251,7 @@ function validateTreinos(treinos, max = 60) {
     if (t.notas && String(t.notas).length > 4000) errors.push(`${label}: observações longas demais.`);
     const atividade = String(t.atividade || "corrida").toLowerCase();
     if (!["corrida", "musculacao"].includes(atividade)) errors.push(`${label}: 'atividade' deve ser corrida ou musculacao.`);
+    if (t.local && !["rua", "esteira"].includes(String(t.local).toLowerCase())) errors.push(`${label}: 'local' deve ser rua ou esteira.`);
     const etapas = Array.isArray(t.etapas) ? t.etapas : [];
     if (etapas.length > 80) errors.push(`${label}: etapas demais.`);
     if (atividade === "corrida" && !etapas.some((e) => ["esforco", "recuperacao"].includes(String(e?.tipo || "").toLowerCase()))) {
@@ -264,6 +273,8 @@ function normalizeTreino(t) {
     ...(t.data ? { data: t.data } : {}),
     ...(t.hora ? { hora: t.hora } : {}),
     atividade: String(t.atividade || "corrida").toLowerCase(),
+    // Só a esteira é gravada; sem o campo, a corrida é ao ar livre.
+    ...(String(t.local || "").toLowerCase() === "esteira" && String(t.atividade || "corrida").toLowerCase() === "corrida" ? { local: "esteira" } : {}),
     ...(t.notas ? { notas: String(t.notas) } : {}),
     etapas: (Array.isArray(t.etapas) ? t.etapas : []).map((e) => ({
       tipo: String(e.tipo).toLowerCase(),
@@ -299,7 +310,7 @@ function agrupar(etapas) {
 }
 
 function treinoResumo(t) {
-  const linhas = [`${t.data || "sem data"}${t.hora ? " " + t.hora : ""} · ${t.nome} (${t.atividade || "corrida"})`];
+  const linhas = [`${t.data || "sem data"}${t.hora ? " " + t.hora : ""} · ${t.nome} (${t.atividade || "corrida"}${t.local === "esteira" ? ", esteira" : ""})`];
   for (const g of agrupar(t.etapas)) {
     const conteudo = g.etapas.map(etapaTexto).join(" + ");
     linhas.push(g.repeticoes > 1 ? `   ${g.repeticoes}× [${conteudo}]` : `   ${conteudo}`);
@@ -309,7 +320,9 @@ function treinoResumo(t) {
 }
 
 function csvFor(treinos) {
-  const header = ["Treino", "Data", "Hora", "Atividade", "Etapa", "Meta", "Ritmo rápido (min/km)", "Ritmo lento (min/km)", "Bloco", "Repetições", "Observações"];
+  // A coluna Local só entra quando algum treino é na esteira (igual ao app).
+  const temLocal = treinos.some((t) => t.local === "esteira");
+  const header = ["Treino", "Data", "Hora", "Atividade", "Etapa", "Meta", "Ritmo rápido (min/km)", "Ritmo lento (min/km)", "Bloco", "Repetições", "Observações", ...(temLocal ? ["Local"] : [])];
   const esc = (v) => {
     const s = String(v ?? "");
     return /[;"\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
@@ -320,9 +333,10 @@ function csvFor(treinos) {
     const data = t.data ? t.data.split("-").reverse().join("/") : "";
     const first = [t.nome, data, t.hora || "", t.atividade === "musculacao" ? "Musculação" : "Corrida"];
     const etapas = t.etapas || [];
-    if (etapas.length === 0) rows.push([...first, "", "", "", "", "", "", t.notas || ""]);
+    const local = temLocal ? [t.local === "esteira" ? "Esteira" : ""] : [];
+    if (etapas.length === 0) rows.push([...first, "", "", "", "", "", "", t.notas || "", ...local]);
     etapas.forEach((e, i) => {
-      rows.push([...(i === 0 ? first : ["", "", "", ""]), tipoTexto[e.tipo] || e.tipo, e.meta || "", e.ritmo_rapido || "", e.ritmo_lento || "", e.bloco || "", e.repeticoes ?? "", i === 0 ? t.notas || "" : ""]);
+      rows.push([...(i === 0 ? first : ["", "", "", ""]), tipoTexto[e.tipo] || e.tipo, e.meta || "", e.ritmo_rapido || "", e.ritmo_lento || "", e.bloco || "", e.repeticoes ?? "", i === 0 ? t.notas || "" : "", ...(i === 0 ? local : local.map(() => ""))]);
     });
   }
   return "﻿" + rows.map((r) => r.map(esc).join(";")).join("\r\n") + "\r\n";
@@ -640,7 +654,7 @@ async function historyText(env, owner, semanas) {
     return `- Semana de ${k.split("-").reverse().slice(0, 2).join("/")}: ${w.corridas} corrida(s), ${w.km.toFixed(1)} km` +
       `${ritmo ? `, ritmo médio ${ritmo}/km` : ""}, maior ${w.longao.toFixed(1)} km${w.forca ? `, ${w.forca} treino(s) de força` : ""}`;
   });
-  const recentes = rows.slice(-12).reverse().map((r) => `- ${r.data} · ${r.atividade === "musculacao" ? "força" : "corrida"}` +
+  const recentes = rows.slice(-12).reverse().map((r) => `- ${r.data} · ${r.atividade === "musculacao" ? "força" : r.indoor ? "corrida na esteira" : "corrida"}` +
     [r.km ? `${r.km.toFixed(1)} km` : null, durationText(r.duracao_s), r.ritmo_s ? `${paceText(r.ritmo_s)}/km` : null, r.fc ? `FC ${r.fc}` : null]
       .filter(Boolean).map((x) => ` · ${x}`).join(""));
   return `Por semana:\n${semanasTxt.join("\n")}\n\nÚltimos treinos:\n${recentes.join("\n")}`;
@@ -741,14 +755,14 @@ async function sync(env, me, body) {
   }
   // Histórico do app Saúde (últimas semanas), substituído inteiro a cada envio. Só com consentimento.
   if (Array.isArray(body.historico) && healthAllowed) {
-    const ins = env.DB.prepare(`INSERT OR REPLACE INTO historico (usuario_id, id, data, atividade, km, duracao_s, ritmo_s, fc)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?)`);
+    const ins = env.DB.prepare(`INSERT OR REPLACE INTO historico (usuario_id, id, data, atividade, km, duracao_s, ritmo_s, fc, indoor)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`);
     const batch = [env.DB.prepare("DELETE FROM historico WHERE usuario_id = ?").bind(me.id)];
     for (const h of body.historico.slice(0, 400)) {
       if (!h || !/^\d{4}-\d{2}-\d{2}$/.test(String(h.data || ""))) continue;
       const num = (v) => (Number.isFinite(Number(v)) ? Number(v) : null);
       batch.push(ins.bind(me.id, String(h.id || randomString(10)).slice(0, 64), h.data,
-        h.atividade === "musculacao" ? "musculacao" : "corrida", num(h.km), num(h.duracao_s), num(h.ritmo_s), num(h.fc)));
+        h.atividade === "musculacao" ? "musculacao" : "corrida", num(h.km), num(h.duracao_s), num(h.ritmo_s), num(h.fc), h.indoor ? 1 : null));
     }
     for (let i = 0; i < batch.length; i += 100) await env.DB.batch(batch.slice(i, i + 100));
   }
@@ -1324,6 +1338,7 @@ const TREINO_SCHEMA = {
     data: { type: "string", description: "Data no formato AAAA-MM-DD." },
     hora: { type: "string", description: "Hora HH:MM (opcional; sem hora o app usa 06:00)." },
     atividade: { type: "string", enum: ["corrida", "musculacao"], description: "Padrão: corrida." },
+    local: { type: "string", enum: ["rua", "esteira"], description: "Só para corrida. 'esteira' abre o treino no relógio como corrida em ambiente fechado (sem GPS). Padrão: rua." },
     notas: { type: "string", description: "Observações livres: exercícios e séries da musculação, rota, dicas." },
     etapas: {
       type: "array",
@@ -1623,6 +1638,7 @@ Formato no app (enviar_treinos):
 - Aquecimento só no início e desaquecimento só no fim. Trechos longos em ritmo constante: etapas de 1 km repetidas (bloco + repetições), porque o alerta usa o ritmo MÉDIO de cada etapa.
 - Tiros: bloco com esforço + recuperação e repetições. ritmo_rapido = limite rápido do alerta (o problema mais comum é correr rápido demais).
 - Musculação: atividade "musculacao" com exercícios, séries e cargas em notas.
+- Corrida na esteira: local "esteira" (pergunte se a pessoa não disse onde corre; em dia de chuva ou viagem pode fazer sentido). Sem o campo, a corrida é ao ar livre.
 
 Ajustar treinos que já existem (mudar de dia, trocar, remover):
 - Chame ver_calendario para pegar os ids e use alterar_treino (mover = mudar a data) e apagar_treinos. NÃO use enviar_treinos para isso: ele só adiciona, e o treino antigo continuaria lá.

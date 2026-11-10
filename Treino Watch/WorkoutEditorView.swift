@@ -45,6 +45,15 @@ struct WorkoutEditorView: View {
                         Text("Musculação").tag(ActivityKind.strength)
                     }
                     .pickerStyle(.segmented)
+                    if draft.activity == .running {
+                        Picker("Local", selection: Binding(
+                            get: { draft.indoor == true },
+                            set: { draft.indoor = $0 ? true : nil }
+                        )) {
+                            Label("Ao ar livre", systemImage: "sun.max").tag(false)
+                            Label("Esteira", systemImage: "figure.run.treadmill").tag(true)
+                        }
+                    }
                     Toggle("Marcar no calendário", isOn: $hasDate)
                     if hasDate {
                         DatePicker("Dia", selection: $date, displayedComponents: .date)
@@ -58,6 +67,9 @@ struct WorkoutEditorView: View {
                         Text(context)
                     }
                 } footer: {
+                    if draft.isIndoor {
+                        Text("Na esteira o relógio abre a corrida em ambiente fechado: mede a distância pelo movimento do braço, sem GPS e sem rota. Os alertas de ritmo continuam valendo.")
+                    }
                     if !hasDate {
                         Text("Sem data, o treino fica em “Sem data” na aba Semana. Envie quando quiser pelo botão “Abrir no relógio”.")
                     }
@@ -205,6 +217,7 @@ struct WorkoutEditorView: View {
             spec.date = nil
         }
         if spec.activity == .strength {
+            spec.indoor = nil
             spec.warmup = nil
             spec.cooldown = nil
             spec.blocks = [WorkoutTemplate.block([WorkoutTemplate.work(.open)])]
@@ -274,10 +287,10 @@ struct GoalEditor: View {
     private var kilometers: Binding<Double> {
         Binding(
             get: {
-                if case .distance(let m) = goal { return m / 1000 }
+                if case .distance(let m) = goal { return ((m / UnitSystem.metersPerUnit) * 100).rounded() / 100 }
                 return 0
             },
-            set: { goal = .distance(meters: max(0.05, $0) * 1000) }
+            set: { goal = .distance(meters: (max(0.05, $0) * UnitSystem.metersPerUnit).rounded()) }
         )
     }
 
@@ -323,14 +336,14 @@ struct GoalEditor: View {
                 HStack {
                     Text("Distância")
                     Spacer()
-                    TextField("km", value: kilometers, format: .number.precision(.fractionLength(0...2)))
+                    TextField(UnitSystem.distanceSymbol, value: kilometers, format: .number.precision(.fractionLength(0...2)))
                         .keyboardType(.decimalPad)
                         .multilineTextAlignment(.trailing)
                         .frame(width: 80)
-                    Text("km")
+                    Text(verbatim: UnitSystem.distanceSymbol)
                         .foregroundStyle(.secondary)
                 }
-                Text("Ex.: 0,4 para 400 m.")
+                Text(UnitSystem.isImperial ? "Ex.: 0,25 para um quarto de milha (400 m)." : "Ex.: 0,4 para 400 m.")
                     .font(.caption2)
                     .foregroundStyle(.secondary)
             case .time:
@@ -404,17 +417,20 @@ struct PaceField: View {
     @Binding var seconds: Double
     @State private var expanded = false
 
+    /// O valor guardado é por km; a roda mostra na unidade da pessoa (km ou milha).
+    private var unitSeconds: Int { Int((seconds * UnitSystem.paceFactor).rounded()) }
+
     private var minutePart: Binding<Int> {
         Binding(
-            get: { Int(seconds.rounded()) / 60 },
-            set: { seconds = Double($0 * 60 + Int(seconds.rounded()) % 60) }
+            get: { unitSeconds / 60 },
+            set: { seconds = Double($0 * 60 + unitSeconds % 60) / UnitSystem.paceFactor }
         )
     }
 
     private var secondPart: Binding<Int> {
         Binding(
-            get: { Int(seconds.rounded()) % 60 },
-            set: { seconds = Double((Int(seconds.rounded()) / 60) * 60 + $0) }
+            get: { unitSeconds % 60 },
+            set: { seconds = Double((unitSeconds / 60) * 60 + $0) / UnitSystem.paceFactor }
         )
     }
 
@@ -427,7 +443,7 @@ struct PaceField: View {
                     Text(title)
                         .foregroundStyle(.primary)
                     Spacer()
-                    Text("\(Fmt.pace(seconds))/km")
+                    Text(Fmt.paceUnit(seconds))
                         .monospacedDigit()
                         .foregroundStyle(Color.accentColor)
                 }
@@ -437,7 +453,7 @@ struct PaceField: View {
             if expanded {
                 HStack(spacing: 0) {
                     Picker("Minutos", selection: minutePart) {
-                        ForEach(2...12, id: \.self) { m in
+                        ForEach(2...(UnitSystem.isImperial ? 20 : 12), id: \.self) { m in
                             Text("\(m)").tag(m)
                         }
                     }
@@ -452,7 +468,7 @@ struct PaceField: View {
                     }
                     .pickerStyle(.wheel)
                     .frame(maxWidth: .infinity)
-                    Text("/km")
+                    Text(verbatim: "/" + UnitSystem.distanceSymbol)
                         .foregroundStyle(.secondary)
                 }
                 .frame(height: 130)

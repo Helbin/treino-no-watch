@@ -21,10 +21,23 @@ struct SettingsView: View {
     @State private var confirmDeletePast = false
     @State private var calendarURL: URL?
     @AppStorage(BackgroundRefresh.enabledKey) private var notifyChanges = true
+    @AppStorage(UnitSystem.key) private var units = UnitSystem.automatic.rawValue
 
     var body: some View {
         NavigationStack {
             Form {
+                Section {
+                    Picker("Distância e ritmo", selection: $units) {
+                        ForEach(UnitSystem.allCases) { system in
+                            Text(system.label).tag(system.rawValue)
+                        }
+                    }
+                } header: {
+                    Text("Unidades")
+                } footer: {
+                    Text("No automático o app segue a região do iPhone. Os treinos não mudam: só a forma de mostrar e de digitar distâncias e ritmos.")
+                }
+
                 Section {
                     Toggle("Avisar só quando estiver rápido demais", isOn: $onlyFast)
                 } header: {

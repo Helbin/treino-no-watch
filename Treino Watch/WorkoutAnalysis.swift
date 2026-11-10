@@ -21,8 +21,9 @@ struct WorkoutAnalysis {
         let meters: Double
         let seconds: Double
         let heartRate: Double?
+        /// Parcial incompleta (o resto no fim do treino).
+        var isPartial = false
         var pace: Double { seconds / (meters / 1000) }
-        var isPartial: Bool { meters < 995 }
     }
 
     struct Zone: Identifiable {
@@ -72,6 +73,8 @@ struct WorkoutAnalysis {
     var zones: [Zone] = []
     /// FC máxima usada para calcular as zonas.
     var maxHeartRate: Double = 190
+    /// Tamanho das parciais em metros (1 km ou 1 milha), conforme a unidade em uso na leitura.
+    var splitMeters: Double = 1000
     /// Divisões que o relógio gravou (atividades, segmentos, voltas), em tempo de movimento.
     private var recordedIntervals: [[ClosedRange<Double>]] = []
 
@@ -109,7 +112,8 @@ struct WorkoutAnalysis {
             start = end
         }
         analysis.points = points
-        analysis.splits = splits(from: points)
+        analysis.splitMeters = UnitSystem.metersPerUnit
+        analysis.splits = splits(from: points, every: analysis.splitMeters)
         analysis.zones = zones(from: points, maxHeartRate: maxHeartRate)
 
         var candidates: [[DateInterval]] = []
@@ -181,31 +185,31 @@ struct WorkoutAnalysis {
         return pace <= 900 ? pace : nil
     }
 
-    private static func splits(from points: [Point]) -> [Split] {
+    private static func splits(from points: [Point], every length: Double) -> [Split] {
         var result: [Split] = []
         var startSeconds = 0.0
         var heartRates: [Double] = []
         var previous: (meters: Double, seconds: Double) = (0, 0)
-        var nextMark = 1000.0
+        var nextMark = length
         for p in points {
             while p.meters >= nextMark {
                 let span = p.meters - previous.meters
                 let fraction = span > 0 ? (nextMark - previous.meters) / span : 1
                 let crossing = previous.seconds + (p.seconds - previous.seconds) * fraction
                 if let hr = p.heartRate, heartRates.isEmpty { heartRates.append(hr) }
-                result.append(Split(id: result.count + 1, meters: 1000, seconds: crossing - startSeconds,
+                result.append(Split(id: result.count + 1, meters: length, seconds: crossing - startSeconds,
                                     heartRate: average(heartRates)))
                 startSeconds = crossing
                 heartRates = []
-                nextMark += 1000
+                nextMark += length
             }
             if let hr = p.heartRate { heartRates.append(hr) }
             previous = (p.meters, p.seconds)
         }
-        let rest = previous.meters - (nextMark - 1000)
+        let rest = previous.meters - (nextMark - length)
         if rest > 50 {
             result.append(Split(id: result.count + 1, meters: rest, seconds: previous.seconds - startSeconds,
-                                heartRate: average(heartRates)))
+                                heartRate: average(heartRates), isPartial: true))
         }
         return result
     }

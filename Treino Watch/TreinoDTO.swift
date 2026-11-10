@@ -56,6 +56,7 @@ struct TreinoDTO: Codable {
     var hora: String?        // "06:55"
     var atividade: String?   // corrida | musculacao
     var notas: String?
+    var local: String?       // rua | esteira (vazio = rua)
     var etapas: [Etapa]?
 
     static let header = ["Treino", "Data", "Hora", "Atividade", "Etapa", "Meta",
@@ -63,8 +64,11 @@ struct TreinoDTO: Codable {
 
     /// Linhas no formato da planilha (com cabeçalho), prontas para o PlanParser ou para virar .csv.
     static func rows(_ treinos: [TreinoDTO], brazilianDates: Bool = false) -> [[String]] {
-        var rows = [header]
+        // A coluna Local só entra quando algum treino é na esteira (não muda o CSV dos demais).
+        let hasLocal = treinos.contains { $0.local == "esteira" }
+        var rows = [hasLocal ? header + ["Local"] : header]
         for t in treinos {
+            let local = hasLocal ? [t.local == "esteira" ? "Esteira" : ""] : []
             var data = t.data ?? ""
             if brazilianDates {
                 let parts = data.split(separator: "-")
@@ -75,14 +79,14 @@ struct TreinoDTO: Codable {
             let etapas = t.etapas ?? []
             let notas = t.notas ?? ""
             if etapas.isEmpty {
-                rows.append(first + ["", "", "", "", "", "", notas])
+                rows.append(first + ["", "", "", "", "", "", notas] + local)
                 continue
             }
             for (i, e) in etapas.enumerated() {
                 rows.append((i == 0 ? first : next) + [
                     e.tipo, e.meta ?? "", e.ritmoRapido ?? "", e.ritmoLento ?? "",
                     e.bloco ?? "", e.repeticoes.map { String($0) } ?? "", i == 0 ? notas : "",
-                ])
+                ] + (i == 0 ? local : local.map { _ in "" }))
             }
         }
         return rows
@@ -107,6 +111,7 @@ extension TreinoDTO {
         }
         atividade = spec.activity == .strength ? "musculacao" : "corrida"
         notas = spec.notes
+        local = spec.isIndoor ? "esteira" : nil
 
         func etapa(_ s: StepSpec, bloco: String?, reps: Int?) -> Etapa {
             let tipo: String

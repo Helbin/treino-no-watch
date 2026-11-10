@@ -16,12 +16,31 @@ enum Fmt {
         return "\(total / 60):" + String(format: "%02d", total % 60)
     }
 
+    /// Ritmo na unidade da pessoa, com a unidade: "5:30/km" ou "8:51/mi". Entra em segundos por km.
+    static func paceUnit(_ secondsPerKm: Double) -> String {
+        paceNumber(secondsPerKm) + "/" + UnitSystem.distanceSymbol
+    }
+
+    /// Ritmo na unidade da pessoa, sem a unidade.
+    static func paceNumber(_ secondsPerKm: Double) -> String {
+        pace(secondsPerKm * UnitSystem.paceFactor)
+    }
+
+    /// Converte um ritmo escrito por km ("5:30") para a unidade da pessoa, com a unidade.
+    static func paceUnit(text: String) -> String {
+        let parts = text.split(separator: ":").compactMap { Double($0) }
+        guard parts.count == 2 else { return text + "/km" }
+        return paceUnit(parts[0] * 60 + parts[1])
+    }
+
+    /// Distância na unidade da pessoa: "10,0 km" ou "6,2 mi". O nome ficou do tempo em que só havia km.
     static func km(_ meters: Double) -> String {
         let f = NumberFormatter()
         f.locale = locale
         f.minimumFractionDigits = 1
         f.maximumFractionDigits = 2
-        return (f.string(from: NSNumber(value: meters / 1000)) ?? "\(meters / 1000)") + " km"
+        let value = meters / UnitSystem.metersPerUnit
+        return (f.string(from: NSNumber(value: value)) ?? "\(value)") + " " + UnitSystem.distanceSymbol
     }
 
     static func duration(_ seconds: TimeInterval) -> String {
@@ -48,12 +67,12 @@ enum Fmt {
         guard let p else { return nil }
         if onlyFast {
             guard let f = p.fastSecondsPerKm else { return nil }
-            return String(localized: "não mais rápido que \(pace(f))/km")
+            return String(localized: "não mais rápido que \(paceUnit(f))")
         }
         switch (p.fastSecondsPerKm, p.slowSecondsPerKm) {
-        case let (f?, s?): return "\(pace(f))–\(pace(s))/km"
-        case let (f?, nil): return String(localized: "não mais rápido que \(pace(f))/km")
-        case let (nil, s?): return String(localized: "não mais lento que \(pace(s))/km")
+        case let (f?, s?): return "\(paceNumber(f))–\(paceUnit(s))"
+        case let (f?, nil): return String(localized: "não mais rápido que \(paceUnit(f))")
+        case let (nil, s?): return String(localized: "não mais lento que \(paceUnit(s))")
         default: return nil
         }
     }
@@ -107,6 +126,7 @@ enum Fmt {
         if spec.activity == .strength { return ActivityKind.strength.label }
         var parts = [spec.stepCount == 1 ? String(localized: "1 etapa") : String(localized: "\(spec.stepCount) etapas")]
         if spec.totalMeters > 0 { parts.append(km(spec.totalMeters)) }
+        if spec.isIndoor { parts.append(String(localized: "esteira")) }
         return parts.joined(separator: " · ")
     }
 

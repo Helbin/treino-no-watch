@@ -154,9 +154,11 @@ struct HistoryItem: Encodable {
     let duracaoS: Int?
     let ritmoS: Int?
     let fc: Int?
+    /// Corrida na esteira (só vai quando é verdade).
+    var indoor: Bool? = nil
 
     enum CodingKeys: String, CodingKey {
-        case id, data, atividade, km, fc
+        case id, data, atividade, km, fc, indoor
         case duracaoS = "duracao_s"
         case ritmoS = "ritmo_s"
     }
@@ -222,9 +224,9 @@ struct Realizado: Codable, Hashable {
     var fc: Double?
 
     var text: String {
-        [km.map { String(format: "%.1f km", $0).replacingOccurrences(of: ".", with: ",") },
+        [km.map { Fmt.km($0 * 1000) },
          duracao,
-         ritmo.map { "\($0)/km" },
+         ritmo.map { Fmt.paceUnit(text: $0) },
          fc.map { String(localized: "FC \(Int($0))") }]
             .compactMap { $0 }
             .joined(separator: " · ")
