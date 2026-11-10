@@ -2,13 +2,48 @@ import Foundation
 import HealthKit
 import WorkoutKit
 
-/// Preferências dos alertas de ritmo, guardadas no iPhone.
+/// Preferências dos alertas de ritmo, guardadas no iPhone (Ajustes → Alertas de ritmo).
+///
+/// Padrão (desde 10/11, depois de um treino de ritmo em que a faixa ficou solta demais):
+/// - compara com o RITMO ATUAL;
+/// - etapas de esforço levam a faixa inteira do plano (rápido e lento), com uma folga para cada lado;
+/// - "só rápido demais" vale apenas para aquecimento, desaquecimento e recuperação.
 enum AlertSettings {
+    /// Aquecimento, desaquecimento e recuperação: só avisar se estiver rápido demais (padrão: sim).
     static let onlyFastKey = "alertaSoRapidoDemais"
+    /// "atual" (padrão) ou "media" (ritmo médio da etapa).
+    static let metricKey = "alertaMetrica"
+    /// Folga em segundos por km somada a cada lado da faixa (padrão 10).
+    static let marginKey = "alertaFolgaSegundos"
 
-    /// Quando ligado (padrão), o relógio só avisa se você estiver rápido demais.
+    static let marginOptions = [0, 5, 10, 15, 20, 30]
+
     static var onlyFast: Bool {
         UserDefaults.standard.object(forKey: onlyFastKey) as? Bool ?? true
+    }
+
+    static var useAverage: Bool {
+        UserDefaults.standard.string(forKey: metricKey) == "media"
+    }
+
+    static var margin: Double {
+        Double(UserDefaults.standard.object(forKey: marginKey) as? Int ?? 10)
+    }
+
+    /// Muda quando qualquer preferência muda (o relógio reenvia os treinos).
+    static var signature: String { "\(onlyFast)|\(useAverage)|\(Int(margin))" }
+
+    /// Etapa leve: o "só rápido demais" pode valer nela.
+    static func isEasy(_ kind: StepKind) -> Bool { kind != .work }
+
+    /// Faixa que vai para o relógio (s/km), já com a folga. nil = sem alerta.
+    static func limits(for step: StepSpec) -> PaceRange? {
+        guard let pace = step.pace, pace.fastSecondsPerKm != nil || pace.slowSecondsPerKm != nil else { return nil }
+        let oneSided = onlyFast && isEasy(step.kind)
+        if oneSided && pace.fastSecondsPerKm == nil { return nil }
+        let fast = pace.fastSecondsPerKm.map { max(120, $0 - margin) }
+        let slow = oneSided ? nil : pace.slowSecondsPerKm.map { $0 + margin }
+        return PaceRange(fastSecondsPerKm: fast, slowSecondsPerKm: slow)
     }
 }
 
@@ -26,41 +61,41 @@ enum WorkoutBuilder {
     }
 
     private static func runningWorkout(for spec: WorkoutSpec) -> CustomWorkout {
-        let onlyFast = AlertSettings.onlyFast
-        let indoor = spec.isIndoor
-        return CustomWorkout(
+        CustomWorkout(
             activity: .running,
-            location: indoor ? .indoor : .outdoor,
+            // Esteira: o relógio abre a corrida em ambiente fechado (sem GPS).
+            location: spec.isIndoor ? .indoor : .outdoor,
             displayName: spec.name,
-            warmup: spec.warmup.map { step($0, onlyFast: onlyFast, indoor: indoor) },
-            blocks: expandedBlocks(spec.blocks, onlyFast: onlyFast, indoor: indoor),
-            cooldown: spec.cooldown.map { step($0, onlyFast: onlyFast, indoor: indoor) }
+            warmup: spec.warmup.map { step($0) },
+            blocks: expandedBlocks(spec.blocks),
+            cooldown: spec.cooldown.map { step($0) }
         )
     }
 
-    /// O alerta por ritmo médio só reage rápido em trechos curtos. Por isso, etapas acima de
-    /// 1,5 km com alerta de ritmo viram repetições de 1 km no relógio (a média recomeça a cada km).
-    /// Ex.: "10 km, não mais rápido que 6:15" → 10 × 1 km. Blocos com repetição são desdobrados.
-    static func expandedBlocks(_ blocks: [BlockSpec], onlyFast: Bool, indoor: Bool = false) -> [IntervalBlock] {
+    /// Com alerta pelo ritmo MÉDIO, a média só reage rápido em trechos curtos: etapas acima de 1,5 km com
+    /// alerta viram repetições de 1 km (a média recomeça a cada km). Com o ritmo ATUAL (padrão), as etapas
+    /// vão como estão no plano. Blocos com repetição são desdobrados só quando há divisão.
+    static func expandedBlocks(_ blocks: [BlockSpec]) -> [IntervalBlock] {
+        let split = AlertSettings.useAverage && WorkoutBuilder.supportsAveragePace
         var result: [IntervalBlock] = []
         for b in blocks {
-            guard b.steps.contains(where: { kmSplit($0) != nil }) else {
-                result.append(block(b, onlyFast: onlyFast, withAlerts: true, indoor: indoor))
+            guard split, b.steps.contains(where: { kmSplit($0) != nil }) else {
+                result.append(block(b, withAlerts: true))
                 continue
             }
             for _ in 0..<max(1, b.iterations) {
                 for s in b.steps {
-                    if let split = kmSplit(s) {
+                    if let parts = kmSplit(s) {
                         var oneKm = s
                         oneKm.goal = .distance(meters: 1000)
-                        result.append(IntervalBlock(steps: [intervalStep(oneKm, onlyFast: onlyFast, indoor: indoor)], iterations: split.wholeKm))
-                        if split.restMeters > 0 {
+                        result.append(IntervalBlock(steps: [intervalStep(oneKm)], iterations: parts.wholeKm))
+                        if parts.restMeters > 0 {
                             var tail = s
-                            tail.goal = .distance(meters: split.restMeters)
-                            result.append(IntervalBlock(steps: [intervalStep(tail, onlyFast: onlyFast, indoor: indoor)], iterations: 1))
+                            tail.goal = .distance(meters: parts.restMeters)
+                            result.append(IntervalBlock(steps: [intervalStep(tail)], iterations: 1))
                         }
                     } else {
-                        result.append(IntervalBlock(steps: [intervalStep(s, onlyFast: onlyFast, indoor: indoor)], iterations: 1))
+                        result.append(IntervalBlock(steps: [intervalStep(s)], iterations: 1))
                     }
                 }
             }
@@ -68,24 +103,25 @@ enum WorkoutBuilder {
         return result
     }
 
-    /// Etapas na ordem em que o relógio executa (repetições desdobradas e trechos de 1 km),
-    /// para comparar o planejado com o feito.
+    /// Etapas na ordem em que o relógio executa (repetições desdobradas; trechos de 1 km só quando
+    /// o alerta é pelo ritmo médio), para comparar o planejado com o feito.
     static func flatSteps(for spec: WorkoutSpec) -> [StepSpec] {
+        let split = AlertSettings.useAverage && supportsAveragePace
         var result: [StepSpec] = []
         if let warmup = spec.warmup { result.append(warmup) }
         for block in spec.blocks {
             for _ in 0..<max(1, block.iterations) {
                 for step in block.steps {
-                    guard let split = kmSplit(step) else {
+                    guard split, let parts = kmSplit(step) else {
                         result.append(step)
                         continue
                     }
                     var oneKm = step
                     oneKm.goal = .distance(meters: 1000)
-                    result.append(contentsOf: Array(repeating: oneKm, count: split.wholeKm))
-                    if split.restMeters > 0 {
+                    result.append(contentsOf: Array(repeating: oneKm, count: parts.wholeKm))
+                    if parts.restMeters > 0 {
                         var tail = step
-                        tail.goal = .distance(meters: split.restMeters)
+                        tail.goal = .distance(meters: parts.restMeters)
                         result.append(tail)
                     }
                 }
@@ -101,17 +137,17 @@ enum WorkoutBuilder {
     }
 
     private static func kmSplit(_ s: StepSpec) -> KmSplit? {
-        guard s.pace?.fastSecondsPerKm != nil || s.pace?.slowSecondsPerKm != nil,
+        guard AlertSettings.limits(for: s) != nil,
               case .distance(let meters) = s.goal, meters > 1500 else { return nil }
         let whole = Int(meters / 1000)
         let rest = meters - Double(whole) * 1000
         return KmSplit(wholeKm: whole, restMeters: rest < 1 ? 0 : rest)
     }
 
-    private static func intervalStep(_ s: StepSpec, onlyFast: Bool, indoor: Bool) -> IntervalStep {
+    private static func intervalStep(_ s: StepSpec) -> IntervalStep {
         IntervalStep(s.kind == .recovery ? .recovery : .work,
                      goal: goal(s.goal),
-                     alert: alert(s.pace, onlyFast: onlyFast, indoor: indoor))
+                     alert: alert(for: s))
     }
 
     /// Musculação: treino personalizado com o nome do dia (sem alertas de ritmo).
@@ -123,7 +159,7 @@ enum WorkoutBuilder {
                 location: .indoor,
                 displayName: spec.name,
                 warmup: nil,
-                blocks: spec.blocks.map { block($0, onlyFast: true, withAlerts: false) },
+                blocks: spec.blocks.map { block($0, withAlerts: false) },
                 cooldown: nil
             )
             return .custom(custom)
@@ -135,15 +171,15 @@ enum WorkoutBuilder {
         return .goal(single)
     }
 
-    private static func step(_ s: StepSpec, onlyFast: Bool, indoor: Bool) -> WorkoutStep {
-        WorkoutStep(goal: goal(s.goal), alert: alert(s.pace, onlyFast: onlyFast, indoor: indoor))
+    private static func step(_ s: StepSpec) -> WorkoutStep {
+        WorkoutStep(goal: goal(s.goal), alert: alert(for: s))
     }
 
-    private static func block(_ b: BlockSpec, onlyFast: Bool, withAlerts: Bool, indoor: Bool = false) -> IntervalBlock {
+    private static func block(_ b: BlockSpec, withAlerts: Bool) -> IntervalBlock {
         let steps = b.steps.map { s in
             IntervalStep(s.kind == .recovery ? .recovery : .work,
                          goal: goal(s.goal),
-                         alert: withAlerts ? alert(s.pace, onlyFast: onlyFast, indoor: indoor) : nil)
+                         alert: withAlerts ? alert(for: s) : nil)
         }
         return IntervalBlock(steps: steps, iterations: max(1, b.iterations))
     }
@@ -159,26 +195,24 @@ enum WorkoutBuilder {
         }
     }
 
-    /// Alerta de ritmo pelo RITMO MÉDIO DA ETAPA (não oscila como o ritmo atual).
+    /// Alerta de ritmo da etapa, pela faixa de `AlertSettings.limits` (plano + folga).
     ///
-    /// O WorkoutKit trabalha com velocidade: o ritmo mais lento vira o limite inferior
-    /// e o mais rápido, o superior. Com "só rápido demais" ligado, o limite lento vira
-    /// 30:00/km, ou seja, na prática o relógio só avisa quando você passa do ritmo rápido.
-    private static func alert(_ pace: PaceRange?, onlyFast: Bool, indoor: Bool) -> (any WorkoutAlert)? {
-        guard let pace else { return nil }
-        if onlyFast && pace.fastSecondsPerKm == nil { return nil }
-
-        let fastest = pace.fastSecondsPerKm ?? 120
-        let slowest = onlyFast ? 1800 : (pace.slowSecondsPerKm ?? 1800)
+    /// O WorkoutKit trabalha com velocidade: o ritmo mais lento vira o limite inferior e o mais rápido, o
+    /// superior. Lado sem limite (só rápido demais): 30:00/km, que na prática nunca dispara.
+    private static func alert(for s: StepSpec) -> (any WorkoutAlert)? {
+        guard let limits = AlertSettings.limits(for: s) else { return nil }
+        let fastest = limits.fastSecondsPerKm ?? 120
+        let slowest = limits.slowSecondsPerKm ?? 1800
         let low = Measurement(value: 1000 / slowest, unit: UnitSpeed.metersPerSecond)
         let high = Measurement(value: 1000 / fastest, unit: UnitSpeed.metersPerSecond)
         guard low < high else { return nil }
 
-        let average = SpeedRangeAlert(target: low...high, metric: .average)
-        if CustomWorkout.supportsAlert(average, activity: .running, location: indoor ? .indoor : .outdoor) {
-            return average
+        if AlertSettings.useAverage {
+            let average = SpeedRangeAlert(target: low...high, metric: .average)
+            if CustomWorkout.supportsAlert(average, activity: .running, location: .outdoor) {
+                return average
+            }
         }
-        // Se esta versão do watchOS não aceitar ritmo médio, usa o ritmo atual.
         return SpeedRangeAlert(target: low...high, metric: .current)
     }
 

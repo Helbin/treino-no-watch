@@ -67,13 +67,19 @@ struct WorkoutRow: View {
 /// Uma etapa com meta e alerta.
 struct StepLine: View {
     let step: StepSpec
+    // Lidos só para redesenhar quando as preferências de alerta mudam.
     @AppStorage(AlertSettings.onlyFastKey) private var onlyFast = true
+    @AppStorage(AlertSettings.metricKey) private var metric = "atual"
+    @AppStorage(AlertSettings.marginKey) private var margin = 10
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
             Text("\(step.kind.label) · \(Fmt.goal(step.goal))")
-            if let range = Fmt.paceRange(step.pace, onlyFast: onlyFast) {
-                Text("Alerta: \(range)")
+            if let target = Fmt.paceRange(step.pace) {
+                let alert = Fmt.alertRange(step)
+                Text(alert == nil ? String(localized: "Alvo: \(target) · sem alerta")
+                     : alert == target ? String(localized: "Alvo: \(target)")
+                     : String(localized: "Alvo: \(target) · alerta: \(alert ?? "")"))
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }

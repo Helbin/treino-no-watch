@@ -379,7 +379,7 @@ enum PromptTemplate {
     - Uma linha por etapa. O nome do treino e a data (DD/MM/AAAA) só na primeira linha de cada treino; as linhas seguintes do mesmo treino ficam com Treino, Data, Hora e Atividade vazios.
     - Atividade: Corrida ou Musculação. Etapa: Aquecimento, Esforço, Recuperação ou Desaquecimento.
     - Meta: "1 km", "400 m", "90 s", "10 min" ou "aberto".
-    - Ritmo rápido = limite mais rápido permitido (o relógio avisa pelo ritmo médio da etapa). Trechos longos em ritmo constante: etapas de 1 km com o mesmo Bloco e Repetições na primeira linha do bloco.
+    - Ritmo rápido e Ritmo lento = a faixa do alvo (o relógio avisa fora dela). Nas etapas de ritmo, preencha os dois; em treino leve, aquecimento e desaquecimento, basta o rápido.
     - Tiros: esforço + recuperação no mesmo Bloco, com Repetições.
     - Musculação: uma linha, exercícios e séries em Observações.
     Antes de montar, me pergunte: objetivo e prova (data), dias e horários disponíveis, volume atual, ritmos recentes e lesões.

@@ -12,7 +12,7 @@ App iOS pessoal (SwiftUI, iOS 18+, só iPhone) que mantém um **calendário de t
 ## Editor de treinos (diferencial em relação ao Runna)
 - `WorkoutEditorView.swift`: criar, editar e duplicar. `onSave` opcional manda o treino para outro destino (calendário de um aluno); sem ele, salva no calendário do app. `context` mostra de quem é o calendário.
 - `WorkoutTemplates.swift`: modelos (leve, intervalado, limiar, progressivo, longão, musculação, em branco).
-- `WorkoutBuilder.expandedBlocks`: etapas acima de 1,5 km com alerta de ritmo vão ao relógio como repetições de 1 km.
+- `WorkoutBuilder.expandedBlocks`: com alerta pelo ritmo médio, etapas acima de 1,5 km com alerta vão ao relógio como repetições de 1 km; com o ritmo atual (padrão), vão como estão.
 
 ## Arquivos
 - `Models.swift` — WorkoutSpec (Codable), BlockSpec, StepSpec, GoalSpec, PaceRange.
@@ -37,9 +37,9 @@ Treino | Data | Hora | Atividade | Etapa | Meta | Ritmo rápido | Ritmo lento | 
 - Prefixo de data no nome ("Ter 10/11 · …") vira a data se a coluna Data estiver vazia.
 
 ## Decisões tomadas de propósito (não reverter sem conversar)
-1. **Alertas pelo ritmo MÉDIO da etapa** (`metric: .average`; cai para `.current` se não suportado).
-2. **"Avisar só quando estiver rápido demais"** ligado por padrão.
-3. Trechos longos divididos em etapas de 1 km.
+1. **Alertas pelo RITMO ATUAL com folga** (desde 10/11; `AlertSettings`, Ajustes → Alertas de ritmo). Etapas de esforço levam a faixa inteira do plano mais a folga para cada lado (padrão 10 s/km; ex.: alvo 5:10–5:30 → alerta fora de 5:00–5:40). Ritmo médio da etapa continua como opção (`alertaMetrica = media`). Motivo: com ritmo médio + só o limite rápido, o treino de ritmo de 10/11 ficou sem referência do mínimo (o relógio mostrava 5:10–30:00).
+2. **"Só rápido demais"** (`alertaSoRapidoDemais`, padrão ligado) vale só para aquecimento, desaquecimento e recuperação.
+3. Trechos longos divididos em etapas de 1 km **só quando o alerta é pelo ritmo médio**. Com o ritmo atual, as etapas vão como estão no plano.
 4. **Relógio**: a cada mudança e ao abrir o app, o relógio fica igual ao calendário na janela de N dias (padrão 14). Assinaturas em `assinaturasAgendadas`. Casamento por `plan.id` = id do treino. Limite 50.
 5. **Importação que conflita** (mesmo dia + mesma modalidade) pede confirmação. Vale para planilha, link, Claude e envios de pessoas.
 6. **Nuvem** (`syncCloud`): o app guarda em `nuvemConhecidos` a assinatura (CSV) de cada treino como está no servidor; o que difere sobe, o que sumiu é apagado lá; o servidor devolve o que mudou desde `nuvemCursor` (horário do servidor). Quem grava por último vence; o que mudar no iPhone durante a sincronização vence e sobe na rodada seguinte. Trocar de conta zera o estado e sobe tudo.

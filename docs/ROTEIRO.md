@@ -65,9 +65,17 @@ direto, bastando pedir as permissões e fazer as consultas. A decisão 8 do `CLA
 
 - [x] **Extra: esteira e unidades** — feito em 10/11. `WorkoutSpec.indoor`, campo `local` no servidor
   e no painel, `indoor` no histórico; `Units.swift` (automático pela região, km ou milhas).
-  **Pendente:** traduzir para inglês os textos novos (esteira, unidades, rota, cartão): rodar a
-  sincronização do catálogo descrita no `CLAUDE.md`. Publicar o servidor (`server/`) para o campo
-  `local` valer na nuvem.
+  **Pendente:** publicar o servidor (`server/`) para o campo `local` valer na nuvem.
+
+- [x] **Junção do ramo `alertas-ritmo`** (10/11): alerta pelo RITMO ATUAL com folga e faixa
+  completa nas etapas de esforço (decisões 1 a 3 do `CLAUDE.md`). Efeitos no roteiro:
+  - Planejado × feito: as etapas só viram trechos de 1 km quando o alerta é pelo ritmo médio
+    (`WorkoutBuilder.flatSteps` já segue isso). O veredito compara com o alvo do plano, sem a folga.
+  - Etapa 5: com faixa completa, "lento demais" passa a ter sentido nas sugestões; usar o alvo do
+    plano e citar a folga quando o treino ficou dentro do alerta mas fora do alvo.
+  - Etapa 5b: o manual do Claude e os textos do servidor mudaram (v2.2.0); traduzir a versão nova.
+  - Unidades: a folga do alerta é mostrada em s/km mesmo com milhas (ajustar junto da etapa 5).
+  - Esteira: o suporte ao alerta por ritmo médio ainda é testado como corrida ao ar livre.
 
 - [ ] **5. Análise e oportunidades de ajuste**
   Arquivos: `HistoryView.swift`, novo `Insights.swift`; servidor: `worker.js` (tabela `historico`).

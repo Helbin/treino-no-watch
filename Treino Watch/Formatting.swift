@@ -63,7 +63,8 @@ enum Fmt {
         }
     }
 
-    static func paceRange(_ p: PaceRange?, onlyFast: Bool = AlertSettings.onlyFast) -> String? {
+    /// Faixa do plano (o alvo). Para a faixa que o relógio usa no alerta, veja `alertRange`.
+    static func paceRange(_ p: PaceRange?, onlyFast: Bool = false) -> String? {
         guard let p else { return nil }
         if onlyFast {
             guard let f = p.fastSecondsPerKm else { return nil }
@@ -75,6 +76,11 @@ enum Fmt {
         case let (nil, s?): return String(localized: "não mais lento que \(paceUnit(s))")
         default: return nil
         }
+    }
+
+    /// Faixa que vai para o relógio (plano + folga, e só o lado rápido nas etapas leves se assim escolhido).
+    static func alertRange(_ s: StepSpec) -> String? {
+        paceRange(AlertSettings.limits(for: s))
     }
 
     static func step(_ s: StepSpec) -> String {
