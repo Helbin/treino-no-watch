@@ -1,7 +1,7 @@
 import SwiftUI
 import Charts
 
-// MARK: - Atleta (aba Histórico)
+// MARK: - Atleta (aba Evolução)
 
 /// "Esta semana": corrida planejada × feita, treinos cumpridos até agora e o próximo treino.
 struct ThisWeekSection: View {
@@ -36,7 +36,7 @@ struct ThisWeekSection: View {
                     } else {
                         Text("\(Fmt.km(progress.plannedMeters)) planejados · \(progress.plannedSessions) treino(s) na semana")
                             .font(.subheadline.weight(.semibold))
-                        Text("Ligue o app Saúde (Ajustes → App Saúde) para comparar com o que você fez.")
+                        Text("Ligue o app Saúde (Perfil → App Saúde) para comparar com o que você fez.")
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
@@ -151,7 +151,7 @@ struct PlannedVsDoneChart: View {
     }
 }
 
-// MARK: - Professor (aba Pessoas)
+// MARK: - Professor (aba Turma)
 
 /// Linha de resumo de um aluno: a semana, a próxima semana e os alertas.
 struct StudentWeekSummary: View {

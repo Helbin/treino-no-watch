@@ -44,7 +44,7 @@
 
 import PAINEL_HTML from "./painel.html";
 
-const VERSION = "2.3.0";
+const VERSION = "2.4.0";
 const PROTOCOL_FALLBACK = "2025-06-18";
 const DAY = 864e5;
 const APP_SESSION_MS = 365 * DAY;
@@ -126,6 +126,12 @@ const SCHEMA = [
 ];
 
 /** Colunas novas em tabelas que já existem. "duplicate column" = já aplicada. */
+// Marca da assessoria (professor): nome e logo que os alunos podem pôr no cartão de compartilhamento.
+// A logo fica em base64 na própria linha (até ~200 KB), então não precisa de armazenamento de arquivos.
+const BRAND_TABLE = `CREATE TABLE IF NOT EXISTS marcas (usuario_id TEXT PRIMARY KEY, nome TEXT, logo TEXT, logo_tipo TEXT,
+  atualizado_em INTEGER NOT NULL)`;
+const BRAND_MAX_BYTES = 200 * 1024;
+
 const MIGRATIONS = [
   "ALTER TABLE usuarios ADD COLUMN mcp_expira_em INTEGER",
   "ALTER TABLE usuarios ADD COLUMN maioridade_em INTEGER",
@@ -136,7 +142,7 @@ const MIGRATIONS = [
 let schemaReady = false;
 async function ensureSchema(env) {
   if (schemaReady) return;
-  await env.DB.batch(SCHEMA.map((sql) => env.DB.prepare(sql)));
+  await env.DB.batch([...SCHEMA, BRAND_TABLE].map((sql) => env.DB.prepare(sql)));
   // Colunas novas em bancos que já existiam: "duplicate column" quer dizer que já está lá; outro erro é real.
   for (const sql of MIGRATIONS) {
     try {
@@ -172,6 +178,10 @@ function langOf(request) {
 
 const EN_ERRORS = {
   "Erro interno.": "Internal error.",
+  "Imagem inválida.": "Invalid image.",
+  "Imagem grande demais. Use até 200 KB.": "Image too large. Use up to 200 KB.",
+  "Use uma imagem PNG ou JPEG.": "Use a PNG or JPEG image.",
+  "Você não é aluno desta pessoa.": "You are not this person's student.",
   "Assinatura do token de login inválida.": "Invalid sign-in token signature.",
   "Chave do token de login desconhecida.": "Unknown sign-in token key.",
   "Conta não encontrada.": "Account not found.",
@@ -577,6 +587,37 @@ const emailVerified = (v) => v === true || v === "true";
 
 // ---------------------------------------------------------------- usuários e sessões
 
+/** Marca de um professor como os outros a veem: nome e se tem logo (a imagem sai por /api/marca/<id>/logo). */
+async function brandInfo(env, userId) {
+  const r = await one(env, "SELECT nome, logo IS NOT NULL AS tem_logo, atualizado_em FROM marcas WHERE usuario_id = ?", userId);
+  if (!r || (!r.nome && !r.tem_logo)) return null;
+  return { nome: r.nome || null, tem_logo: !!r.tem_logo, atualizado_em: r.atualizado_em };
+}
+
+/** Grava a marca do professor. `logo_base64` vazio mantém a logo atual; `remover_logo` apaga. */
+async function saveBrand(env, me, body) {
+  const nome = String(body?.nome || "").trim().slice(0, 60) || null;
+  const atual = await one(env, "SELECT logo, logo_tipo FROM marcas WHERE usuario_id = ?", me.id);
+  let logo = atual?.logo || null, tipo = atual?.logo_tipo || null;
+  if (body?.remover_logo) { logo = null; tipo = null; }
+  if (body?.logo_base64) {
+    const texto = String(body.logo_base64).replace(/\s+/g, "");
+    if (!/^[A-Za-z0-9+/]+=*$/.test(texto)) throw new HttpError(400, "Imagem inválida.");
+    let bytes;
+    try { bytes = Uint8Array.from(atob(texto), (c) => c.charCodeAt(0)); } catch { throw new HttpError(400, "Imagem inválida."); }
+    if (bytes.length > BRAND_MAX_BYTES) throw new HttpError(400, "Imagem grande demais. Use até 200 KB.");
+    const png = bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47;
+    const jpg = bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
+    if (!png && !jpg) throw new HttpError(400, "Use uma imagem PNG ou JPEG.");
+    logo = texto;
+    tipo = png ? "image/png" : "image/jpeg";
+  }
+  await run(env, `INSERT INTO marcas (usuario_id, nome, logo, logo_tipo, atualizado_em) VALUES (?, ?, ?, ?, ?)
+    ON CONFLICT(usuario_id) DO UPDATE SET nome = excluded.nome, logo = excluded.logo, logo_tipo = excluded.logo_tipo,
+    atualizado_em = excluded.atualizado_em`, me.id, nome, logo, tipo, Date.now());
+  return brandInfo(env, me.id);
+}
+
 function publicUser(u) {
   return { id: u.id, nome: u.nome || u.email || "Sem nome", email: u.email || null };
 }
@@ -758,7 +799,7 @@ async function canSeeHealth(env, viewerId, ownerId, via) {
 }
 
 const NO_HEALTH_CLAUDE = "Sem dados do app Saúde: o atleta não autorizou compartilhar o que foi feito " +
-  "(no app: Ajustes → Conta → Privacidade).";
+  "(no app: Perfil → Conta → Privacidade).";
 
 /**
  * Campos do perfil que são dado de saúde (lesões, dores, restrições — dado sensível, LGPD art. 5º, II): seguem o
@@ -1196,8 +1237,11 @@ async function people(env, me) {
       ultimo_feito: feito ? { data: feito.data, nome: JSON.parse(feito.treino).nome } : null,
     });
   }
+  // Marca de cada professor, para o aluno assinar o cartão de compartilhamento.
+  const professoresComMarca = [];
+  for (const p of professores) professoresComMarca.push({ ...publicUser(p), marca: await brandInfo(env, p.id) });
   return {
-    professores: professores.map(publicUser),
+    professores: professoresComMarca,
     alunos: alunosResumo,
     amigos: amigos.map(publicUser),
   };
@@ -1501,7 +1545,7 @@ Responsáveis: ${escapeHtml(responsaveis)}.</p>
 <div class="card"><h2>2. Que dados tratamos, para quê e com qual base legal</h2><ul>
 <li><b>Conta</b> — identificador do login Apple ou Google, nome e e-mail. Para criar e manter a conta. Base: execução do contrato (art. 7º, V).</li>
 <li><b>Calendário e perfil de atleta</b> — treinos (nome, data, etapas, ritmos, observações e se a corrida é ao ar livre ou na esteira) e o perfil que você preencher (objetivo, prova, disponibilidade, nível, volume, ritmos). Para prestar o serviço: guardar, sincronizar e compartilhar o plano. Base: execução do contrato (art. 7º, V).</li>
-<li><b>Dados de saúde, só se você autorizar</b> — do app Saúde: se o treino foi feito, um resumo (distância, duração, ritmo e frequência cardíaca média), o histórico das últimas semanas e, das corridas recentes, o tempo de cada quilômetro e o tempo em cada zona de frequência cardíaca (rotas de GPS e mapas não saem do iPhone); do perfil: lesões, dores e restrições. Para mostrar a quem você autorizar (seus professores e/ou o seu Claude). Base: consentimento específico e destacado (art. 11, I), que você dá e retira em Ajustes → Conta → Privacidade.</li>
+<li><b>Dados de saúde, só se você autorizar</b> — do app Saúde: se o treino foi feito, um resumo (distância, duração, ritmo e frequência cardíaca média), o histórico das últimas semanas e, das corridas recentes, o tempo de cada quilômetro e o tempo em cada zona de frequência cardíaca (rotas de GPS e mapas não saem do iPhone); do perfil: lesões, dores e restrições. Para mostrar a quem você autorizar (seus professores e/ou o seu Claude). Base: consentimento específico e destacado (art. 11, I), que você dá e retira em Perfil → Conta → Privacidade.</li>
 <li><b>Conexões, convites, envios e avisos</b> — com professores, alunos e amigos. Base: execução do contrato (art. 7º, V).</li>
 <li><b>Registros de segurança</b> — logins, mudanças de consentimento, acessos de professores e do Claude aos seus dados e exportações; e uma contagem de tentativas por endereço IP contra abuso. Base: legítimo interesse em proteger a sua conta (art. 7º, IX).</li>
 <li><b>Declaração de idade</b> — veja o item 8.</li></ul></div>
@@ -1522,12 +1566,12 @@ Responsáveis: ${escapeHtml(responsaveis)}.</p>
 <li>Avisos: ${r.avisosLidosDias} dias depois de lidos; não lidos, ${r.avisosPendentesDias} dias.</li>
 <li>Registros de segurança: ${r.auditoriaDias} dias. Tentativas por endereço IP: 1 dia.</li>
 <li>Links públicos: até você apagar o link ou a conta.</li></ul>
-<p>Apagar a conta (app: Ajustes → Conta → Apagar conta; painel: Conta → Apagar minha conta) apaga tudo do servidor na hora.</p></div>
+<p>Apagar a conta (app: Perfil → Conta → Apagar conta; painel: Conta → Apagar minha conta) apaga tudo do servidor na hora.</p></div>
 <div class="card"><h2>6. Seus direitos (art. 18) e como exercer</h2><ul>
-<li>Confirmação, acesso e portabilidade: "Baixar meus dados" no app (Ajustes → Conta) ou no painel gera um arquivo com tudo o que guardamos.</li>
+<li>Confirmação, acesso e portabilidade: "Baixar meus dados" no app (Perfil → Conta) ou no painel gera um arquivo com tudo o que guardamos.</li>
 <li>Correção: edite nome, perfil e treinos no app ou no painel.</li>
 <li>Saber com quem seus dados foram compartilhados: "Atividade da conta" mostra logins e quem acessou seus dados.</li>
-<li>Revogar o consentimento e saber o que acontece se não consentir: Ajustes → Conta → Privacidade. Sem consentimento, o app funciona normalmente; só os dados de saúde não saem do iPhone.</li>
+<li>Revogar o consentimento e saber o que acontece se não consentir: Perfil → Conta → Privacidade. Sem consentimento, o app funciona normalmente; só os dados de saúde não saem do iPhone.</li>
 <li>Eliminação: apague a conta. Revogue conexões do Claude no painel (Conta → Conexões do Claude).</li>
 <li>Qualquer outro pedido, inclusive oposição: escreva para <a href="mailto:${escapeHtml(contato)}">${escapeHtml(contato)}</a>. Respondemos em até 15 dias. Você também pode reclamar à ANPD (gov.br/anpd).</li></ul></div>
 <div class="card"><h2>7. Segurança</h2>
@@ -1555,7 +1599,7 @@ function claudePage(origin) {
   return page("Usar com o Claude · Treino no Watch", `<h1>Usar com o Claude</h1>
 <p class="meta">Peça ao seu Claude para montar e ajustar treinos; eles vão direto para o app e para o Apple Watch.</p>
 <div class="card"><h2>1. Conecte (uma vez)</h2><ol>
-<li>Tenha uma conta no Treino no Watch (no app: Pessoas → Entrar).</li>
+<li>Tenha uma conta no Treino no Watch (no app: Turma → Entrar).</li>
 <li>No Claude (claude.ai ou app no computador): <b>Configurações → Conectores → Adicionar conector personalizado</b>.</li>
 <li>Nome: <b>Treino no Watch</b>. Endereço: <code>${escapeHtml(origin)}/mcp</code></li>
 <li>Clique em Conectar e entre com sua conta (Google ou código do app). Pronto: o conector aparece também no Claude do celular.</li></ol>
@@ -1672,7 +1716,7 @@ function oauthLoginPage(env, origin, back, client) {
 <script src="https://accounts.google.com/gsi/client" async></script></div>` : "";
   return html(page("Conectar ao Treino no Watch", `<h1>Conectar ${escapeHtml(client.nome)}</h1>
 <p class="meta">Entre na sua conta do Treino no Watch para continuar.</p>${google}
-<div class="card"><h2>Código do app</h2><p class="small">No iPhone: Ajustes → Conta → Entrar no painel web. O código vale 10 minutos.</p>
+<div class="card"><h2>Código do app</h2><p class="small">No iPhone: Perfil → Conta → Entrar no painel web. O código vale 10 minutos.</p>
 <form id="f"><input id="c" placeholder="ABCD-2345" maxlength="9" style="width:100%;padding:12px;border-radius:10px;border:1px solid #ccc;font:600 1.2rem ui-monospace,Menlo,monospace;text-transform:uppercase">
 <button class="btn primary" style="width:100%;border:0;cursor:pointer;margin-top:10px">Entrar</button></form><p id="e" class="small" style="color:#c62828"></p></div>
 <p class="small">Ainda não tem conta? Crie no app Treino no Watch${env.GOOGLE_CLIENT_ID ? " ou entre com Google acima" : ""}.</p>
@@ -1706,7 +1750,7 @@ async function oauthAuthorizePage(request, env, url) {
 <div class="card"><p><b>${escapeHtml(req.client.nome)}</b> <span class="small">(${escapeHtml(host)})</span> quer acessar sua conta do Treino no Watch
 como <b>${escapeHtml(user.nome || user.email || "você")}</b>.</p>
 <ul><li>Ver e alterar seu calendário de treinos e seu perfil de atleta.</li>
-<li>Ver o que você fez segundo o app Saúde e as lesões do perfil, só se você autorizou o seu Claude no app (Ajustes → Conta → Privacidade).</li>
+<li>Ver o que você fez segundo o app Saúde e as lesões do perfil, só se você autorizou o seu Claude no app (Perfil → Conta → Privacidade).</li>
 <li>Se você é professor: ver e alterar o calendário e o perfil dos seus alunos (dados de saúde só dos que autorizaram professores).</li></ul>
 <p class="small">Só permita se foi você quem pediu para conectar. Dá para revogar depois no painel (Conta → Conexões do Claude).</p></div>
 <form method="post" action="/oauth/authorize">${hidden}<input type="hidden" name="csrf" value="${csrf}">
@@ -2373,6 +2417,7 @@ async function handleApi(request, env, url, path) {
         env.DB.prepare("DELETE FROM links WHERE usuario_id = ?").bind(me.id),
         env.DB.prepare("DELETE FROM sessoes WHERE usuario_id = ?").bind(me.id),
         env.DB.prepare("DELETE FROM perfis WHERE usuario_id = ?").bind(me.id),
+        env.DB.prepare("DELETE FROM marcas WHERE usuario_id = ?").bind(me.id),
         env.DB.prepare("DELETE FROM historico WHERE usuario_id = ?").bind(me.id),
         env.DB.prepare("DELETE FROM avisos WHERE usuario_id = ? OR de_id = ?").bind(me.id, me.id),
         env.DB.prepare("DELETE FROM consentimentos WHERE usuario_id = ?").bind(me.id),
@@ -2524,6 +2569,20 @@ async function handleApi(request, env, url, path) {
 
   // Pessoas e convites
   if (path === "/api/pessoas" && method === "GET") return json(await people(env, me));
+  // Marca da assessoria: o professor grava a sua; ele e os alunos dele leem a logo.
+  if (path === "/api/marca" && method === "GET") return json({ marca: await brandInfo(env, me.id) });
+  if (path === "/api/marca" && method === "PUT") return json({ marca: await saveBrand(env, me, await readJson(request)) });
+  if (path === "/api/marca" && method === "DELETE") {
+    await run(env, "DELETE FROM marcas WHERE usuario_id = ?", me.id);
+    return json({ ok: true });
+  }
+  if ((m = path.match(/^\/api\/marca\/([A-Za-z0-9]+)\/logo$/)) && method === "GET") {
+    if (m[1] !== me.id && !(await isCoachOf(env, m[1], me.id))) throw new HttpError(403, "Você não é aluno desta pessoa.");
+    const r = await one(env, "SELECT logo, logo_tipo FROM marcas WHERE usuario_id = ?", m[1]);
+    if (!r?.logo) throw new HttpError(404, "Não encontrado.");
+    return new Response(Uint8Array.from(atob(r.logo), (c) => c.charCodeAt(0)), {
+      headers: { "content-type": r.logo_tipo || "image/png", "cache-control": "private, max-age=3600" } });
+  }
   // Visão geral dos alunos (professor): semana planejado × feito, pendências e alertas.
   if (path === "/api/alunos/resumo" && method === "GET") return json(await studentsOverview(env, me, origem));
   if ((m = path.match(/^\/api\/pessoas\/([A-Za-z0-9]+)$/)) && method === "DELETE") {
@@ -2622,7 +2681,8 @@ async function exportData(env, origin, me) {
     perfil_de_atleta: (await getProfile(env, me.id)).perfil,
     treinos: treinos.map((r) => ({ ...rowToItem(r), atualizado_em: iso(r.atualizado_em) })),
     historico_app_saude: await all(env,
-      "SELECT data, atividade, km, duracao_s, ritmo_s, fc FROM historico WHERE usuario_id = ? ORDER BY data", me.id),
+      "SELECT data, atividade, km, duracao_s, ritmo_s, fc, indoor, detalhes FROM historico WHERE usuario_id = ? ORDER BY data", me.id),
+    marca_da_assessoria: await brandInfo(env, me.id),
     pessoas,
     envios: envios.map((e) => ({ id: e.id, titulo: e.titulo, de: e.de_id ? e.de_nome : "Claude", para: e.para_nome,
       treinos: JSON.parse(e.treinos), criado_em: iso(e.criado_em), recebido_em: iso(e.recebido_em) })),

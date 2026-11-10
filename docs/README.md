@@ -5,6 +5,7 @@ Materiais do app organizados por assunto. Cada pasta tem um README explicando o 
 | Pasta | Conteúdo |
 |---|---|
 | [ROTEIRO.md](ROTEIRO.md) | Roteiro de etapas do Helbert (dados do treino, mapa, cartão, análise, monetização) |
+| [BACKLOG.md](BACKLOG.md) | Ideias em espera: planos à venda, musculação detalhada, outros relógios (Garmin), IA dentro do app |
 | [empresa/](empresa/dados-cadastrais.md) | Dados cadastrais da SportOS (CNPJ, endereço, contatos) e onde aparecem |
 | [design/icone/](design/icone/README.md) | Referência do ícone, variações geradas no Buzzy, prompts e requisitos do iOS |
 | [seguranca/](seguranca/2026-11-10-revisao-seguranca-lgpd.md) | Revisão de segurança, LGPD e melhorias (10/11/2026), com a situação de cada ponto |

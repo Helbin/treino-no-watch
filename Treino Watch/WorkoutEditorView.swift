@@ -71,7 +71,7 @@ struct WorkoutEditorView: View {
                         Text("Na esteira o relógio abre a corrida em ambiente fechado: mede a distância pelo movimento do braço, sem GPS e sem rota. Os alertas de ritmo continuam valendo.")
                     }
                     if !hasDate {
-                        Text("Sem data, o treino fica em “Sem data” na aba Semana. Envie quando quiser pelo botão “Abrir no relógio”.")
+                        Text("Sem data, o treino fica em “Sem data” na aba Plano. Envie quando quiser pelo botão “Abrir no relógio”.")
                     }
                 }
 
@@ -92,7 +92,7 @@ struct WorkoutEditorView: View {
                             LabeledContent("Tempo estimado", value: "~" + Fmt.duration(estimate))
                         }
                     } footer: {
-                        Text("Etapas de ritmo: preencha os limites rápido e lento, e o relógio avisa fora da faixa (com a folga de Ajustes → Alertas de ritmo). Só o limite rápido serve para treino leve.")
+                        Text("Etapas de ritmo: preencha os limites rápido e lento, e o relógio avisa fora da faixa (com a folga de Perfil → Alertas de ritmo). Só o limite rápido serve para treino leve.")
                     }
                 }
             }

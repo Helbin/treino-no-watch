@@ -108,6 +108,33 @@ direto, bastando pedir as permissões e fazer as consultas. A decisão 8 do `CLA
   Nomes de tabelas e colunas ficam em português: são internos e renomear só traz risco.
   Também fora do app por enquanto: unidades em milhas.
 
+- [ ] **Nova interface (ramo `interface-nova`, protótipo aprovado em 10/11)**
+  Protótipo: https://claude.ai/artifact/6MBzN4nypXnb5FQGgXXr4U (privado; compartilhar pela página).
+  Feito em 10/11, compila, sem teste no iPhone:
+  - Tema (`Theme.swift`: azul-marinho e verde-limão, fonte arredondada) e abas Hoje, Plano, Evolução, Turma, Perfil
+    (as tags das abas não mudaram: 2 = Turma, 3 = Evolução).
+  - Hoje (`TodayDashboard.swift`): saudação, sequência de semanas, meta da semana e sugestão com ação
+    ("Encurtar … para X km", `Insights.shortenAction`).
+  - Evolução (`EvolutionSections.swift`, `Journey.swift`): nível (100 km por nível no ano), recordes pessoais
+    (`RecordsStore`, arquivo `recordes.json` no iPhone: 1 km, 5 km, 10 km, meia e mais longa) e conquistas.
+  - Treino concluído (`WorkoutDoneView.swift`): abre sozinho ao voltar ao app depois de um treino; aviso pós-treino
+    com o app fechado (`WorkoutNotifier`, entrega em segundo plano do app Saúde).
+  - Primeira abertura (`OnboardingView.swift`): três passos; só para quem não tem treinos nem conta.
+  - Cartão: destaque de recorde e nome da assessoria (professor) como marca.
+  - O app passou a ler um ano de treinos do Saúde; para o servidor continuam indo só 12 semanas.
+  - Turma (`TurmaViews.swift`): contadores (em dia, pedem atenção, sem treinar) e filtro "Precisam de você",
+    sobre a visão geral dos alunos que o Fábio fez (`/api/alunos/resumo`).
+  - Marca da assessoria: o professor grava nome e logo (aba Turma → Marca da assessoria; servidor v2.4.0,
+    tabela `marcas`, rotas `/api/marca`); o aluno escolhe a marca no cartão e a logo aparece.
+  Falta:
+  - **Publicar o servidor v2.4.0** (sai sozinho quando o ramo for para a `main`) e testar no iPhone.
+  - **Regra de plano pago para a logo**: hoje qualquer professor pode gravar a marca (depende da etapa 6).
+  - Alertas da turma que o servidor ainda não calcula: etapas acima do alvo e recordes dos alunos.
+  - Política de privacidade ainda não cita a marca da assessoria (nome e logo do professor); ao incluir,
+    subir `PRIVACY_VERSION`.
+  - Aba Plano e editor ainda com o visual antigo; cartão do treino do dia com o botão único do protótipo.
+  - Sequência, nível e recordes ficam só no iPhone (trocar de aparelho recalcula a partir do app Saúde).
+
 - [ ] **6. Monetização (compra única, sem anúncios)**
   Arquivos: novo `ProStore.swift` (StoreKit 2), nova `PaywallView.swift`, pontos de bloqueio.
   - Antes: publicar com conta Apple Developer própria (a receita vai para o dono da conta)

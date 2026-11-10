@@ -38,6 +38,28 @@ final class AccountStore {
     private(set) var people: People?
     /// Visão geral dos alunos (só para quem tem alunos; nil em servidor antigo).
     private(set) var overview: [String: StudentOverview] = [:]
+    /// Marca da própria assessoria (só para quem tem alunos).
+    private(set) var myBrand: BrandInfo?
+    /// Logos por id do professor (inclui a própria), para o cartão de compartilhamento.
+    private(set) var brandLogos: [String: Data] = [:]
+
+    func saveBrand(name: String, logo: Data?, removeLogo: Bool) async throws {
+        myBrand = try await ServerClient.saveBrand(name: name, logo: logo, removeLogo: removeLogo)
+        guard let id = user?.id else { return }
+        if let logo { brandLogos[id] = logo } else if removeLogo { brandLogos[id] = nil }
+    }
+
+    /// Busca as marcas que faltam: as dos professores da pessoa e a dela, se tiver alunos.
+    private func loadBrands() async {
+        for coach in people?.professores ?? [] where coach.marca?.temLogo == true && brandLogos[coach.id] == nil {
+            brandLogos[coach.id] = try? await ServerClient.brandLogo(of: coach.id)
+        }
+        guard let id = user?.id, !(people?.alunos.isEmpty ?? true) else { return }
+        myBrand = (try? await ServerClient.myBrand()) ?? myBrand
+        if myBrand?.temLogo == true, brandLogos[id] == nil {
+            brandLogos[id] = try? await ServerClient.brandLogo(of: id)
+        }
+    }
     private(set) var googleEnabled = false
     /// O servidor aceita o login com a Apple deste app (bundle id listado em /api/config).
     private(set) var appleEnabled = false
@@ -52,7 +74,7 @@ final class AccountStore {
     private(set) var consentChosen = UserDefaults.standard.bool(forKey: ServerSettings.consentChosenKey)
     var isWorking = false
     var message: String?
-    /// Código de convite vindo de um link (treinowatch://convite?codigo=…), mostrado na aba Pessoas.
+    /// Código de convite vindo de um link (treinowatch://convite?codigo=…), mostrado na aba Turma.
     var pendingInvite: String?
 
     /// Chamado depois do login para subir o calendário local.
@@ -218,6 +240,7 @@ final class AccountStore {
                 overview = [:]
             }
             notices = (try? await ServerClient.notices()) ?? notices
+            await loadBrands()
         } catch ServerError.unauthorized(_) {
             clearLocalSession()
             message = String(localized: "Sua sessão expirou. Entre de novo.")

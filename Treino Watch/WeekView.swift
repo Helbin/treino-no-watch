@@ -87,7 +87,7 @@ struct WeekView: View {
             }
             .scrollBounceBehavior(.basedOnSize)
             .background(Color(.systemGroupedBackground))
-            .navigationTitle("Semana")
+            .navigationTitle("Plano")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {

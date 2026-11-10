@@ -322,3 +322,33 @@ test("visão geral do professor: semana, pendências, salto de volume e consenti
   const atv = (await call("/api/eu/atividade", { token: aluno.token })).json.atividade;
   assert.ok(atv.some((x) => x.quem === "Prof Resumo" && /calend/i.test(x.acao)));
 });
+
+test("marca da assessoria: professor grava, aluno vê e baixa a logo, quem é de fora não", async () => {
+  const aluno = await login("aluno-marca", "Aluno Marca");
+  const prof = await login("prof-marca", "Prof Marca");
+  const fora = await login("fora-marca", "Fora Marca");
+  const conv = await call("/api/convites", { token: prof.token, method: "POST", body: { tipo: "aluno" } });
+  await call("/api/convites/aceitar", { token: aluno.token, method: "POST", body: { codigo: conv.json.codigo } });
+
+  // PNG mínimo (1 × 1) e um arquivo que não é imagem.
+  const png = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==";
+  let r = await call("/api/marca", { token: prof.token, method: "PUT", body: { nome: "Assessoria Teste", logo_base64: Buffer.from("oi").toString("base64") } });
+  assert.equal(r.status, 400);
+  r = await call("/api/marca", { token: prof.token, method: "PUT", body: { nome: "Assessoria Teste", logo_base64: png } });
+  assert.equal(r.status, 200);
+  assert.deepEqual({ nome: r.json.marca.nome, tem_logo: r.json.marca.tem_logo }, { nome: "Assessoria Teste", tem_logo: true });
+
+  // O aluno recebe a marca junto do professor e consegue baixar a logo.
+  r = await call("/api/pessoas", { token: aluno.token });
+  assert.equal(r.json.professores[0].marca.nome, "Assessoria Teste");
+  assert.equal((await call(`/api/marca/${prof.id}/logo`, { token: aluno.token })).status, 200);
+  // Quem não é aluno não baixa.
+  assert.equal((await call(`/api/marca/${prof.id}/logo`, { token: fora.token })).status, 403);
+
+  // Trocar só o nome mantém a logo; remover apaga.
+  r = await call("/api/marca", { token: prof.token, method: "PUT", body: { nome: "Novo Nome" } });
+  assert.equal(r.json.marca.tem_logo, true);
+  r = await call("/api/marca", { token: prof.token, method: "PUT", body: { nome: "Novo Nome", remover_logo: true } });
+  assert.equal(r.json.marca.tem_logo, false);
+  assert.equal((await call(`/api/marca/${prof.id}/logo`, { token: aluno.token })).status, 404);
+});

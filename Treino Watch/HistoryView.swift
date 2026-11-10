@@ -1,7 +1,7 @@
 import SwiftUI
 import Charts
 
-/// Aba "Histórico": o que foi feito, lido do app Saúde.
+/// Aba "Evolução": nível, recordes e conquistas, as observações e o que foi feito (app Saúde).
 struct HistoryView: View {
     @Environment(HealthStore.self) private var health
     @Environment(PlanStore.self) private var store
@@ -18,6 +18,8 @@ struct HistoryView: View {
                             .font(.footnote)
                     }
                 }
+
+                EvolutionSections()
 
                 // Esta semana (planejado × feito) e rumo à prova, antes das observações.
                 let progress = PlanProgress(
@@ -98,7 +100,7 @@ struct HistoryView: View {
                     }
                 }
             }
-            .navigationTitle("Histórico")
+            .navigationTitle("Evolução")
             .sheet(item: $analyzing) { entry in
                 WorkoutAnalysisView(entry: entry)
             }

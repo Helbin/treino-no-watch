@@ -157,7 +157,7 @@ struct AthleteProfileView: View {
                 Text(healthHidden
                      ? "O aluno não autorizou compartilhar dados de saúde com professores, então lesões e restrições ficam ocultas (e continuam guardadas como ele deixou)."
                      : userID == "eu"
-                        ? "Lesões e restrições são dados de saúde: seus professores e o Claude só veem se você autorizar em Ajustes → Conta → Privacidade. O restante fica visível para seus professores e para o Claude conectado à conta."
+                        ? "Lesões e restrições são dados de saúde: seus professores e o Claude só veem se você autorizar em Perfil → Conta → Privacidade. O restante fica visível para seus professores e para o Claude conectado à conta."
                         : "Fica visível para você, para o aluno e para o Claude que vocês conectarem.")
             }
             Section {

@@ -3,7 +3,7 @@ import Security
 
 /// Endereço do servidor e sessão da conta.
 enum ServerSettings {
-    /// Endereço alternativo (Ajustes → Avançado). Vazio = servidor padrão.
+    /// Endereço alternativo (Perfil → Avançado). Vazio = servidor padrão.
     static let urlKey = "servidorURLv2"
     static let defaultURL = URL(string: "https://treino-no-watch.helbert-kreitlow.workers.dev")!
     static let sessionKey = "sessao"
@@ -79,7 +79,7 @@ enum ServerError: LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .notSignedIn: return String(localized: "Entre na sua conta em Ajustes.")
+        case .notSignedIn: return String(localized: "Entre na sua conta em Perfil.")
         case .unauthorized(let message): return message
         case .server(_, let message): return message
         }
@@ -88,10 +88,22 @@ enum ServerError: LocalizedError {
 
 // MARK: - Tipos da API
 
+/// Marca da assessoria de um professor: nome e se tem logo (a imagem vem por `ServerClient.brandLogo`).
+struct BrandInfo: Codable, Hashable {
+    let nome: String?
+    let temLogo: Bool
+    enum CodingKeys: String, CodingKey {
+        case nome
+        case temLogo = "tem_logo"
+    }
+}
+
 struct AccountUser: Codable, Identifiable, Hashable {
     let id: String
     let nome: String
     let email: String?
+    /// Só vem para professores, na lista de pessoas.
+    var marca: BrandInfo? = nil
 }
 
 struct Consents: Codable, Equatable {
@@ -605,5 +617,34 @@ enum ServerClient {
         req.timeoutInterval = 20
         let plan = try JSONDecoder().decode(SharedPlan.self, from: try await send(req))
         return (plan.titulo, plan.treinos)
+    }
+}
+
+// MARK: - Marca da assessoria
+
+extension ServerClient {
+    private struct BrandBody: Encodable {
+        let nome: String
+        let logo_base64: String?
+        let remover_logo: Bool
+    }
+
+    private struct BrandResponse: Decodable {
+        let marca: BrandInfo?
+    }
+
+    static func myBrand() async throws -> BrandInfo? {
+        try await get(BrandResponse.self, "/api/marca").marca
+    }
+
+    static func saveBrand(name: String, logo: Data?, removeLogo: Bool) async throws -> BrandInfo? {
+        let body = BrandBody(nome: name, logo_base64: logo?.base64EncodedString(), remover_logo: removeLogo)
+        let data = try await send(try request("/api/marca", method: "PUT", body: try encode(body)))
+        return try JSONDecoder().decode(BrandResponse.self, from: data).marca
+    }
+
+    /// Logo de um professor (o próprio ou um professor de quem a pessoa é aluna).
+    static func brandLogo(of userID: String) async throws -> Data {
+        try await send(try request("/api/marca/\(userID)/logo"))
     }
 }
