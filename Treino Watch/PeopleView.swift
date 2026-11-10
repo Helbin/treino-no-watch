@@ -20,7 +20,7 @@ struct AccountSignInView: View {
                     guard let credential = authorization.credential as? ASAuthorizationAppleIDCredential,
                           let data = credential.identityToken,
                           let token = String(data: data, encoding: .utf8) else {
-                        account.message = "A Apple não devolveu o token de login."
+                        account.message = String(localized: "A Apple não devolveu o token de login.")
                         return
                     }
                     var name: String?
@@ -31,7 +31,7 @@ struct AccountSignInView: View {
                     Task { await account.signInWithApple(identityToken: token, name: name) }
                 case .failure(let error):
                     if (error as? ASAuthorizationError)?.code != .canceled {
-                        account.message = "Não consegui entrar com a Apple: \(error.localizedDescription)"
+                        account.message = String(localized: "Não consegui entrar com a Apple: \(error.localizedDescription)")
                     }
                 }
             }
@@ -207,7 +207,7 @@ struct PeopleView: View {
                         }
                     }
                 } else {
-                    emptyRow("Nenhum aluno. Convide pelo botão no canto superior.")
+                    emptyRow(String(localized: "Nenhum aluno. Convide pelo botão no canto superior."))
                 }
             } header: {
                 Text("Meus alunos")
@@ -218,7 +218,7 @@ struct PeopleView: View {
             Section {
                 if let list = people?.professores, !list.isEmpty {
                     ForEach(list) { p in
-                        personRow(p, subtitle: "Vê e edita seus treinos")
+                        personRow(p, subtitle: String(localized: "Vê e edita seus treinos"))
                             .swipeActions {
                                 Button("Remover", role: .destructive) {
                                     removing = RemovalRequest(id: p.id, name: p.nome, kind: "professor")
@@ -226,7 +226,7 @@ struct PeopleView: View {
                             }
                     }
                 } else {
-                    emptyRow("Nenhum professor.")
+                    emptyRow(String(localized: "Nenhum professor."))
                 }
             } header: {
                 Text("Meus professores")
@@ -235,7 +235,7 @@ struct PeopleView: View {
             Section {
                 if let list = people?.amigos, !list.isEmpty {
                     ForEach(list) { f in
-                        personRow(f, subtitle: "Trocam treinos")
+                        personRow(f, subtitle: String(localized: "Trocam treinos"))
                             .swipeActions {
                                 Button("Remover", role: .destructive) {
                                     removing = RemovalRequest(id: f.id, name: f.nome, kind: "amigo")
@@ -243,7 +243,7 @@ struct PeopleView: View {
                             }
                     }
                 } else {
-                    emptyRow("Nenhum amigo.")
+                    emptyRow(String(localized: "Nenhum amigo."))
                 }
             } header: {
                 Text("Amigos")
@@ -276,19 +276,19 @@ struct PeopleView: View {
     }
 
     private func studentSummary(_ s: Student) -> String {
-        var parts = ["\(s.proximos7Dias) treino(s) nos próximos 7 dias"]
+        var parts = [String(localized: "\(s.proximos7Dias) treino(s) nos próximos 7 dias")]
         if let last = s.ultimoFeito {
             let day = last.data.map { String($0.split(separator: "-").reversed().prefix(2).joined(separator: "/")) } ?? ""
-            parts.append("último feito: \(last.nome) \(day)")
+            parts.append(String(localized: "último feito: \(last.nome) \(day)"))
         }
         return parts.joined(separator: " · ")
     }
 
     private func removalText(_ r: RemovalRequest) -> String {
         switch r.kind {
-        case "aluno": return "Você deixa de ver e editar os treinos dessa pessoa."
-        case "professor": return "Essa pessoa deixa de ver e editar seus treinos."
-        default: return "Vocês deixam de trocar treinos."
+        case String(localized: "aluno"): return String(localized: "Você deixa de ver e editar os treinos dessa pessoa.")
+        case String(localized: "professor"): return String(localized: "Essa pessoa deixa de ver e editar seus treinos.")
+        default: return String(localized: "Vocês deixam de trocar treinos.")
         }
     }
 
@@ -453,7 +453,7 @@ struct StudentCalendarView: View {
                                 var mine = entry.spec
                                 mine.id = UUID()
                                 store.upsert(mine)
-                                copied = "“\(mine.name)” copiado para o seu calendário."
+                                copied = String(localized: "“\(mine.name)” copiado para o seu calendário.")
                             } label: {
                                 Label("Copiar para o meu calendário", systemImage: "square.and.arrow.down")
                             }
@@ -491,7 +491,7 @@ struct StudentCalendarView: View {
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
                 NavigationLink {
-                    AthleteProfileView(userID: student.id, title: "Perfil de \(student.nome)")
+                    AthleteProfileView(userID: student.id, title: String(localized: "Perfil de \(student.nome)"))
                 } label: {
                     Label("Perfil", systemImage: "person.text.rectangle")
                 }
@@ -501,7 +501,7 @@ struct StudentCalendarView: View {
         .task(id: weekStart) { await load() }
         .sheet(item: $editor) { request in
             WorkoutEditorView(spec: request.spec, isNew: request.isNew,
-                              context: "Calendário de \(student.nome)") { spec in
+                              context: String(localized: "Calendário de \(student.nome)")) { spec in
                 Task { await save(spec) }
             }
         }
@@ -528,7 +528,7 @@ struct StudentCalendarView: View {
                 .font(.caption)
                 .foregroundStyle(.secondary)
                 if let situacao = entry.situacao {
-                    Text(situacao)
+                    Text(SyncStatus.label(forCode: situacao))
                         .font(.caption.weight(.semibold))
                         .foregroundStyle(situacao == "Feito" ? Color.green : situacao == "Não registrado" ? Color.red : Color.secondary)
                 }
@@ -572,7 +572,7 @@ struct StudentCalendarView: View {
             try await ServerClient.putWorkout(spec, for: student.id)
             await load()
         } catch {
-            errorText = "Não salvei: \(error.localizedDescription)"
+            errorText = String(localized: "Não salvei: \(error.localizedDescription)")
         }
     }
 
@@ -581,7 +581,7 @@ struct StudentCalendarView: View {
             try await ServerClient.deleteWorkout(entry.spec.id.uuidString, for: student.id)
             await load()
         } catch {
-            errorText = "Não apaguei: \(error.localizedDescription)"
+            errorText = String(localized: "Não apaguei: \(error.localizedDescription)")
         }
     }
 }
@@ -643,7 +643,7 @@ struct SendToPersonSheet: View {
         HStack {
             VStack(alignment: .leading, spacing: 2) {
                 Text(contact.name).font(.body.weight(.semibold))
-                Text(contact.role.rawValue).font(.caption).foregroundStyle(.secondary)
+                Text(contact.role.label).font(.caption).foregroundStyle(.secondary)
             }
             Spacer()
             if let status = done[contact.id] {
@@ -669,10 +669,10 @@ struct SendToPersonSheet: View {
         do {
             if schedule {
                 try await account.schedule(spec, for: contact)
-                done[contact.id] = "Agendado"
+                done[contact.id] = String(localized: "Agendado")
             } else {
                 try await account.send(spec, to: contact)
-                done[contact.id] = "Enviado"
+                done[contact.id] = String(localized: "Enviado")
             }
             errorText = nil
         } catch {

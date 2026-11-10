@@ -72,7 +72,7 @@ enum ServerError: LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .notSignedIn: return "Entre na sua conta em Ajustes."
+        case .notSignedIn: return String(localized: "Entre na sua conta em Ajustes.")
         case .unauthorized(let message): return message
         case .server(_, let message): return message
         }
@@ -225,7 +225,7 @@ struct Realizado: Codable, Hashable {
         [km.map { String(format: "%.1f km", $0).replacingOccurrences(of: ".", with: ",") },
          duracao,
          ritmo.map { "\($0)/km" },
-         fc.map { "FC \(Int($0))" }]
+         fc.map { String(localized: "FC \(Int($0))") }]
             .compactMap { $0 }
             .joined(separator: " · ")
     }
@@ -322,7 +322,7 @@ enum ServerClient {
     private static func request(_ path: String, method: String = "GET", body: Data? = nil,
                                 token: String? = nil, authorized: Bool = true) throws -> URLRequest {
         guard let url = URL(string: ServerSettings.baseURL.absoluteString + path) else {
-            throw ServerError.server(0, "Endereço inválido.")
+            throw ServerError.server(0, String(localized: "Endereço inválido."))
         }
         var req = URLRequest(url: url)
         req.httpMethod = method
@@ -345,7 +345,7 @@ enum ServerClient {
         guard (200..<300).contains(code) else {
             let message = (try? JSONDecoder().decode(ErrorBody.self, from: data).erro)
                 ?? String(data: data, encoding: .utf8).map { String($0.prefix(200)) }
-                ?? "Erro \(code)"
+                ?? String(localized: "Erro \(code)")
             if code == 401 { throw ServerError.unauthorized(message) }
             throw ServerError.server(code, message)
         }

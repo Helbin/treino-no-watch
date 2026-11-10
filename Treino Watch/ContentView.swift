@@ -98,7 +98,7 @@ struct ContentView: View {
         if let id = CalendarMirror.workoutID(from: url) {
             // Evento do Calendário do iPhone: abre o dia do treino na aba Hoje.
             guard let uuid = UUID(uuidString: id), let date = store.workout(id: uuid)?.fullDate else {
-                store.statusMessage = "Esse treino não está mais no calendário do app."
+                store.statusMessage = String(localized: "Esse treino não está mais no calendário do app.")
                 return
             }
             let day = Calendar.current.startOfDay(for: date)
@@ -116,7 +116,7 @@ struct ContentView: View {
               let components = URLComponents(url: url, resolvingAgainstBaseURL: false),
               let target = components.queryItems?.first(where: { $0.name == "url" })?.value,
               let sharedURL = URL(string: target) else {
-            store.statusMessage = "Link não reconhecido: \(url.absoluteString)"
+            store.statusMessage = String(localized: "Link não reconhecido: \(url.absoluteString)")
             return
         }
         tab = 1

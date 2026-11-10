@@ -62,16 +62,16 @@ enum BackgroundRefresh {
         store.syncCalendar()
 
         if let first = notices.first {
-            let extra = notices.count > 1 ? " (e mais \(notices.count - 1) mudança(s))" : ""
-            await post(title: "Seu plano de treino mudou", body: first.texto + extra)
+            let extra = notices.count > 1 ? String(localized: " (e mais \(notices.count - 1) mudança(s))") : ""
+            await post(title: String(localized: "Seu plano de treino mudou"), body: first.texto + extra)
         } else if let changes, changes.total > 0 {
-            await post(title: "Treinos atualizados", body: changes.summary)
+            await post(title: String(localized: "Treinos atualizados"), body: changes.summary)
         }
         if !inbox.isEmpty {
             let count = inbox.reduce(0) { $0 + $1.treinos.count }
             let from = inbox.first?.de ?? "Claude"
-            await post(title: "Treinos para revisar",
-                       body: "\(from) enviou \(count) treino(s). Abra o app para conferir antes de irem para o relógio.")
+            await post(title: String(localized: "Treinos para revisar"),
+                       body: String(localized: "\(from) enviou \(count) treino(s). Abra o app para conferir antes de irem para o relógio."))
         }
 
         notices.forEach { notified.insert("a:\($0.id)") }

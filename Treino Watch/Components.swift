@@ -71,7 +71,7 @@ struct StepLine: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text("\(step.kind.rawValue) · \(Fmt.goal(step.goal))")
+            Text("\(step.kind.label) · \(Fmt.goal(step.goal))")
             if let range = Fmt.paceRange(step.pace, onlyFast: onlyFast) {
                 Text("Alerta: \(range)")
                     .font(.caption)

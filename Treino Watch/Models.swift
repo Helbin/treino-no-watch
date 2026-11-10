@@ -1,6 +1,7 @@
 import Foundation
 
 /// Tipo de etapa, na mesma linguagem do app Exercício.
+/// O valor em português é o que fica gravado (calendário, nuvem, planilha): não muda com o idioma. Na tela, use `label`.
 enum StepKind: String, Codable {
     case warmup = "Aquecimento"
     case work = "Esforço"
@@ -12,6 +13,26 @@ enum StepKind: String, Codable {
 enum ActivityKind: String, Codable {
     case running = "Corrida"
     case strength = "Musculação"
+}
+
+extension StepKind {
+    var label: String {
+        switch self {
+        case .warmup: return String(localized: "Aquecimento")
+        case .work: return String(localized: "Esforço")
+        case .recovery: return String(localized: "Recuperação")
+        case .cooldown: return String(localized: "Desaquecimento")
+        }
+    }
+}
+
+extension ActivityKind {
+    var label: String {
+        switch self {
+        case .running: return String(localized: "Corrida")
+        case .strength: return String(localized: "Musculação")
+        }
+    }
 }
 
 /// Meta de uma etapa: distância, tempo ou livre.

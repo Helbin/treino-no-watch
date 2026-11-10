@@ -16,18 +16,18 @@ enum PlanParser {
         .time: ["hora", "horario", "time"],
         .activity: ["atividade", "modalidade", "esporte", "activity"],
         .kind: ["etapa", "tipo", "tipo de etapa", "step"],
-        .goal: ["meta", "objetivo", "distancia/tempo", "duracao", "goal"],
-        .fast: ["ritmo rapido", "limite rapido", "pace rapido", "ritmo min", "ritmo minimo"],
-        .slow: ["ritmo lento", "limite lento", "pace lento", "ritmo max", "ritmo maximo"],
+        .goal: ["meta", "objetivo", "distancia/tempo", "duracao", "goal", "target"],
+        .fast: ["ritmo rapido", "limite rapido", "pace rapido", "ritmo min", "ritmo minimo", "fast pace", "pace fast", "min pace"],
+        .slow: ["ritmo lento", "limite lento", "pace lento", "ritmo max", "ritmo maximo", "slow pace", "pace slow", "max pace"],
         .block: ["bloco", "block", "grupo"],
-        .reps: ["repeticoes", "repeticao", "reps", "series", "vezes"],
-        .notes: ["notas", "observacoes", "observacao", "obs", "descricao", "exercicios"],
+        .reps: ["repeticoes", "repeticao", "reps", "series", "vezes", "repetitions", "repeats"],
+        .notes: ["notas", "observacoes", "observacao", "obs", "descricao", "exercicios", "notes", "description"],
     ]
 
     static func parse(rows: [[String]]) -> ParseResult {
         guard let header = findHeader(in: rows) else {
             return ParseResult(workouts: [], issues: [
-                ParseIssue(row: nil, message: "Não encontrei o cabeçalho. A planilha precisa ter pelo menos as colunas 'Etapa' e 'Meta'.")
+                ParseIssue(row: nil, message: String(localized: "Não encontrei o cabeçalho. A planilha precisa ter pelo menos as colunas 'Etapa' e 'Meta'."))
             ])
         }
         let headerIndex = header.0
@@ -60,7 +60,7 @@ enum PlanParser {
                 }
             }
             if startsNew {
-                workouts.append(WorkoutSpec(name: name.isEmpty ? "Treino importado" : name))
+                workouts.append(WorkoutSpec(name: name.isEmpty ? String(localized: "Treino importado") : name))
             }
             var workout = workouts.removeLast()
             defer { workouts.append(workout) }
@@ -76,7 +76,7 @@ enum PlanParser {
                         }
                         workout.date = comps
                     } else {
-                        issues.append(ParseIssue(row: line, message: "Data '\(dateText)' não reconhecida. Use dd/mm/aaaa."))
+                        issues.append(ParseIssue(row: line, message: String(localized: "Data '\(dateText)' não reconhecida. Use dd/mm/aaaa.")))
                     }
                 }
             }
@@ -93,7 +93,7 @@ enum PlanParser {
                 if let activity = ValueParser.activity(activityText) {
                     workout.activity = activity
                 } else {
-                    issues.append(ParseIssue(row: line, message: "Atividade '\(activityText)' não reconhecida. Use Corrida ou Musculação; considerei Corrida."))
+                    issues.append(ParseIssue(row: line, message: String(localized: "Atividade '\(activityText)' não reconhecida. Use Corrida ou Musculação; considerei Corrida.")))
                 }
             }
 
@@ -103,15 +103,15 @@ enum PlanParser {
                 ? .work : ValueParser.kind(kindText)
             guard let kind = parsedKind else {
                 issues.append(ParseIssue(row: line, message: kindText.isEmpty
-                    ? "Etapa vazia. Use Aquecimento, Esforço, Recuperação ou Desaquecimento."
-                    : "Etapa '\(kindText)' não reconhecida. Use Aquecimento, Esforço, Recuperação ou Desaquecimento."))
+                    ? String(localized: "Etapa vazia. Use Aquecimento, Esforço, Recuperação ou Desaquecimento.")
+                    : String(localized: "Etapa '\(kindText)' não reconhecida. Use Aquecimento, Esforço, Recuperação ou Desaquecimento.")))
                 continue
             }
 
             // Meta
             let goalText = value(row, .goal)
             guard let goal = ValueParser.goal(goalText) else {
-                issues.append(ParseIssue(row: line, message: "Meta '\(goalText)' não reconhecida. Exemplos: 4 km, 400 m, 10 min, 90 s, aberto."))
+                issues.append(ParseIssue(row: line, message: String(localized: "Meta '\(goalText)' não reconhecida. Exemplos: 4 km, 400 m, 10 min, 90 s, aberto.")))
                 continue
             }
 
@@ -122,16 +122,16 @@ enum PlanParser {
             let fast = ValueParser.pace(fastText)
             let slow = ValueParser.pace(slowText)
             if !fastText.isEmpty && fast == nil {
-                issues.append(ParseIssue(row: line, message: "Ritmo rápido '\(fastText)' inválido. Use min:seg, ex.: 5:35. Alerta ignorado."))
+                issues.append(ParseIssue(row: line, message: String(localized: "Ritmo rápido '\(fastText)' inválido. Use min:seg, ex.: 5:35. Alerta ignorado.")))
             }
             if !slowText.isEmpty && slow == nil {
-                issues.append(ParseIssue(row: line, message: "Ritmo lento '\(slowText)' inválido. Use min:seg, ex.: 5:45. Alerta ignorado."))
+                issues.append(ParseIssue(row: line, message: String(localized: "Ritmo lento '\(slowText)' inválido. Use min:seg, ex.: 5:45. Alerta ignorado.")))
             }
             if fast != nil || slow != nil {
                 var range = PaceRange(fastSecondsPerKm: fast, slowSecondsPerKm: slow)
                 if let f = fast, let s = slow, f > s {
                     range = PaceRange(fastSecondsPerKm: s, slowSecondsPerKm: f)
-                    issues.append(ParseIssue(row: line, message: "Ritmo rápido e lento estavam invertidos; corrigi automaticamente."))
+                    issues.append(ParseIssue(row: line, message: String(localized: "Ritmo rápido e lento estavam invertidos; corrigi automaticamente.")))
                 }
                 pace = range
             }
@@ -144,7 +144,7 @@ enum PlanParser {
                 if let r = ValueParser.integer(repsText), r >= 1 {
                     reps = r
                 } else {
-                    issues.append(ParseIssue(row: line, message: "Repetições '\(repsText)' inválidas; usei 1."))
+                    issues.append(ParseIssue(row: line, message: String(localized: "Repetições '\(repsText)' inválidas; usei 1.")))
                 }
             }
 
@@ -155,19 +155,19 @@ enum PlanParser {
             switch kind {
             case .warmup:
                 if workout.warmup != nil || !workout.blocks.isEmpty || workout.cooldown != nil {
-                    issues.append(ParseIssue(row: line, message: "O aquecimento precisa ser a primeira etapa e aparecer uma vez só. Linha ignorada."))
+                    issues.append(ParseIssue(row: line, message: String(localized: "O aquecimento precisa ser a primeira etapa e aparecer uma vez só. Linha ignorada.")))
                 } else {
                     workout.warmup = step
                 }
             case .cooldown:
                 if workout.cooldown != nil {
-                    issues.append(ParseIssue(row: line, message: "Já existe um desaquecimento neste treino. Linha ignorada."))
+                    issues.append(ParseIssue(row: line, message: String(localized: "Já existe um desaquecimento neste treino. Linha ignorada.")))
                 } else {
                     workout.cooldown = step
                 }
             case .work, .recovery:
                 if workout.cooldown != nil {
-                    issues.append(ParseIssue(row: line, message: "Etapa depois do desaquecimento. O desaquecimento precisa ser a última. Linha ignorada."))
+                    issues.append(ParseIssue(row: line, message: String(localized: "Etapa depois do desaquecimento. O desaquecimento precisa ser a última. Linha ignorada.")))
                     continue
                 }
                 if let key = step.blockKey,
@@ -199,7 +199,7 @@ enum PlanParser {
                 workout.blocks = [BlockSpec(key: nil, steps: [free], iterations: 1)]
                 valid.append(workout)
             } else if workout.blocks.isEmpty {
-                issues.append(ParseIssue(row: nil, message: "“\(workout.name)” não tem etapas de Esforço ou Recuperação. O Apple Watch exige ao menos uma; treino descartado."))
+                issues.append(ParseIssue(row: nil, message: String(localized: "“\(workout.name)” não tem etapas de Esforço ou Recuperação. O Apple Watch exige ao menos uma; treino descartado.")))
             } else {
                 valid.append(workout)
             }
@@ -240,7 +240,7 @@ enum ValueParser {
 
     static func activity(_ raw: String) -> ActivityKind? {
         let k = TextNorm.key(raw)
-        if ["muscul", "forca", "academia", "strength", "peso", "funcional"].contains(where: { k.hasPrefix($0) }) { return .strength }
+        if ["muscul", "forca", "academia", "strength", "peso", "funcional", "gym", "weights"].contains(where: { k.hasPrefix($0) }) { return .strength }
         if ["corrida", "correr", "run", "corr"].contains(where: { k.hasPrefix($0) }) { return .running }
         return nil
     }

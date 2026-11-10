@@ -19,7 +19,7 @@ final class CalendarMirror {
     private static let eventsKey = "calendarioEventos"    // [id do treino: id do evento]
     private static let createdKey = "calendarioCriadoPeloApp"
     private static let historyDays = 30                   // treinos mais antigos que isso ficam como estão
-    static let defaultTitle = "Treinos"
+    static let defaultTitle = String(localized: "Treinos")
 
     @ObservationIgnored private let eventStore = EKEventStore()
     private(set) var message: String?
@@ -54,7 +54,7 @@ final class CalendarMirror {
         return granted
     }
 
-    private static let noAccessText = "Sem acesso ao Calendário. Libere em Ajustes do iPhone → Apps → Treino no Watch → Calendários → Acesso Total."
+    private static let noAccessText = String(localized: "Sem acesso ao Calendário. Libere em Ajustes do iPhone → Apps → Treino no Watch → Calendários → Acesso Total.")
 
     // MARK: - Calendários
 
@@ -117,7 +117,7 @@ final class CalendarMirror {
             return
         }
         guard let calendar = targetCalendar() else {
-            message = "Não encontrei um calendário onde gravar os treinos."
+            message = String(localized: "Não encontrei um calendário onde gravar os treinos.")
             return
         }
 
@@ -181,7 +181,7 @@ final class CalendarMirror {
         UserDefaults.standard.set(map, forKey: Self.eventsKey)
         eventCount = kept.count
         lastSync = Date()
-        message = failures > 0 ? "Não consegui gravar \(failures) treino(s) no Calendário." : nil
+        message = failures > 0 ? String(localized: "Não consegui gravar \(failures) treino(s) no Calendário.") : nil
     }
 
     /// Desliga. Com removeEvents, apaga o calendário "Treinos" criado pelo app (ou, num calendário da pessoa,
@@ -282,7 +282,7 @@ final class CalendarMirror {
 
     private static func notes(for spec: WorkoutSpec) -> String {
         func step(_ s: StepSpec) -> String {
-            var text = "\(s.kind.rawValue) \(Fmt.goal(s.goal))"
+            var text = "\(s.kind.label) \(Fmt.goal(s.goal))"
             if let range = Fmt.paceRange(s.pace, onlyFast: false) { text += " (\(range))" }
             return text
         }
@@ -294,14 +294,14 @@ final class CalendarMirror {
                 lines.append(block.iterations > 1 ? "\(block.iterations)× [\(inner)]" : inner)
             }
             if let cooldown = spec.cooldown { lines.append(step(cooldown)) }
-            if spec.totalMeters > 0 { lines.append("Total: " + Fmt.km(spec.totalMeters)) }
+            if spec.totalMeters > 0 { lines.append(String(localized: "Total: ") + Fmt.km(spec.totalMeters)) }
         }
         if let text = spec.notes?.trimmingCharacters(in: .whitespacesAndNewlines), !text.isEmpty {
             if !lines.isEmpty { lines.append("") }
             lines.append(text)
         }
         if !lines.isEmpty { lines.append("") }
-        lines.append("Treino no Watch: mude o treino no app e este evento acompanha.")
+        lines.append(String(localized: "Treino no Watch: mude o treino no app e este evento acompanha."))
         return lines.joined(separator: "\n")
     }
 

@@ -5,7 +5,17 @@ import AuthenticationServices
 
 /// Pessoa com quem o usuário pode trocar treinos.
 struct Contact: Identifiable, Hashable {
-    enum Role: String { case student = "Aluno(a)", coach = "Professor(a)", friend = "Amigo(a)" }
+    enum Role: String {
+        case student = "Aluno(a)", coach = "Professor(a)", friend = "Amigo(a)"
+
+        var label: String {
+            switch self {
+            case .student: return String(localized: "Aluno(a)")
+            case .coach: return String(localized: "Professor(a)")
+            case .friend: return String(localized: "Amigo(a)")
+            }
+        }
+    }
     let id: String
     let name: String
     let role: Role
@@ -79,7 +89,7 @@ final class AccountStore {
             let response = try await ServerClient.loginApple(identityToken: identityToken, name: name)
             await finishLogin(token: response.token, user: response.usuario)
         } catch {
-            message = "Não consegui entrar: \(error.localizedDescription)"
+            message = String(localized: "Não consegui entrar: \(error.localizedDescription)")
         }
     }
 
@@ -93,7 +103,7 @@ final class AccountStore {
                                                           preferredBrowserSession: nil)
             guard let token = URLComponents(url: callback, resolvingAgainstBaseURL: false)?
                 .queryItems?.first(where: { $0.name == "token" })?.value else {
-                message = "O login com Google não devolveu a sessão."
+                message = String(localized: "O login com Google não devolveu a sessão.")
                 return
             }
             let me = try await ServerClient.me(token: token)
@@ -101,7 +111,7 @@ final class AccountStore {
         } catch let error as ASWebAuthenticationSessionError where error.code == .canceledLogin {
             return
         } catch {
-            message = "Não consegui entrar com Google: \(error.localizedDescription)"
+            message = String(localized: "Não consegui entrar com Google: \(error.localizedDescription)")
         }
     }
 
@@ -125,7 +135,7 @@ final class AccountStore {
             try await ServerClient.deleteAccount()
             clearLocalSession()
         } catch {
-            message = "Não consegui apagar a conta: \(error.localizedDescription)"
+            message = String(localized: "Não consegui apagar a conta: \(error.localizedDescription)")
         }
     }
 
@@ -162,7 +172,7 @@ final class AccountStore {
             UserDefaults.standard.removeObject(forKey: PlanStore.historySignatureKey)
             await onSignIn?()
         } catch {
-            message = "Não consegui salvar a privacidade: \(error.localizedDescription)"
+            message = String(localized: "Não consegui salvar a privacidade: \(error.localizedDescription)")
         }
     }
 
@@ -188,7 +198,7 @@ final class AccountStore {
             notices = (try? await ServerClient.notices()) ?? notices
         } catch ServerError.unauthorized(_) {
             clearLocalSession()
-            message = "Sua sessão expirou. Entre de novo."
+            message = String(localized: "Sua sessão expirou. Entre de novo.")
         } catch {
             message = error.localizedDescription
         }

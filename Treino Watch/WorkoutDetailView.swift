@@ -29,7 +29,7 @@ struct WorkoutDetailView: View {
     private func content(_ spec: WorkoutSpec) -> some View {
         List {
             Section {
-                LabeledContent("Atividade", value: spec.activity.rawValue)
+                LabeledContent("Atividade", value: spec.activity.label)
                 if spec.activity == .running && spec.totalMeters > 0 {
                     LabeledContent("Distância", value: Fmt.km(spec.totalMeters))
                 }

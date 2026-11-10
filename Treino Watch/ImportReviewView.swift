@@ -127,8 +127,8 @@ struct ImportReviewView: View {
 
     private var intro: String {
         if hasReplacements {
-            return "\(pending.source) tem \(pending.replacements.count) treino(s) em dias que já têm treino da mesma modalidade."
+            return String(localized: "\(pending.source) tem \(pending.replacements.count) treino(s) em dias que já têm treino da mesma modalidade.")
         }
-        return "\(pending.source) coloca treino(s) em dias que já têm outro treino. Confira se algum deve sair."
+        return String(localized: "\(pending.source) coloca treino(s) em dias que já têm outro treino. Confira se algum deve sair.")
     }
 }

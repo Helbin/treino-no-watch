@@ -31,14 +31,14 @@ struct SettingsView: View {
                     Text("Alertas de ritmo")
                 } footer: {
                     Text(WorkoutBuilder.supportsAveragePace
-                         ? "O relógio compara o ritmo médio da etapa, que não oscila como o ritmo atual."
-                         : "Este relógio não aceita alerta por ritmo médio; o app usa o ritmo atual.")
+                         ? String(localized: "O relógio compara o ritmo médio da etapa, que não oscila como o ritmo atual.")
+                         : String(localized: "Este relógio não aceita alerta por ritmo médio; o app usa o ritmo atual."))
                 }
 
                 Section {
                     Toggle("Manter o relógio sincronizado", isOn: $autoSync)
                     Stepper("Enviar os próximos \(windowDays) dias", value: $windowDays, in: 3...28)
-                    LabeledContent("Agendados no relógio", value: "\(store.scheduledCount) de \(WorkoutScheduler.maxAllowedScheduledWorkoutCount)")
+                    LabeledContent("Agendados no relógio", value: String(localized: "\(store.scheduledCount) de \(WorkoutScheduler.maxAllowedScheduledWorkoutCount)"))
                     if let last = store.lastSync {
                         LabeledContent("Última sincronização", value: Fmt.format(last, "d/M HH:mm"))
                     }
@@ -59,7 +59,7 @@ struct SettingsView: View {
                 } header: {
                     Text("Apple Watch")
                 } footer: {
-                    Text(store.syncMessage ?? "Treinos novos, movidos ou alterados são enviados sozinhos sempre que o app é aberto ou o calendário muda.")
+                    Text(store.syncMessage ?? String(localized: "Treinos novos, movidos ou alterados são enviados sozinhos sempre que o app é aberto ou o calendário muda."))
                 }
 
                 Section {
@@ -151,8 +151,8 @@ struct SettingsView: View {
                 } footer: {
                     VStack(alignment: .leading, spacing: 6) {
                         Text(account.isSignedIn
-                             ? "Seu calendário fica salvo na nuvem e sincroniza sozinho."
-                             : "Com a conta: calendário na nuvem, professor e alunos, troca de treinos e o conector do Claude. Sem conta, o app continua funcionando só no iPhone.")
+                             ? String(localized: "Seu calendário fica salvo na nuvem e sincroniza sozinho.")
+                             : String(localized: "Com a conta: calendário na nuvem, professor e alunos, troca de treinos e o conector do Claude. Sem conta, o app continua funcionando só no iPhone."))
                         DisclaimerText()
                     }
                 }
@@ -221,10 +221,10 @@ struct SettingsView: View {
 
     private var privacySummary: String {
         switch (account.consents.professores, account.consents.claude) {
-        case (true, true): return "Professores e Claude"
-        case (true, false): return "Professores"
+        case (true, true): return String(localized: "Professores e Claude")
+        case (true, false): return String(localized: "Professores")
         case (false, true): return "Claude"
-        default: return "Não compartilha"
+        default: return String(localized: "Não compartilha")
         }
     }
 
@@ -285,7 +285,7 @@ struct PhoneCalendarSection: View {
                     Text("2 h antes").tag(120)
                 }
                 if let last = mirror.lastSync {
-                    LabeledContent("No Calendário", value: "\(mirror.eventCount) treino(s) · \(Fmt.format(last, "d/M HH:mm"))")
+                    LabeledContent("No Calendário", value: String(localized: "\(mirror.eventCount) treino(s) · \(Fmt.format(last, "d/M HH:mm"))"))
                 }
             }
 

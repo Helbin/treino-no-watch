@@ -29,22 +29,22 @@ struct WorkoutMetrics {
     var items: [(label: String, value: String)] {
         var list: [(String, String)] = []
         func int(_ v: Double) -> String { String(Int(v.rounded())) }
-        if let v = activeKcal, v > 0 { list.append(("Calorias", "\(int(v)) kcal")) }
-        if let v = maxHeartRate { list.append(("FC máxima", "\(int(v)) bpm")) }
-        if let v = minHeartRate { list.append(("FC mínima", "\(int(v)) bpm")) }
-        if let v = cadence, v > 0 { list.append(("Cadência", "\(int(v)) ppm")) }
-        if let v = power, v > 0 { list.append(("Potência", "\(int(v)) W")) }
+        if let v = activeKcal, v > 0 { list.append((String(localized: "Calorias"), "\(int(v)) kcal")) }
+        if let v = maxHeartRate { list.append((String(localized: "FC máxima"), "\(int(v)) bpm")) }
+        if let v = minHeartRate { list.append((String(localized: "FC mínima"), "\(int(v)) bpm")) }
+        if let v = cadence, v > 0 { list.append((String(localized: "Cadência"), String(localized: "\(int(v)) ppm"))) }
+        if let v = power, v > 0 { list.append((String(localized: "Potência"), "\(int(v)) W")) }
         if let v = strideLength, v > 0 {
-            list.append(("Passada", String(format: "%.2f m", locale: Fmt.ptBR, v)))
+            list.append((String(localized: "Passada"), String(format: "%.2f m", locale: Fmt.locale, v)))
         }
         if let v = verticalOscillation, v > 0 {
-            list.append(("Oscilação vertical", String(format: "%.1f cm", locale: Fmt.ptBR, v)))
+            list.append((String(localized: "Oscilação vertical"), String(format: "%.1f cm", locale: Fmt.locale, v)))
         }
-        if let v = groundContactTime, v > 0 { list.append(("Contato com o solo", "\(int(v)) ms")) }
-        if let v = elevationGain { list.append(("Ganho de elevação", "\(int(v)) m")) }
-        if let v = temperature { list.append(("Temperatura", "\(int(v)) °C")) }
-        if let v = humidity { list.append(("Umidade", "\(int(v))%")) }
-        if isIndoor == true { list.append(("Local", "Indoor")) }
+        if let v = groundContactTime, v > 0 { list.append((String(localized: "Contato com o solo"), "\(int(v)) ms")) }
+        if let v = elevationGain { list.append((String(localized: "Ganho de elevação"), "\(int(v)) m")) }
+        if let v = temperature { list.append((String(localized: "Temperatura"), "\(int(v)) °C")) }
+        if let v = humidity { list.append((String(localized: "Umidade"), "\(int(v))%")) }
+        if isIndoor == true { list.append((String(localized: "Local"), String(localized: "Indoor"))) }
         return list
     }
 

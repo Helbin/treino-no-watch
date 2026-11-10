@@ -95,7 +95,7 @@ struct PrivacySettingsView: View {
 /// Perfil que o Claude e os professores usam para montar os planos. Serve para você ("eu") ou para um aluno.
 struct AthleteProfileView: View {
     let userID: String
-    var title = "Perfil de atleta"
+    var title = String(localized: "Perfil de atleta")
 
     @State private var form = ProfileForm()
     @State private var loaded = false
@@ -116,16 +116,16 @@ struct AthleteProfileView: View {
                 if form.hasRaceDate {
                     DatePicker("Data", selection: $form.raceDate, displayedComponents: .date)
                 }
-                numberField("Distância (km)", text: $form.distancia)
+                numberField(String(localized: "Distância (km)"), text: $form.distancia)
             }
             Section("Rotina") {
-                numberField("Dias de corrida por semana", text: $form.diasPorSemana)
+                numberField(String(localized: "Dias de corrida por semana"), text: $form.diasPorSemana)
                 TextField("Dias e horários (ex.: seg–sex 7h–8h)", text: $form.diasEHorarios, axis: .vertical)
                 TextField("Nível / experiência", text: $form.nivel, axis: .vertical)
             }
             Section {
-                numberField("Volume atual (km/semana)", text: $form.volume)
-                numberField("Maior longão recente (km)", text: $form.longao)
+                numberField(String(localized: "Volume atual (km/semana)"), text: $form.volume)
+                numberField(String(localized: "Maior longão recente (km)"), text: $form.longao)
                 TextField("Ritmos de referência (ex.: leve 6:10–6:30)", text: $form.ritmos, axis: .vertical)
             } header: {
                 Text("Momento atual")
@@ -185,10 +185,10 @@ struct AthleteProfileView: View {
         defer { saving = false }
         do {
             try await ServerClient.saveProfile(form.profile, for: userID)
-            status = "Perfil salvo."
+            status = String(localized: "Perfil salvo.")
             isError = false
         } catch {
-            status = "Não salvei: \(error.localizedDescription)"
+            status = String(localized: "Não salvei: \(error.localizedDescription)")
             isError = true
         }
     }
@@ -282,17 +282,17 @@ struct ConnectClaudeView: View {
     }
 
     private let examples = [
-        "Veja meu perfil e meu histórico e monte as próximas 4 semanas para minha prova. Mostre o plano antes de enviar.",
-        "O treino de hoje foi pesado. Ajuste o resto da semana no Treino no Watch.",
-        "Monte a musculação de pernas de quinta, às 18h, e mande para o relógio.",
-        "Como foi a semana da minha aluna Maria? Monte a próxima, mais leve.",
+        String(localized: "Veja meu perfil e meu histórico e monte as próximas 4 semanas para minha prova. Mostre o plano antes de enviar."),
+        String(localized: "O treino de hoje foi pesado. Ajuste o resto da semana no Treino no Watch."),
+        String(localized: "Monte a musculação de pernas de quinta, às 18h, e mande para o relógio."),
+        String(localized: "Como foi a semana da minha aluna Maria? Monte a próxima, mais leve."),
     ]
 
     var body: some View {
         List {
             Section {
-                step(1, "No Claude (site ou app no computador), abra Configurações → Conectores → Adicionar conector personalizado.")
-                step(2, "Nome: Treino no Watch. Endereço:")
+                step(1, String(localized: "No Claude (site ou app no computador), abra Configurações → Conectores → Adicionar conector personalizado."))
+                step(2, String(localized: "Nome: Treino no Watch. Endereço:"))
                 HStack {
                     Text(connectorURL)
                         .font(.footnote.monospaced())
@@ -300,7 +300,7 @@ struct ConnectClaudeView: View {
                     Spacer()
                     copyButton(connectorURL, id: "url")
                 }
-                step(3, "Toque em Conectar e entre com esta mesma conta (Google ou código do app). Depois, o conector aparece também no Claude do celular.")
+                step(3, String(localized: "Toque em Conectar e entre com esta mesma conta (Google ou código do app). Depois, o conector aparece também no Claude do celular."))
                 Link("Abrir os conectores do Claude", destination: URL(string: "https://claude.ai/settings/connectors")!)
             } header: {
                 Text("Conectar (uma vez)")

@@ -72,7 +72,7 @@ final class HealthStore {
 
     func load(weeks: Int = 12) async {
         guard isAvailable else {
-            message = "O app Saúde não está disponível neste aparelho."
+            message = String(localized: "O app Saúde não está disponível neste aparelho.")
             return
         }
         isLoading = true
@@ -81,7 +81,7 @@ final class HealthStore {
         do {
             try await store.requestAuthorization(toShare: Set<HKSampleType>(), read: Self.readTypes)
         } catch {
-            message = "Não consegui pedir acesso ao app Saúde: \(error.localizedDescription)"
+            message = String(localized: "Não consegui pedir acesso ao app Saúde: \(error.localizedDescription)")
             return
         }
 
@@ -110,11 +110,11 @@ final class HealthStore {
                 )
             }
             message = entries.isEmpty
-                ? "Nenhum treino encontrado. Se você negou o acesso, libere em Ajustes > Saúde > Acesso a Dados > Treino no Watch."
+                ? String(localized: "Nenhum treino encontrado. Se você negou o acesso, libere em Ajustes > Saúde > Acesso a Dados > Treino no Watch.")
                 : nil
             lastLoad = Date()
         } catch {
-            message = "Erro ao ler o app Saúde: \(error.localizedDescription)"
+            message = String(localized: "Erro ao ler o app Saúde: \(error.localizedDescription)")
         }
     }
 
@@ -153,15 +153,15 @@ final class HealthStore {
 
     private static func typeName(of type: HKWorkoutActivityType) -> String {
         switch type {
-        case .running: return "Corrida"
-        case .walking: return "Caminhada"
-        case .traditionalStrengthTraining: return "Musculação"
-        case .functionalStrengthTraining: return "Treino funcional"
-        case .coreTraining: return "Core"
-        case .swimming: return "Natação"
-        case .cycling: return "Ciclismo"
-        case .hiking: return "Trilha"
-        default: return "Outro treino"
+        case .running: return String(localized: "Corrida")
+        case .walking: return String(localized: "Caminhada")
+        case .traditionalStrengthTraining: return String(localized: "Musculação")
+        case .functionalStrengthTraining: return String(localized: "Treino funcional")
+        case .coreTraining: return String(localized: "Core")
+        case .swimming: return String(localized: "Natação")
+        case .cycling: return String(localized: "Ciclismo")
+        case .hiking: return String(localized: "Trilha")
+        default: return String(localized: "Outro treino")
         }
     }
 }

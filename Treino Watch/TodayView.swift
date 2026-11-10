@@ -12,7 +12,7 @@ struct TodayView: View {
     @State private var moving: WorkoutSpec?
 
     private var title: String {
-        Calendar.current.isDateInToday(selectedDay) ? "Hoje" : Fmt.dayTitle(selectedDay).capitalized
+        Calendar.current.isDateInToday(selectedDay) ? String(localized: "Hoje") : Fmt.dayTitle(selectedDay).capitalized
     }
 
     var body: some View {

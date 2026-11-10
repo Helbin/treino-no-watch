@@ -13,6 +13,18 @@ enum WorkoutTemplate: String, CaseIterable, Identifiable {
 
     var id: String { rawValue }
 
+    var label: String {
+        switch self {
+        case .easy: return String(localized: "Corrida leve")
+        case .intervals: return String(localized: "Intervalado")
+        case .threshold: return String(localized: "Limiar")
+        case .progressive: return String(localized: "Progressivo")
+        case .longRun: return String(localized: "Longão")
+        case .strength: return String(localized: "Musculação")
+        case .blank: return String(localized: "Em branco")
+        }
+    }
+
     var icon: String {
         switch self {
         case .easy: return "figure.run"
@@ -30,7 +42,7 @@ enum WorkoutTemplate: String, CaseIterable, Identifiable {
         var spec: WorkoutSpec
         switch self {
         case .easy:
-            spec = WorkoutSpec(name: "Leve 8 km")
+            spec = WorkoutSpec(name: String(localized: "Leve 8 km"))
             spec.blocks = [Self.block([Self.work(.distance(meters: 8000), fast: 375)])]
         case .intervals:
             spec = WorkoutSpec(name: "6 × 400 m")
@@ -41,7 +53,7 @@ enum WorkoutTemplate: String, CaseIterable, Identifiable {
             ], times: 6)]
             spec.cooldown = Self.step(.cooldown, .distance(meters: 1000), fast: 375)
         case .threshold:
-            spec = WorkoutSpec(name: "Limiar 3 × 2 km")
+            spec = WorkoutSpec(name: String(localized: "Limiar 3 × 2 km"))
             spec.warmup = Self.step(.warmup, .distance(meters: 2000), fast: 375)
             spec.blocks = [Self.block([
                 Self.work(.distance(meters: 2000), fast: 305, slow: 315),
@@ -49,17 +61,17 @@ enum WorkoutTemplate: String, CaseIterable, Identifiable {
             ], times: 3)]
             spec.cooldown = Self.step(.cooldown, .distance(meters: 1000), fast: 375)
         case .progressive:
-            spec = WorkoutSpec(name: "Progressivo 12 km")
+            spec = WorkoutSpec(name: String(localized: "Progressivo 12 km"))
             spec.blocks = [
                 Self.block([Self.work(.distance(meters: 4000), fast: 375)]),
                 Self.block([Self.work(.distance(meters: 4000), fast: 355)]),
                 Self.block([Self.work(.distance(meters: 4000), fast: 340)]),
             ]
         case .longRun:
-            spec = WorkoutSpec(name: "Longão 16 km")
+            spec = WorkoutSpec(name: String(localized: "Longão 16 km"))
             spec.blocks = [Self.block([Self.work(.distance(meters: 16000), fast: 365)])]
         case .strength:
-            spec = WorkoutSpec(name: "Musculação")
+            spec = WorkoutSpec(name: String(localized: "Musculação"))
             spec.activity = .strength
             spec.blocks = [Self.block([Self.work(.open)])]
         case .blank:

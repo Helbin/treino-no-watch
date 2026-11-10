@@ -175,7 +175,7 @@ struct WorkoutEditorView: View {
 
     private func blockTitle(_ block: BlockSpec) -> String {
         let index = (draft.blocks.firstIndex { $0.id == block.id } ?? 0) + 1
-        return "Bloco \(index)"
+        return String(localized: "Bloco \(index)")
     }
 
     private var notesBinding: Binding<String> {
@@ -234,7 +234,7 @@ struct StepEditor: View {
                 }
                 .pickerStyle(.segmented)
             } else {
-                Text(step.kind.rawValue)
+                Text(step.kind.label)
                     .font(.subheadline.weight(.semibold))
             }
             GoalEditor(goal: $step.goal)
@@ -381,14 +381,14 @@ struct PaceRangeEditor: View {
         VStack(alignment: .leading, spacing: 8) {
             Toggle("Alerta de ritmo", isOn: isOn)
             if pace != nil {
-                PaceField(title: "Não mais rápido que", seconds: Binding(
+                PaceField(title: String(localized: "Não mais rápido que"), seconds: Binding(
                     get: { pace?.fastSecondsPerKm ?? 375 },
                     set: { pace?.fastSecondsPerKm = $0 }
                 ))
                 Toggle("Limite lento também", isOn: hasSlow)
                     .font(.subheadline)
                 if pace?.slowSecondsPerKm != nil {
-                    PaceField(title: "Não mais lento que", seconds: Binding(
+                    PaceField(title: String(localized: "Não mais lento que"), seconds: Binding(
                         get: { pace?.slowSecondsPerKm ?? 400 },
                         set: { pace?.slowSecondsPerKm = $0 }
                     ))
@@ -478,7 +478,7 @@ struct EditorRequest: Identifiable {
     static func duplicate(_ spec: WorkoutSpec) -> EditorRequest {
         var copy = spec
         copy.id = UUID()
-        copy.name = spec.name + " (cópia)"
+        copy.name = spec.name + String(localized: " (cópia)")
         return EditorRequest(spec: copy, isNew: true)
     }
 }
@@ -495,7 +495,7 @@ struct NewWorkoutMenu<Label: View>: View {
                 Button {
                     onPick(.new(template, on: day))
                 } label: {
-                    SwiftUI.Label(template.rawValue, systemImage: template.icon)
+                    SwiftUI.Label(template.label, systemImage: template.icon)
                 }
             }
         } label: {

@@ -9,11 +9,11 @@ enum SpreadsheetError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .unsupported(let ext):
-            return "Formato .\(ext) não suportado. Use .xlsx ou .csv (no Numbers: Arquivo > Exportar para > Excel)."
+            return String(localized: "Formato .\(ext) não suportado. Use .xlsx ou .csv (no Numbers: Arquivo > Exportar para > Excel).")
         case .unreadable(let detail):
-            return "Não consegui ler a planilha: \(detail)"
+            return String(localized: "Não consegui ler a planilha: \(detail)")
         case .empty:
-            return "A planilha está vazia."
+            return String(localized: "A planilha está vazia.")
         }
     }
 }
@@ -41,7 +41,7 @@ enum SpreadsheetReader {
 
     private static func readXLSX(_ url: URL) throws -> [[String]] {
         guard let file = XLSXFile(filepath: url.path) else {
-            throw SpreadsheetError.unreadable("o arquivo .xlsx não abriu.")
+            throw SpreadsheetError.unreadable(String(localized: "o arquivo .xlsx não abriu."))
         }
         let shared = try file.parseSharedStrings()
 
@@ -111,7 +111,7 @@ enum SpreadsheetReader {
         let data = try Data(contentsOf: url)
         guard let raw = String(data: data, encoding: .utf8)
                 ?? String(data: data, encoding: .windowsCP1252) else {
-            throw SpreadsheetError.unreadable("codificação de texto desconhecida.")
+            throw SpreadsheetError.unreadable(String(localized: "codificação de texto desconhecida."))
         }
         let text = raw.replacingOccurrences(of: "\u{FEFF}", with: "")
         let firstLine = text.split(whereSeparator: { $0.isNewline }).first.map(String.init) ?? ""

@@ -147,10 +147,10 @@ struct WeekView: View {
         let done = weekWorkouts.compactMap { health.match(for: $0)?.meters }.reduce(0, +)
         let runs = weekWorkouts.filter { $0.activity == .running }.count
         let strength = weekWorkouts.filter { $0.activity == .strength }.count
-        var parts = ["\(Fmt.km(planned)) planejados"]
-        if done > 0 { parts.append("\(Fmt.km(done)) feitos") }
-        parts.append(runs == 1 ? "1 corrida" : "\(runs) corridas")
-        if strength > 0 { parts.append("\(strength) força") }
+        var parts = [String(localized: "\(Fmt.km(planned)) planejados")]
+        if done > 0 { parts.append(String(localized: "\(Fmt.km(done)) feitos")) }
+        parts.append(runs == 1 ? String(localized: "1 corrida") : String(localized: "\(runs) corridas"))
+        if strength > 0 { parts.append(String(localized: "\(strength) força")) }
         return VStack(spacing: 4) {
             HStack {
                 Button {
@@ -393,7 +393,7 @@ struct IssuesBox: View {
         DisclosureGroup {
             VStack(alignment: .leading, spacing: 6) {
                 ForEach(issues) { issue in
-                    Text((issue.row.map { "Linha \($0): " } ?? "") + issue.message)
+                    Text((issue.row.map { String(localized: "Linha \($0): ") } ?? "") + issue.message)
                         .font(.caption)
                 }
             }

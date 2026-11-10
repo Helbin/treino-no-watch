@@ -1,9 +1,15 @@
 import Foundation
 import WorkoutKit
 
-/// Textos em português para mostrar os treinos.
+/// Textos para mostrar os treinos, no idioma do app (português ou inglês).
 enum Fmt {
-    static let ptBR = Locale(identifier: "pt_BR")
+    /// Idioma do app com a região do aparelho: decide vírgula ou ponto e a ordem dia/mês.
+    static let locale: Locale = {
+        var components = Locale.Components(locale: .current)
+        let language = Bundle.main.preferredLocalizations.first ?? "pt-BR"
+        components.languageComponents = Locale.Language.Components(identifier: language)
+        return Locale(components: components)
+    }()
 
     static func pace(_ seconds: Double) -> String {
         let total = Int(seconds.rounded())
@@ -12,7 +18,7 @@ enum Fmt {
 
     static func km(_ meters: Double) -> String {
         let f = NumberFormatter()
-        f.locale = ptBR
+        f.locale = locale
         f.minimumFractionDigits = 1
         f.maximumFractionDigits = 2
         return (f.string(from: NSNumber(value: meters / 1000)) ?? "\(meters / 1000)") + " km"
@@ -27,7 +33,7 @@ enum Fmt {
     static func goal(_ g: GoalSpec) -> String {
         switch g {
         case .open:
-            return "livre"
+            return String(localized: "livre")
         case .distance(let m):
             return m < 1000 ? "\(Int(m.rounded())) m" : km(m)
         case .time(let s):
@@ -42,25 +48,40 @@ enum Fmt {
         guard let p else { return nil }
         if onlyFast {
             guard let f = p.fastSecondsPerKm else { return nil }
-            return "não mais rápido que \(pace(f))/km"
+            return String(localized: "não mais rápido que \(pace(f))/km")
         }
         switch (p.fastSecondsPerKm, p.slowSecondsPerKm) {
         case let (f?, s?): return "\(pace(f))–\(pace(s))/km"
-        case let (f?, nil): return "não mais rápido que \(pace(f))/km"
-        case let (nil, s?): return "não mais lento que \(pace(s))/km"
+        case let (f?, nil): return String(localized: "não mais rápido que \(pace(f))/km")
+        case let (nil, s?): return String(localized: "não mais lento que \(pace(s))/km")
         default: return nil
         }
     }
 
     static func step(_ s: StepSpec) -> String {
-        var parts = [s.kind.rawValue, goal(s.goal)]
+        var parts = [s.kind.label, goal(s.goal)]
         if let range = paceRange(s.pace) { parts.append(range) }
         return parts.joined(separator: " · ")
     }
 
+    /// Formata a data com os campos do padrão ("EEEE, d/M", "d MMM"…), na ordem do idioma do app.
+    /// Padrões com hífen (nomes de arquivo) ficam exatamente como escritos.
     static func format(_ date: Date, _ pattern: String) -> String {
         let f = DateFormatter()
-        f.locale = ptBR
+        f.locale = locale
+        if pattern.contains("-") {
+            f.dateFormat = pattern
+        } else {
+            let fields = pattern.filter(\.isLetter)
+            f.dateFormat = DateFormatter.dateFormat(fromTemplate: fields, options: 0, locale: locale) ?? pattern
+        }
+        return f.string(from: date)
+    }
+
+    /// Data em formato fixo, para o que é dado e não texto de tela (situação enviada ao servidor).
+    static func fixed(_ date: Date, _ pattern: String) -> String {
+        let f = DateFormatter()
+        f.locale = Locale(identifier: "pt_BR")
         f.dateFormat = pattern
         return f.string(from: date)
     }
@@ -72,8 +93,9 @@ enum Fmt {
     static func time(_ date: Date) -> String { format(date, "HH:mm") }
 
     static func date(_ comps: DateComponents?) -> String {
-        guard let comps, let d = Calendar.current.date(from: comps) else { return "sem data" }
-        return format(d, comps.hour == nil ? "EEE, d/M" : "EEE, d/M 'às' HH:mm")
+        guard let comps, let d = Calendar.current.date(from: comps) else { return String(localized: "sem data") }
+        let day = format(d, "EEE, d/M")
+        return comps.hour == nil ? day : String(localized: "\(day) às \(time(d))")
     }
 
     static func activityIcon(_ activity: ActivityKind) -> String {
@@ -82,16 +104,16 @@ enum Fmt {
 
     /// Resumo curto: "10 etapas · 10,0 km" ou "Musculação".
     static func summary(_ spec: WorkoutSpec) -> String {
-        if spec.activity == .strength { return "Musculação" }
-        var parts = [spec.stepCount == 1 ? "1 etapa" : "\(spec.stepCount) etapas"]
+        if spec.activity == .strength { return ActivityKind.strength.label }
+        var parts = [spec.stepCount == 1 ? String(localized: "1 etapa") : String(localized: "\(spec.stepCount) etapas")]
         if spec.totalMeters > 0 { parts.append(km(spec.totalMeters)) }
         return parts.joined(separator: " · ")
     }
 
     static func name(of plan: WorkoutPlan) -> String {
         if case .custom(let workout) = plan.workout {
-            return workout.displayName ?? "Treino"
+            return workout.displayName ?? String(localized: "Treino")
         }
-        return "Treino"
+        return String(localized: "Treino")
     }
 }

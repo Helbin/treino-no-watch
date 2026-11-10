@@ -1,0 +1,4362 @@
+{
+  "sourceLanguage": "pt-BR",
+  "strings": {
+    " (cópia)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": " (copy)"
+          }
+        }
+      }
+    },
+    " (e mais %lld mudança(s))": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": " (and %lld more change(s))"
+          }
+        }
+      }
+    },
+    "%@ (%@)": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$@ (%2$@)"
+          }
+        }
+      }
+    },
+    "%@ (de %@)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ (from %2$@)"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$@ (de %2$@)"
+          }
+        }
+      }
+    },
+    "%@ coloca treino(s) em dias que já têm outro treino. Confira se algum deve sair.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ adds workout(s) on days that already have another workout. Check whether any should be removed."
+          }
+        }
+      }
+    },
+    "%@ enviou %lld treino(s). Abra o app para conferir antes de irem para o relógio.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ sent %2$lld workout(s). Open the app to review them before they go to the watch."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$@ enviou %2$lld treino(s). Abra o app para conferir antes de irem para o relógio."
+          }
+        }
+      }
+    },
+    "%@ feitos": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ done"
+          }
+        }
+      }
+    },
+    "%@ não compartilha com professores o que foi feito (app Saúde). Você vê e edita o planejado.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ doesn't share completed workouts (Health app) with coaches. You can see and edit the plan."
+          }
+        }
+      }
+    },
+    "%@ planejados": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ planned"
+          }
+        }
+      }
+    },
+    "%@ ppm": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ spm"
+          }
+        }
+      }
+    },
+    "%@ tem %lld treino(s) em dias que já têm treino da mesma modalidade.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ has %2$lld workout(s) on days that already have a workout of the same type."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$@ tem %2$lld treino(s) em dias que já têm treino da mesma modalidade."
+          }
+        }
+      }
+    },
+    "%@ · %@": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$@ · %2$@"
+          }
+        }
+      }
+    },
+    "%@ às %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ at %2$@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$@ às %2$@"
+          }
+        }
+      }
+    },
+    "%@, %lld treino(s)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@, %2$lld workout(s)"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$@, %2$lld treino(s)"
+          }
+        }
+      }
+    },
+    "%@/km": {},
+    "%lld": {},
+    "%lld alterados": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld changed"
+          }
+        }
+      }
+    },
+    "%lld atualizado(s) ou removido(s)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld updated or removed"
+          }
+        }
+      }
+    },
+    "%lld corrida(s) · maior %@ · %lld força": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld run(s) · longest %2$@ · %3$lld strength"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$lld corrida(s) · maior %2$@ · %3$lld força"
+          }
+        }
+      }
+    },
+    "%lld corridas": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld runs"
+          }
+        }
+      }
+    },
+    "%lld de %lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld of %2$lld"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$lld de %2$lld"
+          }
+        }
+      }
+    },
+    "%lld enviado(s)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld sent"
+          }
+        }
+      }
+    },
+    "%lld envios": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld deliveries"
+          }
+        }
+      }
+    },
+    "%lld etapas": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld steps"
+          }
+        }
+      }
+    },
+    "%lld fora pelo limite de %lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld left out by the limit of %2$lld"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$lld fora pelo limite de %2$lld"
+          }
+        }
+      }
+    },
+    "%lld força": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld strength"
+          }
+        }
+      }
+    },
+    "%lld já estava(m) igual(is)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld already identical"
+          }
+        }
+      }
+    },
+    "%lld mantido(s) como estava(m)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld kept as is"
+          }
+        }
+      }
+    },
+    "%lld novos": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld new"
+          }
+        }
+      }
+    },
+    "%lld removido(s)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld removed"
+          }
+        }
+      }
+    },
+    "%lld removidos": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld removed"
+          }
+        }
+      }
+    },
+    "%lld substituído(s)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld replaced"
+          }
+        }
+      }
+    },
+    "%lld treino(s) já estavam iguais no calendário.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld workout(s) were already identical in the calendar."
+          }
+        }
+      }
+    },
+    "%lld treino(s) no calendário.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld workout(s) in the calendar."
+          }
+        }
+      }
+    },
+    "%lld treino(s) nos próximos 7 dias": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld workout(s) in the next 7 days"
+          }
+        }
+      }
+    },
+    "%lld treino(s) novo(s)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld new workout(s)"
+          }
+        }
+      }
+    },
+    "%lld treino(s) passado(s) apagado(s).": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld past workout(s) deleted."
+          }
+        }
+      }
+    },
+    "%lld treino(s) sem data": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld workout(s) without a date"
+          }
+        }
+      }
+    },
+    "%lld treino(s) · %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld workout(s) · %2$@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$lld treino(s) · %2$@"
+          }
+        }
+      }
+    },
+    "/km": {},
+    "1 alterado": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 changed"
+          }
+        }
+      }
+    },
+    "1 corrida": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 run"
+          }
+        }
+      }
+    },
+    "1 etapa": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 step"
+          }
+        }
+      }
+    },
+    "1 h antes": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 h before"
+          }
+        }
+      }
+    },
+    "1 novo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 new"
+          }
+        }
+      }
+    },
+    "1 removido": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 removed"
+          }
+        }
+      }
+    },
+    "15 min antes": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "15 min before"
+          }
+        }
+      }
+    },
+    "2 h antes": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "2 h before"
+          }
+        }
+      }
+    },
+    "30 min antes": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "30 min before"
+          }
+        }
+      }
+    },
+    ":": {},
+    "A Apple não devolveu o token de login.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple didn't return the sign-in token."
+          }
+        }
+      }
+    },
+    "A nuvem recusou %lld treino(s): %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The cloud rejected %1$lld workout(s): %2$@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "new",
+            "value": "A nuvem recusou %1$lld treino(s): %2$@"
+          }
+        }
+      }
+    },
+    "A planilha está vazia.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The spreadsheet is empty."
+          }
+        }
+      }
+    },
+    "A planilha vai por WhatsApp, e-mail ou AirDrop. O link abre uma página com o treino; quem tem o Treino no Watch importa com um toque. Com conta, você também manda direto para as pessoas conectadas.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The spreadsheet goes by WhatsApp, email or AirDrop. The link opens a page with the workout; anyone with Treino no Watch imports it with one tap. With an account, you can also send it straight to your connected people."
+          }
+        }
+      }
+    },
+    "ABCD-2345": {},
+    "Abre a prévia da Apple, de onde o treino vai direto para o app Exercício.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opens Apple's preview, from where the workout goes straight to the Workout app."
+          }
+        }
+      }
+    },
+    "Abrir no relógio": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open on watch"
+          }
+        }
+      }
+    },
+    "Abrir no relógio agora": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open on watch now"
+          }
+        }
+      }
+    },
+    "Abrir os conectores do Claude": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open Claude connectors"
+          }
+        }
+      }
+    },
+    "Aceitar": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Accept"
+          }
+        }
+      }
+    },
+    "Adicionar bloco": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add block"
+          }
+        }
+      }
+    },
+    "Adicionar etapa a este bloco": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add step to this block"
+          }
+        }
+      }
+    },
+    "Adicionar outro treino neste dia": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add another workout on this day"
+          }
+        }
+      }
+    },
+    "Agendado": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scheduled"
+          }
+        }
+      }
+    },
+    "Agendados no relógio": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scheduled on watch"
+          }
+        }
+      }
+    },
+    "Agendar": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schedule"
+          }
+        }
+      }
+    },
+    "Agora não": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not now"
+          }
+        }
+      }
+    },
+    "Ajustes": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Settings"
+          }
+        }
+      }
+    },
+    "Alerta de ritmo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pace alert"
+          }
+        }
+      }
+    },
+    "Alerta: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alert: %@"
+          }
+        }
+      }
+    },
+    "Alertas de ritmo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pace alerts"
+          }
+        }
+      }
+    },
+    "Aluno(a)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Student"
+          }
+        }
+      }
+    },
+    "Amigo(a)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Friend"
+          }
+        }
+      }
+    },
+    "Amigos": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Friends"
+          }
+        }
+      }
+    },
+    "Apaga do servidor seu calendário, conexões com professores, alunos e amigos, envios e links. Os treinos no iPhone e no relógio continuam. Não tem volta.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deletes your calendar, connections with coaches, students and friends, deliveries and links from the server. Workouts on the iPhone and the watch stay. This can't be undone."
+          }
+        }
+      }
+    },
+    "Apagar": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete"
+          }
+        }
+      }
+    },
+    "Apagar conta": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete account"
+          }
+        }
+      }
+    },
+    "Apagar do calendário": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete from calendar"
+          }
+        }
+      }
+    },
+    "Apagar do calendário os treinos de dias anteriores a hoje?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete workouts from days before today from the calendar?"
+          }
+        }
+      }
+    },
+    "Apagar sua conta?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete your account?"
+          }
+        }
+      }
+    },
+    "Apagar treinos passados": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete past workouts"
+          }
+        }
+      }
+    },
+    "Apagar “%@”? Ele também sai do relógio.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete “%@”? It is also removed from the watch."
+          }
+        }
+      }
+    },
+    "App Saúde": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Health app"
+          }
+        }
+      }
+    },
+    "Apple Watch": {},
+    "Aquecimento": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Warm-up"
+          }
+        }
+      }
+    },
+    "As etapas deste bloco se repetem juntas %lld vezes. Deslize uma etapa para apagar.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The steps in this block repeat together %lld times. Swipe a step to delete it."
+          }
+        }
+      }
+    },
+    "Atividade": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activity"
+          }
+        }
+      }
+    },
+    "Atividade '%@' não reconhecida. Use Corrida ou Musculação; considerei Corrida.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activity '%@' not recognized. Use Running or Strength; I assumed Running."
+          }
+        }
+      }
+    },
+    "Avançado": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Advanced"
+          }
+        }
+      }
+    },
+    "Avisar quando meus treinos mudarem": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notify me when my workouts change"
+          }
+        }
+      }
+    },
+    "Avisar só quando estiver rápido demais": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alert only when too fast"
+          }
+        }
+      }
+    },
+    "Avisos da importação (%lld)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Import warnings (%lld)"
+          }
+        }
+      }
+    },
+    "Bloco %lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Block %lld"
+          }
+        }
+      }
+    },
+    "Cadência": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cadence"
+          }
+        }
+      }
+    },
+    "Calendário": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calendar"
+          }
+        }
+      }
+    },
+    "Calendário de %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@'s calendar"
+          }
+        }
+      }
+    },
+    "Calendário do iPhone": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhone Calendar"
+          }
+        }
+      }
+    },
+    "Calorias": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calories"
+          }
+        }
+      }
+    },
+    "Caminhada": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Walk"
+          }
+        }
+      }
+    },
+    "Cancelar": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancel"
+          }
+        }
+      }
+    },
+    "Ciclismo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cycling"
+          }
+        }
+      }
+    },
+    "Com a conta: calendário na nuvem, professor e alunos, troca de treinos e o conector do Claude. Sem conta, o app continua funcionando só no iPhone.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "With an account: calendar in the cloud, coach and students, workout sharing and the Claude connector. Without an account, the app keeps working on the iPhone only."
+          }
+        }
+      }
+    },
+    "Com a sincronização ligada, os treinos dos próximos dias voltam na próxima sincronização.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "With sync on, the workouts for the coming days return on the next sync."
+          }
+        }
+      }
+    },
+    "Com o app aberto, as mudanças aparecem na aba Hoje. Com o app fechado, o iPhone verifica de tempos em tempos (o iOS decide quando, em geral algumas vezes por dia) e avisa se o professor, o Claude ou o painel mudaram seus treinos. Precisa de \"Atualização em segundo plano\" ligada nos Ajustes do iPhone e de não fechar o app à força.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "With the app open, changes show up in the Today tab. With the app closed, the iPhone checks from time to time (iOS decides when, usually a few times a day) and notifies you if your coach, Claude or the web panel changed your workouts. This needs \"Background App Refresh\" turned on in iPhone Settings, and the app must not be force-closed."
+          }
+        }
+      }
+    },
+    "Com uma conta, seu professor acompanha e edita seus treinos, você acompanha seus alunos e troca treinos com amigos. O calendário fica salvo na nuvem e o Claude pode mandar treinos para o app.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "With an account, your coach follows and edits your workouts, you follow your students and share workouts with friends. The calendar is saved in the cloud and Claude can send workouts to the app."
+          }
+        }
+      }
+    },
+    "Como foi a semana da minha aluna Maria? Monte a próxima, mais leve.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "How was my student Maria's week? Build the next one, a bit lighter."
+          }
+        }
+      }
+    },
+    "Compartilhar": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Share"
+          }
+        }
+      }
+    },
+    "Compartilhar como planilha (.csv)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Share as spreadsheet (.csv)"
+          }
+        }
+      }
+    },
+    "Compartilhar o que você treinou?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Share what you trained?"
+          }
+        }
+      }
+    },
+    "Compartilhar o texto modelo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Share the template prompt"
+          }
+        }
+      }
+    },
+    "Compartilhar semana": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Share week"
+          }
+        }
+      }
+    },
+    "Conectado como": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Signed in as"
+          }
+        }
+      }
+    },
+    "Conectar (uma vez)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connect (once)"
+          }
+        }
+      }
+    },
+    "Conta": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Account"
+          }
+        }
+      }
+    },
+    "Contato com o solo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ground contact"
+          }
+        }
+      }
+    },
+    "Convidar": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Invite"
+          }
+        }
+      }
+    },
+    "Convidar aluno(a)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Invite student"
+          }
+        }
+      }
+    },
+    "Convidar amigo(a)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Invite friend"
+          }
+        }
+      }
+    },
+    "Convidar professor(a)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Invite coach"
+          }
+        }
+      }
+    },
+    "Convite": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Invite"
+          }
+        }
+      }
+    },
+    "Copiar": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copy"
+          }
+        }
+      }
+    },
+    "Copiar para o meu calendário": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copy to my calendar"
+          }
+        }
+      }
+    },
+    "Core": {},
+    "Corrida": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Running"
+          }
+        }
+      }
+    },
+    "Corrida contínua": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continuous run"
+          }
+        }
+      }
+    },
+    "Corrida leve": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Easy run"
+          }
+        }
+      }
+    },
+    "Criar link para compartilhar": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Create share link"
+          }
+        }
+      }
+    },
+    "Criar um treino neste dia": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Create a workout on this day"
+          }
+        }
+      }
+    },
+    "Código do convite": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Invite code"
+          }
+        }
+      }
+    },
+    "Data": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Date"
+          }
+        }
+      }
+    },
+    "Data '%@' não reconhecida. Use dd/mm/aaaa.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Date '%@' not recognized. Use dd/mm/yyyy."
+          }
+        }
+      }
+    },
+    "Definir horário": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Set time"
+          }
+        }
+      }
+    },
+    "Desaquecimento": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cool-down"
+          }
+        }
+      }
+    },
+    "Descansar também é treino.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rest is training too."
+          }
+        }
+      }
+    },
+    "Descanso": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rest"
+          }
+        }
+      }
+    },
+    "Descartar esta importação": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Discard this import"
+          }
+        }
+      }
+    },
+    "Descrição": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Description"
+          }
+        }
+      }
+    },
+    "Detalhes": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Details"
+          }
+        }
+      }
+    },
+    "Dia": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Day"
+          }
+        }
+      }
+    },
+    "Dia de descanso": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rest day"
+          }
+        }
+      }
+    },
+    "Dia e hora": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Day and time"
+          }
+        }
+      }
+    },
+    "Dias de corrida por semana": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Running days per week"
+          }
+        }
+      }
+    },
+    "Dias e horários (ex.: seg–sex 7h–8h)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Days and times (e.g. Mon–Fri 7–8 am)"
+          }
+        }
+      }
+    },
+    "Distância": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Distance"
+          }
+        }
+      }
+    },
+    "Distância (km)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Distance (km)"
+          }
+        }
+      }
+    },
+    "Distância total": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Total distance"
+          }
+        }
+      }
+    },
+    "Duplicar": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Duplicate"
+          }
+        }
+      }
+    },
+    "Editar": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edit"
+          }
+        }
+      }
+    },
+    "Editar treino": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edit workout"
+          }
+        }
+      }
+    },
+    "Em branco": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blank"
+          }
+        }
+      }
+    },
+    "Endereço do servidor. Deixe vazio para usar o padrão.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Server address. Leave empty to use the default."
+          }
+        }
+      }
+    },
+    "Endereço inválido.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Invalid address."
+          }
+        }
+      }
+    },
+    "Entendi": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Got it"
+          }
+        }
+      }
+    },
+    "Entrar com Google": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sign in with Google"
+          }
+        }
+      }
+    },
+    "Entrar no painel web": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sign in to the web panel"
+          }
+        }
+      }
+    },
+    "Entre na sua conta (aba Pessoas ou Ajustes) para mandar treinos a alunos, professores e amigos.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sign in to your account (People tab or Settings) to send workouts to students, coaches and friends."
+          }
+        }
+      }
+    },
+    "Entre na sua conta em Ajustes.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sign in to your account in Settings."
+          }
+        }
+      }
+    },
+    "Enviado": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sent"
+          }
+        }
+      }
+    },
+    "Enviando…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sending…"
+          }
+        }
+      }
+    },
+    "Enviar": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Send"
+          }
+        }
+      }
+    },
+    "Enviar convite": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Send invite"
+          }
+        }
+      }
+    },
+    "Enviar link do treino": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Send workout link"
+          }
+        }
+      }
+    },
+    "Enviar os próximos %lld dias": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Send the next %lld days"
+          }
+        }
+      }
+    },
+    "Enviar para aluno, professor ou amigo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Send to student, coach or friend"
+          }
+        }
+      }
+    },
+    "Enviar para…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Send to…"
+          }
+        }
+      }
+    },
+    "Enviar “%@”": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Send “%@”"
+          }
+        }
+      }
+    },
+    "Envio de %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delivery from %@"
+          }
+        }
+      }
+    },
+    "Erro %lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Error %lld"
+          }
+        }
+      }
+    },
+    "Erro ao ler o app Saúde: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Error reading the Health app: %@"
+          }
+        }
+      }
+    },
+    "Esforço": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Work"
+          }
+        }
+      }
+    },
+    "Essa pessoa deixa de ver e editar seus treinos.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This person will no longer see or edit your workouts."
+          }
+        }
+      }
+    },
+    "Esse treino não está mais no calendário do app.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This workout is no longer in the app's calendar."
+          }
+        }
+      }
+    },
+    "Este iPhone não aceita treinos agendados. Confira se o Apple Watch está pareado.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This iPhone doesn't support scheduled workouts. Check that the Apple Watch is paired."
+          }
+        }
+      }
+    },
+    "Este relógio não aceita alerta por ritmo médio; o app usa o ritmo atual.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This watch doesn't support average-pace alerts; the app uses current pace."
+          }
+        }
+      }
+    },
+    "Etapa '%@' não reconhecida. Use Aquecimento, Esforço, Recuperação ou Desaquecimento.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Step '%@' not recognized. Use Warm-up, Work, Recovery or Cool-down."
+          }
+        }
+      }
+    },
+    "Etapa depois do desaquecimento. O desaquecimento precisa ser a última. Linha ignorada.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Step after the cool-down. The cool-down must be the last step. Row ignored."
+          }
+        }
+      }
+    },
+    "Etapa vazia. Use Aquecimento, Esforço, Recuperação ou Desaquecimento.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Empty step. Use Warm-up, Work, Recovery or Cool-down."
+          }
+        }
+      }
+    },
+    "Etapas acima de 1,5 km com alerta de ritmo vão para o relógio divididas em trechos de 1 km, para o alerta por ritmo médio reagir rápido.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Steps longer than 1.5 km with a pace alert go to the watch split into 1 km segments, so the average-pace alert reacts quickly."
+          }
+        }
+      }
+    },
+    "Ex.: 0,4 para 400 m.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "E.g. 0.4 for 400 m."
+          }
+        }
+      }
+    },
+    "Ex.: 10 km abaixo de 55 min": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "E.g. 10 km under 55 min"
+          }
+        }
+      }
+    },
+    "Exercícios, séries, cargas…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exercises, sets, weights…"
+          }
+        }
+      }
+    },
+    "Exportar calendário (.csv)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export calendar (.csv)"
+          }
+        }
+      }
+    },
+    "FC %lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HR %lld"
+          }
+        }
+      }
+    },
+    "FC máxima": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Max HR"
+          }
+        }
+      }
+    },
+    "FC mínima": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Min HR"
+          }
+        }
+      }
+    },
+    "Feito": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Done"
+          }
+        }
+      }
+    },
+    "Fica visível para seus professores e para o Claude conectado à conta.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Visible to your coaches and to the Claude connected to your account."
+          }
+        }
+      }
+    },
+    "Fora do relógio": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not on watch"
+          }
+        }
+      }
+    },
+    "Formato .%@ não suportado. Use .xlsx ou .csv (no Numbers: Arquivo > Exportar para > Excel).": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Format .%@ not supported. Use .xlsx or .csv (in Numbers: File > Export To > Excel)."
+          }
+        }
+      }
+    },
+    "Ganho de elevação": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elevation gain"
+          }
+        }
+      }
+    },
+    "Guia completo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Full guide"
+          }
+        }
+      }
+    },
+    "Histórico": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "History"
+          }
+        }
+      }
+    },
+    "Hoje": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Today"
+          }
+        }
+      }
+    },
+    "Hora": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Time"
+          }
+        }
+      }
+    },
+    "Importar e manter os que já estão": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Import and keep the existing ones"
+          }
+        }
+      }
+    },
+    "Importar e tirar %lld treino(s)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Import and remove %lld workout(s)"
+          }
+        }
+      }
+    },
+    "Importar planilha": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Import spreadsheet"
+          }
+        }
+      }
+    },
+    "Importação de %@ descartada.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Import from %@ discarded."
+          }
+        }
+      }
+    },
+    "Indoor": {},
+    "Intervalado": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Intervals"
+          }
+        }
+      }
+    },
+    "Já estão nesses dias": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Already on these days"
+          }
+        }
+      }
+    },
+    "Já existe um desaquecimento neste treino. Linha ignorada.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This workout already has a cool-down. Row ignored."
+          }
+        }
+      }
+    },
+    "Lembrete": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reminder"
+          }
+        }
+      }
+    },
+    "Lendo o app Saúde…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reading the Health app…"
+          }
+        }
+      }
+    },
+    "Ler o app Saúde de novo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Read the Health app again"
+          }
+        }
+      }
+    },
+    "Lesões, dores e restrições": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Injuries, pain and restrictions"
+          }
+        }
+      }
+    },
+    "Leve 8 km": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Easy 8 km"
+          }
+        }
+      }
+    },
+    "Liberar acesso nos Ajustes do iPhone": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Allow access in iPhone Settings"
+          }
+        }
+      }
+    },
+    "Limiar": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Threshold"
+          }
+        }
+      }
+    },
+    "Limiar 3 × 2 km": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Threshold 3 × 2 km"
+          }
+        }
+      }
+    },
+    "Limite lento também": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slow limit too"
+          }
+        }
+      }
+    },
+    "Linha %lld: ": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Row %lld: "
+          }
+        }
+      }
+    },
+    "Link não reconhecido: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unrecognized link: %@"
+          }
+        }
+      }
+    },
+    "Livre": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open"
+          }
+        }
+      }
+    },
+    "Local": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Location"
+          }
+        }
+      }
+    },
+    "Longão": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Long run"
+          }
+        }
+      }
+    },
+    "Longão 16 km": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Long run 16 km"
+          }
+        }
+      }
+    },
+    "Maior longão recente (km)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Longest recent long run (km)"
+          }
+        }
+      }
+    },
+    "Mande o convite para a pessoa. Vale 7 dias e só uma vez.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Send the invite to the person. It's valid for 7 days and works only once."
+          }
+        }
+      }
+    },
+    "Manter o relógio sincronizado": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keep the watch in sync"
+          }
+        }
+      }
+    },
+    "Manter os atuais": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keep current ones"
+          }
+        }
+      }
+    },
+    "Marcar no calendário": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Put on the calendar"
+          }
+        }
+      }
+    },
+    "Meta": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Goal"
+          }
+        }
+      }
+    },
+    "Meta '%@' não reconhecida. Exemplos: 4 km, 400 m, 10 min, 90 s, aberto.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Goal '%@' not recognized. Examples: 4 km, 400 m, 10 min, 90 s, open."
+          }
+        }
+      }
+    },
+    "Meus alunos": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "My students"
+          }
+        }
+      }
+    },
+    "Meus professores": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "My coaches"
+          }
+        }
+      }
+    },
+    "Minutos": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Minutes"
+          }
+        }
+      }
+    },
+    "Momento atual": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Current status"
+          }
+        }
+      }
+    },
+    "Monte a musculação de pernas de quinta, às 18h, e mande para o relógio.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Build Thursday's leg strength session, at 6 pm, and send it to the watch."
+          }
+        }
+      }
+    },
+    "Mostrar treinos no Calendário": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show workouts in Calendar"
+          }
+        }
+      }
+    },
+    "Mover": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Move"
+          }
+        }
+      }
+    },
+    "Mover para…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Move to…"
+          }
+        }
+      }
+    },
+    "Mudanças no seu plano": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Changes to your plan"
+          }
+        }
+      }
+    },
+    "Mudou o dia ou a hora? O app reenvia ao relógio sozinho.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Changed the day or time? The app resends it to the watch automatically."
+          }
+        }
+      }
+    },
+    "Musculação": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Strength"
+          }
+        }
+      }
+    },
+    "Na hora": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "At start time"
+          }
+        }
+      }
+    },
+    "Natação": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Swimming"
+          }
+        }
+      }
+    },
+    "Nenhum": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "None"
+          }
+        }
+      }
+    },
+    "Nenhum aluno. Convide pelo botão no canto superior.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No students. Invite with the button in the top corner."
+          }
+        }
+      }
+    },
+    "Nenhum amigo.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No friends."
+          }
+        }
+      }
+    },
+    "Nenhum professor.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No coaches."
+          }
+        }
+      }
+    },
+    "Nenhum treino encontrado. Se você negou o acesso, libere em Ajustes > Saúde > Acesso a Dados > Treino no Watch.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No workouts found. If you denied access, allow it in Settings > Health > Data Access > Treino no Watch."
+          }
+        }
+      }
+    },
+    "Nenhum treino neste dia": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No workout on this day"
+          }
+        }
+      }
+    },
+    "Nenhum treino válido em %@.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No valid workout in %@."
+          }
+        }
+      }
+    },
+    "No Calendário": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In Calendar"
+          }
+        }
+      }
+    },
+    "No Claude (site ou app no computador), abra Configurações → Conectores → Adicionar conector personalizado.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In Claude (website or desktop app), open Settings → Connectors → Add custom connector."
+          }
+        }
+      }
+    },
+    "No computador, abra %@/painel e digite:": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On your computer, open %@/painel and type:"
+          }
+        }
+      }
+    },
+    "No plano gratuito do Claude dá para ter um conector personalizado. Você pode revogar o acesso no painel web (Conta → Conexões do Claude).": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude's free plan allows one custom connector. You can revoke access in the web panel (Account → Claude connections)."
+          }
+        }
+      }
+    },
+    "No relógio": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On watch"
+          }
+        }
+      }
+    },
+    "Nome da prova": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Race name"
+          }
+        }
+      }
+    },
+    "Nome do treino": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Workout name"
+          }
+        }
+      }
+    },
+    "Nome: Treino no Watch. Endereço:": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Name: Treino no Watch. Address:"
+          }
+        }
+      }
+    },
+    "Notificações": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notifications"
+          }
+        }
+      }
+    },
+    "Novo treino": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New workout"
+          }
+        }
+      }
+    },
+    "Nuvem sincronizada": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cloud synced"
+          }
+        }
+      }
+    },
+    "Nuvem: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cloud: %@"
+          }
+        }
+      }
+    },
+    "Não apaguei: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't delete: %@"
+          }
+        }
+      }
+    },
+    "Não compartilha": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not shared"
+          }
+        }
+      }
+    },
+    "Não consegui abrir o link: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't open the link: %@"
+          }
+        }
+      }
+    },
+    "Não consegui apagar a conta: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't delete the account: %@"
+          }
+        }
+      }
+    },
+    "Não consegui entrar com Google: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't sign in with Google: %@"
+          }
+        }
+      }
+    },
+    "Não consegui entrar com a Apple: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't sign in with Apple: %@"
+          }
+        }
+      }
+    },
+    "Não consegui entrar: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't sign in: %@"
+          }
+        }
+      }
+    },
+    "Não consegui gravar %lld treino(s) no Calendário.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't save %lld workout(s) to Calendar."
+          }
+        }
+      }
+    },
+    "Não consegui ler a planilha: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't read the spreadsheet: %@"
+          }
+        }
+      }
+    },
+    "Não consegui pedir acesso ao app Saúde: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't request access to the Health app: %@"
+          }
+        }
+      }
+    },
+    "Não consegui salvar a privacidade: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't save the privacy settings: %@"
+          }
+        }
+      }
+    },
+    "Não consegui salvar o calendário: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't save the calendar: %@"
+          }
+        }
+      }
+    },
+    "Não encontrei o cabeçalho. A planilha precisa ter pelo menos as colunas 'Etapa' e 'Meta'.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Header not found. The spreadsheet needs at least the 'Step' and 'Goal' columns."
+          }
+        }
+      }
+    },
+    "Não encontrei um calendário onde gravar os treinos.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't find a calendar to save the workouts to."
+          }
+        }
+      }
+    },
+    "Não mais lento que": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No slower than"
+          }
+        }
+      }
+    },
+    "Não mais rápido que": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No faster than"
+          }
+        }
+      }
+    },
+    "Não registrado": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not recorded"
+          }
+        }
+      }
+    },
+    "Não salvei: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't save: %@"
+          }
+        }
+      }
+    },
+    "Nível / experiência": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Level / experience"
+          }
+        }
+      }
+    },
+    "O Claude consulta seu perfil de atleta, o calendário e, se você autorizou, o histórico do app Saúde. Ele mostra o plano e pede confirmação antes de enviar. Quando chega, o app pergunta se pode substituir treinos do mesmo dia.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude reads your athlete profile, your calendar and, if you allowed it, your Health app history. It shows the plan and asks for confirmation before sending. When it arrives, the app asks whether it may replace workouts on the same day."
+          }
+        }
+      }
+    },
+    "O Treino no Watch executa o plano de treino; não substitui a avaliação de um profissional de educação física ou de saúde. Pare e procure ajuda se sentir dor, tontura ou falta de ar.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Treino no Watch runs your training plan; it doesn't replace assessment by a fitness or health professional. Stop and seek help if you feel pain, dizziness or shortness of breath."
+          }
+        }
+      }
+    },
+    "O app Saúde não está disponível neste aparelho.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The Health app isn't available on this device."
+          }
+        }
+      }
+    },
+    "O app lê no app Saúde se cada treino foi feito e um resumo: distância, tempo, ritmo e frequência cardíaca média, além do histórico das últimas semanas. Você decide quem pode ver.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The app reads from the Health app whether each workout was done and a summary: distance, time, pace and average heart rate, plus the history of recent weeks. You decide who can see it."
+          }
+        }
+      }
+    },
+    "O app só lê seus treinos (corridas e musculação) para marcar o que foi feito e montar o histórico. Com conta, vão para o servidor o calendário e, de cada treino, a situação e o resumo do que foi feito (distância, tempo, ritmo e FC média), que seus professores veem.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The app only reads your workouts (runs and strength) to mark what was done and build your history. With an account, the server receives the calendar and, for each workout, its status and a summary of what was done (distance, time, pace and average HR), which your coaches can see."
+          }
+        }
+      }
+    },
+    "O aquecimento precisa ser a primeira etapa e aparecer uma vez só. Linha ignorada.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The warm-up must be the first step and appear only once. Row ignored."
+          }
+        }
+      }
+    },
+    "O calendário continua no iPhone e na nuvem. Para voltar, é só entrar de novo.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The calendar stays on the iPhone and in the cloud. To come back, just sign in again."
+          }
+        }
+      }
+    },
+    "O login com Google não devolveu a sessão.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google sign-in didn't return a session."
+          }
+        }
+      }
+    },
+    "O meu Claude": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "My Claude"
+          }
+        }
+      }
+    },
+    "O que sai do calendário também sai do relógio, e os novos são enviados no lugar.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Whatever leaves the calendar also leaves the watch, and the new ones are sent in their place."
+          }
+        }
+      }
+    },
+    "O relógio compara o ritmo médio da etapa, que não oscila como o ritmo atual.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The watch compares the step's average pace, which doesn't fluctuate like current pace."
+          }
+        }
+      }
+    },
+    "O treino de hoje foi pesado. Ajuste o resto da semana no Treino no Watch.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Today's workout was hard. Adjust the rest of the week in Treino no Watch."
+          }
+        }
+      }
+    },
+    "OK": {},
+    "Objetivo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Goal"
+          }
+        }
+      }
+    },
+    "Observações": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notes"
+          }
+        }
+      }
+    },
+    "Os dados do app Saúde que estão no servidor são apagados. Seus professores e o Claude deixam de ver o que você fez.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The Health app data on the server is deleted. Your coaches and Claude will no longer see what you did."
+          }
+        }
+      }
+    },
+    "Os treinos aparecem no app Calendário (e no Mac e no iPad, se o calendário for do iCloud; escolha um calendário do Google ou do Outlook para vê-los lá). Treino sem hora entra como evento de dia inteiro; feito ganha um ✓. Mão única: mude o treino no app e o evento acompanha. Tocar no link do evento abre o treino.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Workouts appear in the Calendar app (and on Mac and iPad if it's an iCloud calendar; pick a Google or Outlook calendar to see them there). A workout without a time becomes an all-day event; a completed one gets a ✓. One-way: change the workout in the app and the event follows. Tapping the event's link opens the workout."
+          }
+        }
+      }
+    },
+    "Oscilação vertical": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vertical oscillation"
+          }
+        }
+      }
+    },
+    "Outro treino": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Other workout"
+          }
+        }
+      }
+    },
+    "Para mandar um treino: abra o treino e toque em “Enviar para…”.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To send a workout: open it and tap “Send to…”."
+          }
+        }
+      }
+    },
+    "Parar de compartilhar?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stop sharing?"
+          }
+        }
+      }
+    },
+    "Parar de mostrar os treinos no Calendário?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stop showing workouts in Calendar?"
+          }
+        }
+      }
+    },
+    "Parar e apagar do servidor": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stop and delete from server"
+          }
+        }
+      }
+    },
+    "Parar e deixar os eventos que já estão lá": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stop and leave the existing events"
+          }
+        }
+      }
+    },
+    "Parar e tirar os treinos do Calendário": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stop and remove workouts from Calendar"
+          }
+        }
+      }
+    },
+    "Passada": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stride length"
+          }
+        }
+      }
+    },
+    "Perfil": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Profile"
+          }
+        }
+      }
+    },
+    "Perfil de %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@'s profile"
+          }
+        }
+      }
+    },
+    "Perfil de atleta": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Athlete profile"
+          }
+        }
+      }
+    },
+    "Perfil salvo.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Profile saved."
+          }
+        }
+      }
+    },
+    "Pessoas": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "People"
+          }
+        }
+      }
+    },
+    "Peça assim": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ask like this"
+          }
+        }
+      }
+    },
+    "Política de privacidade": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Privacy policy"
+          }
+        }
+      }
+    },
+    "Por semana": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Per week"
+          }
+        }
+      }
+    },
+    "Potência": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Power"
+          }
+        }
+      }
+    },
+    "Preencher meu perfil de atleta": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fill in my athlete profile"
+          }
+        }
+      }
+    },
+    "Privacidade": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Privacy"
+          }
+        }
+      }
+    },
+    "Privacidade (app Saúde)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Privacy (Health app)"
+          }
+        }
+      }
+    },
+    "Privacidade: o que o Claude pode ver": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Privacy: what Claude can see"
+          }
+        }
+      }
+    },
+    "Professor(a)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Coach"
+          }
+        }
+      }
+    },
+    "Professores": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Coaches"
+          }
+        }
+      }
+    },
+    "Professores e Claude": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Coaches and Claude"
+          }
+        }
+      }
+    },
+    "Professores: inclui as ferramentas que eles usam, como o Claude deles. Sem nenhuma das duas opções, esses dados não saem do iPhone; se você desligar depois, eles são apagados do servidor na hora. Calendário e perfil de atleta continuam visíveis para seus professores.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Coaches: includes the tools they use, such as their own Claude. With neither option on, this data never leaves the iPhone; if you turn it off later, it is deleted from the server right away. Your calendar and athlete profile stay visible to your coaches."
+          }
+        }
+      }
+    },
+    "Progressivo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Progression"
+          }
+        }
+      }
+    },
+    "Progressivo 12 km": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Progression 12 km"
+          }
+        }
+      }
+    },
+    "Prova": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Race"
+          }
+        }
+      }
+    },
+    "Próxima semana": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Next week"
+          }
+        }
+      }
+    },
+    "Próximo treino": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Next workout"
+          }
+        }
+      }
+    },
+    "Quem tem o app abre o link e aceita. Quem não tem pode digitar o código em Pessoas → Tenho um código, ou aceitar pelo painel web.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "People with the app open the link and accept. Those without it can type the code in People → I have a code, or accept through the web panel."
+          }
+        }
+      }
+    },
+    "Recuperação": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recovery"
+          }
+        }
+      }
+    },
+    "Registrado no app Saúde": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recorded in the Health app"
+          }
+        }
+      }
+    },
+    "Relógio": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Watch"
+          }
+        }
+      }
+    },
+    "Relógio em dia.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Watch up to date."
+          }
+        }
+      }
+    },
+    "Relógio: ": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Watch: "
+          }
+        }
+      }
+    },
+    "Remover": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove"
+          }
+        }
+      }
+    },
+    "Remover %@?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove %@?"
+          }
+        }
+      }
+    },
+    "Remover bloco": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove block"
+          }
+        }
+      }
+    },
+    "Remover do relógio todos os treinos agendados por este app?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove from the watch all workouts scheduled by this app?"
+          }
+        }
+      }
+    },
+    "Remover todos": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove all"
+          }
+        }
+      }
+    },
+    "Remover todos do relógio": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove all from watch"
+          }
+        }
+      }
+    },
+    "Repetir %lld×": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Repeat %lld×"
+          }
+        }
+      }
+    },
+    "Repetições '%@' inválidas; usei 1.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Repetitions '%@' invalid; I used 1."
+          }
+        }
+      }
+    },
+    "Repita %lld×": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Repeat %lld×"
+          }
+        }
+      }
+    },
+    "Revisar importação": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Review import"
+          }
+        }
+      }
+    },
+    "Ritmo lento '%@' inválido. Use min:seg, ex.: 5:45. Alerta ignorado.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slow pace '%@' invalid. Use min:sec, e.g. 5:45. Alert ignored."
+          }
+        }
+      }
+    },
+    "Ritmo rápido '%@' inválido. Use min:seg, ex.: 5:35. Alerta ignorado.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fast pace '%@' invalid. Use min:sec, e.g. 5:35. Alert ignored."
+          }
+        }
+      }
+    },
+    "Ritmo rápido e lento estavam invertidos; corrigi automaticamente.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fast and slow pace were swapped; I fixed it automatically."
+          }
+        }
+      }
+    },
+    "Ritmos de referência (ex.: leve 6:10–6:30)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reference paces (e.g. easy 6:10–6:30)"
+          }
+        }
+      }
+    },
+    "Rota, dicas, sensação esperada…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Route, tips, expected effort…"
+          }
+        }
+      }
+    },
+    "Rotina": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Routine"
+          }
+        }
+      }
+    },
+    "Sair": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sign out"
+          }
+        }
+      }
+    },
+    "Sair da conta": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sign out"
+          }
+        }
+      }
+    },
+    "Sair da conta neste iPhone?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sign out on this iPhone?"
+          }
+        }
+      }
+    },
+    "Salvar": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save"
+          }
+        }
+      }
+    },
+    "Salvar perfil": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save profile"
+          }
+        }
+      }
+    },
+    "Saúde e observações": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Health and notes"
+          }
+        }
+      }
+    },
+    "Se o calendário \"%@\" foi criado pelo app, ele é apagado inteiro.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "If the \"%@\" calendar was created by the app, it is deleted entirely."
+          }
+        }
+      }
+    },
+    "Segundos": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seconds"
+          }
+        }
+      }
+    },
+    "Sem acesso ao Calendário. Libere em Ajustes do iPhone → Apps → Treino no Watch → Calendários → Acesso Total.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No access to Calendar. Allow it in iPhone Settings → Apps → Treino no Watch → Calendars → Full Access."
+          }
+        }
+      }
+    },
+    "Sem conector": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Without a connector"
+          }
+        }
+      }
+    },
+    "Sem data": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No date"
+          }
+        }
+      }
+    },
+    "Sem data, o treino fica em “Sem data” na aba Semana. Envie quando quiser pelo botão “Abrir no relógio”.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Without a date, the workout stays under “No date” in the Week tab. Send it whenever you want with the “Open on watch” button."
+          }
+        }
+      }
+    },
+    "Sem meta: você encerra a etapa no relógio.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No goal: you end the step on the watch."
+          }
+        }
+      }
+    },
+    "Sem permissão para agendar treinos. Libere nos Ajustes do iPhone, na seção do Treino no Watch.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No permission to schedule workouts. Allow it in iPhone Settings, under Treino no Watch."
+          }
+        }
+      }
+    },
+    "Semana": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Week"
+          }
+        }
+      }
+    },
+    "Semana anterior": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Previous week"
+          }
+        }
+      }
+    },
+    "Semana de %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Week of %@"
+          }
+        }
+      }
+    },
+    "Servidor: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Server: %@"
+          }
+        }
+      }
+    },
+    "Seu calendário fica salvo na nuvem e sincroniza sozinho.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your calendar is saved in the cloud and syncs automatically."
+          }
+        }
+      }
+    },
+    "Seu plano de treino mudou": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your training plan changed"
+          }
+        }
+      }
+    },
+    "Seus treinos da semana foram atualizados": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your workouts for this week were updated"
+          }
+        }
+      }
+    },
+    "Seus treinos do mês foram atualizados": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your workouts for this month were updated"
+          }
+        }
+      }
+    },
+    "Seus treinos foram atualizados": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your workouts were updated"
+          }
+        }
+      }
+    },
+    "Sincronizar agora": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sync now"
+          }
+        }
+      }
+    },
+    "Sincronização automática desligada.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatic sync is off."
+          }
+        }
+      }
+    },
+    "Solte aqui": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drop here"
+          }
+        }
+      }
+    },
+    "Sua sessão expirou. Entre de novo em Ajustes → Conta.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your session expired. Sign in again in Settings → Account."
+          }
+        }
+      }
+    },
+    "Sua sessão expirou. Entre de novo.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your session expired. Sign in again."
+          }
+        }
+      }
+    },
+    "Substituir pelos novos": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Replace with the new ones"
+          }
+        }
+      }
+    },
+    "Substituir treinos?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Replace workouts?"
+          }
+        }
+      }
+    },
+    "São de outra modalidade, por isso não são trocados sozinhos. Ligue os que devem sair do calendário (por exemplo, se o novo treino era para substituir este).": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "They are of a different type, so they aren't replaced automatically. Turn on the ones that should leave the calendar (for example, if the new workout was meant to replace this one)."
+          }
+        }
+      }
+    },
+    "Tem data marcada": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Has a set date"
+          }
+        }
+      }
+    },
+    "Temperatura": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Temperature"
+          }
+        }
+      }
+    },
+    "Tempo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Time"
+          }
+        }
+      }
+    },
+    "Tempo estimado": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estimated time"
+          }
+        }
+      }
+    },
+    "Tenho um código": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I have a code"
+          }
+        }
+      }
+    },
+    "Tipo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Type"
+          }
+        }
+      }
+    },
+    "Tiro + recuperação": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rep + recovery"
+          }
+        }
+      }
+    },
+    "Todos os treinos agendados por este app foram removidos do relógio.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All workouts scheduled by this app were removed from the watch."
+          }
+        }
+      }
+    },
+    "Toque em Conectar e entre com esta mesma conta (Google ou código do app). Depois, o conector aparece também no Claude do celular.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap Connect and sign in with this same account (Google or the app's code). After that, the connector also shows up in Claude on your phone."
+          }
+        }
+      }
+    },
+    "Total: ": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Total: "
+          }
+        }
+      }
+    },
+    "Treine com outras pessoas": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Train with other people"
+          }
+        }
+      }
+    },
+    "Treino": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Workout"
+          }
+        }
+      }
+    },
+    "Treino de força. O relógio registra duração, frequência cardíaca e calorias; os exercícios ficam com você.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Strength workout. The watch records duration, heart rate and calories; the exercises are up to you."
+          }
+        }
+      }
+    },
+    "Treino funcional": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Functional training"
+          }
+        }
+      }
+    },
+    "Treino importado": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Imported workout"
+          }
+        }
+      }
+    },
+    "Treino no Watch: mude o treino no app e este evento acompanha.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Treino no Watch: change the workout in the app and this event follows."
+          }
+        }
+      }
+    },
+    "Treino removido": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Workout removed"
+          }
+        }
+      }
+    },
+    "Treinos": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Workouts"
+          }
+        }
+      }
+    },
+    "Treinos atualizados": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Workouts updated"
+          }
+        }
+      }
+    },
+    "Treinos novos, movidos ou alterados são enviados sozinhos sempre que o app é aberto ou o calendário muda.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New, moved or changed workouts are sent automatically whenever the app is opened or the calendar changes."
+          }
+        }
+      }
+    },
+    "Treinos para revisar": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Workouts to review"
+          }
+        }
+      }
+    },
+    "Treinos recentes": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recent workouts"
+          }
+        }
+      }
+    },
+    "Trilha": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hike"
+          }
+        }
+      }
+    },
+    "Trocam treinos": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Share workouts"
+          }
+        }
+      }
+    },
+    "Umidade": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Humidity"
+          }
+        }
+      }
+    },
+    "Usar com o Claude": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use with Claude"
+          }
+        }
+      }
+    },
+    "Use o texto modelo em qualquer IA: ela devolve uma planilha CSV. Abra o arquivo no iPhone e escolha Treino no Watch.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use the template prompt with any AI: it returns a CSV spreadsheet. Open the file on the iPhone and choose Treino no Watch."
+          }
+        }
+      }
+    },
+    "Vai para o relógio em %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Goes to the watch on %@"
+          }
+        }
+      }
+    },
+    "Vale 10 minutos, uma vez.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Valid for 10 minutes, once."
+          }
+        }
+      }
+    },
+    "Veja meu perfil e meu histórico e monte as próximas 4 semanas para minha prova. Mostre o plano antes de enviar.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Look at my profile and history and build the next 4 weeks for my race. Show me the plan before sending."
+          }
+        }
+      }
+    },
+    "Ver convite": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "View invite"
+          }
+        }
+      }
+    },
+    "Você abriu um convite. Entre para aceitá-lo.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You opened an invite. Sign in to accept it."
+          }
+        }
+      }
+    },
+    "Você ainda não está conectado a ninguém. Convide pela aba Pessoas.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You aren't connected to anyone yet. Invite from the People tab."
+          }
+        }
+      }
+    },
+    "Você deixa de ver e editar os treinos dessa pessoa.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You will no longer see or edit this person's workouts."
+          }
+        }
+      }
+    },
+    "Você vê e edita o calendário dos alunos. As mudanças chegam ao relógio deles na próxima sincronização.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You see and edit your students' calendars. Changes reach their watch on the next sync."
+          }
+        }
+      }
+    },
+    "Vocês deixam de trocar treinos.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You will no longer share workouts."
+          }
+        }
+      }
+    },
+    "Volume atual (km/semana)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Current volume (km/week)"
+          }
+        }
+      }
+    },
+    "Vão ser substituídos": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Will be replaced"
+          }
+        }
+      }
+    },
+    "Vê e edita seus treinos": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sees and edits your workouts"
+          }
+        }
+      }
+    },
+    "aluno": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "student"
+          }
+        }
+      }
+    },
+    "codificação de texto desconhecida.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "unknown text encoding."
+          }
+        }
+      }
+    },
+    "e mais %lld.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "and %lld more."
+          }
+        }
+      }
+    },
+    "km": {},
+    "km de corrida": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "km of running"
+          }
+        }
+      }
+    },
+    "link compartilhado": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "shared link"
+          }
+        }
+      }
+    },
+    "livre": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "open"
+          }
+        }
+      }
+    },
+    "min": {},
+    "nada mudou.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "nothing changed."
+          }
+        }
+      }
+    },
+    "não mais lento que %@/km": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "no slower than %@/km"
+          }
+        }
+      }
+    },
+    "não mais rápido que %@/km": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "no faster than %@/km"
+          }
+        }
+      }
+    },
+    "o arquivo .xlsx não abriu.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "the .xlsx file couldn't be opened."
+          }
+        }
+      }
+    },
+    "professor": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "coach"
+          }
+        }
+      }
+    },
+    "s": {},
+    "sem data": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "no date"
+          }
+        }
+      }
+    },
+    "Última sincronização": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last sync"
+          }
+        }
+      }
+    },
+    "Últimas 12 semanas": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last 12 weeks"
+          }
+        }
+      }
+    },
+    "último feito: %@ %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "last done: %1$@ %2$@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "new",
+            "value": "último feito: %1$@ %2$@"
+          }
+        }
+      }
+    },
+    "—": {},
+    "“%@”": {},
+    "“%@” atualizado.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%@” updated."
+          }
+        }
+      }
+    },
+    "“%@” copiado para o seu calendário.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%@” copied to your calendar."
+          }
+        }
+      }
+    },
+    "“%@” criado.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%@” created."
+          }
+        }
+      }
+    },
+    "“%@” movido para %@.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%1$@” moved to %2$@."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "new",
+            "value": "“%1$@” movido para %2$@."
+          }
+        }
+      }
+    },
+    "“%@” não tem etapas de Esforço ou Recuperação. O Apple Watch exige ao menos uma; treino descartado.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%@” has no Work or Recovery steps. Apple Watch requires at least one; workout discarded."
+          }
+        }
+      }
+    },
+    "“Enviar” manda para a caixa de entrada: o app da pessoa pede confirmação antes de pôr no calendário. “Agendar” (só alunos) grava direto no calendário do aluno.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“Send” delivers to the inbox: the person's app asks for confirmation before adding to the calendar. “Schedule” (students only) writes straight to the student's calendar."
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

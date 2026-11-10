@@ -14,13 +14,43 @@ enum SyncStatus: Equatable {
 
     var label: String {
         switch self {
+        case .done: return String(localized: "Feito")
+        case .onWatch: return String(localized: "No relógio")
+        case .pending: return String(localized: "Enviando…")
+        case .later(let d): return String(localized: "Vai para o relógio em \(Fmt.format(d, "d/M"))")
+        case .missed: return String(localized: "Não registrado")
+        case .notSynced: return String(localized: "Fora do relógio")
+        case .noDate: return String(localized: "Sem data")
+        }
+    }
+
+    /// Situação como vai para o servidor: texto fixo em português (é dado; não muda com o idioma do app).
+    var code: String {
+        switch self {
         case .done: return "Feito"
         case .onWatch: return "No relógio"
         case .pending: return "Enviando…"
-        case .later(let d): return "Vai para o relógio em \(Fmt.format(d, "d/M"))"
+        case .later(let d): return Self.laterPrefix + Fmt.fixed(d, "d/M")
         case .missed: return "Não registrado"
         case .notSynced: return "Fora do relógio"
         case .noDate: return "Sem data"
+        }
+    }
+
+    private static let laterPrefix = "Vai para o relógio em "
+
+    /// Texto de tela para uma situação que veio do servidor (calendário de um aluno).
+    static func label(forCode code: String) -> String {
+        switch code {
+        case "Feito": return SyncStatus.done.label
+        case "No relógio": return SyncStatus.onWatch.label
+        case "Enviando…": return SyncStatus.pending.label
+        case "Não registrado": return SyncStatus.missed.label
+        case "Fora do relógio": return SyncStatus.notSynced.label
+        case "Sem data": return SyncStatus.noDate.label
+        default:
+            guard code.hasPrefix(laterPrefix) else { return code }
+            return String(localized: "Vai para o relógio em \(String(code.dropFirst(laterPrefix.count)))")
         }
     }
 
@@ -61,18 +91,18 @@ struct CloudChanges {
         let scope: String
         if !dates.isEmpty, let week = cal.dateInterval(of: .weekOfYear, for: now),
            dates.allSatisfy({ week.contains($0) }) {
-            scope = "da semana"
+            scope = String(localized: "Seus treinos da semana foram atualizados")
         } else if !dates.isEmpty, let limit = cal.date(byAdding: .day, value: 31, to: cal.startOfDay(for: now)),
                   dates.allSatisfy({ $0 < limit }) {
-            scope = "do mês"
+            scope = String(localized: "Seus treinos do mês foram atualizados")
         } else {
-            scope = ""
+            scope = String(localized: "Seus treinos foram atualizados")
         }
         var parts: [String] = []
-        if added > 0 { parts.append(added == 1 ? "1 novo" : "\(added) novos") }
-        if updated > 0 { parts.append(updated == 1 ? "1 alterado" : "\(updated) alterados") }
-        if removed > 0 { parts.append(removed == 1 ? "1 removido" : "\(removed) removidos") }
-        let head = scope.isEmpty ? "Seus treinos foram atualizados" : "Seus treinos \(scope) foram atualizados"
+        if added > 0 { parts.append(added == 1 ? String(localized: "1 novo") : String(localized: "\(added) novos")) }
+        if updated > 0 { parts.append(updated == 1 ? String(localized: "1 alterado") : String(localized: "\(updated) alterados")) }
+        if removed > 0 { parts.append(removed == 1 ? String(localized: "1 removido") : String(localized: "\(removed) removidos")) }
+        let head = scope
         return parts.isEmpty ? head + "." : head + ": " + parts.joined(separator: ", ") + "."
     }
 }
@@ -194,9 +224,9 @@ final class PlanStore {
     func importShared(from url: URL) async {
         do {
             let shared = try await ServerClient.fetchShared(from: url)
-            prepareImport(TreinoDTO.workouts(from: shared.treinos), source: shared.title ?? "link compartilhado")
+            prepareImport(TreinoDTO.workouts(from: shared.treinos), source: shared.title ?? String(localized: "link compartilhado"))
         } catch {
-            statusMessage = "Não consegui abrir o link: \(error.localizedDescription)"
+            statusMessage = String(localized: "Não consegui abrir o link: \(error.localizedDescription)")
         }
     }
 
@@ -205,7 +235,7 @@ final class PlanStore {
     private func prepareImport(_ result: ParseResult, source: String, inboxIDs: [String] = []) {
         issues = result.issues
         guard !result.workouts.isEmpty else {
-            statusMessage = "Nenhum treino válido em \(source)."
+            statusMessage = String(localized: "Nenhum treino válido em \(source).")
             if !inboxIDs.isEmpty { Task { try? await ServerClient.acknowledge(ids: inboxIDs) } }
             return
         }
@@ -264,12 +294,12 @@ final class PlanStore {
         workouts.append(contentsOf: pending.additions)
 
         var parts: [String] = []
-        if added > 0 { parts.append("\(added) treino(s) novo(s)") }
-        if replace && !pending.replacements.isEmpty { parts.append("\(pending.replacements.count) substituído(s)") }
-        if !replace && !pending.replacements.isEmpty { parts.append("\(pending.replacements.count) mantido(s) como estava(m)") }
-        if pending.unchanged > 0 { parts.append("\(pending.unchanged) já estava(m) igual(is)") }
-        if !removing.isEmpty { parts.append("\(removing.count) removido(s)") }
-        statusMessage = "\(pending.source): " + (parts.isEmpty ? "nada mudou." : parts.joined(separator: ", ") + ".")
+        if added > 0 { parts.append(String(localized: "\(added) treino(s) novo(s)")) }
+        if replace && !pending.replacements.isEmpty { parts.append(String(localized: "\(pending.replacements.count) substituído(s)")) }
+        if !replace && !pending.replacements.isEmpty { parts.append(String(localized: "\(pending.replacements.count) mantido(s) como estava(m)")) }
+        if pending.unchanged > 0 { parts.append(String(localized: "\(pending.unchanged) já estava(m) igual(is)")) }
+        if !removing.isEmpty { parts.append(String(localized: "\(removing.count) removido(s)")) }
+        statusMessage = "\(pending.source): " + (parts.isEmpty ? String(localized: "nada mudou.") : parts.joined(separator: ", ") + ".")
         pendingImport = nil
         if !pending.inboxIDs.isEmpty {
             let ids = pending.inboxIDs
@@ -281,7 +311,7 @@ final class PlanStore {
     /// Descarta uma importação pendente (envios do Claude não voltam a aparecer).
     func discard(_ pending: PendingImport) {
         pendingImport = nil
-        statusMessage = "Importação de \(pending.source) descartada."
+        statusMessage = String(localized: "Importação de \(pending.source) descartada.")
         if !pending.inboxIDs.isEmpty {
             let ids = pending.inboxIDs
             Task { try? await ServerClient.acknowledge(ids: ids) }
@@ -303,7 +333,7 @@ final class PlanStore {
         comps.hour = workouts[i].date?.hour
         comps.minute = workouts[i].date?.minute
         workouts[i].date = comps
-        statusMessage = "“\(workouts[i].name)” movido para \(Fmt.dayTitle(day))."
+        statusMessage = String(localized: "“\(workouts[i].name)” movido para \(Fmt.dayTitle(day)).")
         changed()
     }
 
@@ -317,10 +347,10 @@ final class PlanStore {
     func upsert(_ spec: WorkoutSpec) {
         if let i = workouts.firstIndex(where: { $0.id == spec.id }) {
             workouts[i] = spec
-            statusMessage = "“\(spec.name)” atualizado."
+            statusMessage = String(localized: "“\(spec.name)” atualizado.")
         } else {
             workouts.append(spec)
-            statusMessage = "“\(spec.name)” criado."
+            statusMessage = String(localized: "“\(spec.name)” criado.")
         }
         changed()
     }
@@ -335,7 +365,7 @@ final class PlanStore {
         let today = Calendar.current.startOfDay(for: Date())
         let before = workouts.count
         workouts.removeAll { ($0.fullDate ?? .distantFuture) < today }
-        statusMessage = "\(before - workouts.count) treino(s) passado(s) apagado(s)."
+        statusMessage = String(localized: "\(before - workouts.count) treino(s) passado(s) apagado(s).")
         changed()
     }
 
@@ -358,7 +388,7 @@ final class PlanStore {
             try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
             try JSONEncoder().encode(workouts).write(to: url, options: .atomic)
         } catch {
-            statusMessage = "Não consegui salvar o calendário: \(error.localizedDescription)"
+            statusMessage = String(localized: "Não consegui salvar o calendário: \(error.localizedDescription)")
         }
     }
 
@@ -424,11 +454,11 @@ final class PlanStore {
         }
 
         guard WorkoutScheduler.isSupported else {
-            syncMessage = "Este iPhone não aceita treinos agendados. Confira se o Apple Watch está pareado."
+            syncMessage = String(localized: "Este iPhone não aceita treinos agendados. Confira se o Apple Watch está pareado.")
             return
         }
         guard await Self.isAuthorized(requestIfNeeded: true) else {
-            syncMessage = "Sem permissão para agendar treinos. Libere nos Ajustes do iPhone, na seção do Treino no Watch."
+            syncMessage = String(localized: "Sem permissão para agendar treinos. Libere nos Ajustes do iPhone, na seção do Treino no Watch.")
             return
         }
 
@@ -438,7 +468,7 @@ final class PlanStore {
         guard autoSync else {
             scheduledIDs = Set(current.map(\.plan.id))
             scheduledCount = current.count
-            syncMessage = "Sincronização automática desligada."
+            syncMessage = String(localized: "Sincronização automática desligada.")
             return
         }
 
@@ -493,10 +523,10 @@ final class PlanStore {
         lastSync = Date()
 
         var parts: [String] = []
-        if added > 0 { parts.append("\(added) enviado(s)") }
-        if removed > 0 { parts.append("\(removed) atualizado(s) ou removido(s)") }
-        if leftOut > 0 { parts.append("\(leftOut) fora pelo limite de \(WorkoutScheduler.maxAllowedScheduledWorkoutCount)") }
-        syncMessage = parts.isEmpty ? "Relógio em dia." : "Relógio: " + parts.joined(separator: ", ") + "."
+        if added > 0 { parts.append(String(localized: "\(added) enviado(s)")) }
+        if removed > 0 { parts.append(String(localized: "\(removed) atualizado(s) ou removido(s)")) }
+        if leftOut > 0 { parts.append(String(localized: "\(leftOut) fora pelo limite de \(WorkoutScheduler.maxAllowedScheduledWorkoutCount)")) }
+        syncMessage = parts.isEmpty ? String(localized: "Relógio em dia.") : String(localized: "Relógio: ") + parts.joined(separator: ", ") + "."
     }
 
     /// Remove do relógio todos os treinos agendados por este app.
@@ -506,7 +536,7 @@ final class PlanStore {
         UserDefaults.standard.removeObject(forKey: Self.signaturesKey)
         scheduledIDs = []
         scheduledCount = 0
-        syncMessage = "Todos os treinos agendados por este app foram removidos do relógio."
+        syncMessage = String(localized: "Todos os treinos agendados por este app foram removidos do relógio.")
     }
 
     // MARK: - Caixa de entrada (Claude e outras pessoas)
@@ -526,13 +556,13 @@ final class PlanStore {
             let title: String
             if items.count == 1 {
                 let from = items[0].de ?? "Claude"
-                title = items[0].titulo.map { "\($0) (de \(from))" } ?? "Envio de \(from)"
+                title = items[0].titulo.map { String(localized: "\($0) (de \(from))") } ?? String(localized: "Envio de \(from)")
             } else {
-                title = "\(items.count) envios"
+                title = String(localized: "\(items.count) envios")
             }
             prepareImport(TreinoDTO.workouts(from: treinos), source: title, inboxIDs: items.map(\.id))
         } catch {
-            cloudMessage = "Servidor: \(error.localizedDescription)"
+            cloudMessage = String(localized: "Servidor: \(error.localizedDescription)")
         }
     }
 
@@ -669,7 +699,7 @@ final class PlanStore {
             defaults.set(response.agora, forKey: Self.cloudCursorKey)
             lastCloudSync = Date()
             if let first = response.rejeitados.first {
-                cloudMessage = "A nuvem recusou \(response.rejeitados.count) treino(s): \(first.erro)"
+                cloudMessage = String(localized: "A nuvem recusou \(response.rejeitados.count) treino(s): \(first.erro)")
             } else {
                 cloudMessage = nil
             }
@@ -683,9 +713,9 @@ final class PlanStore {
             remoteChanges = all
             return incoming
         } catch ServerError.unauthorized(_) {
-            cloudMessage = "Sua sessão expirou. Entre de novo em Ajustes → Conta."
+            cloudMessage = String(localized: "Sua sessão expirou. Entre de novo em Ajustes → Conta.")
         } catch {
-            cloudMessage = "Nuvem: \(error.localizedDescription)"
+            cloudMessage = String(localized: "Nuvem: \(error.localizedDescription)")
         }
         return nil
     }
@@ -701,7 +731,7 @@ final class PlanStore {
             let current = self.status(for: spec, health: health)
             if !shareHealth {
                 let fromHealth = current == .done || current == .missed
-                return SyncRequest.Status(id: spec.id.uuidString, situacao: fromHealth ? "" : current.label, realizado: nil)
+                return SyncRequest.Status(id: spec.id.uuidString, situacao: fromHealth ? "" : current.code, realizado: nil)
             }
             var realizado: Realizado?
             if let entry = health.match(for: spec) {
@@ -712,7 +742,7 @@ final class PlanStore {
                     fc: entry.averageHeartRate.map { $0.rounded() }
                 )
             }
-            return SyncRequest.Status(id: spec.id.uuidString, situacao: current.label, realizado: realizado)
+            return SyncRequest.Status(id: spec.id.uuidString, situacao: current.code, realizado: realizado)
         }
     }
 
