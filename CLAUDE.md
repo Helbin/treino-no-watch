@@ -68,7 +68,7 @@ Treino | Data | Hora | Atividade | Etapa | Meta | Ritmo rápido | Ritmo lento | 
 
 ## Como trabalhar neste projeto
 - **Testes**: servidor `cd server && npm ci && npm test` (15 cenários, servidor local); lógica do app `scripts/testar-app.sh` (planilha, TreinoDTO, CSV, WorkoutBuilder — roda no Mac). Mudou regra de negócio ou de privacidade → acrescente um teste.
-- **Enviar ao TestFlight pela linha de comando** (Mac do Fábio): `ASC_KEY_ID=… ASC_ISSUER_ID=… scripts/enviar-testflight.sh` (build = AAMMDDHHMM UTC; `SO_GERAR=1` só gera). Publicar o **servidor antes** do app quando a versão do app depender de rota nova.
+- **Enviar ao TestFlight pela linha de comando** (Mac do Fábio): `ASC_KEY_ID=… ASC_ISSUER_ID=… scripts/enviar-testflight.sh` (versão = `MARKETING_VERSION` do projeto; build = maior já enviado daquela versão + 1, consultado na Apple por `scripts/proximo-build.mjs`; versão nova recomeça no 1; `SO_GERAR=1` só gera). Os builds 2611101514, 2611101654 e 2611101820 da versão 1.0 usaram a numeração antiga por data. Publicar o **servidor antes** do app quando a versão do app depender de rota nova.
 - **Servidor**: `.github/workflows/servidor.yml` testa e publica na `main` (precisa dos segredos da Cloudflare no repositório).
 - **Documentos e referências** ficam em `docs/` por assunto (design, segurança, LGPD, capturas do app).
 - Compilar e rodar no iPhone físico (WorkoutKit não envia ao relógio a partir do simulador).

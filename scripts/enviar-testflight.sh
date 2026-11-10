@@ -1,6 +1,7 @@
 #!/bin/sh
 # Gera a versão de produção e envia ao TestFlight com a chave da API do App Store Connect (conta do Fábio).
-# O número do build é a data e hora em UTC (AAMMDDHHMM), então sempre cresce e nunca repete.
+# Numeração: versão = MARKETING_VERSION do projeto (ex.: 1.0.1); build = maior build já enviado dessa versão + 1
+# (consulta a Apple). Versão nova recomeça no build 1. A Apple não aceita build menor que um já enviado na versão.
 #
 # Uso:
 #   ASC_KEY_ID=XXXXXXXXXX ASC_ISSUER_ID=xxxxxxxx-xxxx-... scripts/enviar-testflight.sh
@@ -15,12 +16,14 @@ ASC_KEY_PATH="${ASC_KEY_PATH:-$HOME/.appstoreconnect/private_keys/AuthKey_${ASC_
 [ -f "$ASC_KEY_PATH" ] || { echo "Chave não encontrada: $ASC_KEY_PATH"; exit 1; }
 
 TEAM_ID="977NS3PN62"
-BUILD="$(date -u +%y%m%d%H%M)"
-OUT="${TMPDIR:-/tmp}/treino-testflight-$BUILD"
+VERSAO="$(sed -n 's/.*"MARKETING_VERSION": "\([^"]*\)".*/\1/p' "Treino Watch.xcodeproj/project.xcproj" | head -1)"
+[ -n "$VERSAO" ] || { echo "Não achei MARKETING_VERSION no projeto."; exit 1; }
+BUILD="$(ASC_KEY_ID="$ASC_KEY_ID" ASC_ISSUER_ID="$ASC_ISSUER_ID" ASC_KEY_PATH="$ASC_KEY_PATH" node scripts/proximo-build.mjs "$VERSAO")"
+OUT="${TMPDIR:-/tmp}/treino-testflight-$VERSAO-$BUILD"
 mkdir -p "$OUT"
 AUTH="-allowProvisioningUpdates -authenticationKeyPath $ASC_KEY_PATH -authenticationKeyID $ASC_KEY_ID -authenticationKeyIssuerID $ASC_ISSUER_ID"
 
-echo "Build $BUILD → $OUT"
+echo "Versão $VERSAO, build $BUILD → $OUT"
 # shellcheck disable=SC2086
 xcodebuild archive -project "Treino Watch.xcodeproj" -scheme "Treino Watch" -configuration Release \
   -destination "generic/platform=iOS" -archivePath "$OUT/TreinoWatch.xcarchive" \
@@ -50,7 +53,7 @@ xcodebuild -exportArchive -archivePath "$OUT/TreinoWatch.xcarchive" -exportOptio
   || { grep -E "error:|Error" "$OUT/export.log" | head -20; echo "Falhou: veja $OUT/export.log"; exit 1; }
 
 if [ "$DESTINO" = "upload" ]; then
-  echo "Enviado ao App Store Connect (build $BUILD). Em alguns minutos aparece no TestFlight."
+  echo "Enviado ao App Store Connect ($VERSAO, build $BUILD). Em alguns minutos aparece no TestFlight."
 else
   echo "Gerado sem enviar: $OUT/export"
 fi
