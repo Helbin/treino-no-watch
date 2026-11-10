@@ -46,6 +46,17 @@ struct ContentView: View {
                 PrivacySettingsView(onboarding: true)
             }
         }
+        // Antes do pedido de acesso do sistema, explica o que o app lê no Saúde e para quê.
+        .sheet(isPresented: Binding(
+            get: { health.shouldShowIntro && store.pendingImport == nil && !account.needsConsentChoice },
+            set: { _ in }
+        )) {
+            HealthIntroView()
+        }
+        // Depois da primeira leitura do Saúde, atualiza as situações ("Feito") no calendário, na nuvem e no relógio.
+        .onChange(of: health.lastLoad) { old, new in
+            if old == nil, new != nil { Task { await store.refreshAll(health: health) } }
+        }
         // Planilha aberta de outro app (Compartilhar → Treino no Watch) ou link treinowatch://importar?url=…
         .onOpenURL { url in
             handle(url)
@@ -60,8 +71,15 @@ struct ContentView: View {
             }
         }
         .task {
+            #if DEBUG
+            // Capturas de tela automatizadas (Simulador): `-abaInicial N` abre direto na aba N (0 = Hoje … 4 = Ajustes).
+            if UserDefaults.standard.object(forKey: "abaInicial") != nil {
+                tab = UserDefaults.standard.integer(forKey: "abaInicial")
+            }
+            #endif
             // Depois do login, o calendário do iPhone sobe para a conta na hora.
             account.onSignIn = { [store, health] in await store.refreshAll(health: health) }
+            await health.checkPreviousRequest()
             await refresh()
             if account.isSignedIn && BackgroundRefresh.enabled {
                 await BackgroundRefresh.requestPermission()

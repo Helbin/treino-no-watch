@@ -39,6 +39,15 @@ final class HealthStore {
     var isLoading = false
     var lastLoad: Date?
 
+    /// A pessoa viu a explicação e ligou o app Saúde (ou já tinha dado acesso numa versão anterior).
+    static let allowedKey = "saudeLiberado"
+    /// "Agora não" na explicação: não mostra de novo sozinho (dá para ligar em Ajustes → App Saúde).
+    static let introDismissedKey = "saudeExplicacaoDispensada"
+    private(set) var allowed = UserDefaults.standard.bool(forKey: HealthStore.allowedKey)
+    private(set) var introDismissed = UserDefaults.standard.bool(forKey: HealthStore.introDismissedKey)
+    /// Já conferiu se o pedido de acesso foi feito antes (evita mostrar a explicação a quem já tinha liberado).
+    private(set) var checkedPreviousRequest = false
+
     private let store = HKHealthStore()
 
     /// Treinos originais do app Saúde, para buscar as métricas completas sob demanda.
@@ -135,11 +144,43 @@ final class HealthStore {
         return analysis
     }
 
+    /// Mostra a explicação antes do pedido do sistema (só uma vez, e só se fizer sentido).
+    var shouldShowIntro: Bool { isAvailable && checkedPreviousRequest && !allowed && !introDismissed }
+
+    /// Versões anteriores pediam acesso ao abrir. Se o pedido já foi feito, segue como liberado, sem explicação nova.
+    func checkPreviousRequest() async {
+        defer { checkedPreviousRequest = true }
+        guard isAvailable, !allowed else { return }
+        if let status = try? await store.statusForAuthorizationRequest(toShare: Set<HKSampleType>(), read: Self.readTypes),
+           status == .unnecessary {
+            setAllowed()
+        }
+    }
+
+    /// "Continuar" na explicação ou "Ligar o app Saúde" nos Ajustes: pede o acesso e lê.
+    func allowAndLoad() async {
+        setAllowed()
+        await load()
+    }
+
+    func dismissIntro() {
+        introDismissed = true
+        UserDefaults.standard.set(true, forKey: Self.introDismissedKey)
+        message = String(localized: "App Saúde desligado. Para marcar o que foi feito e ver o histórico, ligue em Ajustes → App Saúde.")
+    }
+
+    private func setAllowed() {
+        allowed = true
+        UserDefaults.standard.set(true, forKey: Self.allowedKey)
+    }
+
     func load(weeks: Int = 12) async {
         guard isAvailable else {
             message = String(localized: "O app Saúde não está disponível neste aparelho.")
             return
         }
+        // Sem a pessoa ter visto a explicação, não pede acesso (o pedido do sistema só aparece uma vez).
+        guard allowed else { return }
         isLoading = true
         defer { isLoading = false }
 

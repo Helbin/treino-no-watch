@@ -1,5 +1,7 @@
-# Configuração do Worker. O deploy foi feito pelo painel da Cloudflare; este arquivo serve para
-# quem quiser publicar pela linha de comando:  node build.mjs && npx wrangler deploy
+# Configuração do Worker. Publicação pela linha de comando ou pelo GitHub Actions (.github/workflows/servidor.yml):
+#   node build.mjs && npx wrangler deploy
+# Quem ainda publica colando dist/worker.js no painel da Cloudflare precisa copiar as variáveis abaixo para
+# Settings → Variables e criar o Cron Trigger em Settings → Triggers (sem ele, a limpeza roda na 1ª requisição do dia).
 name = "treino-no-watch"
 main = "dist/worker.js"
 compatibility_date = "2025-06-01"
@@ -9,10 +11,23 @@ binding = "DB"
 database_name = "treino-no-watch"
 database_id = "0b88b77e-bc8f-4c4f-b5c0-bd01bff38b39"
 
+# Limpeza diária dos dados vencidos (prazos de retenção da política de privacidade), às 06:00 UTC.
+[triggers]
+crons = ["0 6 * * *"]
+
 [vars]
-# Bundle id do app (o login Apple só aceita tokens emitidos para ele).
-APPLE_AUDIENCES = "com.helbertkreitlow.treinonowatch"
+# Bundle ids do app (o login Apple só aceita tokens emitidos para eles). O primeiro é o da conta do Fábio (TestFlight).
+APPLE_AUDIENCES = "com.treinonowatch.app,com.helbertkreitlow.treinonowatch"
 # Client ID web do Google Cloud (opcional). Vazio = login Google desligado.
 GOOGLE_CLIENT_ID = "438038673724-t6qc0i07fobbo0trlbed1ftbtp6u0nq3.apps.googleusercontent.com"
 # Link de convite do TestFlight (opcional). Aparece nas páginas de treino e de convite.
 TESTFLIGHT_URL = ""
+# Política de privacidade e rodapé (LGPD, art. 9º): quem responde pelos dados e o canal do titular.
+CONTROLADOR = "SportOS"
+SITE_EMPRESA = "https://sportos.com.br"
+CONTROLADOR_CNPJ = "51.490.729/0001-24"
+CONTROLADOR_ENDERECO = "Av. Eldes Scherrer Souza, 2162, Cond. Complexo Montserrat, Sala 615, Colina de Laranjeiras, Serra – ES, CEP 29167-080"
+RESPONSAVEIS = "Helbert Kreitlow e Fábio Vasconcelos"
+# E-mail do canal do titular: trocar por um e-mail da SportOS quando existir.
+CONTATO_PRIVACIDADE = "helbert.kreitlow@gmail.com"
+CONTATO_TELEFONES = "+55 27 99935-0312 / +55 27 99778-3189"

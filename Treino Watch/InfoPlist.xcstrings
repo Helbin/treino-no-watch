@@ -58,6 +58,23 @@
           }
         }
       }
+    },
+    "NSHealthUpdateUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Treino no Watch só lê o app Saúde e não grava nada nele. Os treinos feitos no Apple Watch são registrados pelo app Exercício."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Treino no Watch only reads the Health app and never writes to it. Workouts done on Apple Watch are recorded by the Workout app."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

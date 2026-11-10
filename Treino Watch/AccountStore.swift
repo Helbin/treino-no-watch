@@ -37,6 +37,8 @@ final class AccountStore {
     private(set) var info: AccountInfo?
     private(set) var people: People?
     private(set) var googleEnabled = false
+    /// O servidor aceita o login com a Apple deste app (bundle id listado em /api/config).
+    private(set) var appleEnabled = false
     /// Avisos não lidos (ex.: "Seu professor alterou o treino de quinta").
     private(set) var notices: [Notice] = []
     /// Com quem o atleta compartilha os dados do app Saúde (espelho da conta).
@@ -62,8 +64,11 @@ final class AccountStore {
 
     var isSignedIn: Bool { user != nil }
 
-    /// Depois do login, pergunta uma vez sobre os dados do app Saúde.
-    var needsConsentChoice: Bool { isSignedIn && !consentChosen }
+    /// Falta a declaração de idade (contas criadas antes dela; servidor antigo responde `nil` e não pede).
+    var needsAgeConfirmation: Bool { isSignedIn && info?.maioridadeConfirmada == false }
+
+    /// Depois do login, pergunta uma vez sobre os dados de saúde (e a idade, se ainda não foi declarada).
+    var needsConsentChoice: Bool { isSignedIn && (!consentChosen || needsAgeConfirmation) }
 
     var contacts: [Contact] {
         guard let people else { return [] }
@@ -78,7 +83,10 @@ final class AccountStore {
     // MARK: - Login
 
     func loadConfig() async {
-        googleEnabled = ((try? await ServerClient.config())?.googleClientID ?? "").isEmpty == false
+        let config = try? await ServerClient.config()
+        googleEnabled = (config?.googleClientID ?? "").isEmpty == false
+        let bundle = Bundle.main.bundleIdentifier ?? ""
+        appleEnabled = ServerSettings.appleSignInAllowed && (config?.appleBundles ?? []).contains(bundle)
     }
 
     /// Login com a Apple (botão nativo). Recebe só os textos, extraídos da credencial.
@@ -161,11 +169,16 @@ final class AccountStore {
         UserDefaults.standard.set(c.claude, forKey: ServerSettings.shareClaudeKey)
     }
 
-    /// Grava a escolha do atleta na conta. Desligar tudo apaga do servidor os dados do Saúde.
-    func setConsents(_ c: Consents) async {
+    /// Grava a escolha do atleta na conta (e a declaração de idade, se veio junto).
+    /// Desligar tudo apaga do servidor os dados do Saúde.
+    func setConsents(_ c: Consents, confirmAge: Bool = false) async {
         do {
-            let saved = try await ServerClient.updateConsents(c)
+            let (saved, ageConfirmed) = try await ServerClient.updateConsents(c, confirmAge: confirmAge)
             applyConsents(saved)
+            if let ageConfirmed, let current = info {
+                info = AccountInfo(usuario: current.usuario, mcpURL: current.mcpURL, mcpURLPessoal: current.mcpURLPessoal,
+                                   login: current.login, consentimentos: saved, maioridadeConfirmada: ageConfirmed)
+            }
             consentChosen = true
             UserDefaults.standard.set(true, forKey: ServerSettings.consentChosenKey)
             // Reenvia o histórico na próxima sincronização (ou para de enviar).

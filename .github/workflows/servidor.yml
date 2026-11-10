@@ -1,0 +1,58 @@
+# Servidor (Cloudflare Worker): roda os testes a cada mudança em server/ e, na main, publica na Cloudflare.
+# Para publicar, o repositório precisa dos segredos CLOUDFLARE_API_TOKEN (permissão "Edit Cloudflare Workers" e D1)
+# e CLOUDFLARE_ACCOUNT_ID. Sem eles, só os testes rodam (e um aviso explica).
+name: Servidor
+
+on:
+  push:
+    branches: [main]
+    paths: ["server/**", ".github/workflows/servidor.yml"]
+  pull_request:
+    paths: ["server/**", ".github/workflows/servidor.yml"]
+
+concurrency:
+  group: servidor-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: server
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: server/package-lock.json
+      - run: npm ci
+      - run: npm test
+
+  publicar:
+    needs: testes
+    timeout-minutes: 10
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: server
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: server/package-lock.json
+      - run: npm ci
+      - name: Publicar na Cloudflare
+        if: env.CLOUDFLARE_API_TOKEN != ''
+        run: npm run deploy
+      - name: Sem credenciais da Cloudflare
+        if: env.CLOUDFLARE_API_TOKEN == ''
+        run: echo "::notice::Testes ok. Para publicar automaticamente, crie os segredos CLOUDFLARE_API_TOKEN e CLOUDFLARE_ACCOUNT_ID no repositório."

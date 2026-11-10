@@ -8,7 +8,7 @@ O Xcode Cloud vem com 25 horas de build por mês grátis na sua conta de desenvo
 
 Apps → **+** → Novo app:
 - Plataforma iOS · Nome **Treino no Watch** (se estiver ocupado, "Treino no Watch Corrida") · Idioma Português (Brasil).
-- Bundle ID: `com.helbertkreitlow.treinonowatch`. Se não estiver disponível, porque o time pessoal do Helbert já usou, crie `com.fabiovasconcelos.treinonowatch`.
+- Bundle ID: `com.treinonowatch.app` (já registrado na conta do Fábio, com HealthKit). O `com.helbertkreitlow.treinonowatch` ficou preso ao time pessoal do Helbert.
 - SKU: `treinonowatch` · Acesso: completo.
 
 ## 2. Projeto apontando para a sua equipe (uma vez)

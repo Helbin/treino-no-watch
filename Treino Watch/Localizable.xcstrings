@@ -712,6 +712,16 @@
         }
       }
     },
+    "A rota e os gráficos nunca saem do aparelho. Sem conta, nada sai daqui. Com conta, só um resumo vai ao servidor, e só se você autorizar em Ajustes → Conta → Privacidade.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your route and charts never leave the device. Without an account, nothing leaves it. With an account, only a summary goes to the server, and only if you allow it in Settings → Account → Privacy."
+          }
+        }
+      }
+    },
     "ABCD-2345": {},
     "Abre a prévia da Apple, de onde o treino vai direto para o app Exercício.": {
       "localizations": {
@@ -939,12 +949,12 @@
         }
       }
     },
-    "Apaga do servidor seu calendário, conexões com professores, alunos e amigos, envios e links. Os treinos no iPhone e no relógio continuam. Não tem volta.": {
+    "Apaga do servidor, na hora, seu calendário, perfil, conexões com professores, alunos e amigos, envios, links, dados de saúde e o histórico de privacidade e atividade. Os treinos no iPhone e no relógio continuam. Não tem volta.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Deletes your calendar, connections with coaches, students and friends, deliveries and links from the server. Workouts on the iPhone and the watch stay. This can't be undone."
+            "value": "Immediately deletes from the server your calendar, profile, connections with coaches, students and friends, shared workouts, links, health data and your privacy and activity history. Workouts on your iPhone and watch stay. This can't be undone."
           }
         }
       }
@@ -1029,6 +1039,16 @@
         }
       }
     },
+    "App Saúde desligado. Para marcar o que foi feito e ver o histórico, ligue em Ajustes → App Saúde.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Health app is off. To mark completed workouts and see your history, turn it on in Settings → Health app."
+          }
+        }
+      }
+    },
     "Apple Watch": {},
     "Aquecimento": {
       "localizations": {
@@ -1080,6 +1100,16 @@
         }
       }
     },
+    "Atividade da conta": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Account activity"
+          }
+        }
+      }
+    },
     "Automático (iPhone)": {
       "localizations": {
         "en": {
@@ -1090,12 +1120,12 @@
         }
       }
     },
-    "Avançado": {
+    "Avançado (só em desenvolvimento)": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Advanced"
+            "value": "Advanced (development only)"
           }
         }
       }
@@ -1116,6 +1146,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Import warnings (%lld)"
+          }
+        }
+      }
+    },
+    "Baixar meus dados": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Download my data"
           }
         }
       }
@@ -1320,16 +1360,6 @@
         }
       }
     },
-    "Compartilhar o que você treinou?": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Share what you trained?"
-          }
-        }
-      }
-    },
     "Compartilhar o texto modelo": {
       "localizations": {
         "en": {
@@ -1346,6 +1376,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Share week"
+          }
+        }
+      }
+    },
+    "Compartilhar seus dados de saúde?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Share your health data?"
           }
         }
       }
@@ -1396,6 +1436,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ground contact"
+          }
+        }
+      }
+    },
+    "Continuar": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continue"
           }
         }
       }
@@ -1567,6 +1617,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Invite code"
+          }
+        }
+      }
+    },
+    "Dados de saúde são: o que o app lê no app Saúde (se cada treino foi feito, distância, tempo, ritmo, frequência cardíaca média e o histórico das últimas semanas) e as lesões e restrições do seu perfil de atleta. Você decide quem pode ver.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Health data means what the app reads from the Health app (whether each workout was done, distance, time, pace, average heart rate and your history for the last weeks) and the injuries and restrictions in your athlete profile. You decide who can see it."
           }
         }
       }
@@ -1791,12 +1851,12 @@
         }
       }
     },
-    "Endereço do servidor. Deixe vazio para usar o padrão.": {
+    "Endereço do servidor (https, ou localhost para testes). Deixe vazio para usar o padrão. No app publicado esta opção não existe.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Server address. Leave empty to use the default."
+            "value": "Server address (https, or localhost for testing). Leave empty to use the default. This option doesn't exist in the published app."
           }
         }
       }
@@ -2187,6 +2247,16 @@
         }
       }
     },
+    "Exigido pela LGPD (art. 14). Menores de 12 anos só podem usar com o consentimento de um dos pais ou do responsável.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Required by Brazil's data protection law (LGPD, art. 14). Children under 12 may only use the app with the consent of a parent or legal guardian."
+          }
+        }
+      }
+    },
     "Exportar calendário (.csv)": {
       "localizations": {
         "en": {
@@ -2247,12 +2317,32 @@
         }
       }
     },
-    "Fica visível para seus professores e para o Claude conectado à conta.": {
+    "Fica no iPhone": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Visible to your coaches and to the Claude connected to your account."
+            "value": "Stays on your iPhone"
+          }
+        }
+      }
+    },
+    "Fica registrado por 1 ano: logins, mudanças de privacidade, conexões e cada vez que um professor ou o Claude vê seu calendário, perfil ou dados de saúde.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kept for 1 year: sign-ins, privacy changes, connections and every time a coach or Claude views your calendar, profile or health data."
+          }
+        }
+      }
+    },
+    "Fica visível para você, para o aluno e para o Claude que vocês conectarem.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Visible to you, the student and the Claude either of you connects."
           }
         }
       }
@@ -2364,6 +2454,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Time"
+          }
+        }
+      }
+    },
+    "Idade": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Age"
           }
         }
       }
@@ -2490,6 +2590,16 @@
         }
       }
     },
+    "Lesões e restrições são dados de saúde: seus professores e o Claude só veem se você autorizar em Ajustes → Conta → Privacidade. O restante fica visível para seus professores e para o Claude conectado à conta.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Injuries and restrictions are health data: your coaches and Claude only see them if you allow it in Settings → Account → Privacy. Everything else is visible to your coaches and to the Claude connected to your account."
+          }
+        }
+      }
+    },
     "Lesões, dores e restrições": {
       "localizations": {
         "en": {
@@ -2516,6 +2626,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Allow access in iPhone Settings"
+          }
+        }
+      }
+    },
+    "Ligar o app Saúde": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turn on Health app"
+          }
+        }
+      }
+    },
+    "Ligar o app Saúde?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turn on the Health app?"
           }
         }
       }
@@ -2700,6 +2830,16 @@
         }
       }
     },
+    "Marcar o que foi feito no calendário e mostrar seu histórico.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mark completed workouts on your calendar and show your history."
+          }
+        }
+      }
+    },
     "Meta": {
       "localizations": {
         "en": {
@@ -2866,6 +3006,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "At start time"
+          }
+        }
+      }
+    },
+    "Na próxima tela, escolha o que liberar. Dá para mudar depois em Ajustes do iPhone → Saúde → Acesso a Dados.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On the next screen, choose what to allow. You can change it later in iPhone Settings → Health → Data Access."
+          }
+        }
+      }
+    },
+    "Nada registrado ainda.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing recorded yet."
           }
         }
       }
@@ -3130,6 +3290,16 @@
         }
       }
     },
+    "Não compartilhar": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Don't share"
+          }
+        }
+      }
+    },
     "Não consegui abrir o link: %@": {
       "localizations": {
         "en": {
@@ -3176,6 +3346,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Couldn't sign in: %@"
+          }
+        }
+      }
+    },
+    "Não consegui gerar o arquivo: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't create the file: %@"
           }
         }
       }
@@ -3320,6 +3500,26 @@
         }
       }
     },
+    "O Treino no Watch pode ler no app Saúde os treinos que você fez (corridas e musculação): distância, tempo, ritmo, frequência cardíaca, calorias, cadência, potência, VO2 máx e a rota do GPS.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Treino no Watch can read the workouts you did (runs and strength training) from the Health app: distance, time, pace, heart rate, calories, cadence, power, VO2 max and your GPS route."
+          }
+        }
+      }
+    },
+    "O aluno não autorizou compartilhar dados de saúde com professores, então lesões e restrições ficam ocultas (e continuam guardadas como ele deixou).": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The student hasn't allowed sharing health data with coaches, so injuries and restrictions are hidden (and stay saved as they left them)."
+          }
+        }
+      }
+    },
     "O app Saúde não está disponível neste aparelho.": {
       "localizations": {
         "en": {
@@ -3340,22 +3540,22 @@
         }
       }
     },
-    "O app lê no app Saúde se cada treino foi feito e um resumo: distância, tempo, ritmo e frequência cardíaca média, além do histórico das últimas semanas. Você decide quem pode ver.": {
+    "O app não grava nada no app Saúde.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The app reads from the Health app whether each workout was done and a summary: distance, time, pace and average heart rate, plus the history of recent weeks. You decide who can see it."
+            "value": "The app doesn't write anything to the Health app."
           }
         }
       }
     },
-    "O app só lê seus treinos (corridas e musculação) para marcar o que foi feito e montar o histórico. Com conta, vão para o servidor o calendário e, de cada treino, a situação e o resumo do que foi feito (distância, tempo, ritmo e FC média), que seus professores veem.": {
+    "O app só lê seus treinos (corridas e musculação) para marcar o que foi feito e montar o histórico. Nada disso sai do iPhone, a menos que você tenha conta e autorize em Conta → Privacidade.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The app only reads your workouts (runs and strength) to mark what was done and build your history. With an account, the server receives the calendar and, for each workout, its status and a summary of what was done (distance, time, pace and average HR), which your coaches can see."
+            "value": "The app only reads your workouts (runs and strength training) to mark what was done and build your history. None of it leaves your iPhone unless you have an account and allow it in Account → Privacy."
           }
         }
       }
@@ -3461,6 +3661,16 @@
         }
       }
     },
+    "Oculto": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hidden"
+          }
+        }
+      }
+    },
     "Oportunidades de ajuste": {
       "localizations": {
         "en": {
@@ -3517,6 +3727,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "To send a workout: open it and tap “Send to…”."
+          }
+        }
+      }
+    },
+    "Para quê": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What for"
           }
         }
       }
@@ -3711,12 +3931,12 @@
         }
       }
     },
-    "Privacidade (app Saúde)": {
+    "Privacidade (dados de saúde)": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Privacy (Health app)"
+            "value": "Privacy (health data)"
           }
         }
       }
@@ -3761,12 +3981,12 @@
         }
       }
     },
-    "Professores: inclui as ferramentas que eles usam, como o Claude deles. Sem nenhuma das duas opções, esses dados não saem do iPhone; se você desligar depois, eles são apagados do servidor na hora. Calendário e perfil de atleta continuam visíveis para seus professores.": {
+    "Professores: inclui as ferramentas que eles usam, como o Claude deles. O Claude é um serviço da Anthropic, fora do Brasil. Sem nenhuma das duas opções, os dados do app Saúde não saem do iPhone e as lesões não aparecem para ninguém; se você desligar depois, os dados do Saúde são apagados do servidor na hora. Calendário e o restante do perfil continuam visíveis para seus professores. O app funciona igual sem compartilhar.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Coaches: includes the tools they use, such as their own Claude. With neither option on, this data never leaves the iPhone; if you turn it off later, it is deleted from the server right away. Your calendar and athlete profile stay visible to your coaches."
+            "value": "Coaches includes the tools they use, such as their Claude. Claude is a service by Anthropic, outside Brazil. With neither option on, Health app data never leaves your iPhone and injuries aren't shown to anyone; if you turn sharing off later, Health data is deleted from the server immediately. Your calendar and the rest of your profile stay visible to your coaches. The app works the same without sharing."
           }
         }
       }
@@ -4151,6 +4371,16 @@
         }
       }
     },
+    "Salvar ou enviar o arquivo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save or send the file"
+          }
+        }
+      }
+    },
     "Salvar perfil": {
       "localizations": {
         "en": {
@@ -4500,6 +4730,16 @@
         }
       }
     },
+    "Só leitura": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Read only"
+          }
+        }
+      }
+    },
     "Tem data marcada": {
       "localizations": {
         "en": {
@@ -4536,6 +4776,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Estimated time"
+          }
+        }
+      }
+    },
+    "Tenho 18 anos ou mais, ou tenho autorização do meu responsável legal": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I'm 18 or older, or I have permission from my legal guardian"
           }
         }
       }
@@ -4902,6 +5152,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "You aren't connected to anyone yet. Invite from the People tab."
+          }
+        }
+      }
+    },
+    "Você decide": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You decide"
           }
         }
       }

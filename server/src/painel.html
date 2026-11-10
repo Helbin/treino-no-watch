@@ -557,8 +557,11 @@ const PERFIL = [
   ["observacoes", "Observações", "", "area"],
 ];
 
-function profileFields(perfil) {
+function profileFields(perfil, restricoesOcultas = false) {
   return PERFIL.map(([k, label, ph, type]) => {
+    if (k === "restricoes" && restricoesOcultas) {
+      return `<label class="f">${label}</label><p class="muted small">Oculto: o aluno não autorizou compartilhar dados de saúde com professores.</p>`;
+    }
     const v = perfil[k] ?? "";
     const input = type === "area"
       ? `<textarea data-p="${k}" placeholder="${esc(ph)}">${esc(v)}</textarea>`
@@ -578,7 +581,7 @@ async function openProfile(uid, nome) {
   const data = await api(`/api/usuarios/${uid}/perfil`);
   dlg.innerHTML = `<div class="dlg-head"><h2 style="margin:0">Perfil de ${esc(nome || data.usuario.nome)}</h2><span class="spacer"></span><button class="icon" id="mx">✕</button></div>
     <div class="dlg-body"><p class="muted small">O Claude e os professores usam este perfil para montar os planos. ${uid === "eu" ? "" : "O aluno recebe um aviso quando você muda."}</p>
-    <div id="pf">${profileFields(data.perfil)}</div><div id="pErr" class="err"></div></div>
+    <div id="pf">${profileFields(data.perfil, data.restricoes_ocultas)}</div><div id="pErr" class="err"></div></div>
     <div class="dlg-foot"><button class="btn primary" id="ps">Salvar</button></div>`;
   $("#mx", dlg).onclick = () => dlg.close();
   $("#ps", dlg).onclick = async () => {
@@ -592,18 +595,30 @@ async function renderAccount() {
   const eu = state.me = await api("/api/eu");
   const conectores = (await api("/api/eu/conectores").catch(() => ({ conectores: [] }))).conectores;
   const perfil = (await api("/api/usuarios/eu/perfil").catch(() => ({ perfil: {} }))).perfil;
+  const links = (await api("/api/links").catch(() => ({ links: [] }))).links;
+  const atividade = (await api("/api/eu/atividade").catch(() => ({ atividade: [] }))).atividade;
   const c = eu.consentimentos || {};
+  const dataHora = (s) => new Date(s).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
   const view = $("#view");
   view.innerHTML = `<h1>Conta</h1>
     <div class="card"><h2>Nome</h2><form id="nf" class="row"><input type="text" id="nome" value="${esc(eu.usuario.nome)}" maxlength="80" style="flex:1"><button class="btn">Salvar</button></form>
       <p class="muted small">É como seus alunos, professores e amigos veem você. ${eu.usuario.email ? `E-mail: ${esc(eu.usuario.email)}.` : ""}</p></div>
     <div class="card"><h2>Perfil de atleta</h2><p class="muted small">O Claude e seus professores usam para montar seus planos.</p>
       <div id="pf">${profileFields(perfil)}</div><div class="row" style="margin-top:10px"><button class="btn primary" id="ps">Salvar perfil</button></div></div>
-    <div class="card"><h2>Privacidade (dados do app Saúde)</h2>
-      <p class="muted small">O que você fez segundo o app Saúde: se o treino foi feito, distância, tempo, ritmo, frequência cardíaca média e o histórico das últimas semanas. Sem autorização, nada disso fica no servidor.</p>
+    <div class="card"><h2>Privacidade (dados de saúde)</h2>
+      <p class="muted small">O que você fez segundo o app Saúde (se o treino foi feito, distância, tempo, ritmo, frequência cardíaca média e o histórico das últimas semanas) e as lesões e restrições do seu perfil. Sem autorização, nada disso é mostrado a ninguém, e os dados do app Saúde nem ficam no servidor.</p>
       <label class="row" style="margin:8px 0"><input type="checkbox" id="cp" ${c.professores ? "checked" : ""}> Compartilhar com meus professores (inclusive pelo Claude deles)</label>
       <label class="row" style="margin:8px 0"><input type="checkbox" id="cc" ${c.claude ? "checked" : ""}> Compartilhar com o meu Claude</label>
-      <p class="muted small">Desligando as duas opções, esses dados são apagados do servidor na hora. A mudança passa a valer na próxima sincronização do app.</p></div>
+      <p class="muted small">Desligando as duas opções, os dados do app Saúde são apagados do servidor na hora. A mudança passa a valer na próxima sincronização do app.</p>
+      ${eu.maioridade_confirmada ? "" : `<label class="row" style="margin:8px 0"><input type="checkbox" id="age"> Tenho 18 anos ou mais, ou tenho autorização do meu responsável legal para usar o Treino no Watch.</label>`}</div>
+    <div class="card"><h2>Seus dados</h2>
+      <p class="muted small">Baixe tudo o que o servidor guarda da sua conta, num arquivo JSON (para guardar ou levar para outro serviço).</p>
+      <div class="row"><button class="btn" id="exp">Baixar meus dados</button></div>
+      <h3 style="margin-top:14px">Links públicos</h3>
+      ${links.length ? `<div class="list">${links.map((l) => `<div class="person"><div style="flex:1"><b>${esc(l.titulo)}</b><div class="muted small">${l.treinos} treino(s) · criado em ${new Date(l.criado_em).toLocaleDateString("pt-BR")} · <span class="mono">${esc(l.url)}</span></div></div><button class="btn small danger" data-link="${esc(l.id)}">Apagar</button></div>`).join("")}</div>` : `<p class="muted small">Nenhum. Quem tem o endereço de um link vê os treinos dele; apague quando não precisar mais.</p>`}
+      <h3 style="margin-top:14px">Atividade da conta</h3>
+      <p class="muted small">Logins, mudanças de privacidade e acessos de professores e do Claude aos seus dados.</p>
+      ${atividade.length ? `<div class="list">${atividade.slice(0, 30).map((a) => `<div class="person"><div style="flex:1"><b>${esc(a.quem)}</b> · ${esc(a.acao)}${a.detalhe ? ` <span class="muted small">(${esc(a.detalhe)})</span>` : ""}<div class="muted small">${esc(dataHora(a.quando))} · ${esc(a.via || "")}</div></div></div>`).join("")}</div>` : `<p class="muted small">Nada registrado ainda.</p>`}</div>
     <div class="card"><h2>Conector do Claude</h2>
       <ol class="small"><li>No Claude: Configurações → Conectores → Adicionar conector personalizado.</li>
       <li>Nome: Treino no Watch · Endereço: <span class="mono">${esc(eu.mcp_url)}</span> <button class="btn small" id="cpm">Copiar</button></li>
@@ -612,14 +627,16 @@ async function renderAccount() {
       <h3 style="margin-top:12px">Conexões ativas</h3>
       ${conectores.length ? `<div class="list">${conectores.map((k) => `<div class="person"><div style="flex:1"><b>${esc(k.nome)}</b><div class="muted small">desde ${new Date(k.desde).toLocaleDateString("pt-BR")}</div></div><button class="btn small danger" data-rev="${esc(k.id)}">Revogar</button></div>`).join("")}</div>` : `<p class="muted small">Nenhuma.</p>`}
       <details style="margin-top:12px"><summary class="small">Endereço pessoal (sem login, para outros apps)</summary>
-        <p class="muted small">Quem tiver este endereço acessa sua conta. Prefira o endereço acima.</p>
-        <div class="mono" id="mcp">${esc(eu.mcp_url_pessoal)}</div>
-        <div class="row" style="margin-top:8px"><button class="btn small" id="cpp">Copiar</button><button class="btn small" id="newm">Gerar endereço novo</button></div></details></div>
+        <p class="muted small">Quem tiver este endereço acessa sua conta inteira, sem login. Prefira o endereço acima. Um endereço novo vale 90 dias.</p>
+        ${eu.mcp_url_pessoal
+          ? `<div class="mono" id="mcp">${esc(eu.mcp_url_pessoal)}</div><p class="muted small">Vale até ${new Date(eu.mcp_url_pessoal_expira_em).toLocaleDateString("pt-BR")}.</p>
+             <div class="row" style="margin-top:8px"><button class="btn small" id="cpp">Copiar</button><button class="btn small" id="newm">Gerar endereço novo</button><button class="btn small danger" id="offm">Desligar</button></div>`
+          : `<p class="muted small">Desligado.</p><div class="row" style="margin-top:8px"><button class="btn small" id="newm">Gerar endereço (90 dias)</button></div>`}</details></div>
     <div class="card"><h2>Login</h2>
       <p class="small">Apple: ${eu.login.apple ? "ligado ✓" : "—"} · Google: ${eu.login.google ? "ligado ✓" : "—"}</p>
       ${eu.google_client_id && !eu.login.google ? `<p class="muted small">Ligue sua conta Google para entrar no painel sem código.</p><div id="glink"></div>` : ""}
       <div class="row" style="margin-top:8px"><button class="btn" id="out">Sair deste navegador</button></div></div>
-    <div class="card"><h2>Apagar conta</h2><p class="muted small">Apaga calendário, perfil, conexões, envios, links e dados do Saúde do servidor. O que está no seu iPhone continua lá.</p>
+    <div class="card"><h2>Apagar conta</h2><p class="muted small">Apaga do servidor, na hora, calendário, perfil, conexões, envios, links, dados do Saúde, histórico de consentimentos e registros de atividade. O que está no seu iPhone continua lá.</p>
       <button class="btn danger" id="delacc">Apagar minha conta</button></div>
     <p class="muted small">O Treino no Watch executa o plano; não substitui a avaliação de um profissional de educação física ou de saúde. <a href="/privacidade" target="_blank" rel="noopener">Privacidade</a></p>`;
   $("#nf").onsubmit = async (ev) => { ev.preventDefault(); await api("/api/eu", { method: "PATCH", body: { nome: $("#nome").value } }); toast("Nome salvo."); renderShell(); go("conta"); };
@@ -631,10 +648,21 @@ async function renderAccount() {
     await api("/api/eu", { method: "PATCH", body }); toast("Privacidade atualizada."); renderAccount();
   };
   $("#cp").onchange = saveConsent; $("#cc").onchange = saveConsent;
+  if ($("#age")) $("#age").onchange = async () => { if (!$("#age").checked) return; await api("/api/eu", { method: "PATCH", body: { maioridade: true } }); toast("Declaração registrada."); renderAccount(); };
+  $("#exp").onclick = async () => {
+    try {
+      const data = await api("/api/eu/exportar");
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `treino-no-watch-dados-${iso(new Date())}.json`;
+      document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    } catch (e) { toast(e.message); }
+  };
+  view.querySelectorAll("[data-link]").forEach((b) => b.onclick = async () => { if (!confirm("Apagar este link? Quem tiver o endereço deixa de ver os treinos.")) return; await api(`/api/links/${b.dataset.link}`, { method: "DELETE" }); toast("Link apagado."); renderAccount(); });
+  if ($("#offm")) $("#offm").onclick = async () => { if (!confirm("Desligar o endereço pessoal? Apps que usam ele perdem o acesso.")) return; await api("/api/eu/mcp", { method: "DELETE" }); toast("Endereço desligado."); renderAccount(); };
   $("#cpm").onclick = () => copy(eu.mcp_url);
-  $("#cpp").onclick = () => copy(eu.mcp_url_pessoal);
+  if ($("#cpp")) $("#cpp").onclick = () => copy(eu.mcp_url_pessoal);
   view.querySelectorAll("[data-rev]").forEach((b) => b.onclick = async () => { if (!confirm("Revogar esta conexão? O Claude perde o acesso até você conectar de novo.")) return; await api(`/api/eu/conectores/${b.dataset.rev}`, { method: "DELETE" }); toast("Conexão revogada."); renderAccount(); });
-  $("#newm").onclick = async () => { if (!confirm("Gerar um endereço pessoal novo? O antigo para de funcionar.")) return; const r = await api("/api/eu/mcp", { method: "POST" }); $("#mcp").textContent = r.mcp_url; toast("Endereço novo gerado."); };
+  $("#newm").onclick = async () => { if (!confirm("Gerar um endereço pessoal novo (vale 90 dias)? O anterior para de funcionar.")) return; await api("/api/eu/mcp", { method: "POST" }); toast("Endereço novo gerado."); renderAccount(); };
   $("#out").onclick = async () => { await api("/auth/sair", { method: "POST" }); state.me = null; renderLogin(); };
   $("#delacc").onclick = async () => { if (prompt('Isso não tem volta. Digite APAGAR para confirmar.') !== "APAGAR") return; await api("/api/eu", { method: "DELETE" }); state.me = null; renderLogin("Conta apagada."); };
   if ($("#glink")) loadGoogle(() => {
