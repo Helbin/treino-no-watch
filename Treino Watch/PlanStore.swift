@@ -473,8 +473,21 @@ final class PlanStore {
             syncMessage = String(localized: "Este iPhone não aceita treinos agendados. Confira se o Apple Watch está pareado.")
             return
         }
-        guard await Self.isAuthorized(requestIfNeeded: true) else {
-            syncMessage = String(localized: "Sem permissão para agendar treinos. Libere nos Ajustes do iPhone, na seção do Treino no Watch.")
+        // Só pede acesso ao relógio quando há treino para enviar: sem isso, o pedido do sistema aparecia ao abrir o app
+        // pela primeira vez, por cima da primeira abertura, antes de existir qualquer treino.
+        let windowStart = Calendar.current.startOfDay(for: Date())
+        let windowEnd = Calendar.current.date(byAdding: .day, value: windowDays, to: windowStart) ?? windowStart
+        let hasUpcoming = workouts.contains { spec in
+            guard let d = spec.fullDate else { return false }
+            return d >= windowStart && d < windowEnd
+        }
+        guard await Self.isAuthorized(requestIfNeeded: hasUpcoming) else {
+            if hasUpcoming {
+                syncMessage = String(localized: "Sem permissão para agendar treinos. Libere nos Ajustes do iPhone, na seção do Treino no Watch.")
+            } else {
+                scheduledIDs = []
+                scheduledCount = 0
+            }
             return
         }
 

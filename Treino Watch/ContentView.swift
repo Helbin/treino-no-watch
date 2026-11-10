@@ -8,6 +8,11 @@ struct ContentView: View {
     @Environment(AccountStore.self) private var account
     @Environment(RecordsStore.self) private var records
     @AppStorage(OnboardingView.doneKey) private var onboarded = false
+    /// Primeira abertura: decidida uma vez, ao abrir o app, e só fecha quando a pessoa termina ou pula.
+    /// Antes dependia de `account.isSignedIn` ao vivo: a sessão guardada no Keychain (que sobrevive a desinstalar)
+    /// voltava segundos depois, os treinos chegavam da nuvem e a tela fechava sozinha no meio dos passos.
+    @State private var showOnboarding = false
+    @State private var onboardingDecided = false
     @State private var celebrating: HealthStore.Entry?
     @Environment(\.scenePhase) private var scenePhase
     @State private var tab = 0
@@ -35,9 +40,10 @@ struct ContentView: View {
         }
         .fontDesign(.rounded)
         // Primeira abertura: três passos até o primeiro treino. Quem já tem treinos ou conta não vê.
-        .fullScreenCover(isPresented: Binding(get: { needsOnboarding }, set: { _ in })) {
+        .fullScreenCover(isPresented: $showOnboarding) {
             OnboardingView { destination in
                 onboarded = true
+                showOnboarding = false
                 if let destination { tab = destination }
             }
             .fontDesign(.rounded)
@@ -66,7 +72,7 @@ struct ContentView: View {
         }
         // Antes do pedido de acesso do sistema, explica o que o app lê no Saúde e para quê.
         .sheet(isPresented: Binding(
-            get: { health.shouldShowIntro && store.pendingImport == nil && !account.needsConsentChoice && !needsOnboarding },
+            get: { health.shouldShowIntro && store.pendingImport == nil && !account.needsConsentChoice && !showOnboarding },
             set: { _ in }
         )) {
             HealthIntroView()
@@ -89,6 +95,11 @@ struct ContentView: View {
             }
         }
         .task {
+            // Decide a primeira abertura antes de qualquer espera: sessão salva no Keychain conta como conta.
+            if !onboardingDecided {
+                onboardingDecided = true
+                showOnboarding = !onboarded && store.workouts.isEmpty && !ServerSettings.isSignedIn
+            }
             #if DEBUG
             // Capturas de tela automatizadas (Simulador): `-abaInicial N` abre direto na aba N (0 = Hoje … 4 = Ajustes).
             if UserDefaults.standard.object(forKey: "abaInicial") != nil {
@@ -105,10 +116,6 @@ struct ContentView: View {
         }
     }
 
-    private var needsOnboarding: Bool {
-        !onboarded && store.workouts.isEmpty && !account.isSignedIn
-    }
-
     private func refresh() async {
         await health.load()
         WorkoutNotifier.start()
@@ -120,7 +127,7 @@ struct ContentView: View {
 
     /// Mostra uma vez o resumo do treino terminado nas últimas horas.
     private func celebrateIfNew() {
-        guard celebrating == nil, store.pendingImport == nil, !account.needsConsentChoice, !needsOnboarding,
+        guard celebrating == nil, store.pendingImport == nil, !account.needsConsentChoice, !showOnboarding,
               let latest = health.entries.first(where: { $0.activity != nil }),
               latest.start > Date().addingTimeInterval(-12 * 3600),
               UserDefaults.standard.string(forKey: WorkoutNotifier.celebratedKey) != latest.id.uuidString else { return }
