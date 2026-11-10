@@ -235,6 +235,38 @@
         }
       }
     },
+    "%lld de %lld etapas mais lentas que o alvo.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld of %2$lld steps slower than target."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$lld de %2$lld etapas mais lentas que o alvo."
+          }
+        }
+      }
+    },
+    "%lld de %lld etapas mais rápidas que o alvo.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld of %2$lld steps faster than target."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$lld de %2$lld etapas mais rápidas que o alvo."
+          }
+        }
+      }
+    },
     "%lld enviado(s)": {
       "localizations": {
         "en": {
@@ -341,6 +373,26 @@
         }
       }
     },
+    "%lld s mais lento": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld s slower"
+          }
+        }
+      }
+    },
+    "%lld s mais rápido": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld s faster"
+          }
+        }
+      }
+    },
     "%lld substituído(s)": {
       "localizations": {
         "en": {
@@ -423,6 +475,17 @@
           "stringUnit": {
             "state": "new",
             "value": "%1$lld treino(s) · %2$@"
+          }
+        }
+      }
+    },
+    "%lld+": {},
+    "%lld–%lld": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$lld–%2$lld"
           }
         }
       }
@@ -1818,6 +1881,16 @@
         }
       }
     },
+    "FC": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HR"
+          }
+        }
+      }
+    },
     "FC %lld": {
       "localizations": {
         "en": {
@@ -1884,6 +1957,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Format .%@ not supported. Use .xlsx or .csv (in Numbers: File > Export To > Excel)."
+          }
+        }
+      }
+    },
+    "Frequência cardíaca": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Heart rate"
           }
         }
       }
@@ -2099,6 +2182,26 @@
         }
       }
     },
+    "Limites de cada etapa estimados pelas metas do plano, na ordem. Se você pulou ou encerrou uma etapa antes, a comparação desalinha.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Step boundaries estimated from the plan's goals, in order. If you skipped a step or ended one early, the comparison drifts."
+          }
+        }
+      }
+    },
+    "Limites de cada etapa gravados pelo relógio.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Step boundaries recorded by the watch."
+          }
+        }
+      }
+    },
     "Linha %lld: ": {
       "localizations": {
         "en": {
@@ -2245,6 +2348,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "My coaches"
+          }
+        }
+      }
+    },
+    "Minuto": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Minute"
           }
         }
       }
@@ -2769,6 +2882,16 @@
         }
       }
     },
+    "O app Saúde não tem distância nem frequência cardíaca ao longo deste treino.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The Health app has no distance or heart rate data along this workout."
+          }
+        }
+      }
+    },
     "O app lê no app Saúde se cada treino foi feito e um resumo: distância, tempo, ritmo e frequência cardíaca média, além do histórico das últimas semanas. Você decide quem pode ver.": {
       "localizations": {
         "en": {
@@ -2980,6 +3103,16 @@
         }
       }
     },
+    "Parciais por km": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Splits per km"
+          }
+        }
+      }
+    },
     "Passada": {
       "localizations": {
         "en": {
@@ -3046,6 +3179,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ask like this"
+          }
+        }
+      }
+    },
+    "Planejado × feito": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Planned × done"
           }
         }
       }
@@ -3370,6 +3513,16 @@
         }
       }
     },
+    "Ritmo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pace"
+          }
+        }
+      }
+    },
     "Ritmo lento '%@' inválido. Use min:seg, ex.: 5:45. Alerta ignorado.": {
       "localizations": {
         "en": {
@@ -3526,6 +3679,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Without a connector"
+          }
+        }
+      }
+    },
+    "Sem dados detalhados": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No detailed data"
           }
         }
       }
@@ -3810,6 +3973,16 @@
         }
       }
     },
+    "Todas as %lld etapas com alvo ficaram no ritmo.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All %lld steps with a target were on pace."
+          }
+        }
+      }
+    },
     "Todos os treinos agendados por este app foram removidos do relógio.": {
       "localizations": {
         "en": {
@@ -4040,6 +4213,16 @@
         }
       }
     },
+    "Ver análise": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "View analysis"
+          }
+        }
+      }
+    },
     "Ver convite": {
       "localizations": {
         "en": {
@@ -4130,6 +4313,27 @@
         }
       }
     },
+    "Z%lld": {},
+    "Zonas calculadas sobre %lld bpm, a maior frequência cardíaca dos seus treinos das últimas 12 semanas.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zones based on %lld bpm, the highest heart rate in your workouts from the last 12 weeks."
+          }
+        }
+      }
+    },
+    "Zonas de frequência cardíaca": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Heart rate zones"
+          }
+        }
+      }
+    },
     "aluno": {
       "localizations": {
         "en": {
@@ -4198,6 +4402,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "nothing changed."
+          }
+        }
+      }
+    },
+    "no alvo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "on target"
           }
         }
       }

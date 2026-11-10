@@ -67,6 +67,33 @@ enum WorkoutBuilder {
         return result
     }
 
+    /// Etapas na ordem em que o relógio executa (repetições desdobradas e trechos de 1 km),
+    /// para comparar o planejado com o feito.
+    static func flatSteps(for spec: WorkoutSpec) -> [StepSpec] {
+        var result: [StepSpec] = []
+        if let warmup = spec.warmup { result.append(warmup) }
+        for block in spec.blocks {
+            for _ in 0..<max(1, block.iterations) {
+                for step in block.steps {
+                    guard let split = kmSplit(step) else {
+                        result.append(step)
+                        continue
+                    }
+                    var oneKm = step
+                    oneKm.goal = .distance(meters: 1000)
+                    result.append(contentsOf: Array(repeating: oneKm, count: split.wholeKm))
+                    if split.restMeters > 0 {
+                        var tail = step
+                        tail.goal = .distance(meters: split.restMeters)
+                        result.append(tail)
+                    }
+                }
+            }
+        }
+        if let cooldown = spec.cooldown { result.append(cooldown) }
+        return result
+    }
+
     private struct KmSplit {
         let wholeKm: Int
         let restMeters: Double

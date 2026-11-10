@@ -48,7 +48,7 @@ struct WorkoutDetailView: View {
 
             if let done = health.match(for: spec) {
                 Section {
-                    DoneSummary(entry: done)
+                    DoneSummary(entry: done, spec: spec)
                 }
             }
 

@@ -4,6 +4,7 @@ import Charts
 /// Aba "Histórico": o que foi feito, lido do app Saúde.
 struct HistoryView: View {
     @Environment(HealthStore.self) private var health
+    @State private var analyzing: HealthStore.Entry?
 
     var body: some View {
         NavigationStack {
@@ -78,10 +79,17 @@ struct HistoryView: View {
                             }
                             .font(.subheadline.monospacedDigit())
                         }
+                        .contentShape(Rectangle())
+                        .onTapGesture {
+                            if entry.activity == .running { analyzing = entry }
+                        }
                     }
                 }
             }
             .navigationTitle("Histórico")
+            .sheet(item: $analyzing) { entry in
+                WorkoutAnalysisView(entry: entry)
+            }
             .overlay {
                 if health.isLoading && health.entries.isEmpty {
                     ProgressView("Lendo o app Saúde…")

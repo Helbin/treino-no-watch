@@ -135,8 +135,10 @@ struct StepsDescription: View {
 /// O que foi registrado no app Saúde para o treino.
 struct DoneSummary: View {
     let entry: HealthStore.Entry
+    var spec: WorkoutSpec? = nil
     @Environment(HealthStore.self) private var health
     @State private var metrics: WorkoutMetrics?
+    @State private var showAnalysis = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
@@ -166,6 +168,20 @@ struct DoneSummary: View {
                 }
                 .padding(.top, 8)
             }
+
+            if entry.activity == .running {
+                Button {
+                    showAnalysis = true
+                } label: {
+                    Label("Ver análise", systemImage: "chart.xyaxis.line")
+                        .font(.subheadline.weight(.semibold))
+                }
+                .buttonStyle(.borderless)
+                .padding(.top, 8)
+            }
+        }
+        .sheet(isPresented: $showAnalysis) {
+            WorkoutAnalysisView(entry: entry, spec: spec)
         }
         .task(id: entry.id) {
             metrics = await health.metrics(for: entry.id)
@@ -261,7 +277,7 @@ struct WorkoutFullCard: View {
             StatusBadge(status: store.status(for: spec, health: health))
 
             if let done = health.match(for: spec) {
-                DoneSummary(entry: done)
+                DoneSummary(entry: done, spec: spec)
             }
 
             Divider()

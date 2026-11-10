@@ -34,7 +34,12 @@ direto, bastando pedir as permissões e fazer as consultas. A decisão 8 do `CLA
   - Guardar o `HKWorkout` (ou buscar por UUID) para as consultas das etapas seguintes.
   - Pronto quando: o cartão "o que foi feito" mostra todos os campos que existirem.
 
-- [ ] **2. Parciais e gráficos**
+- [x] **2. Parciais e gráficos** — feito em 10/11; compila, sem teste no iPhone.
+  `WorkoutAnalysis.swift` (trechos de 10 s, parciais, zonas, `stepResults(for:)`) e
+  `WorkoutAnalysisView.swift` (abre por "Ver análise" no cartão do treino feito e ao tocar numa
+  corrida do Histórico). Pendências: conferir no aparelho se o planejado × feito sai como
+  "gravado pelo relógio" ou "estimado"; zonas usam a maior FC das últimas 12 semanas (falta um
+  campo de FC máxima no perfil); parciais ainda sem elevação (depende da rota, etapa 3).
   Arquivos: `WorkoutMetrics.swift`, nova `WorkoutAnalysisView.swift`, `WorkoutDetailView.swift`.
   - Parciais por km (ritmo, FC, cadência, elevação) a partir das amostras de distância.
   - Séries de FC e ritmo ao longo do treino (Swift Charts) e tempo em cada zona de FC.
@@ -65,6 +70,14 @@ direto, bastando pedir as permissões e fazer as consultas. A decisão 8 do `CLA
   - Frases prontas: "saiu rápido demais nos 2 primeiros tiros", "longão acima de 30% da semana".
   - Subir ao servidor só o resumo compacto (parciais e zonas, sem GPS), respeitando o
     consentimento existente, para o professor e o conector do Claude (`ver_historico`).
+
+- [ ] **5b. Servidor em dois idiomas**
+  O app já é pt/en (`Localizable.xcstrings`), mas o servidor só fala português: avisos gravados
+  na tabela `avisos`, mensagens de erro, painel web, página inicial, política de privacidade e o
+  manual do conector do Claude. Guardar o idioma do usuário na conta (o app manda o seu) e
+  devolver textos nesse idioma; avisos novos como código + parâmetros em vez de frase pronta.
+  Nomes de tabelas e colunas ficam em português: são internos e renomear só traz risco.
+  Também fora do app por enquanto: unidades em milhas.
 
 - [ ] **6. Monetização (compra única, sem anúncios)**
   Arquivos: novo `ProStore.swift` (StoreKit 2), nova `PaywallView.swift`, pontos de bloqueio.

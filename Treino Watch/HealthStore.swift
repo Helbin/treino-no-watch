@@ -41,6 +41,10 @@ final class HealthStore {
     /// Treinos originais do app Saúde, para buscar as métricas completas sob demanda.
     @ObservationIgnored private var workouts: [UUID: HKWorkout] = [:]
     @ObservationIgnored private var metricsCache: [UUID: WorkoutMetrics] = [:]
+    @ObservationIgnored private var analysisCache: [UUID: WorkoutAnalysis] = [:]
+
+    /// Maior frequência cardíaca vista nos treinos carregados; base das zonas de FC.
+    private(set) var observedMaxHeartRate: Double?
 
     /// Tudo o que o app lê do Saúde. Tipos novos fazem o iOS mostrar a folha de permissão de novo.
     static let readTypes: Set<HKObjectType> = [
@@ -70,6 +74,15 @@ final class HealthStore {
         return metrics
     }
 
+    /// Parciais, zonas e linha do tempo de um treino feito.
+    func analysis(for id: UUID) async -> WorkoutAnalysis? {
+        if let cached = analysisCache[id] { return cached }
+        guard let workout = workouts[id] else { return nil }
+        let analysis = await WorkoutAnalysis.load(workout, store: store, maxHeartRate: observedMaxHeartRate ?? 190)
+        analysisCache[id] = analysis
+        return analysis
+    }
+
     func load(weeks: Int = 12) async {
         guard isAvailable else {
             message = String(localized: "O app Saúde não está disponível neste aparelho.")
@@ -95,6 +108,11 @@ final class HealthStore {
             let workouts = try await descriptor.result(for: store)
             self.workouts = Dictionary(workouts.map { ($0.uuid, $0) }, uniquingKeysWith: { first, _ in first })
             metricsCache = metricsCache.filter { self.workouts[$0.key] != nil }
+            analysisCache = [:]
+            observedMaxHeartRate = workouts.compactMap {
+                $0.statistics(for: HKQuantityType(.heartRate))?.maximumQuantity()?
+                    .doubleValue(for: HKUnit.count().unitDivided(by: .minute()))
+            }.max()
             let distanceType = HKQuantityType(.distanceWalkingRunning)
             let heartType = HKQuantityType(.heartRate)
             let bpm = HKUnit.count().unitDivided(by: .minute())
