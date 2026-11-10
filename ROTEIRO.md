@@ -48,20 +48,26 @@ direto, bastando pedir as permissões e fazer as consultas. A decisão 8 do `CLA
     `HKWorkoutEvent` (`.segment`/`.lap`) ou `workoutActivities`; usar o que vier.
   - Pronto quando: um intervalado mostra, tiro a tiro, ritmo alvo e ritmo feito.
 
-- [ ] **3. Rota no mapa**
+- [x] **3. Rota no mapa** — feito em 10/11 (`RouteLoader.swift`); compila, sem teste no iPhone.
   Arquivos: novo `RouteLoader.swift`, nova `RouteMapView.swift`.
   - `HKWorkoutRouteQuery` (via `HKSampleQuery` de `workoutRoute` com predicado do treino)
     → `[CLLocation]`; desenhar com `Map` + `MapPolyline`, cor por ritmo.
   - A rota fica só no iPhone (não sobe para o servidor): custo zero e menos risco de privacidade.
   - Treino em esteira não tem rota: mostrar o resumo sem mapa.
 
-- [ ] **4. Cartão para redes sociais**
+- [x] **4. Cartão para redes sociais** — feito em 10/11 (`ShareCard.swift`); compila, sem teste no iPhone.
   Arquivos: novo `ShareCard.swift`.
   - `MKMapSnapshotter` para o mapa (o `ImageRenderer` não desenha `Map`) + traçado por cima,
     com distância, tempo, ritmo e nome do treino. Formatos 9:16 (stories) e 1:1.
   - Opção de fundo transparente (só traçado e números) para colar sobre uma foto.
   - Opção "esconder início e fim" (corta ~200 m das pontas) ligada por padrão.
   - `ShareLink` com a imagem.
+
+- [x] **Extra: esteira e unidades** — feito em 10/11. `WorkoutSpec.indoor`, campo `local` no servidor
+  e no painel, `indoor` no histórico; `Units.swift` (automático pela região, km ou milhas).
+  **Pendente:** traduzir para inglês os textos novos (esteira, unidades, rota, cartão): rodar a
+  sincronização do catálogo descrita no `CLAUDE.md`. Publicar o servidor (`server/`) para o campo
+  `local` valer na nuvem.
 
 - [ ] **5. Análise e oportunidades de ajuste**
   Arquivos: `HistoryView.swift`, novo `Insights.swift`; servidor: `worker.js` (tabela `historico`).
