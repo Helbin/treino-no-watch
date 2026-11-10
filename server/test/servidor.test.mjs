@@ -277,3 +277,78 @@ test("apagar a conta remove tudo, inclusive registros e consentimentos", async (
   assert.equal(d.historico_de_consentimentos.length, 0);
   assert.ok(!d.atividade.some((x) => x.acao.includes("compartilhamento")));
 });
+
+test("visão geral do professor: semana, pendências, salto de volume e consentimento", async () => {
+  const aluno = await login("aluno-resumo", "Aluno Resumo");
+  const prof = await login("prof-resumo", "Prof Resumo");
+  const conv = await call("/api/convites", { token: prof.token, method: "POST", body: { tipo: "aluno" } });
+  await call("/api/convites/aceitar", { token: aluno.token, method: "POST", body: { codigo: conv.json.codigo } });
+  // Mesmas contas do servidor: "hoje" em Brasília e a segunda-feira desta semana.
+  const iso = (ms) => new Date(ms).toISOString().slice(0, 10);
+  const hoje = iso(Date.now() - 3 * 3600e3);
+  const d = new Date(`${hoje}T12:00:00Z`); d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7));
+  const semana = d.toISOString().slice(0, 10);
+  const mais = (data, n) => { const x = new Date(`${data}T12:00:00Z`); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
+  const put = (data, km) => call(`/api/usuarios/eu/treinos/${randomUUID().toUpperCase()}`, { token: aluno.token, method: "PUT",
+    body: { treino: treino({ nome: `Corrida ${km} km`, data, etapas: [{ tipo: "esforco", meta: `${km} km` }] }) } });
+  for (let i = 1; i <= 4; i++) await put(mais(semana, -7 * i), 10); // 4 semanas anteriores: 10 km cada
+  const idHoje = randomUUID().toUpperCase();
+  await call(`/api/usuarios/eu/treinos/${idHoje}`, { token: aluno.token, method: "PUT",
+    body: { treino: treino({ nome: "Tiros", data: hoje, etapas: [{ tipo: "esforco", meta: "400 m", bloco: "A", repeticoes: 10 }, { tipo: "recuperacao", meta: "200 m", bloco: "A", repeticoes: 10 }] }) } });
+  await put(hoje, 9); // esta semana: 6 km de tiros + 9 km = 15 km (+50% sobre 10)
+
+  let r = await call("/api/alunos/resumo", { token: prof.token });
+  assert.equal(r.status, 200, r.text);
+  let a = r.json.alunos.find((x) => x.id === aluno.id);
+  assert.equal(a.semana.planejados, 2);
+  assert.equal(a.semana.km_planejado, 15);
+  assert.equal(a.semana.feitos, null, "sem consentimento não mostra o que foi feito");
+  assert.equal(a.salto_volume, 0.5);
+  const codigos = a.atencao.map((x) => x.codigo);
+  assert.ok(codigos.includes("salto_volume") && codigos.includes("sem_plano_proxima_semana"), JSON.stringify(a.atencao));
+  assert.ok(!codigos.includes("nao_registrados"));
+
+  // Com consentimento para professores, a situação vinda do app aparece.
+  await call("/api/eu", { token: aluno.token, method: "PATCH", body: { consentimentos: { professores: true } } });
+  await call("/api/sync", { token: aluno.token, method: "POST", body: { desde: 0, alteracoes: [], apagados: [],
+    situacoes: [{ id: idHoje, situacao: "Não registrado" }] } });
+  r = await call("/api/alunos/resumo", { token: prof.token });
+  a = r.json.alunos.find((x) => x.id === aluno.id);
+  assert.equal(a.semana.nao_registrados, 1);
+  assert.ok(a.atencao.some((x) => x.codigo === "nao_registrados" && x.n === 1));
+
+  // O aluno não vê a visão geral de ninguém (não tem alunos) e o acesso do professor fica registrado.
+  assert.equal((await call("/api/alunos/resumo", { token: aluno.token })).json.alunos.length, 0);
+  const atv = (await call("/api/eu/atividade", { token: aluno.token })).json.atividade;
+  assert.ok(atv.some((x) => x.quem === "Prof Resumo" && /calend/i.test(x.acao)));
+});
+
+test("marca da assessoria: professor grava, aluno vê e baixa a logo, quem é de fora não", async () => {
+  const aluno = await login("aluno-marca", "Aluno Marca");
+  const prof = await login("prof-marca", "Prof Marca");
+  const fora = await login("fora-marca", "Fora Marca");
+  const conv = await call("/api/convites", { token: prof.token, method: "POST", body: { tipo: "aluno" } });
+  await call("/api/convites/aceitar", { token: aluno.token, method: "POST", body: { codigo: conv.json.codigo } });
+
+  // PNG mínimo (1 × 1) e um arquivo que não é imagem.
+  const png = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==";
+  let r = await call("/api/marca", { token: prof.token, method: "PUT", body: { nome: "Assessoria Teste", logo_base64: Buffer.from("oi").toString("base64") } });
+  assert.equal(r.status, 400);
+  r = await call("/api/marca", { token: prof.token, method: "PUT", body: { nome: "Assessoria Teste", logo_base64: png } });
+  assert.equal(r.status, 200);
+  assert.deepEqual({ nome: r.json.marca.nome, tem_logo: r.json.marca.tem_logo }, { nome: "Assessoria Teste", tem_logo: true });
+
+  // O aluno recebe a marca junto do professor e consegue baixar a logo.
+  r = await call("/api/pessoas", { token: aluno.token });
+  assert.equal(r.json.professores[0].marca.nome, "Assessoria Teste");
+  assert.equal((await call(`/api/marca/${prof.id}/logo`, { token: aluno.token })).status, 200);
+  // Quem não é aluno não baixa.
+  assert.equal((await call(`/api/marca/${prof.id}/logo`, { token: fora.token })).status, 403);
+
+  // Trocar só o nome mantém a logo; remover apaga.
+  r = await call("/api/marca", { token: prof.token, method: "PUT", body: { nome: "Novo Nome" } });
+  assert.equal(r.json.marca.tem_logo, true);
+  r = await call("/api/marca", { token: prof.token, method: "PUT", body: { nome: "Novo Nome", remover_logo: true } });
+  assert.equal(r.json.marca.tem_logo, false);
+  assert.equal((await call(`/api/marca/${prof.id}/logo`, { token: aluno.token })).status, 404);
+});

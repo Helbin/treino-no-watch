@@ -74,6 +74,7 @@ struct PeopleView: View {
     @State private var codeText = ""
     @State private var preview: PendingInvitePreview?
     @State private var removing: RemovalRequest?
+    @State private var showAllStudents = false
     @State private var errorText: String?
 
     struct PendingInvitePreview: Identifiable {
@@ -189,15 +190,40 @@ struct PeopleView: View {
             let people = account.people
             Section {
                 if let alunos = people?.alunos, !alunos.isEmpty {
-                    ForEach(alunos) { s in
+                    let needing = alunos.filter { !(account.overview[$0.id]?.atencao.isEmpty ?? true) }
+                    if !account.overview.isEmpty {
+                        TurmaSummaryCard(students: alunos, overview: account.overview)
+                            .listRowInsets(EdgeInsets(top: 8, leading: 12, bottom: 8, trailing: 12))
+                            .listRowBackground(Color.clear)
+                        Picker("Mostrar", selection: $showAllStudents) {
+                            Text("Precisam de você (\(needing.count))").tag(false)
+                            Text("Todos (\(alunos.count))").tag(true)
+                        }
+                        .pickerStyle(.segmented)
+                        .listRowBackground(Color.clear)
+                        if !showAllStudents && needing.isEmpty {
+                            Label("Todos em dia nesta semana", systemImage: "checkmark.circle.fill")
+                                .font(.subheadline.weight(.semibold))
+                                .foregroundStyle(.green)
+                        }
+                    }
+                    // Quem tem mais pendências primeiro. Sem a visão geral (servidor antigo), mostra todos.
+                    let ordered = (account.overview.isEmpty || showAllStudents ? alunos : needing).sorted {
+                        (account.overview[$0.id]?.atencao.count ?? 0) > (account.overview[$1.id]?.atencao.count ?? 0)
+                    }
+                    ForEach(ordered) { s in
                         NavigationLink {
                             StudentCalendarView(student: s)
                         } label: {
-                            VStack(alignment: .leading, spacing: 2) {
+                            VStack(alignment: .leading, spacing: 3) {
                                 Text(s.nome).font(.body.weight(.semibold))
-                                Text(studentSummary(s))
-                                    .font(.caption)
-                                    .foregroundStyle(.secondary)
+                                if let o = account.overview[s.id] {
+                                    StudentWeekSummary(overview: o)
+                                } else {
+                                    Text(studentSummary(s))
+                                        .font(.caption)
+                                        .foregroundStyle(.secondary)
+                                }
                             }
                         }
                         .swipeActions {
@@ -213,6 +239,10 @@ struct PeopleView: View {
                 Text("Meus alunos")
             } footer: {
                 Text("Você vê e edita o calendário dos alunos. As mudanças chegam ao relógio deles na próxima sincronização.")
+            }
+
+            if !(people?.alunos.isEmpty ?? true) {
+                BrandEditorSection()
             }
 
             Section {

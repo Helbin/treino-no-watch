@@ -88,10 +88,22 @@ enum ServerError: LocalizedError {
 
 // MARK: - Tipos da API
 
+/// Marca da assessoria de um professor: nome e se tem logo (a imagem vem por `ServerClient.brandLogo`).
+struct BrandInfo: Codable, Hashable {
+    let nome: String?
+    let temLogo: Bool
+    enum CodingKeys: String, CodingKey {
+        case nome
+        case temLogo = "tem_logo"
+    }
+}
+
 struct AccountUser: Codable, Identifiable, Hashable {
     let id: String
     let nome: String
     let email: String?
+    /// Só vem para professores, na lista de pessoas.
+    var marca: BrandInfo? = nil
 }
 
 struct Consents: Codable, Equatable {
@@ -253,6 +265,52 @@ struct Student: Codable, Identifiable, Hashable {
         case id, nome, email
         case proximos7Dias = "proximos_7_dias"
         case ultimoFeito = "ultimo_feito"
+    }
+}
+
+/// Visão geral de um aluno para o professor (GET /api/alunos/resumo). Campos do app Saúde vêm nil sem consentimento.
+struct StudentOverview: Codable, Identifiable, Hashable {
+    struct Week: Codable, Hashable {
+        let inicio: String
+        let planejados: Int
+        let ateHoje: Int
+        let feitos: Int?
+        let naoRegistrados: Int?
+        let kmPlanejado: Double
+        let kmFeito: Double?
+        enum CodingKeys: String, CodingKey {
+            case inicio, planejados, feitos
+            case ateHoje = "ate_hoje"
+            case naoRegistrados = "nao_registrados"
+            case kmPlanejado = "km_planejado"
+            case kmFeito = "km_feito"
+        }
+    }
+    /// Alerta em código (cada tela traduz): sem_treinos_semana, sem_plano_proxima_semana, nao_registrados (n), salto_volume (pct).
+    struct Attention: Codable, Hashable {
+        let codigo: String
+        let n: Int?
+        let pct: Int?
+    }
+    let id: String
+    let nome: String
+    let saudeCompartilhada: Bool
+    let semana: Week
+    let proximaSemana: Int
+    let atencao: [Attention]
+    enum CodingKeys: String, CodingKey {
+        case id, nome, semana, atencao
+        case saudeCompartilhada = "saude_compartilhada"
+        case proximaSemana = "proxima_semana"
+    }
+}
+
+struct StudentsOverview: Codable {
+    let semanaInicio: String
+    let alunos: [StudentOverview]
+    enum CodingKeys: String, CodingKey {
+        case alunos
+        case semanaInicio = "semana_inicio"
     }
 }
 
@@ -483,6 +541,11 @@ enum ServerClient {
 
     // Pessoas
 
+    /// Visão geral dos alunos (professor). Servidores antigos não têm a rota: quem chama trata o erro.
+    static func studentsOverview() async throws -> StudentsOverview {
+        try await get(StudentsOverview.self, "/api/alunos/resumo")
+    }
+
     static func people() async throws -> People {
         try await get(People.self, "/api/pessoas")
     }
@@ -554,5 +617,34 @@ enum ServerClient {
         req.timeoutInterval = 20
         let plan = try JSONDecoder().decode(SharedPlan.self, from: try await send(req))
         return (plan.titulo, plan.treinos)
+    }
+}
+
+// MARK: - Marca da assessoria
+
+extension ServerClient {
+    private struct BrandBody: Encodable {
+        let nome: String
+        let logo_base64: String?
+        let remover_logo: Bool
+    }
+
+    private struct BrandResponse: Decodable {
+        let marca: BrandInfo?
+    }
+
+    static func myBrand() async throws -> BrandInfo? {
+        try await get(BrandResponse.self, "/api/marca").marca
+    }
+
+    static func saveBrand(name: String, logo: Data?, removeLogo: Bool) async throws -> BrandInfo? {
+        let body = BrandBody(nome: name, logo_base64: logo?.base64EncodedString(), remover_logo: removeLogo)
+        let data = try await send(try request("/api/marca", method: "PUT", body: try encode(body)))
+        return try JSONDecoder().decode(BrandResponse.self, from: data).marca
+    }
+
+    /// Logo de um professor (o próprio ou um professor de quem a pessoa é aluna).
+    static func brandLogo(of userID: String) async throws -> Data {
+        try await send(try request("/api/marca/\(userID)/logo"))
     }
 }

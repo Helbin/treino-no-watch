@@ -37,9 +37,23 @@ struct ShareCardStats {
     var record: String? = nil
 
     /// Marcas que a pessoa pode pôr no cartão: os professores (assessorias) aos quais está ligada.
-    static func brands(_ account: AccountStore) -> [String] {
-        account.people?.professores.map(\.nome) ?? []
+    static func brands(_ account: AccountStore) -> [ShareBrand] {
+        var list = (account.people?.professores ?? []).map {
+            ShareBrand(name: $0.marca?.nome ?? $0.nome, logo: account.brandLogos[$0.id])
+        }
+        // O professor também assina os próprios treinos com a marca dele.
+        if let me = account.user, let mine = account.myBrand {
+            list.insert(ShareBrand(name: mine.nome ?? me.nome, logo: account.brandLogos[me.id]), at: 0)
+        }
+        return list
     }
+}
+
+/// Marca que pode assinar o cartão: nome e, se o professor enviou, a logo.
+struct ShareBrand: Hashable, Identifiable {
+    let name: String
+    let logo: Data?
+    var id: String { name }
 }
 
 /// Desenho do cartão. É renderizado fora da tela pelo `ImageRenderer`.
@@ -50,6 +64,8 @@ struct ShareCardView: View {
     let background: UIImage?
     /// Traçado em pontos do cartão.
     let path: [CGPoint]
+    /// Logo da assessoria, quando a marca escolhida tem uma.
+    var logo: UIImage? = nil
 
     var body: some View {
         let size = options.format.size
@@ -73,11 +89,21 @@ struct ShareCardView: View {
             }
             VStack(alignment: .leading, spacing: 0) {
                 if let brand = options.brand {
-                    Text(brand)
-                        .font(.system(size: 13, weight: .heavy))
-                        .textCase(.uppercase)
-                        .lineLimit(1)
-                        .padding(.bottom, 4)
+                    HStack(spacing: 8) {
+                        if let logo {
+                            Image(uiImage: logo)
+                                .resizable()
+                                .scaledToFit()
+                                .frame(width: 34, height: 34)
+                                .background(.white, in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+                                .clipShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
+                        }
+                        Text(brand)
+                            .font(.system(size: 13, weight: .heavy))
+                            .textCase(.uppercase)
+                            .lineLimit(2)
+                    }
+                    .padding(.bottom, 6)
                 }
                 Text(stats.title)
                     .font(.system(size: 22, weight: .bold))
@@ -131,7 +157,7 @@ struct ShareCardView: View {
 enum ShareCardRenderer {
     /// Gera o PNG do cartão (com transparência quando o estilo pede) e devolve a imagem e o arquivo.
     @MainActor
-    static func render(stats: ShareCardStats, locations: [CLLocation], options: ShareCardOptions) async -> (image: UIImage, url: URL)? {
+    static func render(stats: ShareCardStats, locations: [CLLocation], options: ShareCardOptions, logo: UIImage? = nil) async -> (image: UIImage, url: URL)? {
         let size = options.format.size
         let route = RouteLoader.simplified(options.hideEnds ? RouteLoader.trimmed(locations, meters: 200) : locations)
         // Área útil do traçado: o meio do cartão, longe do título e dos números.
@@ -146,7 +172,7 @@ enum ShareCardRenderer {
             path = projected(route, into: area)
         }
 
-        let renderer = ImageRenderer(content: ShareCardView(stats: stats, options: options, background: background, path: path))
+        let renderer = ImageRenderer(content: ShareCardView(stats: stats, options: options, background: background, path: path, logo: logo))
         renderer.scale = 3
         renderer.isOpaque = options.style == .map
         guard let image = renderer.uiImage, let data = image.pngData() else { return nil }
@@ -197,7 +223,7 @@ struct ShareCardSheet: View {
     let stats: ShareCardStats
     let locations: [CLLocation]
     /// Assessorias (professores) que podem assinar o cartão.
-    var brands: [String] = []
+    var brands: [ShareBrand] = []
 
     @Environment(\.dismiss) private var dismiss
     @State private var options = ShareCardOptions()
@@ -233,7 +259,7 @@ struct ShareCardSheet: View {
                     .pickerStyle(.segmented)
                     if !brands.isEmpty {
                         Picker("Marca no cartão", selection: $options.brand) {
-                            ForEach(brands, id: \.self) { Text($0).tag(String?.some($0)) }
+                            ForEach(brands) { Text($0.name).tag(String?.some($0.name)) }
                             Text(verbatim: "Treino no Watch").tag(String?.none)
                         }
                     }
@@ -260,12 +286,13 @@ struct ShareCardSheet: View {
             }
         }
         .onAppear {
-            if options.brand == nil { options.brand = brands.first }
+            if options.brand == nil { options.brand = brands.first?.name }
         }
         .task(id: options) {
             image = nil
             url = nil
-            if let result = await ShareCardRenderer.render(stats: stats, locations: locations, options: options) {
+            let logo = brands.first { $0.name == options.brand }?.logo.flatMap(UIImage.init(data:))
+            if let result = await ShareCardRenderer.render(stats: stats, locations: locations, options: options, logo: logo) {
                 image = result.image
                 url = result.url
             }

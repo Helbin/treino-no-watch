@@ -30,6 +30,7 @@
 //   MCP:         POST /mcp (OAuth 2.1: /.well-known/*, /oauth/register|authorize|token|revoke) ou POST /mcp/:token_pessoal
 //   Perfil:      GET/PUT /api/usuarios/:uid/perfil ; avisos: GET /api/avisos, POST /api/avisos/lidos
 //   Conectores:  GET /api/eu/conectores, DELETE /api/eu/conectores/:id ; páginas /claude e /privacidade
+//   Professor:   GET /api/alunos/resumo (visão geral: semana planejado × feito, pendências e alertas em código)
 //   LGPD:        GET /api/eu/exportar (todos os dados da conta em JSON) ; GET /api/eu/atividade (quem acessou o quê)
 //                GET /api/links, DELETE /api/links/:id (links públicos que a pessoa criou)
 //                DELETE /api/eu/mcp (desliga o endereço pessoal antigo do conector)
@@ -43,7 +44,7 @@
 
 import PAINEL_HTML from "./painel.html";
 
-const VERSION = "2.3.0";
+const VERSION = "2.4.0";
 const PROTOCOL_FALLBACK = "2025-06-18";
 const DAY = 864e5;
 const APP_SESSION_MS = 365 * DAY;
@@ -125,6 +126,12 @@ const SCHEMA = [
 ];
 
 /** Colunas novas em tabelas que já existem. "duplicate column" = já aplicada. */
+// Marca da assessoria (professor): nome e logo que os alunos podem pôr no cartão de compartilhamento.
+// A logo fica em base64 na própria linha (até ~200 KB), então não precisa de armazenamento de arquivos.
+const BRAND_TABLE = `CREATE TABLE IF NOT EXISTS marcas (usuario_id TEXT PRIMARY KEY, nome TEXT, logo TEXT, logo_tipo TEXT,
+  atualizado_em INTEGER NOT NULL)`;
+const BRAND_MAX_BYTES = 200 * 1024;
+
 const MIGRATIONS = [
   "ALTER TABLE usuarios ADD COLUMN mcp_expira_em INTEGER",
   "ALTER TABLE usuarios ADD COLUMN maioridade_em INTEGER",
@@ -135,7 +142,7 @@ const MIGRATIONS = [
 let schemaReady = false;
 async function ensureSchema(env) {
   if (schemaReady) return;
-  await env.DB.batch(SCHEMA.map((sql) => env.DB.prepare(sql)));
+  await env.DB.batch([...SCHEMA, BRAND_TABLE].map((sql) => env.DB.prepare(sql)));
   // Colunas novas em bancos que já existiam: "duplicate column" quer dizer que já está lá; outro erro é real.
   for (const sql of MIGRATIONS) {
     try {
@@ -171,6 +178,10 @@ function langOf(request) {
 
 const EN_ERRORS = {
   "Erro interno.": "Internal error.",
+  "Imagem inválida.": "Invalid image.",
+  "Imagem grande demais. Use até 200 KB.": "Image too large. Use up to 200 KB.",
+  "Use uma imagem PNG ou JPEG.": "Use a PNG or JPEG image.",
+  "Você não é aluno desta pessoa.": "You are not this person's student.",
   "Assinatura do token de login inválida.": "Invalid sign-in token signature.",
   "Chave do token de login desconhecida.": "Unknown sign-in token key.",
   "Conta não encontrada.": "Account not found.",
@@ -575,6 +586,37 @@ function appleAudiences(env) {
 const emailVerified = (v) => v === true || v === "true";
 
 // ---------------------------------------------------------------- usuários e sessões
+
+/** Marca de um professor como os outros a veem: nome e se tem logo (a imagem sai por /api/marca/<id>/logo). */
+async function brandInfo(env, userId) {
+  const r = await one(env, "SELECT nome, logo IS NOT NULL AS tem_logo, atualizado_em FROM marcas WHERE usuario_id = ?", userId);
+  if (!r || (!r.nome && !r.tem_logo)) return null;
+  return { nome: r.nome || null, tem_logo: !!r.tem_logo, atualizado_em: r.atualizado_em };
+}
+
+/** Grava a marca do professor. `logo_base64` vazio mantém a logo atual; `remover_logo` apaga. */
+async function saveBrand(env, me, body) {
+  const nome = String(body?.nome || "").trim().slice(0, 60) || null;
+  const atual = await one(env, "SELECT logo, logo_tipo FROM marcas WHERE usuario_id = ?", me.id);
+  let logo = atual?.logo || null, tipo = atual?.logo_tipo || null;
+  if (body?.remover_logo) { logo = null; tipo = null; }
+  if (body?.logo_base64) {
+    const texto = String(body.logo_base64).replace(/\s+/g, "");
+    if (!/^[A-Za-z0-9+/]+=*$/.test(texto)) throw new HttpError(400, "Imagem inválida.");
+    let bytes;
+    try { bytes = Uint8Array.from(atob(texto), (c) => c.charCodeAt(0)); } catch { throw new HttpError(400, "Imagem inválida."); }
+    if (bytes.length > BRAND_MAX_BYTES) throw new HttpError(400, "Imagem grande demais. Use até 200 KB.");
+    const png = bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47;
+    const jpg = bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
+    if (!png && !jpg) throw new HttpError(400, "Use uma imagem PNG ou JPEG.");
+    logo = texto;
+    tipo = png ? "image/png" : "image/jpeg";
+  }
+  await run(env, `INSERT INTO marcas (usuario_id, nome, logo, logo_tipo, atualizado_em) VALUES (?, ?, ?, ?, ?)
+    ON CONFLICT(usuario_id) DO UPDATE SET nome = excluded.nome, logo = excluded.logo, logo_tipo = excluded.logo_tipo,
+    atualizado_em = excluded.atualizado_em`, me.id, nome, logo, tipo, Date.now());
+  return brandInfo(env, me.id);
+}
 
 function publicUser(u) {
   return { id: u.id, nome: u.nome || u.email || "Sem nome", email: u.email || null };
@@ -1048,6 +1090,132 @@ async function sync(env, me, body) {
 
 // ---------------------------------------------------------------- pessoas e convites
 
+// ---------------------------------------------------------------- visão geral dos alunos (professor)
+
+/** Km de uma meta como o app grava ("6 km", "400 m", "1,5 km"); tempo ou "aberto" = 0. */
+function metaKm(meta) {
+  const m = String(meta || "").trim().toLowerCase().replace(",", ".").match(/^([\d.]+)\s*(km|k|m)?$/);
+  if (!m) return 0;
+  const v = parseFloat(m[1]);
+  if (!Number.isFinite(v) || v <= 0) return 0;
+  if (m[2] === "m") return v / 1000;
+  if (m[2] === "km" || m[2] === "k") return v;
+  return v <= 50 ? v : v / 1000; // número sozinho: mesma regra da planilha (até 50 = km)
+}
+
+/** Km planejados de um treino de corrida (metas × repetições do bloco). Musculação = 0. */
+function treinoKm(t) {
+  if ((t?.atividade || "corrida") !== "corrida") return 0;
+  let total = 0;
+  for (const g of agrupar(t.etapas)) total += g.etapas.reduce((s, e) => s + metaKm(e.meta), 0) * (g.repeticoes || 1);
+  return total;
+}
+
+function addDaysIso(data, n) {
+  const d = new Date(`${data}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + n);
+  return d.toISOString().slice(0, 10);
+}
+
+/** "Hoje" no fuso de Brasília (sem horário de verão desde 2019). */
+const hojeBR = (now = Date.now()) => isoDay(now - 3 * 3600e3);
+const km1 = (x) => Math.round(x * 10) / 10;
+
+/**
+ * Painel do professor: uma linha por aluno com a semana (planejado × feito), o que ficou sem registro, se há plano
+ * para a próxima semana e salto de volume planejado. Dados do Saúde ("Feito", km feitos) só de quem autorizou
+ * professores; sem isso, os campos vêm null. Os alertas vêm como códigos para cada tela traduzir.
+ */
+async function studentsOverview(env, me, via, now = Date.now()) {
+  const alunos = await all(env,
+    "SELECT u.* FROM vinculos v JOIN usuarios u ON u.id = v.aluno_id WHERE v.professor_id = ? ORDER BY u.nome", me.id);
+  const hoje = hojeBR(now);
+  const semana = weekStartIso(hoje);
+  const inicio = addDaysIso(semana, -28);
+  const proximaInicio = addDaysIso(semana, 7);
+  const proximaFim = addDaysIso(semana, 13);
+  const out = [];
+  for (const a of alunos) {
+    const saude = (await getConsents(env, a.id)).professores;
+    const rows = await all(env,
+      "SELECT data, treino, situacao FROM treinos WHERE usuario_id = ? AND apagado = 0 AND data >= ? AND data <= ?",
+      a.id, inicio, proximaFim);
+    const kmPorSemana = {};
+    const atual = { planejados: 0, ate_hoje: 0, feitos: 0, nao_registrados: 0, km_planejado: 0 };
+    let proxima = 0;
+    for (const r of rows) {
+      const t = JSON.parse(r.treino);
+      const ws = weekStartIso(r.data);
+      const km = treinoKm(t);
+      kmPorSemana[ws] = (kmPorSemana[ws] || 0) + km;
+      if (ws === semana) {
+        atual.planejados++;
+        atual.km_planejado += km;
+        if (r.data <= hoje) {
+          atual.ate_hoje++;
+          if (r.situacao === "Feito") atual.feitos++;
+          if (r.situacao === "Não registrado") atual.nao_registrados++;
+        }
+      } else if (r.data >= proximaInicio) {
+        proxima++;
+      }
+    }
+    // Salto de volume: km planejados nesta semana contra a média planejada das 4 anteriores (regra dos ~10%).
+    const anteriores = [1, 2, 3, 4].map((i) => kmPorSemana[addDaysIso(semana, -7 * i)] || 0);
+    const media = anteriores.reduce((s, x) => s + x, 0) / 4;
+    const salto = media >= 5 ? (atual.km_planejado - media) / media : null;
+    let kmFeito = null;
+    if (saude) {
+      const h = await one(env, `SELECT SUM(km) AS km FROM historico WHERE usuario_id = ? AND atividade = 'corrida'
+        AND data >= ? AND data <= ?`, a.id, semana, hoje);
+      kmFeito = km1(h?.km || 0);
+    }
+    const atencao = [];
+    if (atual.planejados === 0) atencao.push({ codigo: "sem_treinos_semana" });
+    if (proxima === 0) atencao.push({ codigo: "sem_plano_proxima_semana" });
+    if (saude && atual.nao_registrados > 0) atencao.push({ codigo: "nao_registrados", n: atual.nao_registrados });
+    if (salto != null && salto > 0.1) atencao.push({ codigo: "salto_volume", pct: Math.round(salto * 100) });
+    await audit(env, { usuario: a.id, ator: me.id, via, acao: saude ? "viu_calendario_com_saude" : "viu_calendario", dedupe: true });
+    out.push({
+      ...publicUser(a),
+      saude_compartilhada: saude,
+      semana: {
+        inicio: semana,
+        planejados: atual.planejados,
+        ate_hoje: atual.ate_hoje,
+        feitos: saude ? atual.feitos : null,
+        nao_registrados: saude ? atual.nao_registrados : null,
+        km_planejado: km1(atual.km_planejado),
+        km_feito: kmFeito,
+      },
+      proxima_semana: proxima,
+      salto_volume: salto == null ? null : Math.round(salto * 100) / 100,
+      atencao,
+    });
+  }
+  out.sort((x, y) => y.atencao.length - x.atencao.length || String(x.nome).localeCompare(String(y.nome), "pt-BR"));
+  return { hoje, semana_inicio: semana, alunos: out };
+}
+
+/** Texto do resumo para o Claude do professor (em português; o Claude responde no idioma da conversa). */
+function overviewText(o) {
+  if (!o.alunos.length) return "Nenhum aluno.";
+  const motivo = (x) => ({
+    sem_treinos_semana: "sem treinos nesta semana",
+    sem_plano_proxima_semana: "sem plano para a próxima semana",
+    nao_registrados: `${x.n} treino(s) não registrado(s) nesta semana`,
+    salto_volume: `plano desta semana +${x.pct}% em km sobre a média das 4 anteriores`,
+  })[x.codigo] || x.codigo;
+  return `Alunos (semana de ${o.semana_inicio.split("-").reverse().slice(0, 2).join("/")}):\n` + o.alunos.map((a) => {
+    const s = a.semana;
+    const feito = a.saude_compartilhada
+      ? `${s.feitos} de ${s.ate_hoje} feitos até hoje, ${s.km_feito} km corridos`
+      : "sem dados do app Saúde (não autorizou)";
+    return `- ${a.nome}: ${s.planejados} treino(s) e ${s.km_planejado} km planejados; ${feito}; ` +
+      `${a.proxima_semana} treino(s) na próxima semana` + (a.atencao.length ? `\n  Atenção: ${a.atencao.map(motivo).join("; ")}` : "");
+  }).join("\n");
+}
+
 async function people(env, me) {
   const professores = await all(env,
     "SELECT u.* FROM vinculos v JOIN usuarios u ON u.id = v.professor_id WHERE v.aluno_id = ? ORDER BY u.nome", me.id);
@@ -1069,8 +1237,11 @@ async function people(env, me) {
       ultimo_feito: feito ? { data: feito.data, nome: JSON.parse(feito.treino).nome } : null,
     });
   }
+  // Marca de cada professor, para o aluno assinar o cartão de compartilhamento.
+  const professoresComMarca = [];
+  for (const p of professores) professoresComMarca.push({ ...publicUser(p), marca: await brandInfo(env, p.id) });
   return {
-    professores: professores.map(publicUser),
+    professores: professoresComMarca,
     alunos: alunosResumo,
     amigos: amigos.map(publicUser),
   };
@@ -1782,7 +1953,7 @@ const TOOLS = [
   },
   {
     name: "listar_alunos",
-    description: "Lista seus alunos, professores e amigos no Treino no Watch, com os treinos dos próximos 7 dias de cada aluno.",
+    description: "Lista seus alunos (com a semana planejada × feita, pendências e quem precisa de atenção), professores e amigos no Treino no Watch.",
     inputSchema: { type: "object", properties: {} },
   },
   {
@@ -1888,10 +2059,7 @@ async function callTool(name, args, env, origin, me) {
       }
       case "listar_alunos": {
         const p = await people(env, me);
-        const out = [];
-        out.push(p.alunos.length ? "Alunos:\n" + p.alunos.map((a) =>
-          `- ${a.nome} · ${a.proximos_7_dias} treino(s) nos próximos 7 dias` +
-          (a.ultimo_feito ? ` · último feito: ${a.ultimo_feito.nome} em ${a.ultimo_feito.data}` : "")).join("\n") : "Nenhum aluno.");
+        const out = [overviewText(await studentsOverview(env, me, "claude"))];
         if (p.professores.length) out.push("Professores:\n" + p.professores.map((x) => `- ${x.nome}`).join("\n"));
         if (p.amigos.length) out.push("Amigos:\n" + p.amigos.map((x) => `- ${x.nome}`).join("\n"));
         return toolResult(out.join("\n\n"));
@@ -2249,6 +2417,7 @@ async function handleApi(request, env, url, path) {
         env.DB.prepare("DELETE FROM links WHERE usuario_id = ?").bind(me.id),
         env.DB.prepare("DELETE FROM sessoes WHERE usuario_id = ?").bind(me.id),
         env.DB.prepare("DELETE FROM perfis WHERE usuario_id = ?").bind(me.id),
+        env.DB.prepare("DELETE FROM marcas WHERE usuario_id = ?").bind(me.id),
         env.DB.prepare("DELETE FROM historico WHERE usuario_id = ?").bind(me.id),
         env.DB.prepare("DELETE FROM avisos WHERE usuario_id = ? OR de_id = ?").bind(me.id, me.id),
         env.DB.prepare("DELETE FROM consentimentos WHERE usuario_id = ?").bind(me.id),
@@ -2400,6 +2569,22 @@ async function handleApi(request, env, url, path) {
 
   // Pessoas e convites
   if (path === "/api/pessoas" && method === "GET") return json(await people(env, me));
+  // Marca da assessoria: o professor grava a sua; ele e os alunos dele leem a logo.
+  if (path === "/api/marca" && method === "GET") return json({ marca: await brandInfo(env, me.id) });
+  if (path === "/api/marca" && method === "PUT") return json({ marca: await saveBrand(env, me, await readJson(request)) });
+  if (path === "/api/marca" && method === "DELETE") {
+    await run(env, "DELETE FROM marcas WHERE usuario_id = ?", me.id);
+    return json({ ok: true });
+  }
+  if ((m = path.match(/^\/api\/marca\/([A-Za-z0-9]+)\/logo$/)) && method === "GET") {
+    if (m[1] !== me.id && !(await isCoachOf(env, m[1], me.id))) throw new HttpError(403, "Você não é aluno desta pessoa.");
+    const r = await one(env, "SELECT logo, logo_tipo FROM marcas WHERE usuario_id = ?", m[1]);
+    if (!r?.logo) throw new HttpError(404, "Não encontrado.");
+    return new Response(Uint8Array.from(atob(r.logo), (c) => c.charCodeAt(0)), {
+      headers: { "content-type": r.logo_tipo || "image/png", "cache-control": "private, max-age=3600" } });
+  }
+  // Visão geral dos alunos (professor): semana planejado × feito, pendências e alertas.
+  if (path === "/api/alunos/resumo" && method === "GET") return json(await studentsOverview(env, me, origem));
   if ((m = path.match(/^\/api\/pessoas\/([A-Za-z0-9]+)$/)) && method === "DELETE") {
     const tipo = url.searchParams.get("tipo");
     await removeConnection(env, me, m[1], tipo);
@@ -2496,7 +2681,8 @@ async function exportData(env, origin, me) {
     perfil_de_atleta: (await getProfile(env, me.id)).perfil,
     treinos: treinos.map((r) => ({ ...rowToItem(r), atualizado_em: iso(r.atualizado_em) })),
     historico_app_saude: await all(env,
-      "SELECT data, atividade, km, duracao_s, ritmo_s, fc FROM historico WHERE usuario_id = ? ORDER BY data", me.id),
+      "SELECT data, atividade, km, duracao_s, ritmo_s, fc, indoor, detalhes FROM historico WHERE usuario_id = ? ORDER BY data", me.id),
+    marca_da_assessoria: await brandInfo(env, me.id),
     pessoas,
     envios: envios.map((e) => ({ id: e.id, titulo: e.titulo, de: e.de_id ? e.de_nome : "Claude", para: e.para_nome,
       treinos: JSON.parse(e.treinos), criado_em: iso(e.criado_em), recebido_em: iso(e.recebido_em) })),

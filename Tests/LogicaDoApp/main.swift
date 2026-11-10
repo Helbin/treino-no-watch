@@ -102,5 +102,40 @@ if WorkoutBuilder.supportsAveragePace {
 }
 UserDefaults.standard.removeObject(forKey: AlertSettings.metricKey)
 
+// MARK: - Resumo do atleta (PlanProgress e RaceCountdown)
+
+var cal = Calendar(identifier: .gregorian)
+cal.firstWeekday = 2
+cal.timeZone = TimeZone(identifier: "America/Sao_Paulo")!
+func dia(_ d: Int, _ h: Int = 6) -> DateComponents { DateComponents(year: 2026, month: 11, day: d, hour: h, minute: 0) }
+func corrida(_ nome: String, _ km: Double, _ c: DateComponents) -> WorkoutSpec {
+    WorkoutSpec(name: nome, date: c, blocks: [BlockSpec(key: nil, steps: [etapa(km * 1000)], iterations: 1)])
+}
+// Quarta, 11/11/2026, 12:00. Semana de segunda 9/11 a domingo 15/11.
+let agora = cal.date(from: DateComponents(year: 2026, month: 11, day: 11, hour: 12))!
+let plano = [
+    corrida("Leve", 6, dia(9)),              // segunda: feito
+    corrida("Tiros", 8, dia(10)),            // terça: não feito
+    corrida("Limiar", 9, dia(12)),           // quinta: ainda vai acontecer
+    corrida("Longão", 16, dia(14, 7)),       // sábado
+    corrida("Semana passada", 10, dia(4)),   // quarta da semana anterior
+]
+let feitos = [DoneSession(start: cal.date(from: dia(9, 6))!, activity: .running, meters: 6_200),
+              DoneSession(start: cal.date(from: dia(11, 7))!, activity: .running, meters: 5_000), // fora do plano
+              DoneSession(start: cal.date(from: dia(4, 6))!, activity: .running, meters: 10_000)]
+let p = PlanProgress(plan: plano, done: feitos, isDone: { $0.name == "Leve" || $0.name == "Semana passada" }, now: agora, calendar: cal)
+confere(abs(p.plannedMeters - 39_000) < 1, "semana: 39 km planejados (6+8+9+16)")
+confere(abs(p.doneMeters - 11_200) < 1, "semana: 11,2 km feitos (inclui corrida fora do plano)")
+confere(p.plannedSessions == 4 && p.dueSessions == 2 && p.doneSessions == 1, "semana: 1 de 2 cumpridos até agora, 4 na semana")
+confere(p.next?.name == "Limiar", "próximo treino é o de quinta")
+confere(p.weeks.count == 12 && abs(p.weeks[10].plannedMeters - 10_000) < 1 && abs(p.weeks[10].doneMeters - 10_000) < 1, "semana anterior no gráfico: 10 km × 10 km")
+
+let prova = RaceCountdown(name: "Meia do Rio", isoDate: "2026-12-06", distanceKm: 21.1, plan: plano, now: agora, calendar: cal)
+confere(prova?.daysLeft == 25, "faltam 25 dias para 06/12")
+confere(prova?.weeksWithoutPlan == 3, "plano acaba em 14/11: 3 semanas sem treino antes da prova")
+let cobre = RaceCountdown(name: nil, isoDate: "2026-11-15", distanceKm: nil, plan: plano, now: agora, calendar: cal)
+confere(cobre?.weeksWithoutPlan == 0 && cobre?.name == "Sua prova", "prova na semana do plano: plano cobre")
+confere(RaceCountdown(name: "Antiga", isoDate: "2026-10-01", distanceKm: nil, plan: plano, now: agora, calendar: cal) == nil, "prova que já passou não aparece")
+
 print("\n\(total - falhas) de \(total) verificações passaram.")
 exit(falhas == 0 ? 0 : 1)

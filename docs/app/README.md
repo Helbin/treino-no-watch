@@ -4,6 +4,8 @@
 - `capturas/2026-11-10-permissao-saude.png`: primeira abertura. O app pede acesso ao Saúde logo de cara, sem explicar antes.
 - `capturas/2026-11-10-aba-hoje.png`: aba Hoje com o calendário de exemplo. "Enviando…" é o esperado no Simulador, porque o WorkoutKit não agenda no relógio a partir dele.
 
+- `capturas/2026-11-10-historico-esta-semana.png`: aba Histórico com "Esta semana" e o gráfico planejado × feito (sem o app Saúde no Simulador, só o planejado).
+
 ## Dados de exemplo
 `dados-exemplo/calendario.json` tem 8 treinos entre 9 e 21/11/2026: leve, intervalado, limiar, longão, progressivo e musculação. Ele foi gerado por `gerar-calendario.swift` com os próprios modelos do app.
 

@@ -91,6 +91,11 @@ direto, bastando pedir as permissões e fazer as consultas. A decisão 8 do `CLA
   - Subir ao servidor só o resumo compacto (parciais e zonas, sem GPS), respeitando o
     consentimento existente, para o professor e o conector do Claude (`ver_historico`).
 
+- [x] **Extra: dashboard (Fábio, 10/11)** — Histórico: "Esta semana" (planejado × feito, treinos
+  cumpridos, próximo treino), "Rumo à prova" (perfil) e gráfico de 12 semanas planejado × feito
+  (`PlanProgress.swift`, `DashboardViews.swift`). Professor: `GET /api/alunos/resumo` no painel (aba
+  Alunos), no app (Pessoas) e no `listar_alunos` do Claude. Testes em `Tests/LogicaDoApp` e `server/test`.
+
 - [x] **5b. Servidor em dois idiomas** — feito em 10/11 (servidor v2.3.0), **falta publicar**.
   Tradução na saída pelo `Accept-Language` (o app manda o idioma dele): erros da API, avisos,
   página inicial, política de privacidade, páginas de treino compartilhado e de convite. O manual
@@ -117,12 +122,16 @@ direto, bastando pedir as permissões e fazer as consultas. A decisão 8 do `CLA
   - Primeira abertura (`OnboardingView.swift`): três passos; só para quem não tem treinos nem conta.
   - Cartão: destaque de recorde e nome da assessoria (professor) como marca.
   - O app passou a ler um ano de treinos do Saúde; para o servidor continuam indo só 12 semanas.
+  - Turma (`TurmaViews.swift`): contadores (em dia, pedem atenção, sem treinar) e filtro "Precisam de você",
+    sobre a visão geral dos alunos que o Fábio fez (`/api/alunos/resumo`).
+  - Marca da assessoria: o professor grava nome e logo (aba Turma → Marca da assessoria; servidor v2.4.0,
+    tabela `marcas`, rotas `/api/marca`); o aluno escolhe a marca no cartão e a logo aparece.
   Falta:
-  - **Turma como no protótipo**: contadores e lista "precisam de você". Hoje só o resumo do aluno ganhou
-    "Sem treinar há N dias" e "Sem treino planejado". O resto pede dados novos do servidor por aluno
-    (volume da semana contra a anterior, etapas acima do alvo, recordes).
-  - **Logo da assessoria no cartão**: hoje vai o nome do professor em texto. A imagem precisa de envio e
-    guarda no servidor e da regra de plano pago.
+  - **Publicar o servidor v2.4.0** (sai sozinho quando o ramo for para a `main`) e testar no iPhone.
+  - **Regra de plano pago para a logo**: hoje qualquer professor pode gravar a marca (depende da etapa 6).
+  - Alertas da turma que o servidor ainda não calcula: etapas acima do alvo e recordes dos alunos.
+  - Política de privacidade ainda não cita a marca da assessoria (nome e logo do professor); ao incluir,
+    subir `PRIVACY_VERSION`.
   - Aba Plano e editor ainda com o visual antigo; cartão do treino do dia com o botão único do protótipo.
   - Sequência, nível e recordes ficam só no iPhone (trocar de aparelho recalcula a partir do app Saúde).
 

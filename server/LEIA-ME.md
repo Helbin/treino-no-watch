@@ -51,6 +51,9 @@ Cloudflare Worker + banco D1, no plano gratuito (100 mil requisições/dia, 5 GB
 - retenção (`/auth/teste/limpeza`);
 - exclusão completa da conta.
 
+## Visão geral dos alunos (professor)
+`GET /api/alunos/resumo`: uma linha por aluno com a semana (treinos e km planejados, feitos até hoje, km corridos), quantos treinos há na próxima semana e alertas como códigos (`sem_treinos_semana`, `sem_plano_proxima_semana`, `nao_registrados` com `n`, `salto_volume` com `pct` quando o plano da semana passa de +10% sobre a média planejada das 4 anteriores). O que vem do app Saúde (feitos, não registrados, km corridos) só aparece de quem autorizou professores; sem isso, vem `null`. Cada acesso entra na atividade do aluno. Usada pelo painel (aba Alunos), pelo app (aba Pessoas) e pelo Claude do professor (`listar_alunos`).
+
 ## LGPD e segurança (v2.2.0)
 - **Dados de saúde** = o que vem do app Saúde + lesões e restrições do perfil (`PERFIL_SAUDE`). Os dois seguem o mesmo consentimento (`canSeeHealth`). Quem não pode ver também não altera.
 - **Consentimentos com prova**: cada escolha e a declaração de idade vão para `consentimentos_log`, com `PRIVACY_VERSION` e a origem (app ou painel).
