@@ -1,39 +1,47 @@
-# Treino no Watch no TestFlight — passo a passo para o Fábio
+# Treino no Watch no TestFlight — configuração única (Fábio)
 
-## Por que precisa ser você
+A sua conta é **Individual**, então só você consegue assinar e publicar. Para não precisar enviar cada versão à mão, a ideia é ligar o **Xcode Cloud** uma vez. Depois disso, cada `git push` do Helbert na `main` gera a versão e manda para o TestFlight sozinho.
 
-A sua equipe aparece no Xcode do Helbert como "Fabio Vasconcelos", e o acesso dele a **Certificates, Identifiers & Profiles** está bloqueado (X vermelho), mesmo como Admin. É o comportamento da Apple para equipes **Individual**: só o titular (você) assina e publica; Admin no App Store Connect só vê o conteúdo.
+O Xcode Cloud vem com 25 horas de build por mês grátis na sua conta de desenvolvedor. Cada build deste app leva poucos minutos.
 
-Para confirmar: developer.apple.com/account → **Membership details** → campo **Enrolled as**. Se estiver "Individual", siga o caminho A abaixo.
+## 1. App no App Store Connect (uma vez)
 
-## Caminho A — você gera e envia a versão (cerca de 20 min na primeira vez)
+Apps → **+** → Novo app:
+- Plataforma iOS · Nome **Treino no Watch** (se estiver ocupado, "Treino no Watch Corrida") · Idioma Português (Brasil).
+- Bundle ID: `com.helbertkreitlow.treinonowatch`. Se não estiver disponível, porque o time pessoal do Helbert já usou, crie `com.fabiovasconcelos.treinonowatch`.
+- SKU: `treinonowatch` · Acesso: completo.
 
-1. Descompacte `TreinoNoWatch-projeto.zip` e abra `Treino Watch.xcodeproj` no **Xcode 27** (a mesma versão do Helbert; o projeto usa o formato novo). O pacote CoreXLSX baixa sozinho.
-2. Target **Treino Watch** → **Signing & Capabilities** → **Team: Fabio Vasconcelos** (assinatura automática ligada).
-   - Bundle Identifier: `com.helbertkreitlow.treinonowatch`.
-   - Se o Xcode disser que o identificador não está disponível (ele foi usado pelo time pessoal do Helbert), troque para `com.fabiovasconcelos.treinonowatch` e avise o Helbert.
-   - Capabilities que já estão no projeto: HealthKit e Background Modes (Background fetch). **Não** adicione Sign in with Apple agora; ela está desligada no código e será ligada numa próxima versão.
-3. **App Store Connect** → Apps → **+** → Novo app:
-   - Plataforma iOS · Nome **Treino no Watch** (se estiver ocupado, "Treino no Watch Corrida") · Idioma Português (Brasil).
-   - Bundle ID: o do passo 2 · SKU: `treinonowatch` · Acesso: completo.
-4. No Xcode: destino **Any iOS Device (arm64)** → **Product → Archive** → na janela Organizer, **Distribute App → App Store Connect → Upload**.
-5. **App Store Connect → TestFlight**: a versão processa em uns 15 minutos.
-   - A pergunta de criptografia já vem respondida pelo app (`ITSAppUsesNonExemptEncryption = NO`).
-   - **Testadores internos**: adicione o Helbert (ele já é usuário da conta). Ele instala pelo app TestFlight, sem revisão.
-   - **Testadores externos** (qualquer pessoa, por link): crie um grupo, adicione a versão e preencha:
-     - O que testar: "Importar planilha de treinos, enviar treinos ao Apple Watch, conta opcional com Google, conector do Claude."
-     - Política de privacidade: https://treino-no-watch.helbert-kreitlow.workers.dev/privacidade
-     - Nota para a revisão: "O app funciona sem conta. Login com Google é opcional. Precisa de Apple Watch para enviar treinos."
-     - Envie para a revisão beta (em geral 1 dia) e depois ative o **link público** do grupo. Mande esse link para o Helbert.
+## 2. Projeto apontando para a sua equipe (uma vez)
 
-**Versões seguintes:** o Helbert manda o projeto atualizado. Aumente o **Build** em General → Identity (2, 3, 4…) e repita o passo 4.
+1. Clone o repositório `Helbin/treino-no-watch` (o Helbert te adiciona como colaborador) e abra `Treino Watch.xcodeproj` no **Xcode 27**.
+2. Target **Treino Watch** → **Signing & Capabilities** → **Team: Fabio Vasconcelos**, com assinatura automática.
+   - Se você usou o bundle ID alternativo no passo 1, troque aqui também.
+   - Não adicione Sign in with Apple por enquanto.
+3. Faça commit e push dessa mudança na `main`.
 
-## Caminho B — o Helbert publica sozinho daqui para a frente
+## 3. Ligar o Xcode Cloud (uma vez)
 
-Você exporta o certificado **Apple Distribution** (Acesso às Chaves → exportar .p12 com senha) e cria um perfil **App Store** para o App ID do app. Depois manda os dois arquivos para ele, e a senha por outro canal.
+1. No Xcode: **Report navigator** (último ícone da barra lateral) → **Cloud** → **Get Started**. Escolha o produto Treino Watch.
+2. Workflow (pode editar o padrão):
+   - **Start Condition:** Branch Changes → `main`.
+   - **Action:** Archive → iOS → Deployment Preparation: **TestFlight (Internal Testing Only)**.
+   - **Post-Action:** TestFlight Internal Testing → grupo com o Helbert.
+3. Quando pedir acesso ao GitHub, o Xcode abre um link para instalar o app do Xcode Cloud no repositório. Como o repositório é do Helbert, **ele** aprova a instalação. Mande o link para ele.
+4. Clique em **Start Build** para a primeira versão.
 
-Atenção: esse certificado assina qualquer app da sua conta. Só vale se você estiver confortável com isso.
+O número do build é ajustado sozinho pelo Xcode Cloud. A pergunta de criptografia já vem respondida pelo app (`ITSAppUsesNonExemptEncryption = NO`).
 
-## Caminho C — resolve de vez
+## 4. Testadores externos (quando quiserem abrir para mais gente)
 
-Converter a conta para **Organization**. Precisa de empresa com D-U-N-S, e a Apple leva alguns dias para aprovar. A partir daí, o Admin (Helbert) passa a ver certificados e publica do Xcode dele.
+App Store Connect → TestFlight → crie um grupo externo e adicione a versão. Preencha:
+- O que testar: "Importar planilha de treinos, enviar treinos ao Apple Watch, conta opcional com Google, conector do Claude."
+- Política de privacidade: https://treino-no-watch.helbert-kreitlow.workers.dev/privacidade
+- Nota para a revisão: "O app funciona sem conta. Login com Google é opcional. Precisa de Apple Watch para enviar treinos."
+
+Depois da revisão beta (em geral 1 dia), ative o **link público** do grupo e mande para o Helbert. Dá para incluir o grupo externo na Post-Action do workflow, para cada versão nova ir para lá também.
+
+## Se o Xcode Cloud não der certo
+
+Plano B: você mesmo publica cada versão no Xcode (Any iOS Device → **Product → Archive** → **Distribute App → App Store Connect → Upload**).
+
+Para resolver de vez, converta a conta para **Organization** (precisa de CNPJ com D-U-N-S). Aí o Helbert, como Admin, passa a publicar do Xcode dele.
