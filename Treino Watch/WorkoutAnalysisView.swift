@@ -8,6 +8,8 @@ struct WorkoutAnalysisView: View {
     var spec: WorkoutSpec? = nil
 
     @Environment(HealthStore.self) private var health
+    @Environment(AccountStore.self) private var account
+    @Environment(RecordsStore.self) private var records
     @Environment(\.dismiss) private var dismiss
     @State private var analysis: WorkoutAnalysis?
     @State private var isLoading = true
@@ -43,7 +45,7 @@ struct WorkoutAnalysisView: View {
                 }
             }
             .sheet(isPresented: $sharing) {
-                ShareCardSheet(stats: shareStats, locations: route)
+                ShareCardSheet(stats: shareStats, locations: route, brands: ShareCardStats.brands(account))
             }
         }
         .task {
@@ -60,7 +62,8 @@ struct WorkoutAnalysisView: View {
                        date: Fmt.format(entry.start, "EEEE, d/M"),
                        distance: entry.meters.flatMap { $0 > 0 ? Fmt.km($0) : nil },
                        duration: Fmt.duration(entry.duration),
-                       pace: entry.pace.map { Fmt.paceUnit($0) })
+                       pace: entry.pace.map { Fmt.paceUnit($0) },
+                       record: records.records(setBy: entry.id).first.map(WorkoutDoneView.recordText))
     }
 
     private func content(_ analysis: WorkoutAnalysis) -> some View {
@@ -296,7 +299,7 @@ struct WorkoutAnalysisView: View {
         } header: {
             Text("Zonas de frequência cardíaca")
         } footer: {
-            Text("Zonas calculadas sobre \(Int(analysis.maxHeartRate.rounded())) bpm, a maior frequência cardíaca dos seus treinos das últimas 12 semanas.")
+            Text("Zonas calculadas sobre \(Int(analysis.maxHeartRate.rounded())) bpm, a maior frequência cardíaca dos seus treinos do último ano.")
         }
     }
 }

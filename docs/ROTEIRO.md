@@ -103,6 +103,29 @@ direto, bastando pedir as permissões e fazer as consultas. A decisão 8 do `CLA
   Nomes de tabelas e colunas ficam em português: são internos e renomear só traz risco.
   Também fora do app por enquanto: unidades em milhas.
 
+- [ ] **Nova interface (ramo `interface-nova`, protótipo aprovado em 10/11)**
+  Protótipo: https://claude.ai/artifact/6MBzN4nypXnb5FQGgXXr4U (privado; compartilhar pela página).
+  Feito em 10/11, compila, sem teste no iPhone:
+  - Tema (`Theme.swift`: azul-marinho e verde-limão, fonte arredondada) e abas Hoje, Plano, Evolução, Turma, Perfil
+    (as tags das abas não mudaram: 2 = Turma, 3 = Evolução).
+  - Hoje (`TodayDashboard.swift`): saudação, sequência de semanas, meta da semana e sugestão com ação
+    ("Encurtar … para X km", `Insights.shortenAction`).
+  - Evolução (`EvolutionSections.swift`, `Journey.swift`): nível (100 km por nível no ano), recordes pessoais
+    (`RecordsStore`, arquivo `recordes.json` no iPhone: 1 km, 5 km, 10 km, meia e mais longa) e conquistas.
+  - Treino concluído (`WorkoutDoneView.swift`): abre sozinho ao voltar ao app depois de um treino; aviso pós-treino
+    com o app fechado (`WorkoutNotifier`, entrega em segundo plano do app Saúde).
+  - Primeira abertura (`OnboardingView.swift`): três passos; só para quem não tem treinos nem conta.
+  - Cartão: destaque de recorde e nome da assessoria (professor) como marca.
+  - O app passou a ler um ano de treinos do Saúde; para o servidor continuam indo só 12 semanas.
+  Falta:
+  - **Turma como no protótipo**: contadores e lista "precisam de você". Hoje só o resumo do aluno ganhou
+    "Sem treinar há N dias" e "Sem treino planejado". O resto pede dados novos do servidor por aluno
+    (volume da semana contra a anterior, etapas acima do alvo, recordes).
+  - **Logo da assessoria no cartão**: hoje vai o nome do professor em texto. A imagem precisa de envio e
+    guarda no servidor e da regra de plano pago.
+  - Aba Plano e editor ainda com o visual antigo; cartão do treino do dia com o botão único do protótipo.
+  - Sequência, nível e recordes ficam só no iPhone (trocar de aparelho recalcula a partir do app Saúde).
+
 - [ ] **6. Monetização (compra única, sem anúncios)**
   Arquivos: novo `ProStore.swift` (StoreKit 2), nova `PaywallView.swift`, pontos de bloqueio.
   - Antes: publicar com conta Apple Developer própria (a receita vai para o dono da conta)

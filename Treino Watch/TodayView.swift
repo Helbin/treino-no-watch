@@ -27,6 +27,9 @@ struct TodayView: View {
 
                 ScrollView {
                     VStack(spacing: 14) {
+                        if Calendar.current.isDateInToday(selectedDay) {
+                            TodayDashboard()
+                        }
                         NoticesCard()
                         DayDetail(day: selectedDay, editor: $editor, moving: $moving)
                     }

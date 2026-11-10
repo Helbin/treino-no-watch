@@ -422,7 +422,7 @@ final class PlanStore {
         }
     }
 
-    /// Espelha o plano no Calendário do iPhone, se a pessoa ligou (Ajustes → Calendário do iPhone).
+    /// Espelha o plano no Calendário do iPhone, se a pessoa ligou (Perfil → Calendário do iPhone).
     func syncCalendar() {
         guard CalendarMirror.enabled else { return }
         let done = Set(workouts.filter { spec in
@@ -729,7 +729,7 @@ final class PlanStore {
             remoteChanges = all
             return incoming
         } catch ServerError.unauthorized(_) {
-            cloudMessage = String(localized: "Sua sessão expirou. Entre de novo em Ajustes → Conta.")
+            cloudMessage = String(localized: "Sua sessão expirou. Entre de novo em Perfil → Conta.")
         } catch {
             cloudMessage = String(localized: "Nuvem: \(error.localizedDescription)")
         }
@@ -737,7 +737,7 @@ final class PlanStore {
     }
 
     /// Situação dos treinos dos últimos 60 dias em diante. O que vem do app Saúde ("Feito", "Não registrado" e o
-    /// resumo do que foi feito) só sai do iPhone se o atleta autorizou (Ajustes → Conta → Privacidade).
+    /// resumo do que foi feito) só sai do iPhone se o atleta autorizou (Perfil → Conta → Privacidade).
     private func statusesForCloud() -> [SyncRequest.Status] {
         guard let health else { return [] }
         let shareHealth = ServerSettings.healthSharingAllowed
@@ -773,8 +773,10 @@ final class PlanStore {
     /// Histórico do app Saúde (corridas e musculação das últimas semanas), só com consentimento e só quando mudou.
     private func historyForCloud() -> [HistoryItem]? {
         guard ServerSettings.healthSharingAllowed, let health, !health.entries.isEmpty else { return nil }
+        // O app lê um ano de treinos (nível e recordes), mas só as últimas 12 semanas sobem para o servidor.
+        let since = Date().addingTimeInterval(-84 * 86_400)
         let items: [HistoryItem] = health.entries.compactMap { e in
-            guard let activity = e.activity else { return nil }
+            guard let activity = e.activity, e.start >= since else { return nil }
             return HistoryItem(
                 id: e.id.uuidString,
                 data: Self.dayFormatter.string(from: e.start),

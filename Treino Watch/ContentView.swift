@@ -6,6 +6,9 @@ struct ContentView: View {
     @Environment(PlanStore.self) private var store
     @Environment(HealthStore.self) private var health
     @Environment(AccountStore.self) private var account
+    @Environment(RecordsStore.self) private var records
+    @AppStorage(OnboardingView.doneKey) private var onboarded = false
+    @State private var celebrating: HealthStore.Entry?
     @Environment(\.scenePhase) private var scenePhase
     @State private var tab = 0
     @AppStorage(UnitSystem.key) private var units = UnitSystem.automatic.rawValue
@@ -17,17 +20,32 @@ struct ContentView: View {
                 .tabItem { Label("Hoje", systemImage: "sun.max.fill") }
                 .tag(0)
             WeekView(selectedDay: $selectedDay, tab: $tab)
-                .tabItem { Label("Semana", systemImage: "calendar") }
+                .tabItem { Label("Plano", systemImage: "calendar") }
                 .tag(1)
-            PeopleView()
-                .tabItem { Label("Pessoas", systemImage: "person.2.fill") }
-                .tag(2)
+            // As tags não seguem a ordem visual: links e capturas antigas usam 2 = pessoas e 3 = histórico.
             HistoryView()
-                .tabItem { Label("Histórico", systemImage: "chart.bar.fill") }
+                .tabItem { Label("Evolução", systemImage: "trophy.fill") }
                 .tag(3)
+            PeopleView()
+                .tabItem { Label("Turma", systemImage: "person.2.fill") }
+                .tag(2)
             SettingsView()
-                .tabItem { Label("Ajustes", systemImage: "gearshape.fill") }
+                .tabItem { Label("Perfil", systemImage: "person.crop.circle.fill") }
                 .tag(4)
+        }
+        .fontDesign(.rounded)
+        // Primeira abertura: três passos até o primeiro treino. Quem já tem treinos ou conta não vê.
+        .fullScreenCover(isPresented: Binding(get: { needsOnboarding }, set: { _ in })) {
+            OnboardingView { destination in
+                onboarded = true
+                if let destination { tab = destination }
+            }
+            .fontDesign(.rounded)
+        }
+        // Treino recém-feito: resumo com recorde, planejado × feito e sequência.
+        .sheet(item: $celebrating) { entry in
+            WorkoutDoneView(entry: entry)
+                .fontDesign(.rounded)
         }
         // Trocar a unidade redesenha as abas com distâncias e ritmos na unidade nova.
         .id(units)
@@ -48,7 +66,7 @@ struct ContentView: View {
         }
         // Antes do pedido de acesso do sistema, explica o que o app lê no Saúde e para quê.
         .sheet(isPresented: Binding(
-            get: { health.shouldShowIntro && store.pendingImport == nil && !account.needsConsentChoice },
+            get: { health.shouldShowIntro && store.pendingImport == nil && !account.needsConsentChoice && !needsOnboarding },
             set: { _ in }
         )) {
             HealthIntroView()
@@ -87,10 +105,27 @@ struct ContentView: View {
         }
     }
 
+    private var needsOnboarding: Bool {
+        !onboarded && store.workouts.isEmpty && !account.isSignedIn
+    }
+
     private func refresh() async {
         await health.load()
+        WorkoutNotifier.start()
         await store.refreshAll(health: health)
         await account.refresh()
+        await records.update(health: health)
+        celebrateIfNew()
+    }
+
+    /// Mostra uma vez o resumo do treino terminado nas últimas horas.
+    private func celebrateIfNew() {
+        guard celebrating == nil, store.pendingImport == nil, !account.needsConsentChoice, !needsOnboarding,
+              let latest = health.entries.first(where: { $0.activity != nil }),
+              latest.start > Date().addingTimeInterval(-12 * 3600),
+              UserDefaults.standard.string(forKey: WorkoutNotifier.celebratedKey) != latest.id.uuidString else { return }
+        UserDefaults.standard.set(latest.id.uuidString, forKey: WorkoutNotifier.celebratedKey)
+        celebrating = latest
     }
 
     private func handle(_ url: URL) {
@@ -104,7 +139,7 @@ struct ContentView: View {
             return
         }
         if url.scheme?.lowercased() == "treinowatch", url.host() == "convite" {
-            // Convite de professor/aluno/amigo: a aba Pessoas mostra e pede confirmação.
+            // Convite de professor/aluno/amigo: a aba Turma mostra e pede confirmação.
             let code = URLComponents(url: url, resolvingAgainstBaseURL: false)?
                 .queryItems?.first(where: { $0.name == "codigo" })?.value
             if let code {

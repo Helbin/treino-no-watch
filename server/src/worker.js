@@ -757,7 +757,7 @@ async function canSeeHealth(env, viewerId, ownerId, via) {
 }
 
 const NO_HEALTH_CLAUDE = "Sem dados do app Saúde: o atleta não autorizou compartilhar o que foi feito " +
-  "(no app: Ajustes → Conta → Privacidade).";
+  "(no app: Perfil → Conta → Privacidade).";
 
 /**
  * Campos do perfil que são dado de saúde (lesões, dores, restrições — dado sensível, LGPD art. 5º, II): seguem o
@@ -1374,7 +1374,7 @@ Responsáveis: ${escapeHtml(responsaveis)}.</p>
 <div class="card"><h2>2. Que dados tratamos, para quê e com qual base legal</h2><ul>
 <li><b>Conta</b> — identificador do login Apple ou Google, nome e e-mail. Para criar e manter a conta. Base: execução do contrato (art. 7º, V).</li>
 <li><b>Calendário e perfil de atleta</b> — treinos (nome, data, etapas, ritmos, observações e se a corrida é ao ar livre ou na esteira) e o perfil que você preencher (objetivo, prova, disponibilidade, nível, volume, ritmos). Para prestar o serviço: guardar, sincronizar e compartilhar o plano. Base: execução do contrato (art. 7º, V).</li>
-<li><b>Dados de saúde, só se você autorizar</b> — do app Saúde: se o treino foi feito, um resumo (distância, duração, ritmo e frequência cardíaca média), o histórico das últimas semanas e, das corridas recentes, o tempo de cada quilômetro e o tempo em cada zona de frequência cardíaca (rotas de GPS e mapas não saem do iPhone); do perfil: lesões, dores e restrições. Para mostrar a quem você autorizar (seus professores e/ou o seu Claude). Base: consentimento específico e destacado (art. 11, I), que você dá e retira em Ajustes → Conta → Privacidade.</li>
+<li><b>Dados de saúde, só se você autorizar</b> — do app Saúde: se o treino foi feito, um resumo (distância, duração, ritmo e frequência cardíaca média), o histórico das últimas semanas e, das corridas recentes, o tempo de cada quilômetro e o tempo em cada zona de frequência cardíaca (rotas de GPS e mapas não saem do iPhone); do perfil: lesões, dores e restrições. Para mostrar a quem você autorizar (seus professores e/ou o seu Claude). Base: consentimento específico e destacado (art. 11, I), que você dá e retira em Perfil → Conta → Privacidade.</li>
 <li><b>Conexões, convites, envios e avisos</b> — com professores, alunos e amigos. Base: execução do contrato (art. 7º, V).</li>
 <li><b>Registros de segurança</b> — logins, mudanças de consentimento, acessos de professores e do Claude aos seus dados e exportações; e uma contagem de tentativas por endereço IP contra abuso. Base: legítimo interesse em proteger a sua conta (art. 7º, IX).</li>
 <li><b>Declaração de idade</b> — veja o item 8.</li></ul></div>
@@ -1395,12 +1395,12 @@ Responsáveis: ${escapeHtml(responsaveis)}.</p>
 <li>Avisos: ${r.avisosLidosDias} dias depois de lidos; não lidos, ${r.avisosPendentesDias} dias.</li>
 <li>Registros de segurança: ${r.auditoriaDias} dias. Tentativas por endereço IP: 1 dia.</li>
 <li>Links públicos: até você apagar o link ou a conta.</li></ul>
-<p>Apagar a conta (app: Ajustes → Conta → Apagar conta; painel: Conta → Apagar minha conta) apaga tudo do servidor na hora.</p></div>
+<p>Apagar a conta (app: Perfil → Conta → Apagar conta; painel: Conta → Apagar minha conta) apaga tudo do servidor na hora.</p></div>
 <div class="card"><h2>6. Seus direitos (art. 18) e como exercer</h2><ul>
-<li>Confirmação, acesso e portabilidade: "Baixar meus dados" no app (Ajustes → Conta) ou no painel gera um arquivo com tudo o que guardamos.</li>
+<li>Confirmação, acesso e portabilidade: "Baixar meus dados" no app (Perfil → Conta) ou no painel gera um arquivo com tudo o que guardamos.</li>
 <li>Correção: edite nome, perfil e treinos no app ou no painel.</li>
 <li>Saber com quem seus dados foram compartilhados: "Atividade da conta" mostra logins e quem acessou seus dados.</li>
-<li>Revogar o consentimento e saber o que acontece se não consentir: Ajustes → Conta → Privacidade. Sem consentimento, o app funciona normalmente; só os dados de saúde não saem do iPhone.</li>
+<li>Revogar o consentimento e saber o que acontece se não consentir: Perfil → Conta → Privacidade. Sem consentimento, o app funciona normalmente; só os dados de saúde não saem do iPhone.</li>
 <li>Eliminação: apague a conta. Revogue conexões do Claude no painel (Conta → Conexões do Claude).</li>
 <li>Qualquer outro pedido, inclusive oposição: escreva para <a href="mailto:${escapeHtml(contato)}">${escapeHtml(contato)}</a>. Respondemos em até 15 dias. Você também pode reclamar à ANPD (gov.br/anpd).</li></ul></div>
 <div class="card"><h2>7. Segurança</h2>
@@ -1428,7 +1428,7 @@ function claudePage(origin) {
   return page("Usar com o Claude · Treino no Watch", `<h1>Usar com o Claude</h1>
 <p class="meta">Peça ao seu Claude para montar e ajustar treinos; eles vão direto para o app e para o Apple Watch.</p>
 <div class="card"><h2>1. Conecte (uma vez)</h2><ol>
-<li>Tenha uma conta no Treino no Watch (no app: Pessoas → Entrar).</li>
+<li>Tenha uma conta no Treino no Watch (no app: Turma → Entrar).</li>
 <li>No Claude (claude.ai ou app no computador): <b>Configurações → Conectores → Adicionar conector personalizado</b>.</li>
 <li>Nome: <b>Treino no Watch</b>. Endereço: <code>${escapeHtml(origin)}/mcp</code></li>
 <li>Clique em Conectar e entre com sua conta (Google ou código do app). Pronto: o conector aparece também no Claude do celular.</li></ol>
@@ -1545,7 +1545,7 @@ function oauthLoginPage(env, origin, back, client) {
 <script src="https://accounts.google.com/gsi/client" async></script></div>` : "";
   return html(page("Conectar ao Treino no Watch", `<h1>Conectar ${escapeHtml(client.nome)}</h1>
 <p class="meta">Entre na sua conta do Treino no Watch para continuar.</p>${google}
-<div class="card"><h2>Código do app</h2><p class="small">No iPhone: Ajustes → Conta → Entrar no painel web. O código vale 10 minutos.</p>
+<div class="card"><h2>Código do app</h2><p class="small">No iPhone: Perfil → Conta → Entrar no painel web. O código vale 10 minutos.</p>
 <form id="f"><input id="c" placeholder="ABCD-2345" maxlength="9" style="width:100%;padding:12px;border-radius:10px;border:1px solid #ccc;font:600 1.2rem ui-monospace,Menlo,monospace;text-transform:uppercase">
 <button class="btn primary" style="width:100%;border:0;cursor:pointer;margin-top:10px">Entrar</button></form><p id="e" class="small" style="color:#c62828"></p></div>
 <p class="small">Ainda não tem conta? Crie no app Treino no Watch${env.GOOGLE_CLIENT_ID ? " ou entre com Google acima" : ""}.</p>
@@ -1579,7 +1579,7 @@ async function oauthAuthorizePage(request, env, url) {
 <div class="card"><p><b>${escapeHtml(req.client.nome)}</b> <span class="small">(${escapeHtml(host)})</span> quer acessar sua conta do Treino no Watch
 como <b>${escapeHtml(user.nome || user.email || "você")}</b>.</p>
 <ul><li>Ver e alterar seu calendário de treinos e seu perfil de atleta.</li>
-<li>Ver o que você fez segundo o app Saúde e as lesões do perfil, só se você autorizou o seu Claude no app (Ajustes → Conta → Privacidade).</li>
+<li>Ver o que você fez segundo o app Saúde e as lesões do perfil, só se você autorizou o seu Claude no app (Perfil → Conta → Privacidade).</li>
 <li>Se você é professor: ver e alterar o calendário e o perfil dos seus alunos (dados de saúde só dos que autorizaram professores).</li></ul>
 <p class="small">Só permita se foi você quem pediu para conectar. Dá para revogar depois no painel (Conta → Conexões do Claude).</p></div>
 <form method="post" action="/oauth/authorize">${hidden}<input type="hidden" name="csrf" value="${csrf}">

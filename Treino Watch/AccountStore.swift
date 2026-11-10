@@ -50,7 +50,7 @@ final class AccountStore {
     private(set) var consentChosen = UserDefaults.standard.bool(forKey: ServerSettings.consentChosenKey)
     var isWorking = false
     var message: String?
-    /// Código de convite vindo de um link (treinowatch://convite?codigo=…), mostrado na aba Pessoas.
+    /// Código de convite vindo de um link (treinowatch://convite?codigo=…), mostrado na aba Turma.
     var pendingInvite: String?
 
     /// Chamado depois do login para subir o calendário local.

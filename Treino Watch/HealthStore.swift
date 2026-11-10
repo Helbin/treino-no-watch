@@ -41,7 +41,7 @@ final class HealthStore {
 
     /// A pessoa viu a explicação e ligou o app Saúde (ou já tinha dado acesso numa versão anterior).
     static let allowedKey = "saudeLiberado"
-    /// "Agora não" na explicação: não mostra de novo sozinho (dá para ligar em Ajustes → App Saúde).
+    /// "Agora não" na explicação: não mostra de novo sozinho (dá para ligar em Perfil → App Saúde).
     static let introDismissedKey = "saudeExplicacaoDispensada"
     private(set) var allowed = UserDefaults.standard.bool(forKey: HealthStore.allowedKey)
     private(set) var introDismissed = UserDefaults.standard.bool(forKey: HealthStore.introDismissedKey)
@@ -166,7 +166,7 @@ final class HealthStore {
     func dismissIntro() {
         introDismissed = true
         UserDefaults.standard.set(true, forKey: Self.introDismissedKey)
-        message = String(localized: "App Saúde desligado. Para marcar o que foi feito e ver o histórico, ligue em Ajustes → App Saúde.")
+        message = String(localized: "App Saúde desligado. Para marcar o que foi feito e ver o histórico, ligue em Perfil → App Saúde.")
     }
 
     private func setAllowed() {
@@ -174,7 +174,15 @@ final class HealthStore {
         UserDefaults.standard.set(true, forKey: Self.allowedKey)
     }
 
-    func load(weeks: Int = 12) async {
+    /// Linha do tempo de um treino sem guardar em memória (para varrer muitos treinos em busca de recordes).
+    func timeline(for id: UUID) async -> WorkoutAnalysis? {
+        guard let workout = workouts[id] else { return nil }
+        let analysis = await WorkoutAnalysis.load(workout, store: store, maxHeartRate: observedMaxHeartRate ?? 190)
+        return analysis.isEmpty ? nil : analysis
+    }
+
+    /// Lê um ano de treinos: o nível e os recordes olham o ano inteiro; os resumos semanais, as últimas 12 semanas.
+    func load(weeks: Int = 53) async {
         guard isAvailable else {
             message = String(localized: "O app Saúde não está disponível neste aparelho.")
             return

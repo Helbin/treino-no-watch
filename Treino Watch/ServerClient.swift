@@ -3,7 +3,7 @@ import Security
 
 /// Endereço do servidor e sessão da conta.
 enum ServerSettings {
-    /// Endereço alternativo (Ajustes → Avançado). Vazio = servidor padrão.
+    /// Endereço alternativo (Perfil → Avançado). Vazio = servidor padrão.
     static let urlKey = "servidorURLv2"
     static let defaultURL = URL(string: "https://treino-no-watch.helbert-kreitlow.workers.dev")!
     static let sessionKey = "sessao"
@@ -79,7 +79,7 @@ enum ServerError: LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .notSignedIn: return String(localized: "Entre na sua conta em Ajustes.")
+        case .notSignedIn: return String(localized: "Entre na sua conta em Perfil.")
         case .unauthorized(let message): return message
         case .server(_, let message): return message
         }

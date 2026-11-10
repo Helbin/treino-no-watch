@@ -19,7 +19,7 @@ enum PlanExporter {
         return url
     }
 
-    /// Calendário inteiro, para exportar em Ajustes. Nil se não der para gravar.
+    /// Calendário inteiro, para exportar em Perfil. Nil se não der para gravar.
     static func calendarFileURL(_ specs: [WorkoutSpec]) -> URL? {
         try? fileURL(for: specs, name: "Calendario Treino no Watch")
     }

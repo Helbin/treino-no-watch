@@ -197,7 +197,7 @@ struct SettingsView: View {
                 }
                 #endif
             }
-            .navigationTitle("Ajustes")
+            .navigationTitle("Perfil")
             .onChange(of: autoSync) { store.scheduleSync() }
             .onChange(of: windowDays) { store.scheduleSync() }
             .onChange(of: store.workouts.map(\.id), initial: true) {
@@ -251,7 +251,7 @@ struct SettingsView: View {
     }
 }
 
-/// Ajustes → Alertas de ritmo: com que ritmo comparar, quanta folga dar e o que fazer nas etapas leves.
+/// Perfil → Alertas de ritmo: com que ritmo comparar, quanta folga dar e o que fazer nas etapas leves.
 /// Qualquer mudança reenvia os treinos ao relógio.
 struct PaceAlertSection: View {
     @Environment(PlanStore.self) private var store
@@ -296,7 +296,7 @@ struct PaceAlertSection: View {
     }
 }
 
-/// Ajustes → Calendário do iPhone: mostra os treinos no app Calendário e os mantém atualizados.
+/// Perfil → Calendário do iPhone: mostra os treinos no app Calendário e os mantém atualizados.
 struct PhoneCalendarSection: View {
     @Environment(PlanStore.self) private var store
     @Environment(\.openURL) private var openURL

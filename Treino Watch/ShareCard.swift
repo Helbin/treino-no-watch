@@ -22,6 +22,8 @@ struct ShareCardOptions: Equatable {
     var style: Style = .map
     /// Corta ~200 m do começo e do fim, para não mostrar onde a pessoa mora.
     var hideEnds = true
+    /// Nome que assina o cartão: a assessoria (professor) ou, vazio, o próprio Treino no Watch.
+    var brand: String? = nil
 }
 
 /// Números mostrados no cartão.
@@ -31,6 +33,13 @@ struct ShareCardStats {
     let distance: String?
     let duration: String
     let pace: String?
+    /// Destaque de recorde pessoal, quando o treino bateu um.
+    var record: String? = nil
+
+    /// Marcas que a pessoa pode pôr no cartão: os professores (assessorias) aos quais está ligada.
+    static func brands(_ account: AccountStore) -> [String] {
+        account.people?.professores.map(\.nome) ?? []
+    }
 }
 
 /// Desenho do cartão. É renderizado fora da tela pelo `ImageRenderer`.
@@ -63,6 +72,13 @@ struct ShareCardView: View {
                 .shadow(color: .black.opacity(0.5), radius: 3)
             }
             VStack(alignment: .leading, spacing: 0) {
+                if let brand = options.brand {
+                    Text(brand)
+                        .font(.system(size: 13, weight: .heavy))
+                        .textCase(.uppercase)
+                        .lineLimit(1)
+                        .padding(.bottom, 4)
+                }
                 Text(stats.title)
                     .font(.system(size: 22, weight: .bold))
                     .lineLimit(2)
@@ -70,12 +86,22 @@ struct ShareCardView: View {
                     .font(.system(size: 13, weight: .medium))
                     .opacity(0.85)
                 Spacer()
+                if let record = stats.record {
+                    Label(record, systemImage: "trophy.fill")
+                        .font(.system(size: 12, weight: .heavy))
+                        .foregroundStyle(Brand.navy)
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 6)
+                        .background(Brand.lime, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                        .shadow(color: .clear, radius: 0)
+                        .padding(.bottom, 12)
+                }
                 HStack(alignment: .bottom, spacing: 18) {
                     if let distance = stats.distance { number(distance, String(localized: "Distância")) }
                     number(stats.duration, String(localized: "Tempo"))
                     if let pace = stats.pace { number(pace, String(localized: "Ritmo")) }
                 }
-                Text(verbatim: "Treino no Watch")
+                Text(options.brand == nil ? "Treino no Watch" : String(localized: "feito com Treino no Watch"))
                     .font(.system(size: 11, weight: .semibold))
                     .opacity(0.8)
                     .padding(.top, 12)
@@ -170,6 +196,8 @@ enum ShareCardRenderer {
 struct ShareCardSheet: View {
     let stats: ShareCardStats
     let locations: [CLLocation]
+    /// Assessorias (professores) que podem assinar o cartão.
+    var brands: [String] = []
 
     @Environment(\.dismiss) private var dismiss
     @State private var options = ShareCardOptions()
@@ -203,6 +231,12 @@ struct ShareCardSheet: View {
                         ForEach(ShareCardOptions.Style.allCases) { Text($0.label).tag($0) }
                     }
                     .pickerStyle(.segmented)
+                    if !brands.isEmpty {
+                        Picker("Marca no cartão", selection: $options.brand) {
+                            ForEach(brands, id: \.self) { Text($0).tag(String?.some($0)) }
+                            Text(verbatim: "Treino no Watch").tag(String?.none)
+                        }
+                    }
                     if !locations.isEmpty {
                         Toggle("Esconder início e fim", isOn: $options.hideEnds)
                     }
@@ -224,6 +258,9 @@ struct ShareCardSheet: View {
                     Button("OK") { dismiss() }
                 }
             }
+        }
+        .onAppear {
+            if options.brand == nil { options.brand = brands.first }
         }
         .task(id: options) {
             image = nil

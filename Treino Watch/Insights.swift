@@ -20,12 +20,20 @@ struct Insight: Identifiable {
     let title: String
     let detail: String
     let tone: Tone
+    /// O que o app pode fazer pela pessoa a partir desta observação.
+    var action: InsightAction? = nil
+}
+
+/// Ação oferecida junto de uma observação (ex.: encurtar um treino da semana).
+struct InsightAction {
+    let label: String
+    let perform: () -> Void
 }
 
 /// Tendências das últimas semanas, calculadas no iPhone com o que já foi lido do app Saúde.
 /// São regras práticas de treino (10% por semana, 80/20, longão até ~30%), não diagnóstico.
 enum Insights {
-    static func make(health: HealthStore, plan: [WorkoutSpec]) -> [Insight] {
+    static func make(health: HealthStore, plan: [WorkoutSpec], store: PlanStore? = nil) -> [Insight] {
         var list: [Insight] = []
         let weeks = health.weeklySummaries(weeks: 5)
         let runs = health.entries.filter { $0.activity == .running }
@@ -62,16 +70,18 @@ enum Insights {
                 // 2. O que está planejado para esta semana contra o que foi feito na passada.
                 let calendar = Calendar.mondayFirst
                 if let thisWeek = calendar.dateInterval(of: .weekOfYear, for: now) {
-                    let planned = plan.filter { spec in
+                    let plannedSpecs = plan.filter { spec in
                         guard spec.activity == .running, let date = spec.fullDate else { return false }
                         return thisWeek.contains(date)
-                    }.reduce(0.0) { $0 + $1.totalMeters }
+                    }
+                    let planned = plannedSpecs.reduce(0.0) { $0 + $1.totalMeters }
                     if planned > last * 1000 * 1.12 {
                         let increase = (planned / 1000 - last) / last
                         list.append(Insight(id: "planejado", icon: "calendar.badge.exclamationmark",
                                             title: String(localized: "Semana planejada \(percent(increase)) acima da passada"),
                                             detail: String(localized: "Estão planejados \(Fmt.km(planned)) nesta semana; na passada você correu \(lastText). Avalie encurtar um treino leve."),
-                                            tone: .warning))
+                                            tone: .warning,
+                                            action: shortenAction(plannedSpecs, store: store, health: health)))
                     }
                 }
             }
@@ -173,7 +183,35 @@ enum Insights {
     }
 }
 
-/// Lista de observações, para a aba Histórico.
+extension Insights {
+    /// Alivia a semana: encurta em cerca de 20% a corrida contínua mais longa que ainda não aconteceu.
+    static func shortenAction(_ specs: [WorkoutSpec], store: PlanStore?, health: HealthStore) -> InsightAction? {
+        guard let store else { return nil }
+        let candidates = specs.filter { spec in
+            guard let date = spec.fullDate, date > Date(), health.match(for: spec) == nil, spec.totalMeters >= 4000 else { return false }
+            return spec.blocks.allSatisfy { block in block.steps.allSatisfy { $0.kind != .recovery } }
+        }
+        guard let target = candidates.max(by: { $0.totalMeters < $1.totalMeters }) else { return nil }
+        var shorter = target
+        for b in shorter.blocks.indices {
+            if shorter.blocks[b].iterations > 1 {
+                shorter.blocks[b].iterations = max(1, Int((Double(shorter.blocks[b].iterations) * 0.8).rounded()))
+                continue
+            }
+            for s in shorter.blocks[b].steps.indices {
+                if case .distance(let meters) = shorter.blocks[b].steps[s].goal {
+                    shorter.blocks[b].steps[s].goal = .distance(meters: max(1000, (meters * 0.8 / 500).rounded() * 500))
+                }
+            }
+        }
+        guard shorter.totalMeters < target.totalMeters else { return nil }
+        return InsightAction(label: String(localized: "Encurtar “\(target.name)” para \(Fmt.km(shorter.totalMeters))")) {
+            store.upsert(shorter)
+        }
+    }
+}
+
+/// Lista de observações, para a aba Evolução.
 struct InsightsSection: View {
     let insights: [Insight]
 

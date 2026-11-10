@@ -1,0 +1,187 @@
+import SwiftUI
+
+/// Primeira abertura em três passos: quem é a pessoa, o primeiro treino e como ele chega ao relógio.
+struct OnboardingView: View {
+    /// Aba para abrir ao terminar (2 = Turma, para quem tem assessoria ou é professor).
+    var onFinish: (_ tab: Int?) -> Void
+
+    @Environment(PlanStore.self) private var store
+
+    enum Profile: String, CaseIterable, Identifiable {
+        case starting = "iniciante", improving = "melhorar", coached = "assessoria", coach = "professor"
+        var id: String { rawValue }
+
+        var title: String {
+            switch self {
+            case .starting: return String(localized: "Estou começando")
+            case .improving: return String(localized: "Quero melhorar meu tempo")
+            case .coached: return String(localized: "Treino com uma assessoria")
+            case .coach: return String(localized: "Sou professor")
+            }
+        }
+
+        var subtitle: String {
+            switch self {
+            case .starting: return String(localized: "Quero criar o hábito, sem pressa")
+            case .improving: return String(localized: "Já corro e tenho uma prova em vista")
+            case .coached: return String(localized: "Tenho um código do meu professor")
+            case .coach: return String(localized: "Quero acompanhar meus alunos")
+            }
+        }
+    }
+
+    static let doneKey = "boasVindasFeitas"
+    static let profileKey = "perfilInicial"
+
+    @State private var step = 0
+    @State private var profile: Profile = .improving
+    @State private var template: WorkoutTemplate = .easy
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 22) {
+            HStack(spacing: 8) {
+                ForEach(0..<3, id: \.self) { index in
+                    Capsule()
+                        .fill(index <= step ? Brand.lime : Brand.navyTrack)
+                        .frame(height: 6)
+                }
+            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(String(localized: "Passo \(step + 1) de 3"))
+
+            switch step {
+            case 0: profileStep
+            case 1: workoutStep
+            default: watchStep
+            }
+
+            Spacer(minLength: 0)
+
+            VStack(spacing: 12) {
+                Button(step == 2 ? String(localized: "Começar") : String(localized: "Continuar")) { advance() }
+                    .font(.title3.weight(.black))
+                    .foregroundStyle(Brand.navy)
+                    .frame(maxWidth: .infinity, minHeight: 56)
+                    .background(.white, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                Button(step == 0 ? String(localized: "Pular por agora") : String(localized: "Voltar")) {
+                    if step == 0 { finish(tab: nil) } else { withAnimation { step -= 1 } }
+                }
+                .font(.subheadline.weight(.bold))
+                .foregroundStyle(Brand.navyMuted)
+                .frame(minHeight: 44)
+            }
+        }
+        .padding(.horizontal, 24)
+        .padding(.top, 28)
+        .padding(.bottom, 20)
+        .foregroundStyle(.white)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(Brand.navy.ignoresSafeArea())
+    }
+
+    // MARK: - Passos
+
+    private func heading(_ kicker: String, _ title: String, _ text: String) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(kicker)
+                .font(.subheadline.weight(.heavy))
+                .foregroundStyle(Brand.lime)
+            Text(title)
+                .font(.largeTitle.weight(.black))
+                .fixedSize(horizontal: false, vertical: true)
+            Text(text)
+                .font(.body.weight(.medium))
+                .foregroundStyle(Brand.navyMuted)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    private func option(title: String, subtitle: String, selected: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: 12) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(title).font(.headline.weight(.black))
+                    Text(subtitle).font(.subheadline.weight(.semibold)).opacity(0.85)
+                }
+                Spacer(minLength: 0)
+                if selected {
+                    Image(systemName: "checkmark").font(.headline.weight(.black))
+                }
+            }
+            .multilineTextAlignment(.leading)
+            .foregroundStyle(selected ? Brand.navy : .white)
+            .padding(.horizontal, 16)
+            .padding(.vertical, 14)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(selected ? Brand.lime : Brand.navySoft, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        }
+        .accessibilityAddTraits(selected ? .isSelected : [])
+    }
+
+    private var profileStep: some View {
+        VStack(alignment: .leading, spacing: 18) {
+            heading(String(localized: "Passo 1 de 3 · sobre você"),
+                    String(localized: "Seu treino, direto no relógio"),
+                    String(localized: "Conte como você corre hoje. A gente monta o primeiro treino e mostra como ele chega ao relógio."))
+            VStack(spacing: 10) {
+                ForEach(Profile.allCases) { item in
+                    option(title: item.title, subtitle: item.subtitle, selected: profile == item) { profile = item }
+                }
+            }
+        }
+    }
+
+    private var workoutStep: some View {
+        VStack(alignment: .leading, spacing: 18) {
+            heading(String(localized: "Passo 2 de 3 · primeiro treino"),
+                    String(localized: "Escolha um treino para amanhã"),
+                    String(localized: "Dá para mudar tudo depois: distância, ritmo, dia e hora."))
+            VStack(spacing: 10) {
+                option(title: String(localized: "Corrida leve"), subtitle: String(localized: "Ritmo de conversa, para criar base"),
+                       selected: template == .easy) { template = .easy }
+                option(title: String(localized: "Intervalado"), subtitle: String(localized: "Tiros curtos com recuperação"),
+                       selected: template == .intervals) { template = .intervals }
+                option(title: String(localized: "Longão"), subtitle: String(localized: "O treino mais longo da semana"),
+                       selected: template == .longRun) { template = .longRun }
+            }
+        }
+    }
+
+    private var watchStep: some View {
+        VStack(alignment: .leading, spacing: 18) {
+            heading(String(localized: "Passo 3 de 3 · no relógio"),
+                    String(localized: "O treino aparece sozinho no Apple Watch"),
+                    String(localized: "Abra o app Exercício no relógio: o treino está lá, com os alertas de ritmo. Depois de correr, o app mostra o que saiu do plano."))
+            VStack(alignment: .leading, spacing: 12) {
+                Label(String(localized: "O iPhone vai pedir permissão para agendar treinos e ler o app Saúde."), systemImage: "applewatch")
+                Label(String(localized: "Sem conta, tudo fica só no seu iPhone."), systemImage: "lock.fill")
+                Label(String(localized: "Com professor, ele acompanha e ajusta seus treinos."), systemImage: "person.2.fill")
+            }
+            .font(.subheadline.weight(.semibold))
+            .foregroundStyle(Brand.navyMuted)
+        }
+    }
+
+    // MARK: - Fluxo
+
+    private func advance() {
+        if step == 0, profile == .coached || profile == .coach {
+            // Quem tem assessoria ou é professor começa pela conta: os treinos vêm de lá.
+            finish(tab: 2)
+            return
+        }
+        if step < 2 {
+            withAnimation { step += 1 }
+            return
+        }
+        let tomorrow = Calendar.current.date(byAdding: .day, value: 1, to: Calendar.current.startOfDay(for: Date()))
+        store.upsert(template.make(on: tomorrow))
+        finish(tab: nil)
+    }
+
+    private func finish(tab: Int?) {
+        UserDefaults.standard.set(true, forKey: Self.doneKey)
+        UserDefaults.standard.set(profile.rawValue, forKey: Self.profileKey)
+        onFinish(tab)
+    }
+}

@@ -96,7 +96,7 @@ struct PeopleView: View {
                     signedOut
                 }
             }
-            .navigationTitle("Pessoas")
+            .navigationTitle("Turma")
             .toolbar {
                 if account.isSignedIn {
                     ToolbarItem(placement: .primaryAction) {
@@ -277,11 +277,25 @@ struct PeopleView: View {
 
     private func studentSummary(_ s: Student) -> String {
         var parts = [String(localized: "\(s.proximos7Dias) treino(s) nos próximos 7 dias")]
+        if s.proximos7Dias == 0 { parts.insert(String(localized: "Sem treino planejado"), at: 0) }
+        if let days = Self.daysSince(s.ultimoFeito?.data), days >= 6 {
+            parts.insert(String(localized: "Sem treinar há \(days) dias"), at: 0)
+        }
         if let last = s.ultimoFeito {
             let day = last.data.map { String($0.split(separator: "-").reversed().prefix(2).joined(separator: "/")) } ?? ""
             parts.append(String(localized: "último feito: \(last.nome) \(day)"))
         }
         return parts.joined(separator: " · ")
+    }
+
+    /// Dias desde uma data AAAA-MM-DD.
+    private static func daysSince(_ text: String?) -> Int? {
+        guard let text else { return nil }
+        let f = DateFormatter()
+        f.locale = Locale(identifier: "en_US_POSIX")
+        f.dateFormat = "yyyy-MM-dd"
+        guard let date = f.date(from: text) else { return nil }
+        return Calendar.current.dateComponents([.day], from: date, to: Date()).day
     }
 
     private func removalText(_ r: RemovalRequest) -> String {
@@ -349,7 +363,7 @@ private struct InviteSheet: View {
                         .frame(maxWidth: .infinity, minHeight: 44)
                 }
                 .buttonStyle(.borderedProminent)
-                Text("Quem tem o app abre o link e aceita. Quem não tem pode digitar o código em Pessoas → Tenho um código, ou aceitar pelo painel web.")
+                Text("Quem tem o app abre o link e aceita. Quem não tem pode digitar o código em Turma → Tenho um código, ou aceitar pelo painel web.")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
@@ -602,12 +616,12 @@ struct SendToPersonSheet: View {
             List {
                 if !account.isSignedIn {
                     Section {
-                        Text("Entre na sua conta (aba Pessoas ou Ajustes) para mandar treinos a alunos, professores e amigos.")
+                        Text("Entre na sua conta (aba Turma ou Perfil) para mandar treinos a alunos, professores e amigos.")
                             .foregroundStyle(.secondary)
                     }
                 } else if account.contacts.isEmpty {
                     Section {
-                        Text("Você ainda não está conectado a ninguém. Convide pela aba Pessoas.")
+                        Text("Você ainda não está conectado a ninguém. Convide pela aba Turma.")
                             .foregroundStyle(.secondary)
                     }
                 } else {
