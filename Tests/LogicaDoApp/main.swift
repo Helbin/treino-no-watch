@@ -81,14 +81,26 @@ func etapa(_ metros: Double, rapido: Double? = nil) -> StepSpec {
     StepSpec(kind: .work, goal: .distance(meters: metros),
              pace: rapido.map { PaceRange(fastSecondsPerKm: $0, slowSecondsPerKm: nil) }, blockKey: nil, repetitions: 1, sourceRow: 0)
 }
-let longao = WorkoutBuilder.expandedBlocks([BlockSpec(key: nil, steps: [etapa(10_000, rapido: 375)], iterations: 1)], onlyFast: true)
-confere(longao.count == 1 && longao[0].iterations == 10, "10 km com alerta viram 10 × 1 km")
-let quebrado = WorkoutBuilder.expandedBlocks([BlockSpec(key: nil, steps: [etapa(5_500, rapido: 375)], iterations: 1)], onlyFast: true)
-confere(quebrado.count == 2 && quebrado[0].iterations == 5, "5,5 km com alerta = 5 × 1 km + 500 m")
-let semAlerta = WorkoutBuilder.expandedBlocks([BlockSpec(key: nil, steps: [etapa(10_000)], iterations: 1)], onlyFast: true)
-confere(semAlerta.count == 1 && semAlerta[0].iterations == 1, "sem alerta, o trecho longo fica inteiro")
-let curto = WorkoutBuilder.expandedBlocks([BlockSpec(key: nil, steps: [etapa(1_000, rapido: 300)], iterations: 6)], onlyFast: true)
-confere(curto.count == 1 && curto[0].iterations == 6, "tiros de 1 km mantêm o bloco com 6 repetições")
+// Padrão (desde 10/11): alerta pelo RITMO ATUAL com folga → as etapas vão como estão no plano.
+UserDefaults.standard.removeObject(forKey: AlertSettings.metricKey)
+let longaoAtual = WorkoutBuilder.expandedBlocks([BlockSpec(key: nil, steps: [etapa(10_000, rapido: 375)], iterations: 1)])
+confere(longaoAtual.count == 1 && longaoAtual[0].iterations == 1, "ritmo atual: 10 km com alerta vão inteiros")
+let tirosAtual = WorkoutBuilder.expandedBlocks([BlockSpec(key: nil, steps: [etapa(1_000, rapido: 300)], iterations: 6)])
+confere(tirosAtual.count == 1 && tirosAtual[0].iterations == 6, "ritmo atual: tiros de 1 km mantêm o bloco com 6 repetições")
+
+// Opção ritmo MÉDIO: trechos acima de 1,5 km com alerta viram repetições de 1 km (se o relógio aceitar ritmo médio).
+UserDefaults.standard.set("media", forKey: AlertSettings.metricKey)
+if WorkoutBuilder.supportsAveragePace {
+    let longao = WorkoutBuilder.expandedBlocks([BlockSpec(key: nil, steps: [etapa(10_000, rapido: 375)], iterations: 1)])
+    confere(longao.count == 1 && longao[0].iterations == 10, "ritmo médio: 10 km com alerta viram 10 × 1 km")
+    let quebrado = WorkoutBuilder.expandedBlocks([BlockSpec(key: nil, steps: [etapa(5_500, rapido: 375)], iterations: 1)])
+    confere(quebrado.count == 2 && quebrado[0].iterations == 5, "ritmo médio: 5,5 km = 5 × 1 km + 500 m")
+    let semAlerta = WorkoutBuilder.expandedBlocks([BlockSpec(key: nil, steps: [etapa(10_000)], iterations: 1)])
+    confere(semAlerta.count == 1 && semAlerta[0].iterations == 1, "ritmo médio: sem alerta, o trecho longo fica inteiro")
+} else {
+    print("– ritmo médio não suportado neste sistema: divisão em 1 km não testada aqui")
+}
+UserDefaults.standard.removeObject(forKey: AlertSettings.metricKey)
 
 print("\n\(total - falhas) de \(total) verificações passaram.")
 exit(falhas == 0 ? 0 : 1)
