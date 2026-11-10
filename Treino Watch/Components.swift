@@ -135,6 +135,8 @@ struct StepsDescription: View {
 /// O que foi registrado no app Saúde para o treino.
 struct DoneSummary: View {
     let entry: HealthStore.Entry
+    @Environment(HealthStore.self) private var health
+    @State private var metrics: WorkoutMetrics?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
@@ -148,6 +150,25 @@ struct DoneSummary: View {
                 if let hr = entry.averageHeartRate { Text("FC \(Int(hr.rounded()))") }
             }
             .font(.subheadline.monospacedDigit())
+
+            if let items = metrics?.items, !items.isEmpty {
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: 104), alignment: .leading)],
+                          alignment: .leading, spacing: 10) {
+                    ForEach(items, id: \.label) { item in
+                        VStack(alignment: .leading, spacing: 1) {
+                            Text(item.label)
+                                .font(.caption2)
+                                .foregroundStyle(.secondary)
+                            Text(item.value)
+                                .font(.subheadline.weight(.medium).monospacedDigit())
+                        }
+                    }
+                }
+                .padding(.top, 8)
+            }
+        }
+        .task(id: entry.id) {
+            metrics = await health.metrics(for: entry.id)
         }
     }
 }

@@ -1,0 +1,104 @@
+# Roteiro — dados completos do treino, mapa, compartilhamento e monetização
+
+Cada etapa cabe em uma sessão curta do Claude, compila sozinha e entrega algo visível.
+Para executar: abra uma sessão nesta pasta e peça **"faça a etapa N do ROTEIRO.md"**.
+Ao terminar uma etapa, marque `[x]` e anote em uma linha o que ficou pendente.
+
+## Diagnóstico (10/11/2026)
+
+O app não depende do Strava e nunca dependeu: `HealthStore.swift` pede ao app Saúde só
+três tipos (treino, distância, frequência cardíaca) e guarda só distância total, duração
+e FC média. Tudo o que o Strava mostra sai do mesmo lugar (HealthKit) e o app pode ler
+direto, bastando pedir as permissões e fazer as consultas. A decisão 8 do `CLAUDE.md`
+(nada de Strava) continua valendo.
+
+## Etapas
+
+- [ ] **0. Versionar a pasta** (5 min, sem Claude se preferir)
+  A pasta local não é um repositório git; o GitHub `Helbin/treino-no-watch` existe.
+  Ligar os dois (`git init`, `remote add`, conferir diferenças antes de qualquer push)
+  para que cada etapa vire um commit e possa ser desfeita.
+
+- [x] **1. Permissões e resumo completo do treino** — feito em 10/11; compila no simulador
+  (`xcodebuild … -destination "generic/platform=iOS Simulator" CODE_SIGNING_ALLOWED=NO build`).
+  Falta conferir no iPhone quais campos aparecem de fato e o valor da umidade.
+  `HealthStore.metrics(for:)` devolve `WorkoutMetrics`; o `HKWorkout` fica em `HealthStore.workouts`.
+  Arquivos: `HealthStore.swift`, novo `WorkoutMetrics.swift`, `Components.swift` (`DoneSummary`).
+  - Ampliar `readTypes`: `HKSeriesType.workoutRoute()`, `activeEnergyBurned`, `runningPower`,
+    `runningSpeed`, `runningStrideLength`, `runningVerticalOscillation`,
+    `runningGroundContactTime`, `stepCount` (cadência), `vo2Max`, `heartRateRecoveryOneMinute`.
+    O iOS mostra a folha de permissão de novo só para os tipos novos.
+  - `WorkoutMetrics` carregado sob demanda (ao abrir o treino, não na lista): calorias,
+    FC média/máxima, cadência, potência, passada, oscilação, tempo de contato, ganho de
+    elevação (`HKMetadataKeyElevationAscended`), temperatura/umidade (metadados), indoor.
+  - Guardar o `HKWorkout` (ou buscar por UUID) para as consultas das etapas seguintes.
+  - Pronto quando: o cartão "o que foi feito" mostra todos os campos que existirem.
+
+- [ ] **2. Parciais e gráficos**
+  Arquivos: `WorkoutMetrics.swift`, nova `WorkoutAnalysisView.swift`, `WorkoutDetailView.swift`.
+  - Parciais por km (ritmo, FC, cadência, elevação) a partir das amostras de distância.
+  - Séries de FC e ritmo ao longo do treino (Swift Charts) e tempo em cada zona de FC.
+  - **Planejado × feito por etapa**: comparar cada etapa do `WorkoutSpec` com o trecho
+    correspondente. Verificar no aparelho se o treino personalizado grava as etapas como
+    `HKWorkoutEvent` (`.segment`/`.lap`) ou `workoutActivities`; usar o que vier.
+  - Pronto quando: um intervalado mostra, tiro a tiro, ritmo alvo e ritmo feito.
+
+- [ ] **3. Rota no mapa**
+  Arquivos: novo `RouteLoader.swift`, nova `RouteMapView.swift`.
+  - `HKWorkoutRouteQuery` (via `HKSampleQuery` de `workoutRoute` com predicado do treino)
+    → `[CLLocation]`; desenhar com `Map` + `MapPolyline`, cor por ritmo.
+  - A rota fica só no iPhone (não sobe para o servidor): custo zero e menos risco de privacidade.
+  - Treino em esteira não tem rota: mostrar o resumo sem mapa.
+
+- [ ] **4. Cartão para redes sociais**
+  Arquivos: novo `ShareCard.swift`.
+  - `MKMapSnapshotter` para o mapa (o `ImageRenderer` não desenha `Map`) + traçado por cima,
+    com distância, tempo, ritmo e nome do treino. Formatos 9:16 (stories) e 1:1.
+  - Opção de fundo transparente (só traçado e números) para colar sobre uma foto.
+  - Opção "esconder início e fim" (corta ~200 m das pontas) ligada por padrão.
+  - `ShareLink` com a imagem.
+
+- [ ] **5. Análise e oportunidades de ajuste**
+  Arquivos: `HistoryView.swift`, novo `Insights.swift`; servidor: `worker.js` (tabela `historico`).
+  - Tendências: ritmo na mesma FC, carga semanal e variação (regra dos 10%), distribuição
+    leve × intenso (80/20), aderência ao plano, VO2 máx.
+  - Frases prontas: "saiu rápido demais nos 2 primeiros tiros", "longão acima de 30% da semana".
+  - Subir ao servidor só o resumo compacto (parciais e zonas, sem GPS), respeitando o
+    consentimento existente, para o professor e o conector do Claude (`ver_historico`).
+
+- [ ] **6. Monetização (compra única, sem anúncios)**
+  Arquivos: novo `ProStore.swift` (StoreKit 2), nova `PaywallView.swift`, pontos de bloqueio.
+  - Antes: publicar com conta Apple Developer própria (a receita vai para o dono da conta)
+    e inscrever no App Store Small Business Program (comissão de 15%).
+  - Ver a divisão grátis × Pro na seção abaixo.
+
+- [ ] **7. Android (futuro)**
+  Não reescrever o iOS. Quando chegar a hora: app Android separado (Kotlin ou Flutter)
+  usando Health Connect (leitura + treinos planejados) sobre o mesmo servidor e o mesmo
+  formato `TreinoDTO`. Até lá, manter regra de negócio nova no servidor sempre que possível.
+
+## Monetização — recomendação
+
+Grátis com desbloqueio **Pro em compra única** (não consumível), sem anúncios e sem mensalidade.
+
+| | Grátis | Pro (uma vez, ~R$ 39,90 a 49,90) |
+|---|---|---|
+| Calendário, editor, envio ao relógio | ✓ | ✓ |
+| Importar planilha, alertas de ritmo | ✓ | ✓ |
+| Resumo básico do treino feito | ✓ | ✓ |
+| Parciais, zonas, planejado × feito | últimos 7 dias | ✓ |
+| Mapa da rota | ✓ | ✓ |
+| Cartão para redes sociais | com marca do app | sem marca, todos os formatos |
+| Tendências e sugestões de ajuste | — | ✓ |
+| Conector do Claude, Calendário do iPhone | — | ✓ |
+| Professor | até 2 alunos | alunos ilimitados (ou pacote "Professor" à parte) |
+
+Por quê:
+- **App pago na loja**: sem período de teste, pouca gente compra sem experimentar.
+- **Anúncios**: rendem centavos com poucos usuários, pioram a tela de treino e complicam
+  a privacidade de um app que lê dados de saúde.
+- **Compra única** só se sustenta se o custo por usuário for quase zero: por isso a rota
+  e as séries ficam no aparelho e o servidor continua no plano gratuito da Cloudflare.
+- O cartão grátis com a marca do app é a divulgação.
+- Único ponto com custo recorrente real é professor com muitos alunos; se isso crescer,
+  reavaliar um plano só para professores.

@@ -38,7 +38,37 @@ final class HealthStore {
 
     private let store = HKHealthStore()
 
+    /// Treinos originais do app Saúde, para buscar as métricas completas sob demanda.
+    @ObservationIgnored private var workouts: [UUID: HKWorkout] = [:]
+    @ObservationIgnored private var metricsCache: [UUID: WorkoutMetrics] = [:]
+
+    /// Tudo o que o app lê do Saúde. Tipos novos fazem o iOS mostrar a folha de permissão de novo.
+    static let readTypes: Set<HKObjectType> = [
+        HKObjectType.workoutType(),
+        HKSeriesType.workoutRoute(),
+        HKQuantityType(.distanceWalkingRunning),
+        HKQuantityType(.heartRate),
+        HKQuantityType(.activeEnergyBurned),
+        HKQuantityType(.stepCount),
+        HKQuantityType(.runningPower),
+        HKQuantityType(.runningSpeed),
+        HKQuantityType(.runningStrideLength),
+        HKQuantityType(.runningVerticalOscillation),
+        HKQuantityType(.runningGroundContactTime),
+        HKQuantityType(.vo2Max),
+        HKQuantityType(.heartRateRecoveryOneMinute),
+    ]
+
     var isAvailable: Bool { HKHealthStore.isHealthDataAvailable() }
+
+    /// Métricas completas de um treino feito (calorias, cadência, potência, elevação, clima…).
+    func metrics(for id: UUID) async -> WorkoutMetrics? {
+        if let cached = metricsCache[id] { return cached }
+        guard let workout = workouts[id] else { return nil }
+        let metrics = await WorkoutMetrics.load(workout, store: store)
+        metricsCache[id] = metrics
+        return metrics
+    }
 
     func load(weeks: Int = 12) async {
         guard isAvailable else {
@@ -48,13 +78,8 @@ final class HealthStore {
         isLoading = true
         defer { isLoading = false }
 
-        let readTypes: Set<HKObjectType> = [
-            HKObjectType.workoutType(),
-            HKQuantityType(.distanceWalkingRunning),
-            HKQuantityType(.heartRate),
-        ]
         do {
-            try await store.requestAuthorization(toShare: Set<HKSampleType>(), read: readTypes)
+            try await store.requestAuthorization(toShare: Set<HKSampleType>(), read: Self.readTypes)
         } catch {
             message = "Não consegui pedir acesso ao app Saúde: \(error.localizedDescription)"
             return
@@ -68,6 +93,8 @@ final class HealthStore {
         )
         do {
             let workouts = try await descriptor.result(for: store)
+            self.workouts = Dictionary(workouts.map { ($0.uuid, $0) }, uniquingKeysWith: { first, _ in first })
+            metricsCache = metricsCache.filter { self.workouts[$0.key] != nil }
             let distanceType = HKQuantityType(.distanceWalkingRunning)
             let heartType = HKQuantityType(.heartRate)
             let bpm = HKUnit.count().unitDivided(by: .minute())
