@@ -43,8 +43,8 @@ final class AccountStore {
     /// Logos por id do professor (inclui a própria), para o cartão de compartilhamento.
     private(set) var brandLogos: [String: Data] = [:]
 
-    func saveBrand(name: String, logo: Data?, removeLogo: Bool) async throws {
-        myBrand = try await ServerClient.saveBrand(name: name, logo: logo, removeLogo: removeLogo)
+    func saveBrand(name: String, logo: Data?, removeLogo: Bool, color: String) async throws {
+        myBrand = try await ServerClient.saveBrand(name: name, logo: logo, removeLogo: removeLogo, color: color)
         guard let id = user?.id else { return }
         if let logo { brandLogos[id] = logo } else if removeLogo { brandLogos[id] = nil }
     }
@@ -206,6 +206,8 @@ final class AccountStore {
             }
             consentChosen = true
             UserDefaults.standard.set(true, forKey: ServerSettings.consentChosenKey)
+            // O retrato do perfil é apagado do servidor ao desligar; ao religar, sobe de novo.
+            AutoProfile.forgetSent()
             // Reenvia o histórico na próxima sincronização (ou para de enviar).
             UserDefaults.standard.removeObject(forKey: PlanStore.historySignatureKey)
             await onSignIn?()

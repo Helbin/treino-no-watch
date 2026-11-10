@@ -44,7 +44,7 @@
 
 import PAINEL_HTML from "./painel.html";
 
-const VERSION = "2.4.0";
+const VERSION = "2.5.0";
 const PROTOCOL_FALLBACK = "2025-06-18";
 const DAY = 864e5;
 const APP_SESSION_MS = 365 * DAY;
@@ -129,7 +129,7 @@ const SCHEMA = [
 // Marca da assessoria (professor): nome e logo que os alunos podem pôr no cartão de compartilhamento.
 // A logo fica em base64 na própria linha (até ~200 KB), então não precisa de armazenamento de arquivos.
 const BRAND_TABLE = `CREATE TABLE IF NOT EXISTS marcas (usuario_id TEXT PRIMARY KEY, nome TEXT, logo TEXT, logo_tipo TEXT,
-  atualizado_em INTEGER NOT NULL)`;
+  cor TEXT, atualizado_em INTEGER NOT NULL)`;
 const BRAND_MAX_BYTES = 200 * 1024;
 
 const MIGRATIONS = [
@@ -137,6 +137,7 @@ const MIGRATIONS = [
   "ALTER TABLE usuarios ADD COLUMN maioridade_em INTEGER",
   "ALTER TABLE historico ADD COLUMN indoor INTEGER",
   "ALTER TABLE historico ADD COLUMN detalhes TEXT",
+  "ALTER TABLE marcas ADD COLUMN cor TEXT",
 ];
 
 let schemaReady = false;
@@ -179,6 +180,7 @@ function langOf(request) {
 const EN_ERRORS = {
   "Erro interno.": "Internal error.",
   "Imagem inválida.": "Invalid image.",
+  "Cor inválida. Use o formato #RRGGBB.": "Invalid color. Use the #RRGGBB format.",
   "Imagem grande demais. Use até 200 KB.": "Image too large. Use up to 200 KB.",
   "Use uma imagem PNG ou JPEG.": "Use a PNG or JPEG image.",
   "Você não é aluno desta pessoa.": "You are not this person's student.",
@@ -589,16 +591,23 @@ const emailVerified = (v) => v === true || v === "true";
 
 /** Marca de um professor como os outros a veem: nome e se tem logo (a imagem sai por /api/marca/<id>/logo). */
 async function brandInfo(env, userId) {
-  const r = await one(env, "SELECT nome, logo IS NOT NULL AS tem_logo, atualizado_em FROM marcas WHERE usuario_id = ?", userId);
-  if (!r || (!r.nome && !r.tem_logo)) return null;
-  return { nome: r.nome || null, tem_logo: !!r.tem_logo, atualizado_em: r.atualizado_em };
+  const r = await one(env, "SELECT nome, cor, logo IS NOT NULL AS tem_logo, atualizado_em FROM marcas WHERE usuario_id = ?", userId);
+  if (!r || (!r.nome && !r.tem_logo && !r.cor)) return null;
+  return { nome: r.nome || null, cor: r.cor || null, tem_logo: !!r.tem_logo, atualizado_em: r.atualizado_em };
 }
 
 /** Grava a marca do professor. `logo_base64` vazio mantém a logo atual; `remover_logo` apaga. */
 async function saveBrand(env, me, body) {
   const nome = String(body?.nome || "").trim().slice(0, 60) || null;
-  const atual = await one(env, "SELECT logo, logo_tipo FROM marcas WHERE usuario_id = ?", me.id);
+  const atual = await one(env, "SELECT logo, logo_tipo, cor FROM marcas WHERE usuario_id = ?", me.id);
   let logo = atual?.logo || null, tipo = atual?.logo_tipo || null;
+  // Cor da assessoria (#RRGGBB): sem o campo, mantém a atual; vazio apaga.
+  let cor = atual?.cor || null;
+  if (body?.cor !== undefined) {
+    const texto = String(body.cor || "").trim();
+    if (texto && !/^#[0-9a-fA-F]{6}$/.test(texto)) throw new HttpError(400, "Cor inválida. Use o formato #RRGGBB.");
+    cor = texto ? texto.toLowerCase() : null;
+  }
   if (body?.remover_logo) { logo = null; tipo = null; }
   if (body?.logo_base64) {
     const texto = String(body.logo_base64).replace(/\s+/g, "");
@@ -612,9 +621,9 @@ async function saveBrand(env, me, body) {
     logo = texto;
     tipo = png ? "image/png" : "image/jpeg";
   }
-  await run(env, `INSERT INTO marcas (usuario_id, nome, logo, logo_tipo, atualizado_em) VALUES (?, ?, ?, ?, ?)
+  await run(env, `INSERT INTO marcas (usuario_id, nome, logo, logo_tipo, cor, atualizado_em) VALUES (?, ?, ?, ?, ?, ?)
     ON CONFLICT(usuario_id) DO UPDATE SET nome = excluded.nome, logo = excluded.logo, logo_tipo = excluded.logo_tipo,
-    atualizado_em = excluded.atualizado_em`, me.id, nome, logo, tipo, Date.now());
+    cor = excluded.cor, atualizado_em = excluded.atualizado_em`, me.id, nome, logo, tipo, cor, Date.now());
   return brandInfo(env, me.id);
 }
 
@@ -783,6 +792,12 @@ async function purgeHealth(env, userId) {
     env.DB.prepare(`UPDATE treinos SET realizado = NULL,
       situacao = CASE WHEN situacao IN ('Feito', 'Não registrado') THEN NULL ELSE situacao END WHERE usuario_id = ?`).bind(userId),
   ]);
+  // O retrato automático do perfil também vem do app Saúde (lesões e restrições, digitadas pela pessoa, ficam).
+  const { perfil } = await getProfile(env, userId);
+  if (PERFIL_AUTOMATICO.some((k) => perfil[k] != null)) {
+    for (const k of PERFIL_AUTOMATICO) delete perfil[k];
+    await run(env, "UPDATE perfis SET dados = ?, atualizado_em = ? WHERE usuario_id = ?", JSON.stringify(perfil), Date.now(), userId);
+  }
 }
 
 const HEALTH_STATUSES = new Set(["Feito", "Não registrado"]);
@@ -805,7 +820,9 @@ const NO_HEALTH_CLAUDE = "Sem dados do app Saúde: o atleta não autorizou compa
  * Campos do perfil que são dado de saúde (lesões, dores, restrições — dado sensível, LGPD art. 5º, II): seguem o
  * mesmo consentimento do app Saúde. Quem não pode ver também não altera; o valor guardado é preservado.
  */
-const PERFIL_SAUDE = ["restricoes"];
+const PERFIL_SAUDE = ["restricoes", "momento_saude"];
+// Campos que só o app do próprio atleta escreve (resumo calculado do app Saúde): quem edita o perfil inteiro não os apaga.
+const PERFIL_AUTOMATICO = ["momento_saude"];
 function hideHealthProfile(perfil) {
   const out = { ...perfil };
   for (const k of PERFIL_SAUDE) delete out[k];
@@ -827,6 +844,7 @@ const PERFIL_CAMPOS = {
   ritmos: { label: "Ritmos de referência", max: 400 },
   restricoes: { label: "Lesões, dores e restrições", max: 600 },
   observacoes: { label: "Observações", max: 1000 },
+  momento_saude: { label: "Momento atual pelo app Saúde (automático)", max: 700 },
 };
 
 function cleanPerfil(input, base = {}) {
@@ -861,6 +879,11 @@ async function saveProfile(env, owner, editorId, input, replace = false, saudeVi
   const incoming = { ...(input || {}) };
   if (!saudeVisivel) for (const k of PERFIL_SAUDE) delete incoming[k];
   const perfil = cleanPerfil(incoming, replace ? {} : existing);
+  if (replace) {
+    for (const k of PERFIL_AUTOMATICO) {
+      if (!(k in incoming) && existing[k] != null) perfil[k] = existing[k];
+    }
+  }
   if (!saudeVisivel) {
     for (const k of PERFIL_SAUDE) {
       if (existing[k] != null) perfil[k] = existing[k];
@@ -1347,14 +1370,14 @@ async function listLinks(env, origin, userId) {
 
 // ---------------------------------------------------------------- páginas públicas
 
-const BASE_CSS = `:root{--bg:#f4f5f7;--card:#fff;--ink:#14171f;--muted:#5b6170;--accent:#1f6feb}
-@media (prefers-color-scheme:dark){:root{--bg:#0e1015;--card:#191c24;--ink:#eef0f4;--muted:#9aa1b1;--accent:#5b9bff}}
-*{box-sizing:border-box}body{margin:0;font:16px/1.5 -apple-system,system-ui,sans-serif;background:var(--bg);color:var(--ink)}
-main{max-width:640px;margin:0 auto;padding:24px 16px 48px}h1{font-size:1.6rem;margin:0 0 4px}
-.card{background:var(--card);border-radius:14px;padding:16px 18px;margin:14px 0}.card h2{margin:0;font-size:1.15rem}
+const BASE_CSS = `:root{--bg:#f3f5fa;--card:#fff;--ink:#151b3d;--muted:#55607f;--accent:#1b2556;--brand:#c0f43f;--brand-ink:#1b2556}
+@media (prefers-color-scheme:dark){:root{--bg:#0b1030;--card:#151c45;--ink:#eef0f8;--muted:#a9b3d6;--accent:#c0f43f}}
+*{box-sizing:border-box}body{margin:0;font:16px/1.5 ui-rounded,"SF Pro Rounded",-apple-system,system-ui,sans-serif;background:var(--bg);color:var(--ink);border-top:4px solid var(--brand)}
+main{max-width:640px;margin:0 auto;padding:24px 16px 48px}h1{font-size:1.7rem;font-weight:900;letter-spacing:-.01em;margin:0 0 4px}a{color:var(--accent)}
+.card{background:var(--card);border-radius:22px;padding:16px 18px;margin:14px 0}.card h2{margin:0;font-size:1.15rem}
 .meta,.small{color:var(--muted);font-size:.9rem;margin:2px 0 8px}ul{padding-left:20px;margin:6px 0}
-.btn{display:block;text-align:center;padding:14px;border-radius:12px;text-decoration:none;font-weight:600;margin:10px 0}
-.primary{background:var(--accent);color:#fff}.secondary{background:var(--card);color:var(--accent)}
+.btn{display:block;text-align:center;padding:14px;border-radius:16px;text-decoration:none;font-weight:800;margin:10px 0}
+.primary{background:var(--brand);color:var(--brand-ink)}.secondary{background:var(--card);color:var(--accent)}
 .code{font:600 1.6rem ui-monospace,Menlo,monospace;letter-spacing:.08em;text-align:center;margin:8px 0}`;
 
 /** Empresa responsável pelo app (rodapé de todas as páginas). Atualizada a cada requisição com as variáveis do Worker. */
@@ -1545,7 +1568,7 @@ Responsáveis: ${escapeHtml(responsaveis)}.</p>
 <div class="card"><h2>2. Que dados tratamos, para quê e com qual base legal</h2><ul>
 <li><b>Conta</b> — identificador do login Apple ou Google, nome e e-mail. Para criar e manter a conta. Base: execução do contrato (art. 7º, V).</li>
 <li><b>Calendário e perfil de atleta</b> — treinos (nome, data, etapas, ritmos, observações e se a corrida é ao ar livre ou na esteira) e o perfil que você preencher (objetivo, prova, disponibilidade, nível, volume, ritmos). Para prestar o serviço: guardar, sincronizar e compartilhar o plano. Base: execução do contrato (art. 7º, V).</li>
-<li><b>Dados de saúde, só se você autorizar</b> — do app Saúde: se o treino foi feito, um resumo (distância, duração, ritmo e frequência cardíaca média), o histórico das últimas semanas e, das corridas recentes, o tempo de cada quilômetro e o tempo em cada zona de frequência cardíaca (rotas de GPS e mapas não saem do iPhone); do perfil: lesões, dores e restrições. Para mostrar a quem você autorizar (seus professores e/ou o seu Claude). Base: consentimento específico e destacado (art. 11, I), que você dá e retira em Perfil → Conta → Privacidade.</li>
+<li><b>Dados de saúde, só se você autorizar</b> — do app Saúde: se o treino foi feito, um resumo (distância, duração, ritmo e frequência cardíaca média), o histórico das últimas semanas e, das corridas recentes, o tempo de cada quilômetro e o tempo em cada zona de frequência cardíaca (rotas de GPS e mapas não saem do iPhone); do perfil: um resumo do momento atual calculado pelo app (volume e frequência das últimas semanas, ritmo leve, recordes pessoais e VO2 máx), lesões, dores e restrições. Para mostrar a quem você autorizar (seus professores e/ou o seu Claude). Base: consentimento específico e destacado (art. 11, I), que você dá e retira em Perfil → Conta → Privacidade.</li>
 <li><b>Conexões, convites, envios e avisos</b> — com professores, alunos e amigos. Base: execução do contrato (art. 7º, V).</li>
 <li><b>Registros de segurança</b> — logins, mudanças de consentimento, acessos de professores e do Claude aos seus dados e exportações; e uma contagem de tentativas por endereço IP contra abuso. Base: legítimo interesse em proteger a sua conta (art. 7º, IX).</li>
 <li><b>Declaração de idade</b> — veja o item 8.</li></ul></div>
@@ -2166,7 +2189,7 @@ function coachManual(me) {
 Idioma: responda no idioma em que a pessoa escrever. Os nomes das ferramentas e dos campos (atividade, etapas, ritmo_rapido…) e os valores (corrida, musculacao, esforco, esteira…) ficam sempre em português; nomes de treinos e observações vão no idioma da pessoa.
 
 Antes de planejar:
-- Chame ver_perfil (do atleta certo: você mesmo ou um aluno). Se faltar objetivo, prova/data, dias disponíveis, volume atual, ritmos ou lesões, pergunte e ofereça salvar com atualizar_perfil.
+- Chame ver_perfil (do atleta certo: você mesmo ou um aluno). Quando existir, o campo “Momento atual pelo app Saúde (automático)” é escrito pelo app a cada treino (volume, frequência, corrida mais longa, ritmo leve, recordes, VO2 máx, tendência): é o retrato mais recente do atleta e vale mais que volume e ritmos digitados à mão quando houver diferença. Se faltar objetivo, prova/data, dias disponíveis, volume atual, ritmos ou lesões, pergunte e ofereça salvar com atualizar_perfil.
 - Chame ver_historico e ver_calendario para basear o plano no que a pessoa realmente fez e no que já está marcado. Se não houver dados do Saúde, pergunte volume e ritmos recentes.
 
 Princípios (adapte ao perfil, explique as escolhas):
@@ -2536,6 +2559,12 @@ async function handleApi(request, env, url, path) {
       }
       return json({ usuario: publicUser(owner), perfil: saude ? perfil : hideHealthProfile(perfil), atualizado_em,
         restricoes_ocultas: !saude });
+    }
+    // Atualização parcial do próprio perfil: o app manda o momento atual calculado do app Saúde sem tocar no resto.
+    if (method === "PATCH") {
+      if (owner.id !== me.id) throw new HttpError(403, "Requisição recusada.");
+      const body = await readJson(request);
+      return json({ perfil: await saveProfile(env, owner, me.id, body.perfil || {}, false, true) });
     }
     if (method === "PUT") {
       const body = await readJson(request);

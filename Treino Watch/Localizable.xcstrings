@@ -237,6 +237,16 @@
         }
       }
     },
+    "%@ por semana": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ per week"
+          }
+        }
+      }
+    },
     "%@ ppm": {
       "localizations": {
         "en": {
@@ -1117,6 +1127,16 @@
         }
       }
     },
+    "Ainda há poucas corridas recentes para calcular. Preencha à mão por enquanto.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "There are too few recent runs to calculate. Fill it in by hand for now."
+          }
+        }
+      }
+    },
     "Alerta de ritmo": {
       "localizations": {
         "en": {
@@ -1293,12 +1313,12 @@
         }
       }
     },
-    "Aparece no cartão que seus alunos compartilham nas redes. Prefira uma logo quadrada; ela é reduzida para caber.": {
+    "Aparece no cartão que seus alunos compartilham nas redes e no painel web deles. Prefira uma logo quadrada; ela é reduzida para caber.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Shown on the card your students share on social media. A square logo works best; it is scaled down to fit."
+            "value": "Shown on the card your students share on social media and in their web panel. A square logo works best; it is scaled down to fit."
           }
         }
       }
@@ -1480,6 +1500,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Cadence"
+          }
+        }
+      }
+    },
+    "Calculado das suas corridas das últimas semanas e atualizado sozinho a cada treino. Com o app Saúde compartilhado (Perfil → Conta → Privacidade), seu professor e o Claude veem esse retrato, com seus recordes, ao montar o plano.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calculated from your runs in recent weeks and updated automatically after each workout. With Health app sharing on (Profile → Account → Privacy), your coach and Claude see this snapshot, with your records, when building your plan."
           }
         }
       }
@@ -1864,6 +1894,16 @@
         }
       }
     },
+    "Cor": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Color"
+          }
+        }
+      }
+    },
     "Core": {},
     "Cores pelo ritmo: azul nos trechos mais lentos, vermelho nos mais rápidos.": {
       "localizations": {
@@ -1951,6 +1991,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Runs with average HR above 80% of your max, in the last 4 weeks. The reference is close to 20%: more truly easy runs help you absorb the load."
+          }
+        }
+      }
+    },
+    "Corridas por semana": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Runs per week"
           }
         }
       }
@@ -3276,6 +3326,16 @@
         }
       }
     },
+    "Maior corrida recente": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Longest recent run"
+          }
+        }
+      }
+    },
     "Maior longão recente (km)": {
       "localizations": {
         "en": {
@@ -4292,6 +4352,16 @@
         }
       }
     },
+    "O texto acima é o retrato que o app do aluno calcula do app Saúde a cada treino.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The text above is the snapshot the student's app calculates from the Health app after each workout."
+          }
+        }
+      }
+    },
     "O treino aparece sozinho no Apple Watch": {
       "localizations": {
         "en": {
@@ -4659,6 +4729,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Fill in my athlete profile"
+          }
+        }
+      }
+    },
+    "Preencher pelo app Saúde": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fill in from the Health app"
           }
         }
       }
@@ -5135,6 +5215,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Slow pace '%@' invalid. Use min:sec, e.g. 5:45. Alert ignored."
+          }
+        }
+      }
+    },
+    "Ritmo leve": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Easy pace"
           }
         }
       }
@@ -6124,6 +6214,16 @@
         }
       }
     },
+    "Usar a cor da assessoria": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use the brand color"
+          }
+        }
+      }
+    },
     "Usar com o Claude": {
       "localizations": {
         "en": {
@@ -6296,6 +6396,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Back"
+          }
+        }
+      }
+    },
+    "Volume atual": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Current volume"
           }
         }
       }

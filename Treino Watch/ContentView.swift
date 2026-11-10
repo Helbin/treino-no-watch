@@ -115,6 +115,8 @@ struct ContentView: View {
         await store.refreshAll(health: health)
         await account.refresh()
         await records.update(health: health)
+        // Perfil de atleta: o momento atual (volume, ritmo leve, recordes) sobe sozinho para professor e Claude.
+        await AutoProfile.sync(health: health, records: records)
         celebrateIfNew()
     }
 
