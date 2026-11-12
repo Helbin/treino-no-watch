@@ -1,60 +1,60 @@
 {
-  "sourceLanguage" : "pt-BR",
-  "strings" : {
-    "CFBundleDisplayName" : {
-      "comment" : "Bundle display name",
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Treino no Watch"
+  "sourceLanguage": "pt-BR",
+  "strings": {
+    "CFBundleDisplayName": {
+      "comment": "Bundle display name",
+      "extractionState": "extracted_with_value",
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Treino no Watch"
           }
         }
       }
     },
-    "CFBundleName" : {
-      "comment" : "Bundle name",
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Treino Watch"
+    "CFBundleName": {
+      "comment": "Bundle name",
+      "extractionState": "extracted_with_value",
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Treino Watch"
           }
         }
       }
     },
-    "NSCalendarsFullAccessUsageDescription" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Treino no Watch adds your workouts to the Calendar app and keeps the events up to date when the plan changes (day, time or workout)."
+    "NSCalendarsFullAccessUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Treino no Watch adds your workouts to the Calendar app and keeps the events up to date when the plan changes (day, time or workout)."
           }
         },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "O Treino no Watch coloca seus treinos no app Calendário e mantém os eventos atualizados quando o plano muda (dia, hora ou treino)."
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Treino no Watch coloca seus treinos no app Calendário e mantém os eventos atualizados quando o plano muda (dia, hora ou treino)."
           }
         }
       }
     },
-    "NSHealthShareUsageDescription" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Treino no Watch reads your workouts (runs and strength), with heart rate, cadence, power and route, to mark what was done and show your analysis and history."
+    "NSHealthShareUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Treino no Watch reads your workouts (runs and strength), with heart rate, cadence, power and route, and your sleep, to mark what was done, show your analysis and compare the night with your usual."
           }
         },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "O Treino no Watch lê seus treinos (corridas e musculação), com frequência cardíaca, cadência, potência e rota, para marcar o que foi feito e mostrar sua análise e seu histórico."
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Treino no Watch lê seus treinos (corridas e musculação), com frequência cardíaca, cadência, potência e rota, e o seu sono, para marcar o que foi feito, mostrar sua análise e comparar a noite com o seu normal."
           }
         }
       }
@@ -77,5 +77,5 @@
       }
     }
   },
-  "version" : "1.0"
+  "version": "1.0"
 }

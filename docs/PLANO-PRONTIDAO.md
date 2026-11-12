@@ -171,14 +171,20 @@ precisam de revisão jurídica, que é o caminho do material de LGPD que o Fábi
 
 ## Fases
 
-- [ ] **1. Sono no app (só leitura e informação)**
+- [x] **1. Sono no app (só leitura e informação)** — feito em 12/11; compila, 10 testes novos em
+  `Tests/LogicaDoApp/main.swift`. `SleepMath.swift` (contas, sem HealthKit), `SleepStore.swift` (leitura) e cartão
+  "Sono" na aba Hoje (`TodayDashboard.sleepCard`). **Falta conferir no iPhone** 5 noites contra o app Saúde.
+  Decisão tomada no caminho: quando uma fonte marca "dormindo" e outra "acordado" no mesmo trecho, vale o acordado.
   Arquivos: `HealthStore.swift` (permissão), novo `SleepStore.swift`, `EvolutionSections.swift` ou
   `TodayDashboard.swift`, `HealthIntroView` e textos de permissão, `InfoPlist.xcstrings`.
   Ler as noites dos últimos 60 dias, unir intervalos, calcular noite passada e normal de 28 noites. Mostrar um
   cartão simples ("Dormiu 6h10 · seu normal é 7h05") sem sugerir nada ainda.
   Pronto quando: os números batem com o app Saúde em 5 noites conferidas à mão.
 
-- [ ] **2. Treinador padrão no Claude** (só servidor; independe da fase 1)
+- [x] **2. Treinador padrão no Claude** — feito em 12/11 (servidor v2.6.0, teste novo). Manual reescrito
+  (`coachManual`: papel, primeira conversa, triagem do objetivo, rotina), atalhos `PROMPTS` (`prompts/list` e
+  `prompts/get`), próximo passo nas respostas de `ver_perfil` e `ver_historico`, e a frase pública em `/claude` e
+  na tela "Usar com o Claude" do app. **Falta** a conversa de prova real descrita abaixo, com o conector ligado.
   Arquivos: `server/src/worker.js` (`coachManual`, descrições e respostas das ferramentas, `prompts`),
   `server/test/servidor.test.mjs`, página `/claude`.
   Reescrever o manual, acrescentar os atalhos e o reforço nas respostas, a frase pública de transparência.
@@ -212,12 +218,16 @@ precisam de revisão jurídica, que é o caminho do material de LGPD que o Fábi
 
 Ordem sugerida: 1 e 2 primeiro (independentes; a 2 já melhora a vida de quem é leigo), depois 3, 4, 5 e 6.
 
+## Decisões tomadas (12/11)
+
+- **Consentimento do sono:** fica dentro do app, junto do consentimento do Saúde que já existe, com novo aceite
+  quando o sono passar a subir para o servidor (fase 5). Na fase 1 o sono não sai do iPhone.
+- **Manual do Claude:** abordagem da transparência. O manual pede discrição (não reproduzir), não negação, e há
+  uma frase pública dizendo como o Claude age.
+- **Grátis ou Pro:** adiado; está no `BACKLOG.md`.
+
 ## Decisões em aberto
 
 1. **Limites dos níveis:** os da tabela são ponto de partida. Calibrar com as noites do Helbert e do Fábio.
 2. **Aplicar sozinho no nível 1?** Recomendação: não. Manter sempre a escolha da pessoa.
-3. **Consentimento do sono:** junto do que já existe (com novo aceite, porque o escopo aumenta) ou um
-   interruptor separado. Recomendação: junto, com novo aceite; menos telas e a mesma proteção.
-4. **Grátis ou Pro:** a leitura do sono pode ser grátis; sugestões e registro são bons candidatos ao Pro.
-5. **Texto público sobre o treinador:** aprovar a frase de transparência antes da fase 2.
-6. **Garmin e outros relógios** (ver `BACKLOG.md`): o sono viria da API de cada marca; o cálculo é o mesmo.
+3. **Garmin e outros relógios** (ver `BACKLOG.md`): o sono viria da API de cada marca; o cálculo é o mesmo.

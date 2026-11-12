@@ -19,7 +19,7 @@ struct HealthIntroView: View {
                     Text("Ligar o app Saúde?")
                         .font(.title2.bold())
                         .frame(maxWidth: .infinity)
-                    Text("O Treino no Watch pode ler no app Saúde os treinos que você fez (corridas e musculação): distância, tempo, ritmo, frequência cardíaca, calorias, cadência, potência, VO2 máx e a rota do GPS.")
+                    Text("O Treino no Watch pode ler no app Saúde os treinos que você fez (corridas e musculação): distância, tempo, ritmo, frequência cardíaca, calorias, cadência, potência, VO2 máx e a rota do GPS. Também lê quanto você dormiu, para comparar com o seu normal.")
                     VStack(alignment: .leading, spacing: 12) {
                         point("checkmark.circle", "Para quê", "Marcar o que foi feito no calendário e mostrar seu histórico.")
                         point("eye", "Só leitura", "O app não grava nada no app Saúde.")

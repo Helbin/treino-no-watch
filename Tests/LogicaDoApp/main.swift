@@ -137,5 +137,51 @@ let cobre = RaceCountdown(name: nil, isoDate: "2026-11-15", distanceKm: nil, pla
 confere(cobre?.weeksWithoutPlan == 0 && cobre?.name == "Sua prova", "prova na semana do plano: plano cobre")
 confere(RaceCountdown(name: "Antiga", isoDate: "2026-10-01", distanceKm: nil, plan: plano, now: agora, calendar: cal) == nil, "prova que já passou não aparece")
 
+// MARK: - Sono (SleepMath)
+
+do {
+    var cal = Calendar(identifier: .gregorian)
+    cal.timeZone = TimeZone(identifier: "America/Sao_Paulo")!
+    func hora(_ dia: Int, _ h: Int, _ m: Int = 0) -> Date {
+        cal.date(from: DateComponents(year: 2026, month: 11, day: dia, hour: h, minute: m))!
+    }
+    // Noite de 10 para 11: relógio grava 23h–2h e 2h30–6h (30 min acordado); o iPhone repete 23h30–5h.
+    let noite = [
+        SleepInterval(start: hora(10, 23), end: hora(11, 2), kind: .asleep),
+        SleepInterval(start: hora(11, 2), end: hora(11, 2, 30), kind: .awake),
+        SleepInterval(start: hora(11, 2, 30), end: hora(11, 6), kind: .asleep),
+        SleepInterval(start: hora(10, 23, 30), end: hora(11, 5), kind: .asleep),
+        SleepInterval(start: hora(10, 22, 30), end: hora(11, 6, 10), kind: .inBed),
+        // Cochilo da tarde não conta.
+        SleepInterval(start: hora(11, 14), end: hora(11, 15), kind: .asleep),
+    ]
+    let noites = SleepMath.nights(from: noite, calendar: cal)
+    confere(noites.count == 1, "sono: uma noite, cochilo da tarde fica de fora")
+    confere(noites.first?.day == cal.startOfDay(for: hora(11, 8)), "sono: a noite pertence ao dia em que a pessoa acordou")
+    confere(noites.first?.asleep == 6.5 * 3600, "sono: duas fontes sobrepostas não contam em dobro (6h30)")
+    confere(noites.first?.awake == 1800 && noites.first?.estimated == false, "sono: 30 min acordado, com fases")
+    confere(SleepMath.hoursMinutes(6.5 * 3600) == "6h30" && SleepMath.hoursMinutes(7 * 3600 + 5 * 60) == "7h05", "sono: formato 6h30 e 7h05")
+
+    // Sem relógio: só "na cama" (23h–6h) com 20 min acordado vira estimativa de 6h40.
+    let semRelogio = SleepMath.nights(from: [
+        SleepInterval(start: hora(12, 23), end: hora(13, 6), kind: .inBed),
+        SleepInterval(start: hora(13, 3), end: hora(13, 3, 20), kind: .awake),
+    ], calendar: cal)
+    confere(semRelogio.first?.estimated == true && semRelogio.first?.asleep == 7 * 3600 - 1200, "sono: sem fases, estima pelo tempo na cama")
+    // Registro de 40 min é relógio fora do pulso, não noite em claro.
+    confere(SleepMath.nights(from: [SleepInterval(start: hora(14, 2), end: hora(14, 2, 40), kind: .asleep)], calendar: cal).isEmpty,
+            "sono: menos de 1 h de registro não vira noite")
+
+    // Normal da pessoa: mediana das noites anteriores; precisa de 7.
+    func noiteDe(_ dia: Int, horas: Double) -> SleepNight {
+        SleepNight(day: cal.startOfDay(for: hora(dia, 8)), asleep: horas * 3600, awake: 0, bedtime: hora(dia, 0), wake: hora(dia, 7), estimated: false)
+    }
+    let seis = (1...6).map { noiteDe($0, horas: 7) }
+    confere(SleepMath.baseline(seis, before: cal.startOfDay(for: hora(7, 8))) == nil, "sono: com 6 noites ainda não há normal")
+    let historico = [6.0, 7, 7.5, 7, 8, 6.5, 7, 4].enumerated().map { noiteDe($0.offset + 1, horas: $0.element) }
+    confere(SleepMath.baseline(historico, before: cal.startOfDay(for: hora(8, 8))) == 7 * 3600, "sono: normal = mediana das 7 noites anteriores (7h)")
+    confere(SleepMath.baseline(historico, before: cal.startOfDay(for: hora(9, 8))) == 7 * 3600, "sono: uma noite ruim não derruba o normal")
+}
+
 print("\n\(total - falhas) de \(total) verificações passaram.")
 exit(falhas == 0 ? 0 : 1)

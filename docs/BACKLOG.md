@@ -39,3 +39,9 @@ Gerar o plano com IA sem a pessoa precisar ter conta no Claude.
 - **Por que espera:** o custo de uso da IA ficaria com o app. O conector atual não tem esse custo: cada pessoa
   usa a própria conta do Claude.
 - **Antes:** receita recorrente que cubra o custo por usuário.
+
+### Divisão grátis × Pro da prontidão (12/11/2026)
+Decidir o que da prontidão (sono, sugestões de alívio, registro, `ver_prontidao`) é grátis e o que entra no Pro.
+- **Por que espera:** o Helbert quer desenvolver tudo primeiro e pensar na divisão depois.
+- **Ponto de partida:** leitura do sono grátis; sugestões e registro como candidatos ao Pro.
+- **Antes:** fases 3 a 6 do [PLANO-PRONTIDAO.md](PLANO-PRONTIDAO.md) e a etapa 6 (monetização) do roteiro.
