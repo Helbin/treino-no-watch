@@ -18,6 +18,9 @@ struct AthleteSnapshot {
 enum AutoProfile {
     static let enabledKey = "perfilAutomatico"
     private static let sentKey = "perfilAutomaticoEnviado"
+    /// Medidas do corpo: só sobem se a pessoa ligar (desligado por padrão), além do compartilhamento do Saúde.
+    static let bodyEnabledKey = "incluirMedidasCorpo"
+    private static let bodySentKey = "medidasCorpoEnviadas"
 
     static var enabled: Bool {
         UserDefaults.standard.object(forKey: enabledKey) as? Bool ?? true
@@ -87,8 +90,30 @@ enum AutoProfile {
         }
     }
 
+    /// Medidas do corpo: sobem quando mudam; ao desligar a opção, saem do servidor.
+    static func syncBody(health: HealthStore) async {
+        let defaults = UserDefaults.standard
+        guard ServerSettings.isSignedIn else { return }
+        let wanted = defaults.bool(forKey: bodyEnabledKey) && ServerSettings.healthSharingAllowed
+        let sent = defaults.string(forKey: bodySentKey)
+        if !wanted {
+            // Só apaga o que este aparelho mandou (sem o Saúde compartilhado, o servidor já apagou).
+            guard sent != nil else { return }
+            var cleared = !ServerSettings.healthSharingAllowed
+            if !cleared { cleared = (try? await ServerClient.patchOwnBody(nil)) != nil }
+            if cleared { defaults.removeObject(forKey: bodySentKey) }
+            return
+        }
+        guard health.lastLoad != nil, let summary = health.body?.summary, summary != sent else { return }
+        let text = "Atualizado em \(Fmt.fixed(Date(), "dd/MM/yyyy")) pelo app. " + summary
+        if (try? await ServerClient.patchOwnBody(text)) != nil {
+            defaults.set(summary, forKey: bodySentKey)
+        }
+    }
+
     /// Ao desligar o compartilhamento ou a opção, o que foi mandado deixa de valer como "já enviado".
     static func forgetSent() {
+        UserDefaults.standard.removeObject(forKey: bodySentKey)
         UserDefaults.standard.removeObject(forKey: sentKey)
     }
 }

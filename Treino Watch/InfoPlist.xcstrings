@@ -48,13 +48,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Treino no Watch reads your workouts (runs and strength), with heart rate, cadence, power and route, and your sleep, to mark what was done, show your analysis and compare the night with your usual."
+            "value": "Treino no Watch reads your workouts (runs and strength), with heart rate, cadence, power and route, your sleep and body measurements (age, height, weight and composition), to mark what was done, show your analysis, compare the night with your usual and fit the plan to you."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "O Treino no Watch lê seus treinos (corridas e musculação), com frequência cardíaca, cadência, potência e rota, e o seu sono, para marcar o que foi feito, mostrar sua análise e comparar a noite com o seu normal."
+            "value": "O Treino no Watch lê seus treinos (corridas e musculação), com frequência cardíaca, cadência, potência e rota, o seu sono e as medidas do corpo (idade, altura, peso e composição), para marcar o que foi feito, mostrar sua análise, comparar a noite com o seu normal e ajustar o plano a você."
           }
         }
       }

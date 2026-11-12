@@ -395,6 +395,35 @@ test("momento atual pelo app Saúde: só o atleta escreve, segue o consentimento
   assert.deepEqual([r.json.perfil.objetivo, r.json.perfil.momento_saude], ["21 km", undefined]);
 });
 
+test("medidas do corpo: dado de saúde automático, some ao desligar o compartilhamento e fica na atividade da conta", async () => {
+  const aluno = await login("aluno-corpo", "Aluno Corpo");
+  const prof = await login("prof-corpo", "Prof Corpo");
+  const conv = await call("/api/convites", { token: prof.token, method: "POST", body: { tipo: "aluno" } });
+  await call("/api/convites/aceitar", { token: aluno.token, method: "POST", body: { codigo: conv.json.codigo } });
+  const corpo = "38 anos, 1,78 m, 76,4 kg, gordura 18%";
+  let r = await call("/api/usuarios/eu/perfil", { token: aluno.token, method: "PATCH", body: { perfil: { corpo_saude: corpo } } });
+  assert.equal(r.json.perfil.corpo_saude, corpo);
+  // Sem consentimento o professor não vê e a edição dele não apaga.
+  r = await call(`/api/usuarios/${aluno.id}/perfil`, { token: prof.token });
+  assert.equal(r.json.perfil.corpo_saude, undefined);
+  await call(`/api/usuarios/${aluno.id}/perfil`, { token: prof.token, method: "PUT", body: { perfil: { objetivo: "5 km" } } });
+  await call("/api/eu", { token: aluno.token, method: "PATCH", body: { consentimentos: { professores: true, claude: false } } });
+  r = await call(`/api/usuarios/${aluno.id}/perfil`, { token: prof.token });
+  assert.equal(r.json.perfil.corpo_saude, corpo);
+  // Ligar e desligar ficam registrados para a pessoa.
+  await call("/api/usuarios/eu/perfil", { token: aluno.token, method: "PATCH", body: { perfil: { corpo_saude: null } } });
+  r = await call("/api/usuarios/eu/perfil", { token: aluno.token });
+  assert.equal(r.json.perfil.corpo_saude, undefined);
+  const textos = JSON.stringify((await call("/api/eu/atividade", { token: aluno.token })).json);
+  assert.match(textos, /Passou a incluir as medidas do corpo/);
+  assert.match(textos, /Tirou as medidas do corpo/);
+  // Desligar o compartilhamento do Saúde apaga as medidas do servidor.
+  await call("/api/usuarios/eu/perfil", { token: aluno.token, method: "PATCH", body: { perfil: { corpo_saude: corpo } } });
+  await call("/api/eu", { token: aluno.token, method: "PATCH", body: { consentimentos: { professores: false, claude: false } } });
+  r = await call("/api/usuarios/eu/perfil", { token: aluno.token });
+  assert.equal(r.json.perfil.corpo_saude, undefined);
+});
+
 test("conector: manual do treinador, atalhos prontos e reforço nas respostas", async () => {
   const a = await login("mcp-treinador", "Atleta Leigo");
   const path = new URL((await call("/api/eu/mcp", { token: a.token, method: "POST" })).json.mcp_url).pathname;
@@ -405,6 +434,10 @@ test("conector: manual do treinador, atalhos prontos e reforço nas respostas", 
   assert.ok(init.capabilities.prompts, "o conector anuncia atalhos");
   assert.match(init.instructions, /Seu papel: você é o treinador/);
   assert.match(init.instructions, /Triagem do objetivo/);
+  // Objetivo arriscado: primeiro só o alerta; o plano só depois de a pessoa confirmar.
+  assert.match(init.instructions, /Etapa 1 \(esta mensagem\): só o alerta/);
+  assert.match(init.instructions, /Etapa 2 \(só depois que a pessoa responder/);
+  assert.match(init.instructions, /Medidas do corpo pelo app Saúde/);
   assert.match(init.instructions, /Não negue que elas existem/);
 
   // Atalhos: lista e conteúdo (o argumento digitado entra no pedido).

@@ -119,6 +119,8 @@ struct AthleteProfileView: View {
     @Environment(HealthStore.self) private var health
     @Environment(RecordsStore.self) private var records
     @AppStorage(AutoProfile.enabledKey) private var automatic = true
+    @AppStorage(AutoProfile.bodyEnabledKey) private var includeBody = false
+    @State private var savedBody: String?
 
     /// Retrato do próprio atleta, quando a opção está ligada e há histórico.
     private var snapshot: AthleteSnapshot? {
@@ -177,6 +179,52 @@ struct AthleteProfileView: View {
                     Text("O texto acima é o retrato que o app do aluno calcula do app Saúde a cada treino.")
                 }
             }
+            if userID == "eu", health.allowed {
+                Section {
+                    if let body = health.body {
+                        if let age = body.age { LabeledContent("Idade", value: String(localized: "\(age) anos")) }
+                        if let height = body.heightMeters {
+                            LabeledContent("Altura", value: Measurement(value: height * 100, unit: UnitLength.centimeters)
+                                .formatted(.measurement(width: .abbreviated, usage: .personHeight).locale(Fmt.locale)))
+                        }
+                        if let weight = body.weightKg {
+                            LabeledContent("Peso", value: Measurement(value: weight, unit: UnitMass.kilograms)
+                                .formatted(.measurement(width: .abbreviated, usage: .personWeight).locale(Fmt.locale)))
+                        }
+                        if let fat = body.fatPercent {
+                            LabeledContent("Gordura corporal", value: (fat / 100).formatted(.percent.precision(.fractionLength(1)).locale(Fmt.locale)))
+                        }
+                        if let lean = body.leanPercent {
+                            LabeledContent("Massa magra", value: (lean / 100).formatted(.percent.precision(.fractionLength(0)).locale(Fmt.locale)))
+                        }
+                        Toggle("Incluir no perfil de atleta", isOn: $includeBody)
+                            .onChange(of: includeBody) { Task { await AutoProfile.syncBody(health: health) } }
+                    } else {
+                        Text("Nada registrado no app Saúde ainda.")
+                            .foregroundStyle(.secondary)
+                    }
+                } header: {
+                    Text("Medidas do corpo")
+                } footer: {
+                    if health.body == nil {
+                        Text("Registre idade, altura e peso no app Saúde (uma balança inteligente também grava gordura e massa magra) e libere a leitura para este app em Ajustes → Saúde → Acesso a dados.")
+                    } else if includeBody {
+                        Text("Lidas do app Saúde e atualizadas sozinhas. São dados de saúde: seu professor e o Claude só veem com o app Saúde compartilhado (Perfil → Conta → Privacidade), e usam para dosar a carga do plano. Desligar apaga as medidas do servidor.")
+                    } else {
+                        Text("Lidas do app Saúde; por enquanto ficam só neste iPhone. Ligue para seu professor e o Claude considerarem idade, peso, altura e composição ao montar o plano (vale junto com o compartilhamento do app Saúde em Perfil → Conta → Privacidade).")
+                    }
+                }
+            } else if userID != "eu", let savedBody {
+                Section {
+                    Text(savedBody)
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                } header: {
+                    Text("Medidas do corpo")
+                } footer: {
+                    Text("Vêm do app Saúde do aluno, que escolheu incluí-las no perfil.")
+                }
+            }
             Section {
                 if healthHidden {
                     LabeledContent("Lesões, dores e restrições") {
@@ -231,6 +279,7 @@ struct AthleteProfileView: View {
             let response = try await ServerClient.profile(of: userID)
             form = ProfileForm(response.perfil)
             savedMoment = response.perfil.momentoSaude
+            savedBody = response.perfil.corpoSaude
             healthHidden = response.restricoesOcultas ?? false
             loaded = true
         } catch {

@@ -183,5 +183,17 @@ do {
     confere(SleepMath.baseline(historico, before: cal.startOfDay(for: hora(9, 8))) == 7 * 3600, "sono: uma noite ruim não derruba o normal")
 }
 
+// MARK: Medidas do corpo
+do {
+    var corpo = BodyMeasures(age: 38, sex: "masculino", heightMeters: 1.78, weightKg: 76.4, weightDate: nil, fatPercent: 18.2, leanKg: 62.5)
+    confere(abs((corpo.bmi ?? 0) - 24.11) < 0.01, "corpo: IMC de 76,4 kg e 1,78 m é 24,1")
+    confere(corpo.summary == "Idade: 38 anos. Sexo: masculino. Altura: 1,78 m. Peso: 76,4 kg. IMC: 24,1. Gordura corporal: 18,2%. Massa magra: 62,5 kg (82% do peso).",
+            "corpo: resumo completo em português, kg e metros")
+    corpo.leanKg = nil
+    confere(corpo.summary?.hasSuffix("Massa magra estimada: 82% do peso.") == true, "corpo: sem a medida, massa magra sai do percentual de gordura")
+    confere(BodyMeasures().summary == nil, "corpo: sem nada registrado não há resumo")
+    confere(BodyMeasures(age: 41).summary == "Idade: 41 anos.", "corpo: só a idade também vale")
+}
+
 print("\n\(total - falhas) de \(total) verificações passaram.")
 exit(falhas == 0 ? 0 : 1)

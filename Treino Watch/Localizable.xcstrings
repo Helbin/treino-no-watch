@@ -358,6 +358,16 @@
         }
       }
     },
+    "%lld anos": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld years"
+          }
+        }
+      }
+    },
     "%lld atualizado(s) ou removido(s)": {
       "localizations": {
         "en": {
@@ -1185,6 +1195,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Pace alerts"
+          }
+        }
+      }
+    },
+    "Altura": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Height"
           }
         }
       }
@@ -3016,6 +3036,16 @@
         }
       }
     },
+    "Gordura corporal": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Body fat"
+          }
+        }
+      }
+    },
     "Guia completo": {
       "localizations": {
         "en": {
@@ -3092,6 +3122,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Import from %@ discarded."
+          }
+        }
+      }
+    },
+    "Incluir no perfil de atleta": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Include in athlete profile"
           }
         }
       }
@@ -3224,6 +3264,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Allow access in iPhone Settings"
+          }
+        }
+      }
+    },
+    "Lidas do app Saúde e atualizadas sozinhas. São dados de saúde: seu professor e o Claude só veem com o app Saúde compartilhado (Perfil → Conta → Privacidade), e usam para dosar a carga do plano. Desligar apaga as medidas do servidor.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Read from the Health app and kept up to date automatically. This is health data: your coach and Claude only see it when Health sharing is on (Profile → Account → Privacy), and use it to set the training load. Turning this off deletes the measurements from the server."
+          }
+        }
+      }
+    },
+    "Lidas do app Saúde; por enquanto ficam só neste iPhone. Ligue para seu professor e o Claude considerarem idade, peso, altura e composição ao montar o plano (vale junto com o compartilhamento do app Saúde em Perfil → Conta → Privacidade).": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Read from the Health app; for now they stay on this iPhone only. Turn this on so your coach and Claude take age, weight, height and composition into account when building the plan (it works together with Health sharing in Profile → Account → Privacy)."
           }
         }
       }
@@ -3408,6 +3468,26 @@
         }
       }
     },
+    "Mais um treino concluído. Toque para ver o resumo e o que saiu do plano.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Another workout done. Tap to see the summary and what differed from the plan."
+          }
+        }
+      }
+    },
+    "Mais um treino concluído:": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Another workout done:"
+          }
+        }
+      }
+    },
     "Mande o convite para a pessoa. Vale 7 dias e só uma vez.": {
       "localizations": {
         "en": {
@@ -3494,6 +3574,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mark completed workouts on your calendar and show your history."
+          }
+        }
+      }
+    },
+    "Massa magra": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lean mass"
+          }
+        }
+      }
+    },
+    "Medidas do corpo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Body measurements"
           }
         }
       }
@@ -3694,6 +3794,26 @@
         }
       }
     },
+    "Muito bem! Treino feito.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Well done! Workout complete."
+          }
+        }
+      }
+    },
+    "Muito bem, %@! Treino feito.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Well done, %@! Workout complete."
+          }
+        }
+      }
+    },
     "Musculação": {
       "localizations": {
         "en": {
@@ -3750,6 +3870,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nothing recorded yet."
+          }
+        }
+      }
+    },
+    "Nada registrado no app Saúde ainda.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing recorded in the Health app yet."
           }
         }
       }
@@ -4254,12 +4384,12 @@
         }
       }
     },
-    "O Treino no Watch pode ler no app Saúde os treinos que você fez (corridas e musculação): distância, tempo, ritmo, frequência cardíaca, calorias, cadência, potência, VO2 máx e a rota do GPS. Também lê quanto você dormiu, para comparar com o seu normal.": {
+    "O Treino no Watch pode ler no app Saúde os treinos que você fez (corridas e musculação): distância, tempo, ritmo, frequência cardíaca, calorias, cadência, potência, VO2 máx e a rota do GPS. Também lê quanto você dormiu, para comparar com o seu normal, e as medidas do corpo (idade, altura, peso e composição), que só saem do iPhone se você escolher incluí-las no perfil de atleta.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Treino no Watch can read the workouts you did (runs and strength training) from the Health app: distance, time, pace, heart rate, calories, cadence, power, VO2 max and your GPS route. It also reads how long you slept, to compare with your usual."
+            "value": "Treino no Watch can read from the Health app the workouts you did (runs and strength): distance, time, pace, heart rate, calories, cadence, power, VO2 max and the GPS route. It also reads how long you slept, to compare with your usual, and your body measurements (age, height, weight and composition), which only leave the iPhone if you choose to include them in your athlete profile."
           }
         }
       }
@@ -4725,6 +4855,16 @@
         }
       }
     },
+    "Peso": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weight"
+          }
+        }
+      }
+    },
     "Peça assim": {
       "localizations": {
         "en": {
@@ -5107,6 +5247,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Recorded in the Health app"
+          }
+        }
+      }
+    },
+    "Registre idade, altura e peso no app Saúde (uma balança inteligente também grava gordura e massa magra) e libere a leitura para este app em Ajustes → Saúde → Acesso a dados.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Record age, height and weight in the Health app (a smart scale also records body fat and lean mass) and allow this app to read them in Settings → Health → Data Access."
           }
         }
       }
@@ -6558,6 +6708,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sees and edits your workouts"
+          }
+        }
+      }
+    },
+    "Vêm do app Saúde do aluno, que escolheu incluí-las no perfil.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "From the athlete's Health app; they chose to include them in the profile."
           }
         }
       }

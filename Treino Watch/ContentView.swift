@@ -111,7 +111,8 @@ struct ContentView: View {
             account.onSignIn = { [store, health] in await store.refreshAll(health: health) }
             await health.checkPreviousRequest()
             await refresh()
-            if account.isSignedIn && BackgroundRefresh.enabled {
+            // Notificações: mudanças no plano (com conta) e o aviso de treino concluído (com o app Saúde ligado).
+            if (account.isSignedIn && BackgroundRefresh.enabled) || health.allowed {
                 await BackgroundRefresh.requestPermission()
             }
         }
@@ -126,6 +127,7 @@ struct ContentView: View {
         await records.update(health: health)
         // Perfil de atleta: o momento atual (volume, ritmo leve, recordes) sobe sozinho para professor e Claude.
         await AutoProfile.sync(health: health, records: records)
+        await AutoProfile.syncBody(health: health)
         celebrateIfNew()
     }
 

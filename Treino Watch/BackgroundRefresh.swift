@@ -12,6 +12,8 @@ enum BackgroundRefresh {
     static let taskID = "com.helbertkreitlow.treinonowatch.atualizar"
     static let enabledKey = "notificarMudancas"
     private static let notifiedKey = "notificacoesEnviadas"
+    /// Quando a atualização em segundo plano rodou neste processo (o aviso pós-treino usa para não confundir os dois despertares).
+    private(set) static var lastRun: Date?
 
     static var enabled: Bool {
         UserDefaults.standard.object(forKey: enabledKey) as? Bool ?? true
@@ -46,6 +48,7 @@ enum BackgroundRefresh {
     /// Roda em segundo plano: sincroniza e avisa o que mudou.
     @MainActor
     static func run(store: PlanStore, health: HealthStore) async {
+        lastRun = Date()
         schedule()
         guard enabled, ServerSettings.isSignedIn else { return }
         store.health = health

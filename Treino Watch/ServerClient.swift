@@ -167,10 +167,13 @@ struct AthleteProfile: Codable, Equatable {
     var observacoes: String?
     /// Retrato calculado do app Saúde pelo app do atleta; só leitura para os outros.
     var momentoSaude: String?
+    /// Medidas do corpo (idade, altura, peso, composição) que o app do atleta manda quando ele escolhe incluir.
+    var corpoSaude: String?
 
     enum CodingKeys: String, CodingKey {
         case objetivo, prova, nivel, ritmos, restricoes, observacoes
         case momentoSaude = "momento_saude"
+        case corpoSaude = "corpo_saude"
         case dataProva = "data_prova"
         case distanciaProvaKm = "distancia_prova_km"
         case diasPorSemana = "dias_por_semana"
@@ -666,6 +669,12 @@ extension ServerClient {
             let longao_atual_km: Double
         }
         let perfil: Fields
+    }
+
+    /// Grava (ou, com nil, apaga) só as medidas do corpo do próprio perfil.
+    static func patchOwnBody(_ text: String?) async throws {
+        let body = try JSONSerialization.data(withJSONObject: ["perfil": ["corpo_saude": text.map { $0 as Any } ?? NSNull()]])
+        try await send(try request("/api/usuarios/eu/perfil", method: "PATCH", body: body))
     }
 
     /// Atualiza só o momento atual do próprio perfil (calculado do app Saúde), sem tocar no resto.
