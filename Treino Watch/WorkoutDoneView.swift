@@ -269,11 +269,17 @@ struct WorkoutDoneView: View {
 
 /// Aviso logo depois do treino: o app Saúde acorda o app quando um treino novo é gravado.
 /// Funciona com o app fechado, por isso não depende das telas nem dos stores.
+///
+/// Com o iPhone bloqueado (o caso comum: ele está no bolso quando o relógio termina o treino), o app Saúde avisa
+/// que há treino novo mas não deixa ler os dados. Aí sai um aviso sem números; os números aparecem ao abrir o app.
 enum WorkoutNotifier {
     private static let store = HKHealthStore()
     private static var query: HKObserverQuery?
     private static let notifiedKey = "ultimoTreinoAvisado"
+    private static let genericKey = "ultimoAvisoSemNumeros"
     static let celebratedKey = "ultimoTreinoComemorado"
+    /// Última vez que o app Saúde acordou o app e o que aconteceu (para conferir se o aviso está funcionando).
+    static let logKey = "avisoTreinoUltimoEvento"
 
     static func start() {
         guard HKHealthStore.isHealthDataAvailable(), query == nil,
@@ -286,7 +292,13 @@ enum WorkoutNotifier {
         }
         query = observer
         store.execute(observer)
-        store.enableBackgroundDelivery(for: .workoutType(), frequency: .immediate) { _, _ in }
+        store.enableBackgroundDelivery(for: .workoutType(), frequency: .immediate) { ok, error in
+            if !ok { Task { await log("o iOS recusou a entrega em segundo plano: \(error?.localizedDescription ?? "?")") } }
+        }
+    }
+
+    private static func log(_ text: String) {
+        UserDefaults.standard.set(Fmt.fixed(Date(), "dd/MM HH:mm") + " · " + text, forKey: logKey)
     }
 
     private static func notifyLatest() async {
@@ -295,15 +307,20 @@ enum WorkoutNotifier {
             sortDescriptors: [SortDescriptor(\.endDate, order: .reverse)],
             limit: 1
         )
-        guard let workout = try? await descriptor.result(for: store).first else { return }
+        let workout: HKWorkout?
+        do {
+            workout = try await descriptor.result(for: store).first
+        } catch {
+            await notifyWithoutNumbers()
+            return
+        }
+        guard let workout else { return }
         let id = workout.uuid.uuidString
         let defaults = UserDefaults.standard
         guard defaults.string(forKey: notifiedKey) != id, defaults.string(forKey: celebratedKey) != id else { return }
         defaults.set(id, forKey: notifiedKey)
-
-        let center = UNUserNotificationCenter.current()
-        let status = await center.notificationSettings().authorizationStatus
-        guard status == .authorized || status == .provisional else { return }
+        // Já saiu o aviso sem números para este treino (o iPhone estava bloqueado): não avisa duas vezes.
+        if let generic = defaults.object(forKey: genericKey) as? Date, generic >= workout.endDate { return }
 
         var parts: [String] = []
         let meters = workout.statistics(for: HKQuantityType(.distanceWalkingRunning))?.sumQuantity()?.doubleValue(for: .meter()) ?? 0
@@ -312,10 +329,40 @@ enum WorkoutNotifier {
         if workout.workoutActivityType == .running, meters > 100 {
             parts.append(Fmt.paceUnit(workout.duration / (meters / 1000)))
         }
+        let body = String(localized: "Mais um treino concluído:") + " " + parts.joined(separator: " · ") + ". "
+            + String(localized: "Toque para ver o resumo e o que saiu do plano.")
+        let sent = await post(id: "treino-\(id)", body: body)
+        log(sent ? "aviso com os números do treino" : "treino novo, mas as notificações estão desligadas")
+    }
+
+    /// iPhone bloqueado: sabemos que há treino novo, mas não dá para ler distância nem tempo.
+    private static func notifyWithoutNumbers() async {
+        guard !UIApplication.shared.isProtectedDataAvailable else {
+            log("não consegui ler o treino no app Saúde")
+            return
+        }
+        // Ao ser aberto pelo iOS, o observador sempre chama uma vez. Se quem abriu foi a atualização em segundo
+        // plano (e não um treino novo), essa chamada não quer dizer nada.
+        try? await Task.sleep(for: .seconds(3))
+        if let refresh = BackgroundRefresh.lastRun, refresh > Date().addingTimeInterval(-60) { return }
+        let defaults = UserDefaults.standard
+        // Strava, Runna e outros gravam o mesmo treino no app Saúde logo depois: um aviso só.
+        if let last = defaults.object(forKey: genericKey) as? Date, last > Date().addingTimeInterval(-3 * 3600) { return }
+        defaults.set(Date(), forKey: genericKey)
+        let sent = await post(id: "treino-concluido", body: String(localized: "Mais um treino concluído. Toque para ver o resumo e o que saiu do plano."))
+        log(sent ? "aviso sem números (iPhone bloqueado)" : "treino novo com o iPhone bloqueado, mas as notificações estão desligadas")
+    }
+
+    private static func post(id: String, body: String) async -> Bool {
+        let center = UNUserNotificationCenter.current()
+        let status = await center.notificationSettings().authorizationStatus
+        guard status == .authorized || status == .provisional else { return false }
+        let name = (UserDefaults.standard.string(forKey: AccountStore.userNameKey) ?? "")
+            .split(separator: " ").first.map(String.init) ?? ""
         let content = UNMutableNotificationContent()
-        content.title = String(localized: "Treino feito!")
-        content.body = parts.joined(separator: " · ") + ". " + String(localized: "Toque para ver o resumo e o que saiu do plano.")
+        content.title = name.isEmpty ? String(localized: "Muito bem! Treino feito.") : String(localized: "Muito bem, \(name)! Treino feito.")
+        content.body = body
         content.sound = .default
-        try? await center.add(UNNotificationRequest(identifier: "treino-\(id)", content: content, trigger: nil))
+        return (try? await center.add(UNNotificationRequest(identifier: id, content: content, trigger: nil))) != nil
     }
 }

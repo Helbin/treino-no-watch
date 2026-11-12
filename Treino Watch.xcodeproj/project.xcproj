@@ -64,7 +64,7 @@
         "INFOPLIST_FILE": "Treino-Watch-Info.plist",
         "INFOPLIST_KEY_CFBundleDisplayName": "Treino no Watch",
         "INFOPLIST_KEY_LSSupportsOpeningDocumentsInPlace": "YES",
-        "INFOPLIST_KEY_NSHealthShareUsageDescription": "O Treino no Watch lê seus treinos (corridas e musculação), com frequência cardíaca, cadência, potência e rota, e o seu sono, para marcar o que foi feito, mostrar sua análise e comparar a noite com o seu normal.",
+        "INFOPLIST_KEY_NSHealthShareUsageDescription": "O Treino no Watch lê seus treinos (corridas e musculação), com frequência cardíaca, cadência, potência e rota, o seu sono e as medidas do corpo (idade, altura, peso e composição), para marcar o que foi feito, mostrar sua análise, comparar a noite com o seu normal e ajustar o plano a você.",
         "INFOPLIST_KEY_NSHealthUpdateUsageDescription": "O Treino no Watch só lê o app Saúde e não grava nada nele. Os treinos feitos no Apple Watch são registrados pelo app Exercício.",
         "INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]": "YES",
         "INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphonesimulator*]": "YES",

@@ -193,6 +193,12 @@ struct SettingsView: View {
                         Text("Endereço do servidor (https, ou localhost para testes). Deixe vazio para usar o padrão. No app publicado esta opção não existe.")
                             .font(.caption)
                             .foregroundStyle(.secondary)
+                        LabeledContent {
+                            Text(verbatim: UserDefaults.standard.string(forKey: WorkoutNotifier.logKey) ?? "—")
+                        } label: {
+                            Text(verbatim: "Aviso de treino concluído")
+                        }
+                        .font(.caption)
                     }
                 }
                 #endif

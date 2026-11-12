@@ -61,6 +61,8 @@ final class HealthStore {
 
     /// VO2 máx estimado pelo relógio: valor mais recente e o de cerca de 4 semanas antes.
     private(set) var vo2Max: (current: Double, previous: Double?)?
+    /// Medidas do corpo registradas no app Saúde (idade, altura, peso, composição).
+    private(set) var body: BodyMeasures?
 
     /// Parciais por km (s) e tempo em cada zona (s) de uma corrida: o resumo que vai para o professor e o Claude.
     struct HistoryDetail {
@@ -79,6 +81,38 @@ final class HealthStore {
             detailCache[entry.id] = HistoryDetail(splits: analysis.kmSplitSeconds(),
                                                   zones: analysis.zones.map { Int($0.seconds.rounded()) })
         }
+    }
+
+    /// Idade, sexo, altura e as medidas mais recentes de peso e composição. Fica nil quando não há nada registrado.
+    private func loadBody() async {
+        var body = BodyMeasures()
+        if let birth = try? store.dateOfBirthComponents(), let date = Calendar.current.date(from: birth) {
+            body.age = Calendar.current.dateComponents([.year], from: date, to: Date()).year
+        }
+        switch (try? store.biologicalSex())?.biologicalSex {
+        case .male: body.sex = "masculino"
+        case .female: body.sex = "feminino"
+        default: break
+        }
+        func latest(_ id: HKQuantityTypeIdentifier) async -> HKQuantitySample? {
+            let descriptor = HKSampleQueryDescriptor(predicates: [.quantitySample(type: HKQuantityType(id))],
+                                                     sortDescriptors: [SortDescriptor(\.startDate, order: .reverse)], limit: 1)
+            return try? await descriptor.result(for: store).first
+        }
+        body.heightMeters = await latest(.height)?.quantity.doubleValue(for: .meter())
+        if let weight = await latest(.bodyMass) {
+            body.weightKg = weight.quantity.doubleValue(for: .gramUnit(with: .kilo))
+            body.weightDate = weight.startDate
+        }
+        // Composição de mais de um ano atrás já não descreve a pessoa.
+        let recent = Date().addingTimeInterval(-365 * 86_400)
+        if let fat = await latest(.bodyFatPercentage), fat.startDate >= recent {
+            body.fatPercent = fat.quantity.doubleValue(for: .percent()) * 100
+        }
+        if let lean = await latest(.leanBodyMass), lean.startDate >= recent {
+            body.leanKg = lean.quantity.doubleValue(for: .gramUnit(with: .kilo))
+        }
+        self.body = body.isEmpty ? nil : body
     }
 
     private func loadVO2Max() async {
@@ -115,6 +149,13 @@ final class HealthStore {
         HKQuantityType(.heartRateRecoveryOneMinute),
         // Sono: para comparar a noite passada com o normal da pessoa (ver SleepStore).
         HKCategoryType(.sleepAnalysis),
+        // Medidas do corpo: para o plano considerar idade, peso, altura e composição (ver BodyMeasures).
+        HKQuantityType(.bodyMass),
+        HKQuantityType(.height),
+        HKQuantityType(.bodyFatPercentage),
+        HKQuantityType(.leanBodyMass),
+        HKCharacteristicType(.dateOfBirth),
+        HKCharacteristicType(.biologicalSex),
     ]
 
     var isAvailable: Bool { HKHealthStore.isHealthDataAvailable() }
@@ -237,6 +278,7 @@ final class HealthStore {
                 : nil
             lastLoad = Date()
             await loadVO2Max()
+            await loadBody()
         } catch {
             message = String(localized: "Erro ao ler o app Saúde: \(error.localizedDescription)")
         }
