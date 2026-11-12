@@ -5,6 +5,7 @@ struct TodayDashboard: View {
     @Environment(PlanStore.self) private var store
     @Environment(HealthStore.self) private var health
     @Environment(AccountStore.self) private var account
+    @Environment(SleepStore.self) private var sleep
     @AppStorage("sugestaoDispensada") private var dismissedSuggestion = ""
 
     var body: some View {
@@ -35,6 +36,10 @@ struct TodayDashboard: View {
             }
 
             goalCard(goal)
+
+            if let night = sleep.lastNight {
+                sleepCard(night)
+            }
 
             if let suggestion = suggestion {
                 suggestionCard(suggestion)
@@ -98,6 +103,53 @@ struct TodayDashboard: View {
         }
         .foregroundStyle(.white)
         .brandCard(Brand.navy, padding: 18)
+    }
+
+    // MARK: - Sono
+
+    /// Noite passada contra o normal da pessoa. Só informa; as sugestões de ajuste vêm em outra fase.
+    private func sleepCard(_ night: SleepNight) -> some View {
+        let recent = Array(sleep.nights.suffix(7))
+        let longest = max(recent.map(\.asleep).max() ?? 1, sleep.baseline ?? 0, 1)
+        return HStack(alignment: .center, spacing: 14) {
+            VStack(alignment: .leading, spacing: 2) {
+                Label("Sono", systemImage: "bed.double.fill")
+                    .font(.footnote.weight(.heavy))
+                    .foregroundStyle(.secondary)
+                Text("Dormiu \(SleepMath.hoursMinutes(night.asleep))")
+                    .font(.title3.weight(.black))
+                Text(sleepComparison(night))
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer(minLength: 0)
+            HStack(alignment: .bottom, spacing: 4) {
+                ForEach(recent) { item in
+                    Capsule()
+                        .fill(item.day == night.day ? Color.accentColor : Color.secondary.opacity(0.35))
+                        .frame(width: 7, height: max(6, 44 * item.asleep / longest))
+                }
+            }
+            .frame(height: 44, alignment: .bottom)
+            .accessibilityHidden(true)
+        }
+        .brandCard()
+        .accessibilityElement(children: .combine)
+    }
+
+    private func sleepComparison(_ night: SleepNight) -> String {
+        guard let normal = sleep.baseline else {
+            let left = sleep.nightsUntilBaseline
+            return left > 0 ? String(localized: "Faltam \(left) noites para o app conhecer o seu normal.")
+                            : String(localized: "O app ainda está conhecendo o seu normal.")
+        }
+        let difference = night.asleep - normal
+        let text = SleepMath.hoursMinutes(normal)
+        if abs(difference) < 20 * 60 { return String(localized: "Perto do seu normal de \(text).") }
+        let gap = SleepMath.hoursMinutes(abs(difference))
+        return difference < 0 ? String(localized: "\(gap) abaixo do seu normal de \(text).")
+                              : String(localized: "\(gap) acima do seu normal de \(text).")
     }
 
     // MARK: - Sugestão

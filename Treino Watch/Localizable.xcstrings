@@ -47,6 +47,38 @@
         }
       }
     },
+    "%@ abaixo do seu normal de %@.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ below your usual %2$@."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$@ abaixo do seu normal de %2$@."
+          }
+        }
+      }
+    },
+    "%@ acima do seu normal de %@.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ above your usual %2$@."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$@ acima do seu normal de %2$@."
+          }
+        }
+      }
+    },
     "%@ coloca treino(s) em dias que já têm outro treino. Confira se algum deve sair.": {
       "localizations": {
         "en": {
@@ -2225,6 +2257,16 @@
         }
       }
     },
+    "Dormiu %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slept %@"
+          }
+        }
+      }
+    },
     "Duplicar": {
       "localizations": {
         "en": {
@@ -2829,6 +2871,16 @@
           "stringUnit": {
             "state": "new",
             "value": "Faltam %1$@ para o nível %2$lld"
+          }
+        }
+      }
+    },
+    "Faltam %lld noites para o app conhecer o seu normal.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld more nights until the app learns your usual sleep."
           }
         }
       }
@@ -4202,12 +4254,12 @@
         }
       }
     },
-    "O Treino no Watch pode ler no app Saúde os treinos que você fez (corridas e musculação): distância, tempo, ritmo, frequência cardíaca, calorias, cadência, potência, VO2 máx e a rota do GPS.": {
+    "O Treino no Watch pode ler no app Saúde os treinos que você fez (corridas e musculação): distância, tempo, ritmo, frequência cardíaca, calorias, cadência, potência, VO2 máx e a rota do GPS. Também lê quanto você dormiu, para comparar com o seu normal.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Treino no Watch can read the workouts you did (runs and strength training) from the Health app: distance, time, pace, heart rate, calories, cadence, power, VO2 max and your GPS route."
+            "value": "Treino no Watch can read the workouts you did (runs and strength training) from the Health app: distance, time, pace, heart rate, calories, cadence, power, VO2 max and your GPS route. It also reads how long you slept, to compare with your usual."
           }
         }
       }
@@ -4238,6 +4290,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "The Health app has no distance or heart rate data along this workout."
+          }
+        }
+      }
+    },
+    "O app ainda está conhecendo o seu normal.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The app is still learning your usual sleep."
           }
         }
       }
@@ -4278,6 +4340,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "The calendar stays on the iPhone and in the cloud. To come back, just sign in again."
+          }
+        }
+      }
+    },
+    "O conector orienta o Claude a agir como um treinador cauteloso: ele avisa quando um objetivo parece arriscado para o seu momento e pede confirmação antes de mudar o plano. As sugestões são do Claude; o Treino no Watch executa o plano e não substitui um profissional.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The connector guides Claude to act as a cautious coach: it warns you when a goal looks risky for where you are now and asks for confirmation before changing the plan. The suggestions are Claude's; Treino no Watch runs the plan and doesn't replace a professional."
           }
         }
       }
@@ -4639,6 +4711,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Profile saved."
+          }
+        }
+      }
+    },
+    "Perto do seu normal de %@.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Close to your usual %@."
           }
         }
       }
@@ -5729,6 +5811,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Drop here"
+          }
+        }
+      }
+    },
+    "Sono": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sleep"
           }
         }
       }

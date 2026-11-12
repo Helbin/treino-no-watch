@@ -113,6 +113,8 @@ final class HealthStore {
         HKQuantityType(.runningGroundContactTime),
         HKQuantityType(.vo2Max),
         HKQuantityType(.heartRateRecoveryOneMinute),
+        // Sono: para comparar a noite passada com o normal da pessoa (ver SleepStore).
+        HKCategoryType(.sleepAnalysis),
     ]
 
     var isAvailable: Bool { HKHealthStore.isHealthDataAvailable() }

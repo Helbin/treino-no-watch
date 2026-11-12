@@ -394,3 +394,33 @@ test("momento atual pelo app Saúde: só o atleta escreve, segue o consentimento
   r = await call("/api/usuarios/eu/perfil", { token: aluno.token });
   assert.deepEqual([r.json.perfil.objetivo, r.json.perfil.momento_saude], ["21 km", undefined]);
 });
+
+test("conector: manual do treinador, atalhos prontos e reforço nas respostas", async () => {
+  const a = await login("mcp-treinador", "Atleta Leigo");
+  const path = new URL((await call("/api/eu/mcp", { token: a.token, method: "POST" })).json.mcp_url).pathname;
+  const rpc = async (method, params) => (await call(path, { method: "POST", body: { jsonrpc: "2.0", id: 1, method, params } })).json;
+
+  // O manual chega na conexão, com o papel de treinador e a triagem do objetivo; pede discrição, não negação.
+  const init = (await rpc("initialize", { protocolVersion: "2025-06-18" })).result;
+  assert.ok(init.capabilities.prompts, "o conector anuncia atalhos");
+  assert.match(init.instructions, /Seu papel: você é o treinador/);
+  assert.match(init.instructions, /Triagem do objetivo/);
+  assert.match(init.instructions, /Não negue que elas existem/);
+
+  // Atalhos: lista e conteúdo (o argumento digitado entra no pedido).
+  const lista = (await rpc("prompts/list")).result.prompts.map((p) => p.name);
+  assert.deepEqual(lista, ["montar_plano", "revisar_semana", "ajustar_semana", "dormi_mal", "semana_do_aluno"]);
+  const plano = (await rpc("prompts/get", { name: "montar_plano", arguments: { objetivo: "10 km em março" } })).result;
+  assert.match(plano.messages[0].content.text, /Meu objetivo: 10 km em março\./);
+  assert.match(plano.messages[0].content.text, /se o objetivo é realista/);
+  assert.ok((await rpc("prompts/get", { name: "nao_existe" })).error);
+
+  // Perfil vazio: a resposta manda fazer a entrevista; com perfil, manda fazer a triagem.
+  const ver = async () => (await rpc("tools/call", { name: "ver_perfil", arguments: {} })).result.content[0].text;
+  assert.match(await ver(), /faça a entrevista inicial/);
+  await call("/api/usuarios/eu/perfil", { token: a.token, method: "PUT", body: { perfil: { objetivo: "maratona em 6 semanas" } } });
+  assert.match(await ver(), /triagem do objetivo/);
+
+  // A página pública diz como o Claude age.
+  assert.match((await call("/claude")).text, /treinador cauteloso/);
+});

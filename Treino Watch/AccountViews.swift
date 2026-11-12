@@ -384,7 +384,10 @@ struct ConnectClaudeView: View {
             } header: {
                 Text("Peça assim")
             } footer: {
-                Text("O Claude consulta seu perfil de atleta, o calendário e, se você autorizou, o histórico do app Saúde. Ele mostra o plano e pede confirmação antes de enviar. Quando chega, o app pergunta se pode substituir treinos do mesmo dia.")
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("O Claude consulta seu perfil de atleta, o calendário e, se você autorizou, o histórico do app Saúde. Ele mostra o plano e pede confirmação antes de enviar. Quando chega, o app pergunta se pode substituir treinos do mesmo dia.")
+                    Text("O conector orienta o Claude a agir como um treinador cauteloso: ele avisa quando um objetivo parece arriscado para o seu momento e pede confirmação antes de mudar o plano. As sugestões são do Claude; o Treino no Watch executa o plano e não substitui um profissional.")
+                }
             }
 
             Section {

@@ -7,6 +7,7 @@ struct ContentView: View {
     @Environment(HealthStore.self) private var health
     @Environment(AccountStore.self) private var account
     @Environment(RecordsStore.self) private var records
+    @Environment(SleepStore.self) private var sleep
     @AppStorage(OnboardingView.doneKey) private var onboarded = false
     /// Primeira abertura: decidida uma vez, ao abrir o app, e só fecha quando a pessoa termina ou pula.
     /// Antes dependia de `account.isSignedIn` ao vivo: a sessão guardada no Keychain (que sobrevive a desinstalar)
@@ -118,6 +119,7 @@ struct ContentView: View {
 
     private func refresh() async {
         await health.load()
+        await sleep.load()
         WorkoutNotifier.start()
         await store.refreshAll(health: health)
         await account.refresh()
