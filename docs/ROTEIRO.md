@@ -143,6 +143,9 @@ direto, bastando pedir as permissões e fazer as consultas. A decisão 8 do `CLA
   - Aba Plano e editor ainda com o visual antigo; cartão do treino do dia com o botão único do protótipo.
   - Sequência, nível e recordes ficam só no iPhone (trocar de aparelho recalcula a partir do app Saúde).
 
+- [ ] **Sono, prontidão e treinador padrão no Claude** — planejado em 11/11, em 6 fases:
+  ver [PLANO-PRONTIDAO.md](PLANO-PRONTIDAO.md). Nada desenvolvido ainda.
+
 - [ ] **6. Monetização (compra única, sem anúncios)**
   Arquivos: novo `ProStore.swift` (StoreKit 2), nova `PaywallView.swift`, pontos de bloqueio.
   - Antes: publicar com conta Apple Developer própria (a receita vai para o dono da conta)
