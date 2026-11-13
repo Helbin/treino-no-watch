@@ -17,6 +17,8 @@ final class HealthStore {
         let averageHeartRate: Double?
         /// Treino em ambiente fechado (esteira): não tem rota.
         var isIndoor = false
+        /// App ou aparelho que gravou o treino (ex.: "Apple Watch de Ana", "Zepp", "COROS").
+        var source: String? = nil
 
         /// Ritmo médio em segundos por km (corridas).
         var pace: Double? {
@@ -270,7 +272,8 @@ final class HealthStore {
                     typeName: Self.typeName(of: w.workoutActivityType, indoor: Self.isIndoor(w)),
                     meters: w.statistics(for: distanceType)?.sumQuantity()?.doubleValue(for: .meter()),
                     averageHeartRate: w.statistics(for: heartType)?.averageQuantity()?.doubleValue(for: bpm),
-                    isIndoor: Self.isIndoor(w)
+                    isIndoor: Self.isIndoor(w),
+                    source: w.sourceRevision.source.name
                 )
             }
             message = entries.isEmpty

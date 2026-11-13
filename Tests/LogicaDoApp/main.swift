@@ -195,5 +195,109 @@ do {
     confere(BodyMeasures(age: 41).summary == "Idade: 41 anos.", "corpo: só a idade também vale")
 }
 
+// MARK: Gravação pelo celular
+do {
+    let inicio = Date(timeIntervalSince1970: 1_800_000_000)
+    // Linha reta para o norte: 1 grau de latitude = 111,19 km; `ritmo` em s/km, um ponto por segundo.
+    func ponto(_ segundo: Double, metros: Double, precisao: Double = 5) -> TrackPoint {
+        TrackPoint(time: inicio.addingTimeInterval(segundo), latitude: -19.9 + metros / 111_194.9, longitude: -43.9,
+                   altitude: 850, accuracy: precisao)
+    }
+    func correr(_ tracker: inout RunTracker, de: Double, ate: Double, ritmo: Double, metrosDe: Double) -> (eventos: [RunEvent], metros: Double) {
+        var eventos: [RunEvent] = [], metros = metrosDe
+        var t = de
+        while t < ate {
+            t += 1
+            metros += 1000 / ritmo
+            eventos += tracker.update(elapsed: t, point: ponto(t, metros: metros))
+        }
+        return (eventos, metros)
+    }
+
+    // Corrida livre: 2,2 km a 5:00/km dá duas parciais de 5:00.
+    var livre = RunTracker()
+    _ = livre.update(elapsed: 0, point: ponto(0, metros: 0))
+    let corrida = correr(&livre, de: 0, ate: 660, ritmo: 300, metrosDe: 0)
+    confere(abs(livre.meters - 2200) < 3, "gravação: 660 s a 5:00/km somam 2,2 km")
+    confere(livre.splits.count == 2 && abs(livre.splits[0] - 300) < 1.5 && abs(livre.splits[1] - 300) < 1.5, "gravação: duas parciais de 5:00")
+    confere(corrida.eventos.filter { if case .split = $0 { return true } else { return false } }.count == 2, "gravação: cada parcial vira um aviso")
+    confere(abs((livre.currentPace(elapsed: 660) ?? 0) - 300) < 3, "gravação: ritmo atual de 5:00/km")
+    confere(abs((livre.averagePace(elapsed: 660) ?? 0) - 300) < 1, "gravação: ritmo médio de 5:00/km")
+    let pedacos = livre.distanceChunks()
+    confere(abs(pedacos.reduce(0) { $0 + $1.meters } - livre.meters) < 0.5 && pedacos.count >= 60, "gravação: pedaços de 10 s somam a distância inteira")
+
+    // Parado, com o GPS tremendo 1 m para cada lado: não soma distância nem inventa ritmo.
+    var parado = RunTracker()
+    for t in 0...120 { _ = parado.update(elapsed: Double(t), point: ponto(Double(t), metros: t % 2 == 0 ? 0 : 1)) }
+    confere(parado.meters == 0 && parado.currentPace(elapsed: 120) == nil, "gravação: tremor do GPS parado não vira distância")
+
+    // Leitura ruim (precisão de 80 m) e salto de 500 m em 1 s ficam de fora.
+    var salto = RunTracker()
+    _ = salto.update(elapsed: 0, point: ponto(0, metros: 0))
+    _ = salto.update(elapsed: 1, point: ponto(1, metros: 40, precisao: 80))
+    _ = salto.update(elapsed: 2, point: ponto(2, metros: 500))
+    _ = salto.update(elapsed: 3, point: ponto(3, metros: 9))
+    confere(abs(salto.meters - 9) < 0.5, "gravação: leitura imprecisa e salto do GPS não entram")
+
+    // Pausa: o trecho andado com a gravação pausada não conta.
+    var pausa = RunTracker()
+    _ = pausa.update(elapsed: 0, point: ponto(0, metros: 0))
+    _ = pausa.update(elapsed: 10, point: ponto(10, metros: 30))
+    pausa.resume()
+    _ = pausa.update(elapsed: 10, point: ponto(300, metros: 400))
+    _ = pausa.update(elapsed: 20, point: ponto(310, metros: 430))
+    confere(abs(pausa.meters - 60) < 0.5, "gravação: a distância não liga o antes e o depois da pausa")
+
+    // Treino guiado: 400 m de aquecimento, 2 min de esforço com faixa 5:00–5:40, etapa livre no fim.
+    let faixa = PaceRange(fastSecondsPerKm: 300, slowSecondsPerKm: 340)
+    var guiado = RunTracker(steps: [
+        GuidedStep(kind: .warmup, goal: .distance(meters: 400), limits: PaceRange(fastSecondsPerKm: 350, slowSecondsPerKm: nil)),
+        GuidedStep(kind: .work, goal: .time(seconds: 120), limits: faixa),
+        GuidedStep(kind: .cooldown, goal: .open, limits: nil),
+    ])
+    confere(guiado.start() == [.stepStarted(index: 0)], "guiado: começa anunciando a primeira etapa")
+    _ = guiado.update(elapsed: 0, point: ponto(0, metros: 0))
+    // Aquecimento a 6:40/km (150 m/min): 400 m levam 160 s.
+    let aquecimento = correr(&guiado, de: 0, ate: 161, ritmo: 400, metrosDe: 0)
+    confere(aquecimento.eventos == [.stepStarted(index: 1)] && guiado.stepIndex == 1, "guiado: fecha o aquecimento aos 400 m, sem alerta (ritmo lento permitido)")
+    if case .time(let falta)? = guiado.remaining(elapsed: 181) { confere(abs(falta - 100) < 1.5, "guiado: faltam 1:40 na etapa de tempo") } else { confere(false, "guiado: faltam 1:40 na etapa de tempo") }
+    // Esforço rápido demais (4:10/km): um alerta só nos primeiros 60 s, depois do tempo de acomodação.
+    let rapido = correr(&guiado, de: 161, ate: 221, ritmo: 250, metrosDe: aquecimento.metros)
+    let alertas = rapido.eventos.filter { if case .tooFast = $0 { return true } else { return false } }
+    confere(alertas.count == 1, "guiado: um alerta de rápido demais, sem repetir antes de 45 s")
+    // Acerta o ritmo (5:20/km): sem alerta, e a etapa de tempo fecha aos 2 min.
+    let certo = correr(&guiado, de: 221, ate: 282, ritmo: 320, metrosDe: rapido.metros)
+    confere(certo.eventos == [.stepStarted(index: 2)], "guiado: dentro da faixa não avisa; etapa de tempo fecha em 2 min")
+    confere(guiado.remaining(elapsed: 300) == .open && guiado.stepFraction(elapsed: 300) == nil, "guiado: etapa livre não tem contagem")
+    confere(guiado.skipStep(elapsed: 300) == [.planFinished] && guiado.planFinished, "guiado: avançar a última etapa conclui o plano")
+    // Devagar demais numa etapa com limite lento.
+    var lento = RunTracker(steps: [GuidedStep(kind: .work, goal: .distance(meters: 5000), limits: faixa)])
+    _ = lento.update(elapsed: 0, point: ponto(0, metros: 0))
+    let devagar = correr(&lento, de: 0, ate: 60, ritmo: 400, metrosDe: 0)
+    confere(devagar.eventos.contains { if case .tooSlow = $0 { return true } else { return false } }, "guiado: abaixo do ritmo gera alerta")
+
+    // Pausa automática: correndo não pausa; 10 s parado (com tremor de 1 m) pausa; ao andar de novo, retoma.
+    var parada = AutoPause()
+    var mudancas: [AutoPause.Change] = []
+    for t in 0...30 { if let m = parada.update(ponto(Double(t), metros: Double(t) * 3)) { mudancas.append(m) } }
+    confere(mudancas.isEmpty, "pausa automática: correndo não pausa")
+    for t in 31...45 { if let m = parada.update(ponto(Double(t), metros: 90 + Double(t % 2))) { mudancas.append(m) } }
+    confere(mudancas == [.pause] && parada.isPaused, "pausa automática: 10 s parado pausa uma vez só")
+    for t in 46...50 { if let m = parada.update(ponto(Double(t), metros: 90 + Double(t - 45) * 3)) { mudancas.append(m) } }
+    confere(mudancas == [.pause, .resume] && !parada.isPaused, "pausa automática: voltar a andar retoma")
+    // Caminhada lenta (1 m/s) não é parada.
+    var caminhada = AutoPause()
+    var pausou = false
+    for t in 0...60 { if caminhada.update(ponto(Double(t), metros: Double(t))) != nil { pausou = true } }
+    confere(!pausou, "pausa automática: caminhada lenta não pausa")
+
+    // Sensor de frequência cardíaca (formato padrão do Bluetooth).
+    confere(HeartRateParser.bpm(from: [0x00, 152]) == 152, "sensor de FC: valor em 8 bits")
+    confere(HeartRateParser.bpm(from: [0x01, 0x98, 0x00]) == 152, "sensor de FC: valor em 16 bits")
+    confere(HeartRateParser.bpm(from: [0x10, 148, 0x20, 0x03]) == 148, "sensor de FC: ignora os intervalos entre batimentos")
+    confere(HeartRateParser.bpm(from: [0x00, 0]) == nil && HeartRateParser.bpm(from: [0x01, 0x98]) == nil && HeartRateParser.bpm(from: []) == nil,
+            "sensor de FC: sem contato ou leitura incompleta não vira batimento")
+}
+
 print("\n\(total - falhas) de \(total) verificações passaram.")
 exit(falhas == 0 ? 0 : 1)

@@ -280,6 +280,8 @@ enum WorkoutNotifier {
     static let celebratedKey = "ultimoTreinoComemorado"
     /// Última vez que o app Saúde acordou o app e o que aconteceu (para conferir se o aviso está funcionando).
     static let logKey = "avisoTreinoUltimoEvento"
+    /// A gravação pelo iPhone acabou de salvar um treino com o app aberto: o resumo já aparece na tela, sem notificação.
+    static var suppressUntil: Date?
 
     static func start() {
         guard HKHealthStore.isHealthDataAvailable(), query == nil,
@@ -319,6 +321,7 @@ enum WorkoutNotifier {
         let defaults = UserDefaults.standard
         guard defaults.string(forKey: notifiedKey) != id, defaults.string(forKey: celebratedKey) != id else { return }
         defaults.set(id, forKey: notifiedKey)
+        if let suppressUntil, suppressUntil > Date() { return }
         // Já saiu o aviso sem números para este treino (o iPhone estava bloqueado): não avisa duas vezes.
         if let generic = defaults.object(forKey: genericKey) as? Date, generic >= workout.endDate { return }
 

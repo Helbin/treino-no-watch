@@ -5,6 +5,9 @@ precisa acontecer antes. As etapas em andamento ficam no [ROTEIRO.md](ROTEIRO.md
 
 ## Em espera
 
+> Celular sem relógio, outros relógios (Coros, Amazfit, Huawei, Xiaomi), empresas, ciclismo e Android têm plano
+> próprio em [PLANO-EXPANSAO.md](PLANO-EXPANSAO.md) (12/11/2026).
+
 ### Planos prontos vendidos por treinadores (10/11/2026)
 Treinadores publicam planos (ex.: "10 km em 8 semanas") e atletas compram dentro do app.
 - **Por que espera:** só faz sentido com base de usuários; exige vitrine, pagamento com repasse ao treinador e

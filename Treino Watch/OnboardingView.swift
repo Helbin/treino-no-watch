@@ -36,6 +36,7 @@ struct OnboardingView: View {
     @State private var step = 0
     @State private var profile: Profile = .improving
     @State private var template: WorkoutTemplate = .easy
+    @State private var device: TrainingDevice = .appleWatch
 
     var body: some View {
         VStack(alignment: .leading, spacing: 22) {
@@ -149,13 +150,24 @@ struct OnboardingView: View {
 
     private var watchStep: some View {
         VStack(alignment: .leading, spacing: 18) {
-            heading(String(localized: "Passo 3 de 3 · no relógio"),
-                    String(localized: "O treino aparece sozinho no Apple Watch"),
-                    String(localized: "Abra o app Exercício no relógio: o treino está lá, com os alertas de ritmo. Depois de correr, o app mostra o que saiu do plano."))
+            heading(String(localized: "Passo 3 de 3 · como você treina"),
+                    String(localized: "Como você treina?"),
+                    String(localized: "O app se ajusta ao que você usa. Dá para mudar depois em Perfil."))
+            VStack(spacing: 10) {
+                ForEach(TrainingDevice.allCases) { item in
+                    option(title: item.title, subtitle: item.subtitle, selected: device == item) { device = item }
+                }
+            }
             VStack(alignment: .leading, spacing: 12) {
-                Label(String(localized: "O iPhone vai pedir permissão para agendar treinos e ler o app Saúde."), systemImage: "applewatch")
+                switch device {
+                case .appleWatch:
+                    Label(String(localized: "O treino aparece sozinho no app Exercício do relógio. O iPhone vai pedir permissão para agendar treinos e ler o app Saúde."), systemImage: "applewatch")
+                case .phone:
+                    Label(String(localized: "Em cada treino, toque em \"Gravar com o iPhone\": ele grava o percurso e avisa por voz cada etapa."), systemImage: "iphone")
+                case .otherWatch:
+                    Label(String(localized: "O app lê o que seu relógio grava no app Saúde. Para seguir as etapas do plano, o iPhone guia por voz. Veja como ligar em Perfil → Conecte seu relógio."), systemImage: "applewatch.radiowaves.left.and.right")
+                }
                 Label(String(localized: "Sem conta, tudo fica só no seu iPhone."), systemImage: "lock.fill")
-                Label(String(localized: "Com professor, ele acompanha e ajusta seus treinos."), systemImage: "person.2.fill")
             }
             .font(.subheadline.weight(.semibold))
             .foregroundStyle(Brand.navyMuted)
@@ -182,6 +194,8 @@ struct OnboardingView: View {
     private func finish(tab: Int?) {
         UserDefaults.standard.set(true, forKey: Self.doneKey)
         UserDefaults.standard.set(profile.rawValue, forKey: Self.profileKey)
+        // Só grava a resposta de quem chegou ao passo da pergunta.
+        if step == 2 { UserDefaults.standard.set(device.rawValue, forKey: TrainingDevice.key) }
         onFinish(tab)
     }
 }
