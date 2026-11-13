@@ -165,9 +165,24 @@ struct RecordingView: View {
                         .foregroundStyle(Brand.navyMuted)
                         .multilineTextAlignment(.center)
                 }
-                Toggle("Pausar sozinho quando eu parar", isOn: Binding(get: { recorder.autoPauseEnabled }, set: { recorder.autoPauseEnabled = $0 }))
-                    .font(.subheadline.weight(.bold))
-                    .tint(Brand.lime)
+                VStack(spacing: 10) {
+                    Toggle("Pausar sozinho quando eu parar", isOn: Binding(get: { recorder.autoPauseEnabled }, set: { recorder.autoPauseEnabled = $0 }))
+                    Toggle("Manter a tela acesa", isOn: Binding(get: { recorder.keepScreenOn }, set: { recorder.keepScreenOn = $0 }))
+                    Toggle("Sensor de frequência cardíaca", isOn: Binding(get: { recorder.heart.enabled }, set: { on in
+                        recorder.heart.enabled = on
+                        if on { recorder.heart.start() } else { recorder.heart.stop() }
+                    }))
+                    if recorder.heart.enabled {
+                        Text(heartStatus)
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(Brand.navyMuted)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                }
+                .font(.subheadline.weight(.bold))
+                .tint(Brand.lime)
+                .padding(14)
+                .background(Brand.navySoft, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
                 Button {
                     startWithCountdown()
                 } label: {
@@ -181,6 +196,14 @@ struct RecordingView: View {
                 .font(.caption)
                 .foregroundStyle(Brand.navyMuted)
         }
+    }
+
+    private var heartStatus: String {
+        if recorder.heart.unavailable { return String(localized: "Ligue o Bluetooth e libere o acesso para o app nos Ajustes do iPhone.") }
+        if let name = recorder.heart.deviceName {
+            return recorder.heart.currentBPM.map { String(localized: "\(name): \($0) bpm") } ?? String(localized: "\(name) conectado")
+        }
+        return String(localized: "Procurando… Vista a cinta ou ligue \"transmitir frequência cardíaca\" no relógio.")
     }
 
     /// 3, 2, 1 e começa: tempo de guardar o iPhone.
@@ -222,6 +245,16 @@ struct RecordingView: View {
                 tile(Fmt.km(tracker.meters), String(localized: "distância"))
                 tile(pace.map(Fmt.paceNumber) ?? "–:––", String(localized: "ritmo atual"), color: paceColor(pace))
                 tile(tracker.averagePace(elapsed: recorder.elapsed).map(Fmt.paceNumber) ?? "–:––", String(localized: "ritmo médio"))
+            }
+            if recorder.heart.enabled || recorder.cadence != nil {
+                HStack(spacing: 10) {
+                    if recorder.heart.enabled {
+                        tile(recorder.heart.currentBPM.map { "\($0)" } ?? "––", String(localized: "batimentos"))
+                    }
+                    if let cadence = recorder.cadence {
+                        tile("\(Int(cadence.rounded()))", String(localized: "passos/min"))
+                    }
+                }
             }
         }
         .accessibilityElement(children: .combine)

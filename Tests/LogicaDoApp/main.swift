@@ -290,6 +290,13 @@ do {
     var pausou = false
     for t in 0...60 { if caminhada.update(ponto(Double(t), metros: Double(t))) != nil { pausou = true } }
     confere(!pausou, "pausa automática: caminhada lenta não pausa")
+
+    // Sensor de frequência cardíaca (formato padrão do Bluetooth).
+    confere(HeartRateParser.bpm(from: [0x00, 152]) == 152, "sensor de FC: valor em 8 bits")
+    confere(HeartRateParser.bpm(from: [0x01, 0x98, 0x00]) == 152, "sensor de FC: valor em 16 bits")
+    confere(HeartRateParser.bpm(from: [0x10, 148, 0x20, 0x03]) == 148, "sensor de FC: ignora os intervalos entre batimentos")
+    confere(HeartRateParser.bpm(from: [0x00, 0]) == nil && HeartRateParser.bpm(from: [0x01, 0x98]) == nil && HeartRateParser.bpm(from: []) == nil,
+            "sensor de FC: sem contato ou leitura incompleta não vira batimento")
 }
 
 print("\n\(total - falhas) de \(total) verificações passaram.")

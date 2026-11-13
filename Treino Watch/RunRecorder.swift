@@ -1,5 +1,6 @@
 import AVFoundation
 import CoreLocation
+import CoreMotion
 import HealthKit
 import Observation
 import UIKit
@@ -13,6 +14,8 @@ struct RecordedRun: Codable {
     /// Caminhada em vez de corrida (vazio = corrida, para as gravações antigas).
     var walking: Bool? = nil
     var points: [TrackPoint] = []
+    /// Frequência cardíaca do sensor Bluetooth, quando houve.
+    var heart: [HeartSample]? = nil
 }
 
 /// Gravação de corrida só com o iPhone: GPS, tempo, etapas do treino com avisos por voz e gravação no app Saúde.
@@ -26,6 +29,7 @@ final class RunRecorder: NSObject, CLLocationManagerDelegate, AVSpeechSynthesize
 
     static let voiceKey = "gravacaoVoz"
     static let autoPauseKey = "gravacaoPausaAutomatica"
+    static let screenOnKey = "gravacaoTelaAcesa"
 
     private(set) var phase: Phase = .idle
     /// Tela de gravação aberta (a gravação continua mesmo com a tela fechada).
@@ -41,6 +45,10 @@ final class RunRecorder: NSObject, CLLocationManagerDelegate, AVSpeechSynthesize
     private(set) var autoPaused = false
     /// Caminhada em vez de corrida; só na gravação livre, escolhida antes de começar.
     var walking = false
+    /// Passos por minuto, pelo sensor de movimento do iPhone.
+    private(set) var cadence: Double?
+    /// Sensor de frequência cardíaca por Bluetooth (cinta ou relógio transmitindo).
+    let heart = HeartRateMonitor()
 
     var voiceEnabled: Bool {
         get { UserDefaults.standard.object(forKey: Self.voiceKey) as? Bool ?? true }
@@ -50,6 +58,14 @@ final class RunRecorder: NSObject, CLLocationManagerDelegate, AVSpeechSynthesize
     var autoPauseEnabled: Bool {
         get { UserDefaults.standard.object(forKey: Self.autoPauseKey) as? Bool ?? true }
         set { UserDefaults.standard.set(newValue, forKey: Self.autoPauseKey) }
+    }
+
+    var keepScreenOn: Bool {
+        get { UserDefaults.standard.bool(forKey: Self.screenOnKey) }
+        set {
+            UserDefaults.standard.set(newValue, forKey: Self.screenOnKey)
+            UIApplication.shared.isIdleTimerDisabled = newValue && isPresented && phase != .idle
+        }
     }
 
     var isActive: Bool { phase == .running || phase == .paused || phase == .saving }
@@ -66,10 +82,11 @@ final class RunRecorder: NSObject, CLLocationManagerDelegate, AVSpeechSynthesize
     @ObservationIgnored private var pausedAt: Date?
     @ObservationIgnored private var lastCheckpoint = Date.distantPast
     @ObservationIgnored private var stillness = AutoPause()
+    @ObservationIgnored private let pedometer = CMPedometer()
 
     private static let shareTypes: Set<HKSampleType> = [
         .workoutType(), HKSeriesType.workoutRoute(),
-        HKQuantityType(.distanceWalkingRunning), HKQuantityType(.activeEnergyBurned),
+        HKQuantityType(.distanceWalkingRunning), HKQuantityType(.activeEnergyBurned), HKQuantityType(.heartRate),
     ]
 
     private static var checkpointURL: URL {
@@ -108,6 +125,8 @@ final class RunRecorder: NSObject, CLLocationManagerDelegate, AVSpeechSynthesize
         phase = .ready
         if manager.authorizationStatus == .notDetermined { manager.requestWhenInUseAuthorization() }
         manager.startUpdatingLocation()
+        heart.start()
+        UIApplication.shared.isIdleTimerDisabled = keepScreenOn
         Task { try? await store.requestAuthorization(toShare: Self.shareTypes, read: HealthStore.readTypes) }
     }
 
@@ -122,6 +141,12 @@ final class RunRecorder: NSObject, CLLocationManagerDelegate, AVSpeechSynthesize
         keepRunningInBackground(true)
         timer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in
             MainActor.assumeIsolated { self?.tick() }
+        }
+        if CMPedometer.isCadenceAvailable() {
+            pedometer.startUpdates(from: run.start) { [weak self] data, _ in
+                let stepsPerSecond = data?.currentCadence?.doubleValue
+                Task { @MainActor in self?.cadence = stepsPerSecond.map { $0 * 60 } }
+            }
         }
         say(String(localized: "Treino iniciado."))
         handle(tracker.start())
@@ -217,6 +242,10 @@ final class RunRecorder: NSObject, CLLocationManagerDelegate, AVSpeechSynthesize
         guard phase == .running else { return }
         elapsed = currentElapsed
         handle(tracker.update(elapsed: elapsed))
+        // Frequência cardíaca do sensor: uma leitura a cada 5 s vai para o app Saúde.
+        if let bpm = heart.currentBPM, Date().timeIntervalSince(run.heart?.last?.time ?? .distantPast) >= 5 {
+            run.heart = (run.heart ?? []) + [HeartSample(time: Date(), bpm: bpm)]
+        }
         if Date().timeIntervalSince(lastCheckpoint) > 60 { writeCheckpoint() }
     }
 
@@ -269,6 +298,10 @@ final class RunRecorder: NSObject, CLLocationManagerDelegate, AVSpeechSynthesize
         timer = nil
         manager.stopUpdatingLocation()
         keepRunningInBackground(false)
+        pedometer.stopUpdates()
+        cadence = nil
+        heart.stop()
+        UIApplication.shared.isIdleTimerDisabled = false
         synthesizer.stopSpeaking(at: .immediate)
         resumedAt = nil
         pausedAt = nil
@@ -368,6 +401,11 @@ final class RunRecorder: NSObject, CLLocationManagerDelegate, AVSpeechSynthesize
             samples.append(HKQuantitySample(type: HKQuantityType(.activeEnergyBurned),
                                             quantity: HKQuantity(unit: .kilocalorie(), doubleValue: factor * weightKg * tracker.meters / 1000),
                                             start: run.start, end: end))
+        }
+        let perMinute = HKUnit.count().unitDivided(by: .minute())
+        samples += (run.heart ?? []).filter { $0.time >= run.start && $0.time <= end }.map {
+            HKQuantitySample(type: HKQuantityType(.heartRate), quantity: HKQuantity(unit: perMinute, doubleValue: Double($0.bpm)),
+                             start: $0.time, end: $0.time)
         }
         if !samples.isEmpty { try await builder.addSamples(samples) }
 

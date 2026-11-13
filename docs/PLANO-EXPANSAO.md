@@ -338,4 +338,9 @@ Atualizar ao fim de cada sessão.
       livre, R1 tela "Conecte seu relógio" e origem do treino no resumo (13/11; compila, 81 verificações passam;
       **sem teste no aparelho**; os caminhos de menu dos apps Coros, Zepp, Huawei Health e Mi Fitness precisam ser
       conferidos com quem tem o relógio; falta tratar treino duplicado, relógio + iPhone)
-- [ ] C1, C3, C4, C5, C8, R2 a R6, E1 a E7, B1 a B7 e Android: não começados
+- [x] C4 frequência cardíaca por Bluetooth (cinta ou relógio transmitindo; vai para o app Saúde), C3 cadência ao
+      vivo pelo sensor do iPhone, C8 em parte (opção de manter a tela acesa; mapa ao vivo não) (13/11; compila,
+      85 verificações passam; **sem teste com sensor de verdade**)
+- [ ] C1 tela bloqueada (Live Activity): precisa de um alvo novo no projeto, criado no Xcode (File → New → Target →
+      Widget Extension, com "Include Live Activity"); depois disso o código é uma sessão
+- [ ] C5, mapa ao vivo, R2 a R6, E1 a E7, B1 a B7 e Android: não começados

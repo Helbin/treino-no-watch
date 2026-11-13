@@ -92,6 +92,40 @@
           }
         }
       }
+    },
+    "NSBluetoothAlwaysUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Treino no Watch uses Bluetooth to read heart rate from a chest strap or watch while recording with the iPhone."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Treino no Watch usa o Bluetooth para ler a frequência cardíaca de uma cinta ou relógio durante a gravação pelo iPhone."
+          }
+        }
+      }
+    },
+    "NSMotionUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Treino no Watch uses the motion sensor to show your cadence (steps per minute) while recording with the iPhone."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Treino no Watch usa o sensor de movimento para mostrar sua cadência (passos por minuto) durante a gravação pelo iPhone."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

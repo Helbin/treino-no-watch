@@ -301,3 +301,25 @@ struct AutoPause {
         return nil
     }
 }
+
+/// Leitura do sensor de frequência cardíaca no formato padrão do Bluetooth (característica 2A37).
+enum HeartRateParser {
+    /// O primeiro byte diz se o valor vem em 8 ou 16 bits. Valores fora de 25–250 bpm são descartados.
+    static func bpm(from bytes: [UInt8]) -> Int? {
+        guard bytes.count >= 2 else { return nil }
+        let value: Int
+        if bytes[0] & 0x01 == 0 {
+            value = Int(bytes[1])
+        } else {
+            guard bytes.count >= 3 else { return nil }
+            value = Int(bytes[1]) | Int(bytes[2]) << 8
+        }
+        return (25...250).contains(value) ? value : nil
+    }
+}
+
+/// Uma leitura de frequência cardíaca durante a gravação.
+struct HeartSample: Codable, Equatable {
+    var time: Date
+    var bpm: Int
+}

@@ -89,6 +89,16 @@
         }
       }
     },
+    "%@ conectado": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ connected"
+          }
+        }
+      }
+    },
     "%@ de %@": {
       "localizations": {
         "en": {
@@ -343,6 +353,22 @@
           "stringUnit": {
             "state": "new",
             "value": "%1$@, %2$lld treino(s)"
+          }
+        }
+      }
+    },
+    "%@: %lld bpm": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$@: %2$lld bpm"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: %lld bpm"
           }
         }
       }
@@ -3702,6 +3728,16 @@
         }
       }
     },
+    "Ligue o Bluetooth e libere o acesso para o app nos Ajustes do iPhone.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turn on Bluetooth and allow access for the app in iPhone Settings."
+          }
+        }
+      }
+    },
     "Ligue o app Saúde (Perfil → App Saúde) para comparar com o que você fez.": {
       "localizations": {
         "en": {
@@ -3928,6 +3964,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Send the invite to the person. It's valid for 7 days and works only once."
+          }
+        }
+      }
+    },
+    "Manter a tela acesa": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keep the screen on"
           }
         }
       }
@@ -5679,6 +5725,16 @@
         }
       }
     },
+    "Procurando… Vista a cinta ou ligue \"transmitir frequência cardíaca\" no relógio.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Searching… Put on the strap or turn on \"broadcast heart rate\" on your watch."
+          }
+        }
+      }
+    },
     "Professor(a)": {
       "localizations": {
         "en": {
@@ -6595,6 +6651,16 @@
           "stringUnit": {
             "state": "new",
             "value": "Semana: %1$lld treino(s) · %2$@ planejados"
+          }
+        }
+      }
+    },
+    "Sensor de frequência cardíaca": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Heart rate sensor"
           }
         }
       }
@@ -7607,6 +7673,16 @@
         }
       }
     },
+    "batimentos": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "heart rate"
+          }
+        }
+      }
+    },
     "codificação de texto desconhecida.": {
       "localizations": {
         "en": {
@@ -7804,6 +7880,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "the .xlsx file couldn't be opened."
+          }
+        }
+      }
+    },
+    "passos/min": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "steps/min"
           }
         }
       }
