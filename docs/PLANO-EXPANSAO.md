@@ -376,10 +376,12 @@ O `HeartRateMonitor` (`HeartRateMonitor.swift`) só escuta o perfil Bluetooth pa
 central — ou seja, só pega um sensor que **anuncia** FC por Bluetooth clássico (cinta, ou um relógio com
 "transmitir FC" ligado). O Apple Watch não funciona assim: ele manda FC para o iPhone pelo HealthKit, não por
 anúncio Bluetooth GATT para apps de terceiros. Por isso, mesmo com o Watch no pulso, nosso sensor "não achou
-nada". Sobre o fone: o Powerbeats Pro 2 tem sensor de FC (o modelo original não); confirmar com o Helbert qual é o
-dele. Se for o 2, falta descobrir por que o `HeartRateMonitor` não o achou: o fone pode só entregar a FC a apps
-parceiros ou pelo app Saúde, e não pelo perfil Bluetooth padrão; e a opção "Sensor de frequência cardíaca" vem
-desligada, então confirmar também se ela estava ligada no teste.
+nada". Sobre o fone: confirmado pelo Helbert (13/11) que é o **Powerbeats Pro 2** (tem sensor de FC) e que a opção
+"Sensor de frequência cardíaca" **estava ligada** no teste. Ou seja, o `HeartRateMonitor` procurou e não achou o
+fone pelo perfil Bluetooth padrão (`180D`). Hipótese a pesquisar na próxima sessão (não verificada): no iPhone o
+fone entrega a FC aos apps por uma sessão de treino do HealthKit no próprio iPhone, e só anuncia o perfil
+Bluetooth padrão quando é posto à mão no modo de conexão com aparelhos de academia. Se for isso, a correção para
+o fone e para o Apple Watch é a mesma: ler a FC pelo HealthKit durante a gravação.
 **Para a próxima sessão:** para ler a FC do Apple Watch durante a gravação pelo iPhone, o caminho é o HealthKit
 (ex.: `HKAnchoredObjectQuery`/observador de `heartRate` com entrega em segundo plano durante o treino), não o
 `CoreBluetooth`. Isso é uma segunda fonte de FC, em paralelo ao `HeartRateMonitor` (que continua servindo a quem
