@@ -44,6 +44,9 @@ struct TodayView: View {
             .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    RecordRunButton()
+                }
                 ToolbarItem(placement: .primaryAction) {
                     NewWorkoutMenu(day: selectedDay, onPick: { editor = $0 }) {
                         Label("Novo treino", systemImage: "plus")

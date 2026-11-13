@@ -22,7 +22,7 @@ struct HealthIntroView: View {
                     Text("O Treino no Watch pode ler no app Saúde os treinos que você fez (corridas e musculação): distância, tempo, ritmo, frequência cardíaca, calorias, cadência, potência, VO2 máx e a rota do GPS. Também lê quanto você dormiu, para comparar com o seu normal, e as medidas do corpo (idade, altura, peso e composição), que só saem do iPhone se você escolher incluí-las no perfil de atleta.")
                     VStack(alignment: .leading, spacing: 12) {
                         point("checkmark.circle", "Para quê", "Marcar o que foi feito no calendário e mostrar seu histórico.")
-                        point("eye", "Só leitura", "O app não grava nada no app Saúde.")
+                        point("eye", "Grava só o que você gravar", "O app só escreve no app Saúde as corridas que você gravar pelo iPhone. O resto é leitura.")
                         point("iphone", "Fica no iPhone", "A rota e os gráficos nunca saem do aparelho. Sem conta, nada sai daqui. Com conta, só um resumo vai ao servidor, e só se você autorizar em Perfil → Conta → Privacidade.")
                         point("slider.horizontal.3", "Você decide", "Na próxima tela, escolha o que liberar. Dá para mudar depois em Ajustes do iPhone → Saúde → Acesso a Dados.")
                     }

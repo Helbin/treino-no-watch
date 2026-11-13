@@ -8,6 +8,7 @@ struct ContentView: View {
     @Environment(AccountStore.self) private var account
     @Environment(RecordsStore.self) private var records
     @Environment(SleepStore.self) private var sleep
+    @Environment(RunRecorder.self) private var recorder
     @AppStorage(OnboardingView.doneKey) private var onboarded = false
     /// Primeira abertura: decidida uma vez, ao abrir o app, e só fecha quando a pessoa termina ou pula.
     /// Antes dependia de `account.isSignedIn` ao vivo: a sessão guardada no Keychain (que sobrevive a desinstalar)
@@ -50,6 +51,13 @@ struct ContentView: View {
             .fontDesign(.rounded)
         }
         // Treino recém-feito: resumo com recorde, planejado × feito e sequência.
+        .fullScreenCover(isPresented: Binding(get: { recorder.isPresented }, set: { recorder.isPresented = $0 })) {
+            RecordingView()
+        }
+        .onChange(of: recorder.phase) { old, new in
+            // Corrida salva pelo iPhone: mostra o resumo como depois de um treino do relógio.
+            if old == .saving, new == .idle { celebrateIfNew() }
+        }
         .sheet(item: $celebrating) { entry in
             WorkoutDoneView(entry: entry)
                 .fontDesign(.rounded)
@@ -128,6 +136,7 @@ struct ContentView: View {
         // Perfil de atleta: o momento atual (volume, ritmo leve, recordes) sobe sozinho para professor e Claude.
         await AutoProfile.sync(health: health, records: records)
         await AutoProfile.syncBody(health: health)
+        await recorder.recoverInterrupted(health: health)
         celebrateIfNew()
     }
 

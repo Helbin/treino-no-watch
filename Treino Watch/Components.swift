@@ -225,6 +225,7 @@ struct WorkoutFullCard: View {
     @Binding var moving: WorkoutSpec?
     @Environment(PlanStore.self) private var store
     @Environment(HealthStore.self) private var health
+    @Environment(RunRecorder.self) private var recorder
     @State private var showPreview = false
     @State private var confirmDelete = false
     @State private var sendTo = false
@@ -288,6 +289,17 @@ struct WorkoutFullCard: View {
 
             Divider()
             StepsDescription(spec: spec)
+
+            // Sem relógio: o iPhone grava e guia o treino por voz (esteira não tem GPS).
+            if spec.activity == .running, !spec.isIndoor, health.match(for: spec) == nil {
+                Button {
+                    recorder.prepare(spec)
+                } label: {
+                    Label("Gravar com o iPhone", systemImage: "iphone.radiowaves.left.and.right")
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.bordered)
+            }
 
             HStack {
                 Button {

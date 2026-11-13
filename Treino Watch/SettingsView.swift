@@ -180,7 +180,7 @@ struct SettingsView: View {
                 } header: {
                     Text("App Saúde")
                 } footer: {
-                    Text("O app só lê seus treinos (corridas e musculação) para marcar o que foi feito e montar o histórico. Nada disso sai do iPhone, a menos que você tenha conta e autorize em Conta → Privacidade.")
+                    Text("O app lê seus treinos (corridas e musculação) para marcar o que foi feito e montar o histórico, e grava no app Saúde só as corridas que você gravar pelo iPhone. Nada disso sai do iPhone, a menos que você tenha conta e autorize em Conta → Privacidade.")
                 }
                 #if DEBUG
                 Section {

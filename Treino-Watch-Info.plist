@@ -48,9 +48,13 @@
 	<false/>
 	<key>NSCalendarsFullAccessUsageDescription</key>
 	<string>O Treino no Watch coloca seus treinos no app Calendário e mantém os eventos atualizados quando o plano muda (dia, hora ou treino).</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>O Treino no Watch usa a localização para gravar a distância, o ritmo e o percurso das corridas que você grava pelo iPhone, inclusive com a tela bloqueada.</string>
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>fetch</string>
+		<string>location</string>
+		<string>audio</string>
 	</array>
 </dict>
 </plist>

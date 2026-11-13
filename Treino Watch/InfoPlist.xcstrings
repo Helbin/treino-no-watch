@@ -65,13 +65,30 @@
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "O Treino no Watch só lê o app Saúde e não grava nada nele. Os treinos feitos no Apple Watch são registrados pelo app Exercício."
+            "value": "O Treino no Watch grava no app Saúde as corridas que você grava pelo iPhone (distância, tempo e percurso). Os treinos feitos no Apple Watch continuam sendo gravados pelo app Exercício."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Treino no Watch only reads the Health app and never writes to it. Workouts done on Apple Watch are recorded by the Workout app."
+            "value": "Treino no Watch saves to the Health app the runs you record with the iPhone (distance, time and route). Workouts done on the Apple Watch are still saved by the Workout app."
+          }
+        }
+      }
+    },
+    "NSLocationWhenInUseUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Treino no Watch uses your location to record the distance, pace and route of the runs you record with the iPhone, including with the screen locked."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Treino no Watch usa a localização para gravar a distância, o ritmo e o percurso das corridas que você grava pelo iPhone, inclusive com a tela bloqueada."
           }
         }
       }

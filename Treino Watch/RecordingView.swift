@@ -1,0 +1,353 @@
+import SwiftUI
+
+/// Tela da gravação pelo iPhone: antes de começar (sinal do GPS), durante (números grandes, etapa atual e ritmo)
+/// e a pausa (retomar ou terminar).
+struct RecordingView: View {
+    @Environment(RunRecorder.self) private var recorder
+    @Environment(HealthStore.self) private var health
+    @Environment(\.openURL) private var openURL
+    @State private var confirmFinish = false
+    @State private var confirmDiscard = false
+
+    var body: some View {
+        @Bindable var recorder = recorder
+        VStack(spacing: 18) {
+            header
+            if recorder.phase == .ready {
+                ready
+            } else {
+                numbers
+                if let step = recorder.tracker.currentStep {
+                    stepCard(step)
+                } else if recorder.tracker.planFinished {
+                    Label("Treino do plano concluído", systemImage: "checkmark.seal.fill")
+                        .font(.headline.weight(.heavy))
+                        .foregroundStyle(Brand.navy)
+                        .frame(maxWidth: .infinity)
+                        .padding(14)
+                        .background(Brand.lime, in: RoundedRectangle(cornerRadius: Brand.corner, style: .continuous))
+                } else {
+                    splits
+                }
+                Spacer(minLength: 0)
+                if let error = recorder.saveError {
+                    Text(error)
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(Brand.peach)
+                        .multilineTextAlignment(.center)
+                }
+                controls
+            }
+        }
+        .padding(20)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(Brand.navy.ignoresSafeArea())
+        .foregroundStyle(.white)
+        .fontDesign(.rounded)
+        .confirmationDialog("Terminar a corrida?", isPresented: $confirmFinish, titleVisibility: .visible) {
+            Button("Terminar e salvar") {
+                Task { _ = await recorder.finish(health: health) }
+            }
+            Button("Descartar", role: .destructive) { confirmDiscard = true }
+            Button("Continuar correndo", role: .cancel) {}
+        } message: {
+            Text("A corrida é salva no app Saúde, com o percurso.")
+        }
+        .confirmationDialog("Descartar esta corrida? Ela não será salva.", isPresented: $confirmDiscard, titleVisibility: .visible) {
+            Button("Descartar", role: .destructive) { recorder.discard() }
+            Button("Voltar", role: .cancel) {}
+        }
+        .interactiveDismissDisabled(recorder.isActive)
+    }
+
+    // MARK: Topo
+
+    private var header: some View {
+        HStack {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(recorder.spec?.name ?? String(localized: "Corrida livre"))
+                    .font(.title3.weight(.heavy))
+                    .lineLimit(1)
+                signal
+            }
+            Spacer()
+            Button {
+                recorder.voiceEnabled.toggle()
+            } label: {
+                Image(systemName: recorder.voiceEnabled ? "speaker.wave.2.fill" : "speaker.slash.fill")
+                    .font(.headline)
+                    .frame(width: 44, height: 44)
+                    .background(Brand.navySoft, in: Circle())
+            }
+            .accessibilityLabel(recorder.voiceEnabled ? String(localized: "Desligar avisos por voz") : String(localized: "Ligar avisos por voz"))
+            Button {
+                if recorder.isActive { recorder.isPresented = false } else { recorder.discard() }
+            } label: {
+                Image(systemName: recorder.isActive ? "chevron.down" : "xmark")
+                    .font(.headline)
+                    .frame(width: 44, height: 44)
+                    .background(Brand.navySoft, in: Circle())
+            }
+            .accessibilityLabel(recorder.isActive ? String(localized: "Esconder a gravação") : String(localized: "Fechar"))
+        }
+    }
+
+    private var signal: some View {
+        let (text, color): (String, Color) = {
+            if recorder.locationDenied { return (String(localized: "Sem acesso à localização"), Brand.orange) }
+            guard let accuracy = recorder.accuracy else { return (String(localized: "Procurando o GPS…"), Brand.navyMuted) }
+            if accuracy <= 12 { return (String(localized: "GPS forte"), Brand.lime) }
+            if accuracy <= RunTracker.maxAccuracy { return (String(localized: "GPS bom"), Brand.lime) }
+            return (String(localized: "GPS fraco"), Brand.orange)
+        }()
+        return Label(text, systemImage: "location.fill")
+            .font(.caption.weight(.heavy))
+            .foregroundStyle(color)
+    }
+
+    // MARK: Antes de começar
+
+    private var ready: some View {
+        VStack(spacing: 18) {
+            Spacer(minLength: 0)
+            Image(systemName: "figure.run")
+                .font(.system(size: 64, weight: .black))
+                .foregroundStyle(Brand.lime)
+            if let spec = recorder.spec {
+                Text(Fmt.summary(spec))
+                    .font(.headline.weight(.bold))
+                    .foregroundStyle(Brand.navyMuted)
+                    .multilineTextAlignment(.center)
+                Text("O iPhone avisa por voz cada etapa e quando o ritmo sair da faixa. Funciona com a tela bloqueada e com música.")
+                    .font(.subheadline)
+                    .foregroundStyle(Brand.navyMuted)
+                    .multilineTextAlignment(.center)
+            } else {
+                Text("O iPhone grava distância, tempo, ritmo e o percurso, e avisa por voz a cada \(UnitSystem.isImperial ? String(localized: "milha") : String(localized: "quilômetro")). Funciona com a tela bloqueada.")
+                    .font(.subheadline)
+                    .foregroundStyle(Brand.navyMuted)
+                    .multilineTextAlignment(.center)
+            }
+            Spacer(minLength: 0)
+            if recorder.locationDenied {
+                Text("Para gravar o percurso, libere a localização para o Treino no Watch nos Ajustes do iPhone.")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(Brand.peach)
+                    .multilineTextAlignment(.center)
+                Button("Abrir os Ajustes") {
+                    if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
+                }
+                .buttonStyle(LimeButtonStyle())
+            } else {
+                if !recorder.hasGoodSignal {
+                    Text("Espere o sinal do GPS em local aberto para a distância sair certa. Dá para começar assim mesmo.")
+                        .font(.footnote)
+                        .foregroundStyle(Brand.navyMuted)
+                        .multilineTextAlignment(.center)
+                }
+                Button {
+                    recorder.start()
+                } label: {
+                    Label("Começar", systemImage: "play.fill")
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(LimeButtonStyle())
+            }
+            Text("A corrida é salva no app Saúde do iPhone.")
+                .font(.caption)
+                .foregroundStyle(Brand.navyMuted)
+        }
+    }
+
+    // MARK: Durante
+
+    private var numbers: some View {
+        let tracker = recorder.tracker
+        let pace = tracker.currentPace(elapsed: recorder.elapsed)
+        return VStack(spacing: 14) {
+            VStack(spacing: 0) {
+                Text(Fmt.duration(recorder.elapsed))
+                    .font(.system(size: 72, weight: .black, design: .rounded))
+                    .monospacedDigit()
+                    .minimumScaleFactor(0.6)
+                    .lineLimit(1)
+                    .contentTransition(.numericText())
+                Text(recorder.phase == .paused ? String(localized: "pausado") : String(localized: "tempo"))
+                    .font(.caption.weight(.heavy))
+                    .foregroundStyle(recorder.phase == .paused ? Brand.orange : Brand.navyMuted)
+            }
+            HStack(spacing: 10) {
+                tile(Fmt.km(tracker.meters), String(localized: "distância"))
+                tile(pace.map(Fmt.paceNumber) ?? "–:––", String(localized: "ritmo atual"), color: paceColor(pace))
+                tile(tracker.averagePace(elapsed: recorder.elapsed).map(Fmt.paceNumber) ?? "–:––", String(localized: "ritmo médio"))
+            }
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    /// Verde dentro da faixa da etapa, laranja fora. Sem faixa, branco.
+    private func paceColor(_ pace: Double?) -> Color {
+        guard let pace, let limits = recorder.tracker.currentStep?.limits else { return .white }
+        if let fast = limits.fastSecondsPerKm, pace < fast { return Brand.orange }
+        if let slow = limits.slowSecondsPerKm, pace > slow { return Brand.orange }
+        return Brand.lime
+    }
+
+    private func tile(_ value: String, _ label: String, color: Color = .white) -> some View {
+        VStack(spacing: 2) {
+            Text(value)
+                .font(.title2.weight(.black))
+                .monospacedDigit()
+                .minimumScaleFactor(0.6)
+                .lineLimit(1)
+                .foregroundStyle(color)
+            Text(label)
+                .font(.caption2.weight(.heavy))
+                .foregroundStyle(Brand.navyMuted)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 12)
+        .background(Brand.navySoft, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+    }
+
+    private func stepCard(_ step: GuidedStep) -> some View {
+        let tracker = recorder.tracker
+        return VStack(alignment: .leading, spacing: 10) {
+            HStack {
+                Text("Etapa \(tracker.stepIndex + 1) de \(tracker.steps.count)")
+                    .font(.caption.weight(.heavy))
+                    .foregroundStyle(Brand.navyMuted)
+                Spacer()
+                Button {
+                    recorder.skipStep()
+                } label: {
+                    Label("Próxima etapa", systemImage: "forward.end.fill")
+                        .font(.caption.weight(.heavy))
+                }
+                .tint(Brand.lime)
+                .disabled(recorder.phase != .running)
+            }
+            HStack(alignment: .firstTextBaseline) {
+                Text(step.kind.label)
+                    .font(.title2.weight(.black))
+                Spacer()
+                if let remaining = tracker.remaining(elapsed: recorder.elapsed) {
+                    Text(remaining == .open ? String(localized: "livre") : String(localized: "faltam \(Fmt.goal(remaining))"))
+                        .font(.title3.weight(.heavy))
+                        .monospacedDigit()
+                        .foregroundStyle(Brand.lime)
+                }
+            }
+            if let fraction = tracker.stepFraction(elapsed: recorder.elapsed) {
+                ProgressView(value: fraction)
+                    .tint(Brand.lime)
+                    .background(Brand.navyTrack, in: Capsule())
+            }
+            if let target = paceText(step.target) {
+                Label(target, systemImage: "speedometer")
+                    .font(.subheadline.weight(.bold))
+            }
+            if let next = tracker.nextStep {
+                Text("Depois: \(next.kind.label) · \(Fmt.goal(next.goal))")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(Brand.navyMuted)
+            }
+        }
+        .padding(16)
+        .background(Brand.navySoft, in: RoundedRectangle(cornerRadius: Brand.corner, style: .continuous))
+    }
+
+    private func paceText(_ range: PaceRange?) -> String? {
+        switch (range?.fastSecondsPerKm, range?.slowSecondsPerKm) {
+        case let (fast?, slow?): return "\(Fmt.paceNumber(fast))–\(Fmt.paceUnit(slow))"
+        case let (fast?, nil): return String(localized: "sem passar de \(Fmt.paceUnit(fast))")
+        case let (nil, slow?): return String(localized: "até \(Fmt.paceUnit(slow))")
+        default: return nil
+        }
+    }
+
+    /// Corrida livre: as últimas parciais.
+    private var splits: some View {
+        let all = recorder.tracker.splits
+        return VStack(alignment: .leading, spacing: 8) {
+            Text("Parciais")
+                .font(.caption.weight(.heavy))
+                .foregroundStyle(Brand.navyMuted)
+            if all.isEmpty {
+                Text("A primeira parcial aparece ao fechar 1 \(UnitSystem.distanceSymbol).")
+                    .font(.footnote)
+                    .foregroundStyle(Brand.navyMuted)
+            }
+            ForEach(Array(all.enumerated()).suffix(4), id: \.offset) { index, seconds in
+                HStack {
+                    Text(verbatim: "\(index + 1) \(UnitSystem.distanceSymbol)")
+                        .font(.subheadline.weight(.heavy))
+                    Spacer()
+                    Text(Fmt.duration(seconds))
+                        .font(.subheadline.weight(.heavy))
+                        .monospacedDigit()
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(16)
+        .background(Brand.navySoft, in: RoundedRectangle(cornerRadius: Brand.corner, style: .continuous))
+    }
+
+    @ViewBuilder
+    private var controls: some View {
+        switch recorder.phase {
+        case .running:
+            Button {
+                recorder.pause()
+            } label: {
+                Label("Pausar", systemImage: "pause.fill")
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(LimeButtonStyle())
+        case .paused:
+            HStack(spacing: 12) {
+                Button {
+                    confirmFinish = true
+                } label: {
+                    Label("Terminar", systemImage: "stop.fill")
+                        .font(.headline.weight(.heavy))
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 16)
+                        .background(Brand.orange, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                }
+                Button {
+                    recorder.resume()
+                } label: {
+                    Label("Retomar", systemImage: "play.fill")
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(LimeButtonStyle())
+            }
+        case .saving:
+            ProgressView("Salvando no app Saúde…")
+                .tint(.white)
+        default:
+            EmptyView()
+        }
+    }
+}
+
+/// Botão da barra da aba Hoje: começa uma corrida livre ou volta para a gravação em andamento.
+struct RecordRunButton: View {
+    @Environment(RunRecorder.self) private var recorder
+
+    var body: some View {
+        Button {
+            recorder.prepare(nil)
+        } label: {
+            if recorder.isActive {
+                Label("Gravando", systemImage: "record.circle.fill")
+                    .labelStyle(.titleAndIcon)
+                    .foregroundStyle(.red)
+            } else {
+                Label("Gravar corrida", systemImage: "record.circle")
+            }
+        }
+    }
+}
