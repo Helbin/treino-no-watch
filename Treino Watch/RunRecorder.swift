@@ -10,6 +10,8 @@ struct RecordedRun: Codable {
     var end: Date?
     var name: String?
     var pauses: [DateInterval] = []
+    /// Caminhada em vez de corrida (vazio = corrida, para as gravações antigas).
+    var walking: Bool? = nil
     var points: [TrackPoint] = []
 }
 
@@ -23,6 +25,7 @@ final class RunRecorder: NSObject, CLLocationManagerDelegate, AVSpeechSynthesize
     }
 
     static let voiceKey = "gravacaoVoz"
+    static let autoPauseKey = "gravacaoPausaAutomatica"
 
     private(set) var phase: Phase = .idle
     /// Tela de gravação aberta (a gravação continua mesmo com a tela fechada).
@@ -34,10 +37,19 @@ final class RunRecorder: NSObject, CLLocationManagerDelegate, AVSpeechSynthesize
     private(set) var accuracy: Double?
     private(set) var authorization: CLAuthorizationStatus = .notDetermined
     private(set) var saveError: String?
+    /// Pausado sozinho por estar parado (volta sozinho ao andar).
+    private(set) var autoPaused = false
+    /// Caminhada em vez de corrida; só na gravação livre, escolhida antes de começar.
+    var walking = false
 
     var voiceEnabled: Bool {
         get { UserDefaults.standard.object(forKey: Self.voiceKey) as? Bool ?? true }
         set { UserDefaults.standard.set(newValue, forKey: Self.voiceKey) }
+    }
+
+    var autoPauseEnabled: Bool {
+        get { UserDefaults.standard.object(forKey: Self.autoPauseKey) as? Bool ?? true }
+        set { UserDefaults.standard.set(newValue, forKey: Self.autoPauseKey) }
     }
 
     var isActive: Bool { phase == .running || phase == .paused || phase == .saving }
@@ -53,6 +65,7 @@ final class RunRecorder: NSObject, CLLocationManagerDelegate, AVSpeechSynthesize
     @ObservationIgnored private var resumedAt: Date?
     @ObservationIgnored private var pausedAt: Date?
     @ObservationIgnored private var lastCheckpoint = Date.distantPast
+    @ObservationIgnored private var stillness = AutoPause()
 
     private static let shareTypes: Set<HKSampleType> = [
         .workoutType(), HKSeriesType.workoutRoute(),
@@ -91,6 +104,7 @@ final class RunRecorder: NSObject, CLLocationManagerDelegate, AVSpeechSynthesize
         elapsed = 0
         accuracy = nil
         saveError = nil
+        walking = false
         phase = .ready
         if manager.authorizationStatus == .notDetermined { manager.requestWhenInUseAuthorization() }
         manager.startUpdatingLocation()
@@ -99,7 +113,9 @@ final class RunRecorder: NSObject, CLLocationManagerDelegate, AVSpeechSynthesize
 
     func start() {
         guard phase == .ready else { return }
-        run = RecordedRun(start: Date(), name: spec?.name)
+        run = RecordedRun(start: Date(), name: spec?.name, walking: spec == nil && walking ? true : nil)
+        stillness = AutoPause()
+        autoPaused = false
         accumulated = 0
         resumedAt = run.start
         phase = .running
@@ -111,13 +127,14 @@ final class RunRecorder: NSObject, CLLocationManagerDelegate, AVSpeechSynthesize
         handle(tracker.start())
     }
 
-    func pause() {
+    func pause(auto: Bool = false) {
         guard phase == .running else { return }
         accumulated = currentElapsed
         resumedAt = nil
         pausedAt = Date()
+        autoPaused = auto
         phase = .paused
-        say(String(localized: "Treino pausado."))
+        say(auto ? String(localized: "Pausa automática.") : String(localized: "Treino pausado."))
     }
 
     func resume() {
@@ -125,6 +142,8 @@ final class RunRecorder: NSObject, CLLocationManagerDelegate, AVSpeechSynthesize
         if let pausedAt { run.pauses.append(DateInterval(start: pausedAt, end: Date())) }
         pausedAt = nil
         resumedAt = Date()
+        autoPaused = false
+        stillness = AutoPause()
         tracker.resume()
         phase = .running
         say(String(localized: "Treino retomado."))
@@ -205,13 +224,21 @@ final class RunRecorder: NSObject, CLLocationManagerDelegate, AVSpeechSynthesize
         MainActor.assumeIsolated {
             for location in locations {
                 accuracy = location.horizontalAccuracy >= 0 ? location.horizontalAccuracy : nil
-                guard phase == .running else { continue }
+                guard phase == .running || (phase == .paused && autoPaused) else { continue }
                 let point = TrackPoint(time: location.timestamp, latitude: location.coordinate.latitude,
                                        longitude: location.coordinate.longitude, altitude: location.altitude,
                                        accuracy: location.horizontalAccuracy, verticalAccuracy: location.verticalAccuracy,
                                        speed: location.speed, course: location.course)
                 // Pontos de antes do início (o GPS entrega alguns guardados) não contam.
                 guard point.time >= run.start else { continue }
+                if autoPauseEnabled {
+                    switch stillness.update(point) {
+                    case .pause: pause(auto: true)
+                    case .resume: resume()
+                    case nil: break
+                    }
+                }
+                guard phase == .running else { continue }
                 elapsed = currentElapsed
                 handle(tracker.update(elapsed: elapsed, point: point))
             }
@@ -325,7 +352,8 @@ final class RunRecorder: NSObject, CLLocationManagerDelegate, AVSpeechSynthesize
     private static func save(_ run: RecordedRun, tracker: RunTracker, weightKg: Double?, store: HKHealthStore) async throws {
         let end = run.end ?? Date()
         let configuration = HKWorkoutConfiguration()
-        configuration.activityType = .running
+        let walking = run.walking == true
+        configuration.activityType = walking ? .walking : .running
         configuration.locationType = .outdoor
         let builder = HKWorkoutBuilder(healthStore: store, configuration: configuration, device: .local())
         try await builder.beginCollection(at: run.start)
@@ -334,10 +362,11 @@ final class RunRecorder: NSObject, CLLocationManagerDelegate, AVSpeechSynthesize
             HKQuantitySample(type: HKQuantityType(.distanceWalkingRunning),
                              quantity: HKQuantity(unit: .meter(), doubleValue: $0.meters), start: $0.start, end: $0.end)
         }
-        // Calorias: estimativa clássica de corrida (cerca de 1 kcal por kg por km), só quando o peso é conhecido.
+        // Calorias: estimativa clássica (cerca de 1 kcal por kg por km na corrida, 0,75 na caminhada), só com o peso conhecido.
         if let weightKg, tracker.meters > 0 {
+            let factor = walking ? 0.75 : 1.0
             samples.append(HKQuantitySample(type: HKQuantityType(.activeEnergyBurned),
-                                            quantity: HKQuantity(unit: .kilocalorie(), doubleValue: weightKg * tracker.meters / 1000),
+                                            quantity: HKQuantity(unit: .kilocalorie(), doubleValue: factor * weightKg * tracker.meters / 1000),
                                             start: run.start, end: end))
         }
         if !samples.isEmpty { try await builder.addSamples(samples) }

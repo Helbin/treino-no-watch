@@ -151,6 +151,11 @@ struct DoneSummary: View {
             Label("Registrado no app Saúde", systemImage: "heart.text.square.fill")
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(.green)
+            if let source = entry.source {
+                Text("Gravado por \(source)")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
             HStack(spacing: 14) {
                 if let m = entry.meters, m > 0 { Text(Fmt.km(m)) }
                 Text(Fmt.duration(entry.duration))
@@ -226,6 +231,7 @@ struct WorkoutFullCard: View {
     @Environment(PlanStore.self) private var store
     @Environment(HealthStore.self) private var health
     @Environment(RunRecorder.self) private var recorder
+    @AppStorage(TrainingDevice.key) private var trainingDevice = ""
     @State private var showPreview = false
     @State private var confirmDelete = false
     @State private var sendTo = false
@@ -291,23 +297,37 @@ struct WorkoutFullCard: View {
             StepsDescription(spec: spec)
 
             // Sem relógio: o iPhone grava e guia o treino por voz (esteira não tem GPS).
+            // Quem não usa Apple Watch (Perfil → Como você treina) tem a gravação pelo iPhone como botão principal.
+            let usesPhone = TrainingDevice(rawValue: trainingDevice)?.usesPhone ?? false
             if spec.activity == .running, !spec.isIndoor, health.match(for: spec) == nil {
-                Button {
-                    recorder.prepare(spec)
-                } label: {
-                    Label("Gravar com o iPhone", systemImage: "iphone.radiowaves.left.and.right")
-                        .frame(maxWidth: .infinity)
+                if usesPhone {
+                    Button {
+                        recorder.prepare(spec)
+                    } label: {
+                        Label("Gravar com o iPhone", systemImage: "iphone.radiowaves.left.and.right")
+                            .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(LimeButtonStyle())
+                } else {
+                    Button {
+                        recorder.prepare(spec)
+                    } label: {
+                        Label("Gravar com o iPhone", systemImage: "iphone.radiowaves.left.and.right")
+                            .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.bordered)
                 }
-                .buttonStyle(.bordered)
             }
 
             HStack {
-                Button {
-                    showPreview = true
-                } label: {
-                    Label("Abrir no relógio", systemImage: "applewatch")
+                if !usesPhone {
+                    Button {
+                        showPreview = true
+                    } label: {
+                        Label("Abrir no relógio", systemImage: "applewatch")
+                    }
+                    .buttonStyle(.borderedProminent)
                 }
-                .buttonStyle(.borderedProminent)
 
                 Button {
                     editor = .edit(spec)

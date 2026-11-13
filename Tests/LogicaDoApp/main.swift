@@ -275,6 +275,21 @@ do {
     _ = lento.update(elapsed: 0, point: ponto(0, metros: 0))
     let devagar = correr(&lento, de: 0, ate: 60, ritmo: 400, metrosDe: 0)
     confere(devagar.eventos.contains { if case .tooSlow = $0 { return true } else { return false } }, "guiado: abaixo do ritmo gera alerta")
+
+    // Pausa automática: correndo não pausa; 10 s parado (com tremor de 1 m) pausa; ao andar de novo, retoma.
+    var parada = AutoPause()
+    var mudancas: [AutoPause.Change] = []
+    for t in 0...30 { if let m = parada.update(ponto(Double(t), metros: Double(t) * 3)) { mudancas.append(m) } }
+    confere(mudancas.isEmpty, "pausa automática: correndo não pausa")
+    for t in 31...45 { if let m = parada.update(ponto(Double(t), metros: 90 + Double(t % 2))) { mudancas.append(m) } }
+    confere(mudancas == [.pause] && parada.isPaused, "pausa automática: 10 s parado pausa uma vez só")
+    for t in 46...50 { if let m = parada.update(ponto(Double(t), metros: 90 + Double(t - 45) * 3)) { mudancas.append(m) } }
+    confere(mudancas == [.pause, .resume] && !parada.isPaused, "pausa automática: voltar a andar retoma")
+    // Caminhada lenta (1 m/s) não é parada.
+    var caminhada = AutoPause()
+    var pausou = false
+    for t in 0...60 { if caminhada.update(ponto(Double(t), metros: Double(t))) != nil { pausou = true } }
+    confere(!pausou, "pausa automática: caminhada lenta não pausa")
 }
 
 print("\n\(total - falhas) de \(total) verificações passaram.")

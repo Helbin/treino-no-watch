@@ -590,16 +590,16 @@
     },
     "%lld horas e %lld minutos": {
       "localizations": {
-        "pt-BR": {
-          "stringUnit": {
-            "state": "new",
-            "value": "%1$lld horas e %2$lld minutos"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "%lld hours and %lld minutes"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$lld horas e %2$lld minutos"
           }
         }
       }
@@ -636,16 +636,16 @@
     },
     "%lld minutos e %lld": {
       "localizations": {
-        "pt-BR": {
-          "stringUnit": {
-            "state": "new",
-            "value": "%1$lld minutos e %2$lld"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "%lld minutes %lld"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$lld minutos e %2$lld"
           }
         }
       }
@@ -1127,16 +1127,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Too slow. Current pace: %@."
-          }
-        }
-      }
-    },
-    "Abra o app Exercício no relógio: o treino está lá, com os alertas de ritmo. Depois de correr, o app mostra o que saiu do plano.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Open the Workout app on the watch: the workout is there, with pace alerts. After your run, the app shows what strayed from the plan."
           }
         }
       }
@@ -1718,6 +1708,16 @@
         }
       }
     },
+    "Caminhada livre": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Free walk"
+          }
+        }
+      }
+    },
     "Cancelar": {
       "localizations": {
         "en": {
@@ -1734,6 +1734,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Cycling"
+          }
+        }
+      }
+    },
+    "Com \"Só o celular\" ou \"Outro relógio\", o botão principal de cada treino passa a ser \"Gravar com o iPhone\".": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "With \"Phone only\" or \"Another watch\", the main button on each workout becomes \"Record with iPhone\"."
           }
         }
       }
@@ -1768,22 +1778,22 @@
         }
       }
     },
-    "Com professor, ele acompanha e ajusta seus treinos.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "With a coach, they follow and adjust your workouts."
-          }
-        }
-      }
-    },
     "Com uma conta, seu professor acompanha e edita seus treinos, você acompanha seus alunos e troca treinos com amigos. O calendário fica salvo na nuvem e o Claude pode mandar treinos para o app.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "With an account, your coach follows and edits your workouts, you follow your students and share workouts with friends. The calendar is saved in the cloud and Claude can send workouts to the app."
+          }
+        }
+      }
+    },
+    "Começa em %lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Starting in %lld"
           }
         }
       }
@@ -1804,6 +1814,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "How was my student Maria's week? Build the next one, a bit lighter."
+          }
+        }
+      }
+    },
+    "Como você treina": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "How you train"
+          }
+        }
+      }
+    },
+    "Como você treina?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "How do you train?"
           }
         }
       }
@@ -1924,6 +1954,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Connect (once)"
+          }
+        }
+      }
+    },
+    "Conecte seu relógio": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connect your watch"
           }
         }
       }
@@ -2075,6 +2115,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Colored by pace: blue on the slowest stretches, red on the fastest."
+          }
+        }
+      }
+    },
+    "Coros, Amazfit, Huawei, Xiaomi, Garmin, Samsung": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Coros, Amazfit, Huawei, Xiaomi, Garmin, Samsung"
           }
         }
       }
@@ -2249,18 +2299,28 @@
         }
       }
     },
+    "Depois de ligar, grave um treino no relógio e abra este app: ele aparece em Evolução em alguns minutos. Os nomes dos menus mudam entre versões dos apps; procure por \"Apple Saúde\" ou \"Apple Health\".": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "After turning it on, record a workout on the watch and open this app: it shows up in Progress within minutes. Menu names change between app versions; look for \"Apple Health\"."
+          }
+        }
+      }
+    },
     "Depois: %@ · %@": {
       "localizations": {
-        "pt-BR": {
-          "stringUnit": {
-            "state": "new",
-            "value": "Depois: %1$@ · %2$@"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Next: %@ · %@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Depois: %1$@ · %2$@"
           }
         }
       }
@@ -2405,6 +2465,16 @@
         }
       }
     },
+    "Dicas": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tips"
+          }
+        }
+      }
+    },
     "Distância": {
       "localizations": {
         "en": {
@@ -2501,6 +2571,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Blank"
+          }
+        }
+      }
+    },
+    "Em cada treino, toque em \"Gravar com o iPhone\": ele grava o percurso e avisa por voz cada etapa.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On each workout, tap \"Record with iPhone\": it records the route and announces each step."
           }
         }
       }
@@ -2889,16 +2969,16 @@
     },
     "Etapa %lld de %lld": {
       "localizations": {
-        "pt-BR": {
-          "stringUnit": {
-            "state": "new",
-            "value": "Etapa %1$lld de %2$lld"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Step %lld of %lld"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Etapa %1$lld de %2$lld"
           }
         }
       }
@@ -3280,6 +3360,26 @@
         }
       }
     },
+    "Grava só o que você gravar": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Writes only what you record"
+          }
+        }
+      }
+    },
+    "Gravado por %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recorded by %@"
+          }
+        }
+      }
+    },
     "Gravando": {
       "localizations": {
         "en": {
@@ -3306,6 +3406,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Record run"
+          }
+        }
+      }
+    },
+    "Gravo meus treinos com": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I record my workouts with"
           }
         }
       }
@@ -3582,12 +3692,52 @@
         }
       }
     },
+    "Ligue a sincronização de exercícios.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turn on workout sync."
+          }
+        }
+      }
+    },
     "Ligue o app Saúde (Perfil → App Saúde) para comparar com o que você fez.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Turn on the Health app (Profile → Health app) to compare with what you did."
+          }
+        }
+      }
+    },
+    "Ligue o compartilhamento de exercícios.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turn on workout sharing."
+          }
+        }
+      }
+    },
+    "Ligue o envio de exercícios.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turn on workout export."
+          }
+        }
+      }
+    },
+    "Ligue o envio de treinos (exercícios).": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turn on workout export."
           }
         }
       }
@@ -3708,6 +3858,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Long run was %@ of the week"
+          }
+        }
+      }
+    },
+    "Lê os treinos feitos": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reads completed workouts"
           }
         }
       }
@@ -4298,6 +4458,46 @@
         }
       }
     },
+    "No app COROS: Perfil → Configurações → Aplicativos de terceiros → Apple Saúde.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In the COROS app: Profile → Settings → 3rd Party Apps → Apple Health."
+          }
+        }
+      }
+    },
+    "No app Huawei Health: Eu → Gerenciamento de privacidade → Apple Saúde.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In the Huawei Health app: Me → Privacy management → Apple Health."
+          }
+        }
+      }
+    },
+    "No app Mi Fitness: Perfil → Apple Saúde (ou Contas de terceiros).": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In the Mi Fitness app: Profile → Apple Health (or Third-party accounts)."
+          }
+        }
+      }
+    },
+    "No app Zepp: Perfil → Adicionar contas → Apple Saúde.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In the Zepp app: Profile → Add accounts → Apple Health."
+          }
+        }
+      }
+    },
     "No automático o app segue a região do iPhone. Os treinos não mudam: só a forma de mostrar e de digitar distâncias e ritmos.": {
       "localizations": {
         "en": {
@@ -4598,6 +4798,16 @@
         }
       }
     },
+    "Não informado": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not set"
+          }
+        }
+      }
+    },
     "Não mais lento que": {
       "localizations": {
         "en": {
@@ -4614,6 +4824,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "No faster than"
+          }
+        }
+      }
+    },
+    "Não precisa ligar nada: os treinos vão sozinhos para o app Exercício do relógio.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing to turn on: workouts go to the watch's Workout app automatically."
           }
         }
       }
@@ -4728,6 +4948,56 @@
         }
       }
     },
+    "O app lê o que seu relógio grava no app Saúde. Para seguir as etapas do plano, o iPhone guia por voz. Veja como ligar em Perfil → Conecte seu relógio.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The app reads what your watch saves to the Health app. To follow the plan's steps, the iPhone guides you by voice. See how to connect in Profile → Connect your watch."
+          }
+        }
+      }
+    },
+    "O app lê os treinos feitos com qualquer relógio que grave no app Saúde do iPhone. O envio do treino do plano para o relógio, hoje, só existe no Apple Watch; nas outras marcas o iPhone guia por voz.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The app reads workouts from any watch that saves to the iPhone's Health app. Sending planned workouts to the watch is Apple Watch only for now; with other brands the iPhone guides you by voice."
+          }
+        }
+      }
+    },
+    "O app lê seus treinos (corridas e musculação) para marcar o que foi feito e montar o histórico, e grava no app Saúde só as corridas que você gravar pelo iPhone. Nada disso sai do iPhone, a menos que você tenha conta e autorize em Conta → Privacidade.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The app reads your workouts (runs and strength) to mark what was done and build your history, and saves to the Health app only the runs you record with the iPhone. None of this leaves the iPhone unless you have an account and allow it in Account → Privacy."
+          }
+        }
+      }
+    },
+    "O app se ajusta ao que você usa. Dá para mudar depois em Perfil.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The app adapts to what you use. You can change it later in Profile."
+          }
+        }
+      }
+    },
+    "O app só escreve no app Saúde as corridas que você gravar pelo iPhone. O resto é leitura.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The app only writes to the Health app the runs you record with the iPhone. Everything else is read-only."
+          }
+        }
+      }
+    },
     "O aquecimento precisa ser a primeira etapa e aparecer uma vez só. Linha ignorada.": {
       "localizations": {
         "en": {
@@ -4768,22 +5038,22 @@
         }
       }
     },
+    "O iPhone grava a corrida e guia o treino por voz": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your iPhone records the run and guides the workout by voice"
+          }
+        }
+      }
+    },
     "O iPhone grava distância, tempo, ritmo e o percurso, e avisa por voz a cada %@. Funciona com a tela bloqueada.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Your iPhone records distance, time, pace and route, with a voice cue every %@. Works with the screen locked."
-          }
-        }
-      }
-    },
-    "O iPhone vai pedir permissão para agendar treinos e ler o app Saúde.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The iPhone will ask permission to schedule workouts and read the Health app."
           }
         }
       }
@@ -4828,6 +5098,16 @@
         }
       }
     },
+    "O que você faz no relógio volta pelo app Saúde.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What you do on the watch comes back through the Health app."
+          }
+        }
+      }
+    },
     "O ritmo atual responde na hora, mas oscila com o GPS; se avisar demais, aumente a folga.": {
       "localizations": {
         "en": {
@@ -4858,12 +5138,12 @@
         }
       }
     },
-    "O treino aparece sozinho no Apple Watch": {
+    "O treino aparece sozinho no app Exercício do relógio. O iPhone vai pedir permissão para agendar treinos e ler o app Saúde.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The workout shows up on Apple Watch by itself"
+            "value": "The workout shows up automatically in the watch's Workout app. Your iPhone will ask permission to schedule workouts and read the Health app."
           }
         }
       }
@@ -4949,12 +5229,32 @@
         }
       }
     },
+    "Os treinos vão para o relógio, com alertas de ritmo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Workouts go to the watch, with pace alerts"
+          }
+        }
+      }
+    },
     "Oscilação vertical": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Vertical oscillation"
+          }
+        }
+      }
+    },
+    "Outro relógio": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Another watch"
           }
         }
       }
@@ -4995,6 +5295,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "What for"
+          }
+        }
+      }
+    },
+    "Para seguir as etapas de um treino do plano, abra o treino e toque em \"Gravar com o iPhone\". Se o relógio também gravar, o treino pode aparecer duas vezes no app Saúde.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To follow a planned workout's steps, open the workout and tap \"Record with iPhone\". If the watch records too, the workout may appear twice in the Health app."
           }
         }
       }
@@ -5119,12 +5429,22 @@
         }
       }
     },
-    "Passo 3 de 3 · no relógio": {
+    "Passo 3 de 3 · como você treina": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Step 3 of 3 · on the watch"
+            "value": "Step 3 of 3 · how you train"
+          }
+        }
+      }
+    },
+    "Pausa automática.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auto-paused."
           }
         }
       }
@@ -5135,6 +5455,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Pause"
+          }
+        }
+      }
+    },
+    "Pausar sozinho quando eu parar": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auto-pause when I stop"
           }
         }
       }
@@ -5555,6 +5885,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Kilometers"
+          }
+        }
+      }
+    },
+    "Recebe os treinos": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Receives workouts"
           }
         }
       }
@@ -6460,6 +6800,16 @@
         }
       }
     },
+    "Só o celular": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Phone only"
+          }
+        }
+      }
+    },
     "Tem data marcada": {
       "localizations": {
         "en": {
@@ -6766,6 +7116,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Functional training"
+          }
+        }
+      }
+    },
+    "Treino guiado pelo iPhone": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhone-guided workout"
           }
         }
       }
@@ -7448,6 +7808,16 @@
         }
       }
     },
+    "pausa automática": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "auto-paused"
+          }
+        }
+      }
+    },
     "pausado": {
       "localizations": {
         "en": {
@@ -7520,16 +7890,16 @@
     },
     "ritmo entre %@ e %@": {
       "localizations": {
-        "pt-BR": {
-          "stringUnit": {
-            "state": "new",
-            "value": "ritmo entre %1$@ e %2$@"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "pace between %@ and %@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "new",
+            "value": "ritmo entre %1$@ e %2$@"
           }
         }
       }
@@ -7715,36 +8085,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "“Send” delivers to the inbox: the person's app asks for confirmation before adding to the calendar. “Schedule” (students only) writes straight to the student's calendar."
-          }
-        }
-      }
-    },
-    "Grava só o que você gravar": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Writes only what you record"
-          }
-        }
-      }
-    },
-    "O app só escreve no app Saúde as corridas que você gravar pelo iPhone. O resto é leitura.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The app only writes to the Health app the runs you record with the iPhone. Everything else is read-only."
-          }
-        }
-      }
-    },
-    "O app lê seus treinos (corridas e musculação) para marcar o que foi feito e montar o histórico, e grava no app Saúde só as corridas que você gravar pelo iPhone. Nada disso sai do iPhone, a menos que você tenha conta e autorize em Conta → Privacidade.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The app reads your workouts (runs and strength) to mark what was done and build your history, and saves to the Health app only the runs you record with the iPhone. None of this leaves the iPhone unless you have an account and allow it in Account → Privacy."
           }
         }
       }

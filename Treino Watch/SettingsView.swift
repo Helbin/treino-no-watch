@@ -37,6 +37,8 @@ struct SettingsView: View {
                     Text("No automático o app segue a região do iPhone. Os treinos não mudam: só a forma de mostrar e de digitar distâncias e ritmos.")
                 }
 
+                TrainingDeviceSection()
+
                 PaceAlertSection()
 
                 Section {

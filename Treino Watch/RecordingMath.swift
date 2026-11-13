@@ -266,3 +266,38 @@ struct RunTracker {
         return chunks
     }
 }
+
+/// Pausa automática: parou (semáforo, amarrar o tênis) → pausa; voltou a andar → retoma.
+struct AutoPause {
+    enum Change: Equatable {
+        case pause, resume
+    }
+
+    /// Tempo parado até pausar.
+    static let stillSeconds: TimeInterval = 10
+    /// Deslocamento mínimo para contar como movimento (cresce com a imprecisão do GPS).
+    static let moveMeters: Double = 6
+
+    private(set) var isPaused = false
+    private var anchor: TrackPoint?
+
+    /// Chamado a cada ponto do GPS, inclusive durante a pausa automática.
+    mutating func update(_ point: TrackPoint) -> Change? {
+        guard point.accuracy >= 0, point.accuracy <= RunTracker.maxAccuracy else { return nil }
+        guard let reference = anchor else {
+            anchor = point
+            return nil
+        }
+        if RunTracker.distance(reference, point) >= max(Self.moveMeters, point.accuracy * 0.8) {
+            anchor = point
+            guard isPaused else { return nil }
+            isPaused = false
+            return .resume
+        }
+        if !isPaused, point.time.timeIntervalSince(reference.time) >= Self.stillSeconds {
+            isPaused = true
+            return .pause
+        }
+        return nil
+    }
+}

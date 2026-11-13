@@ -8,6 +8,7 @@ struct RecordingView: View {
     @Environment(\.openURL) private var openURL
     @State private var confirmFinish = false
     @State private var confirmDiscard = false
+    @State private var countdown: Int?
 
     var body: some View {
         @Bindable var recorder = recorder
@@ -42,6 +43,17 @@ struct RecordingView: View {
         .padding(20)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Brand.navy.ignoresSafeArea())
+        .overlay {
+            if let countdown {
+                Text(verbatim: "\(countdown)")
+                    .font(.system(size: 180, weight: .black, design: .rounded))
+                    .foregroundStyle(Brand.lime)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .background(Brand.navy.ignoresSafeArea())
+                    .contentTransition(.numericText())
+                    .accessibilityLabel(String(localized: "Começa em \(countdown)"))
+            }
+        }
         .foregroundStyle(.white)
         .fontDesign(.rounded)
         .confirmationDialog("Terminar a corrida?", isPresented: $confirmFinish, titleVisibility: .visible) {
@@ -65,7 +77,7 @@ struct RecordingView: View {
     private var header: some View {
         HStack {
             VStack(alignment: .leading, spacing: 2) {
-                Text(recorder.spec?.name ?? String(localized: "Corrida livre"))
+                Text(recorder.spec?.name ?? (recorder.walking ? String(localized: "Caminhada livre") : String(localized: "Corrida livre")))
                     .font(.title3.weight(.heavy))
                     .lineLimit(1)
                 signal
@@ -110,9 +122,17 @@ struct RecordingView: View {
     private var ready: some View {
         VStack(spacing: 18) {
             Spacer(minLength: 0)
-            Image(systemName: "figure.run")
+            Image(systemName: recorder.walking ? "figure.walk" : "figure.run")
                 .font(.system(size: 64, weight: .black))
                 .foregroundStyle(Brand.lime)
+            if recorder.spec == nil {
+                Picker("Atividade", selection: Binding(get: { recorder.walking }, set: { recorder.walking = $0 })) {
+                    Text("Corrida").tag(false)
+                    Text("Caminhada").tag(true)
+                }
+                .pickerStyle(.segmented)
+                .colorScheme(.dark)
+            }
             if let spec = recorder.spec {
                 Text(Fmt.summary(spec))
                     .font(.headline.weight(.bold))
@@ -145,17 +165,37 @@ struct RecordingView: View {
                         .foregroundStyle(Brand.navyMuted)
                         .multilineTextAlignment(.center)
                 }
+                Toggle("Pausar sozinho quando eu parar", isOn: Binding(get: { recorder.autoPauseEnabled }, set: { recorder.autoPauseEnabled = $0 }))
+                    .font(.subheadline.weight(.bold))
+                    .tint(Brand.lime)
                 Button {
-                    recorder.start()
+                    startWithCountdown()
                 } label: {
                     Label("Começar", systemImage: "play.fill")
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(LimeButtonStyle())
+                .disabled(countdown != nil)
             }
             Text("A corrida é salva no app Saúde do iPhone.")
                 .font(.caption)
                 .foregroundStyle(Brand.navyMuted)
+        }
+    }
+
+    /// 3, 2, 1 e começa: tempo de guardar o iPhone.
+    private func startWithCountdown() {
+        Task {
+            for number in [3, 2, 1] {
+                withAnimation { countdown = number }
+                try? await Task.sleep(for: .seconds(1))
+                guard recorder.phase == .ready, recorder.isPresented else {
+                    countdown = nil
+                    return
+                }
+            }
+            countdown = nil
+            recorder.start()
         }
     }
 
@@ -172,7 +212,9 @@ struct RecordingView: View {
                     .minimumScaleFactor(0.6)
                     .lineLimit(1)
                     .contentTransition(.numericText())
-                Text(recorder.phase == .paused ? String(localized: "pausado") : String(localized: "tempo"))
+                Text(recorder.phase == .paused
+                     ? (recorder.autoPaused ? String(localized: "pausa automática") : String(localized: "pausado"))
+                     : String(localized: "tempo"))
                     .font(.caption.weight(.heavy))
                     .foregroundStyle(recorder.phase == .paused ? Brand.orange : Brand.navyMuted)
             }
