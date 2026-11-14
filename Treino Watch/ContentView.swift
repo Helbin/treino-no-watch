@@ -136,6 +136,7 @@ struct ContentView: View {
         // Perfil de atleta: o momento atual (volume, ritmo leve, recordes) sobe sozinho para professor e Claude.
         await AutoProfile.sync(health: health, records: records)
         await AutoProfile.syncBody(health: health)
+        await recorder.cleanUpOrphanSession()
         await recorder.recoverInterrupted(health: health)
         celebrateIfNew()
     }

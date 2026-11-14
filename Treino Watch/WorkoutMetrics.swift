@@ -61,6 +61,10 @@ struct WorkoutMetrics {
         let heart = workout.statistics(for: HKQuantityType(.heartRate))
         m.maxHeartRate = heart?.maximumQuantity()?.doubleValue(for: bpm)
         m.minHeartRate = heart?.minimumQuantity()?.doubleValue(for: bpm)
+        if heart == nil, let period = await periodHeartRate(workout, store: store) {
+            m.maxHeartRate = period.max
+            m.minHeartRate = period.min
+        }
 
         if workout.workoutActivityType == .running || workout.workoutActivityType == .walking
             || workout.workoutActivityType == .hiking {
@@ -94,6 +98,22 @@ struct WorkoutMetrics {
     }
 
     // MARK: - Consultas
+
+    /// FC do período do treino, de qualquer fonte, para treinos sem FC própria (gravados pelo iPhone com o Apple Watch
+    /// ou um fone medindo junto). Só vale com leituras frequentes (uma a cada 30 s em média): as leituras soltas que o
+    /// relógio faz ao longo do dia não descrevem o treino.
+    static func periodHeartRate(_ workout: HKWorkout, store: HKHealthStore) async -> (average: Double, max: Double, min: Double)? {
+        let period = HKQuery.predicateForSamples(withStart: workout.startDate, end: workout.endDate, options: .strictStartDate)
+        let descriptor = HKSampleQueryDescriptor(
+            predicates: [.quantitySample(type: HKQuantityType(.heartRate), predicate: period)],
+            sortDescriptors: []
+        )
+        guard let samples = try? await descriptor.result(for: store),
+              samples.count >= max(3, Int(workout.duration / 30)) else { return nil }
+        let bpm = HKUnit.count().unitDivided(by: .minute())
+        let values = samples.map { $0.quantity.doubleValue(for: bpm) }
+        return (values.reduce(0, +) / Double(values.count), values.max() ?? 0, values.min() ?? 0)
+    }
 
     /// Total no treino: usa o que já vem no treino; senão consulta as amostras do período.
     private static func sum(_ id: HKQuantityTypeIdentifier, unit: HKUnit,

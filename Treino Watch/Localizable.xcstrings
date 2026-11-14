@@ -359,16 +359,16 @@
     },
     "%@: %lld bpm": {
       "localizations": {
-        "pt-BR": {
-          "stringUnit": {
-            "state": "new",
-            "value": "%1$@: %2$lld bpm"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "%@: %lld bpm"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$@: %2$lld bpm"
           }
         }
       }
@@ -5491,6 +5491,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Auto-paused."
+          }
+        }
+      }
+    },
+    "Pausado": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paused"
           }
         }
       }

@@ -246,10 +246,10 @@ struct RecordingView: View {
                 tile(pace.map(Fmt.paceNumber) ?? "–:––", String(localized: "ritmo atual"), color: paceColor(pace))
                 tile(tracker.averagePace(elapsed: recorder.elapsed).map(Fmt.paceNumber) ?? "–:––", String(localized: "ritmo médio"))
             }
-            if recorder.heart.enabled || recorder.cadence != nil {
+            if recorder.heart.enabled || recorder.currentBPM != nil || recorder.cadence != nil {
                 HStack(spacing: 10) {
-                    if recorder.heart.enabled {
-                        tile(recorder.heart.currentBPM.map { "\($0)" } ?? "––", String(localized: "batimentos"))
+                    if recorder.heart.enabled || recorder.currentBPM != nil {
+                        tile(recorder.currentBPM.map { "\($0)" } ?? "––", String(localized: "batimentos"))
                     }
                     if let cadence = recorder.cadence {
                         tile("\(Int(cadence.rounded()))", String(localized: "passos/min"))

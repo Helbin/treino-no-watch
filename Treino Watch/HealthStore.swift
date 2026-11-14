@@ -14,7 +14,7 @@ final class HealthStore {
         let activity: ActivityKind?
         let typeName: String
         let meters: Double?
-        let averageHeartRate: Double?
+        var averageHeartRate: Double?
         /// Treino em ambiente fechado (esteira): não tem rota.
         var isIndoor = false
         /// App ou aparelho que gravou o treino (ex.: "Apple Watch de Ana", "Zepp", "COROS").
@@ -275,6 +275,13 @@ final class HealthStore {
                     isIndoor: Self.isIndoor(w),
                     source: w.sourceRevision.source.name
                 )
+            }
+            // Treinos gravados pelo iPhone não trazem FC própria: a do Apple Watch (ou do fone) usado junto fica no
+            // app Saúde no mesmo período.
+            let ownBundle = Bundle.main.bundleIdentifier
+            for i in entries.indices where entries[i].averageHeartRate == nil {
+                guard let w = self.workouts[entries[i].id], w.sourceRevision.source.bundleIdentifier == ownBundle else { continue }
+                entries[i].averageHeartRate = await WorkoutMetrics.periodHeartRate(w, store: store)?.average
             }
             message = entries.isEmpty
                 ? String(localized: "Nenhum treino encontrado. Se você negou o acesso, libere em Ajustes > Saúde > Acesso a Dados > Treino no Watch.")

@@ -11,6 +11,8 @@ struct TrackPoint: Codable, Equatable {
     var verticalAccuracy: Double = -1
     var speed: Double = -1
     var course: Double = -1
+    /// Erro da velocidade em m/s (CLLocation.speedAccuracy). Opcional para ler gravações antigas.
+    var speedAccuracy: Double? = nil
 }
 
 /// Etapa do treino guiado: o que fazer, até quando e a faixa de ritmo que gera aviso (s/km, já com a folga).
@@ -37,8 +39,17 @@ enum RunEvent: Equatable {
 struct RunTracker {
     /// Leituras com erro maior que isso não entram na distância.
     static let maxAccuracy: Double = 30
-    /// Deslocamento menor que isso é tremor do GPS com a pessoa parada.
+    /// Deslocamento menor que isso é tremor do GPS com a pessoa parada (só quando não há velocidade do GPS).
     static let minStep: Double = 2
+    /// Primeira posição (início e depois de cada pausa): só com sinal bom, para não somar o salto até o ponto certo.
+    static let firstFixAccuracy: Double = 20
+    /// Velocidade do GPS (Doppler) abaixo disso é tremor de quem está parado.
+    static let stillSpeed: Double = 0.5
+    /// Velocidade do GPS com erro maior que isso não é usada; a distância sai das posições.
+    static let maxSpeedError: Double = 1.5
+    /// Subida pelo barômetro: degraus de 1 m. Pelo GPS (sem barômetro): 5 m, com precisão vertical de até 10 m.
+    static let barometerStep: Double = 1
+    static let gpsAltitudeStep: Double = 5
     /// Janela do ritmo atual, em segundos de movimento.
     static let paceWindow: TimeInterval = 20
     /// O alerta só sai depois de tanto tempo fora da faixa, e não se repete antes do intervalo.
@@ -57,9 +68,12 @@ struct RunTracker {
     /// Pontos aceitos (os que formam a rota).
     private(set) var route: [TrackPoint] = []
     /// Distância acumulada ao longo do tempo de movimento, para o ritmo atual e para gravar as amostras.
-    private(set) var series: [(elapsed: TimeInterval, meters: Double, time: Date)] = []
+    /// `segment` muda a cada pausa: os pedaços gravados no app Saúde nunca atravessam uma pausa.
+    private(set) var series: [(elapsed: TimeInterval, meters: Double, time: Date, segment: Int)] = []
     private(set) var splits: [TimeInterval] = []
     private(set) var elevationGain: Double = 0
+    /// A subida vem do barômetro (a partir da primeira leitura dele, a da altitude do GPS é descartada).
+    private(set) var usesBarometer = false
 
     /// Etapa atual; igual a `steps.count` quando o plano acabou (ou não há plano).
     private(set) var stepIndex = 0
@@ -72,6 +86,10 @@ struct RunTracker {
     private var outSince: TimeInterval?
     private var lastAlert: TimeInterval = -.infinity
     private var altitudeReference: Double?
+    private var barometerReference: Double?
+    /// Últimas altitudes do GPS (com boa precisão vertical): a subida usa a média delas, não o ponto solto.
+    private var recentAltitudes: [Double] = []
+    private var segment = 0
 
     init(steps: [GuidedStep] = [], splitLength: Double = 1000, maxSpeed: Double = 9) {
         self.steps = steps
@@ -127,6 +145,27 @@ struct RunTracker {
         last = nil
         rejected = 0
         outSince = nil
+        segment += 1
+        barometerReference = nil
+    }
+
+    /// Altitude relativa do barômetro (CMAltimeter), bem mais estável que a do GPS.
+    mutating func barometer(_ relativeAltitude: Double) {
+        if !usesBarometer {
+            usesBarometer = true
+            elevationGain = 0
+        }
+        guard let reference = barometerReference else {
+            barometerReference = relativeAltitude
+            return
+        }
+        let delta = relativeAltitude - reference
+        if delta >= Self.barometerStep {
+            elevationGain += delta
+            barometerReference = relativeAltitude
+        } else if delta <= -Self.barometerStep {
+            barometerReference = relativeAltitude
+        }
     }
 
     /// Passa para a próxima etapa (botão da tela, ou fim de etapa livre).
@@ -167,16 +206,16 @@ struct RunTracker {
     private mutating func accept(_ point: TrackPoint, elapsed: TimeInterval, events: inout [RunEvent]) {
         guard point.accuracy >= 0, point.accuracy <= Self.maxAccuracy else { return }
         guard let previous = last else {
+            guard point.accuracy <= Self.firstFixAccuracy else { return }
             last = point
             route.append(point)
-            series.append((elapsed, meters, point.time))
-            altitudeReference = point.altitude
+            series.append((elapsed, meters, point.time, segment))
             return
         }
         let seconds = point.time.timeIntervalSince(previous.time)
         guard seconds > 0 else { return }
-        let distance = Self.distance(previous, point)
-        if distance / seconds > maxSpeed {
+        let positional = Self.distance(previous, point)
+        if positional / seconds > maxSpeed {
             // Salto do GPS. Se insistir, é a posição anterior que estava errada: recomeça daqui sem somar.
             rejected += 1
             if rejected >= 3 {
@@ -186,20 +225,41 @@ struct RunTracker {
             return
         }
         rejected = 0
-        guard distance >= Self.minStep else { return }
-        last = point
-        meters += distance
+        // Distância pela velocidade do GPS (Doppler) vezes o tempo. Somar a distância entre posições infla o total:
+        // o erro de posição (alguns metros para cada lado) vira zigue-zague e cada zigue soma. No teste de 13/11 isso
+        // deu 0,62 km contra 0,48 km do Apple Watch. Sem velocidade confiável, volta para as posições.
+        let step: Double
+        if let speed = Self.doppler(previous, point) {
+            last = point
+            guard speed >= Self.stillSpeed else { return }
+            step = min(speed, maxSpeed) * seconds
+        } else {
+            guard positional >= max(Self.minStep, point.accuracy * 0.4) else { return }
+            last = point
+            step = positional
+        }
+        meters += step
         route.append(point)
-        series.append((elapsed, meters, point.time))
+        series.append((elapsed, meters, point.time, segment))
 
-        // Subida acumulada: só conta degraus de 3 m para não somar o ruído da altitude.
-        if point.verticalAccuracy >= 0, point.verticalAccuracy <= 15, let reference = altitudeReference {
-            let delta = point.altitude - reference
-            if delta >= 3 {
-                elevationGain += delta
-                altitudeReference = point.altitude
-            } else if delta <= -3 {
-                altitudeReference = point.altitude
+        // Subida pelo GPS só sem barômetro: média das últimas 10 altitudes e degraus de 5 m (a altitude do GPS oscila
+        // vários metros de um ponto para o outro; com degraus de 3 m no ponto solto, um plano deu 24 m em 13/11).
+        if !usesBarometer, point.verticalAccuracy >= 0, point.verticalAccuracy <= 10 {
+            recentAltitudes.append(point.altitude)
+            if recentAltitudes.count > 10 { recentAltitudes.removeFirst() }
+            let average = recentAltitudes.reduce(0, +) / Double(recentAltitudes.count)
+            if recentAltitudes.count >= 5 {
+                if let reference = altitudeReference {
+                    let delta = average - reference
+                    if delta >= Self.gpsAltitudeStep {
+                        elevationGain += delta
+                        altitudeReference = average
+                    } else if delta <= -Self.gpsAltitudeStep {
+                        altitudeReference = average
+                    }
+                } else {
+                    altitudeReference = average
+                }
             }
         }
 
@@ -234,6 +294,42 @@ struct RunTracker {
         return fast ? .tooFast(pace: pace) : .tooSlow(pace: pace)
     }
 
+    /// Velocidade do GPS entre dois pontos (m/s), quando é confiável: média dos dois, ou só a do ponto novo.
+    static func doppler(_ a: TrackPoint, _ b: TrackPoint) -> Double? {
+        func valid(_ p: TrackPoint) -> Double? {
+            guard p.speed >= 0 else { return nil }
+            if let error = p.speedAccuracy, error < 0 || error > maxSpeedError { return nil }
+            return p.speed
+        }
+        guard let current = valid(b) else { return nil }
+        return valid(a).map { ($0 + current) / 2 } ?? current
+    }
+
+    /// Rota para o mapa: média móvel de 5 pontos na latitude e longitude, sem atravessar buracos de mais de 15 s.
+    /// Tira o zigue-zague do GPS do desenho; a distância não sai daqui.
+    func smoothedRoute(window: Int = 5) -> [TrackPoint] {
+        guard route.count > 2 else { return route }
+        let half = window / 2
+        // Trechos contínuos (sem buraco de tempo), para a média não ligar o antes e o depois de uma pausa.
+        var pieces: [Range<Int>] = []
+        var start = 0
+        for i in 1..<route.count where route[i].time.timeIntervalSince(route[i - 1].time) > 15 {
+            pieces.append(start..<i)
+            start = i
+        }
+        pieces.append(start..<route.count)
+        var result = route
+        for piece in pieces where piece.count > 2 {
+            for i in piece {
+                let lower = max(piece.lowerBound, i - half), upper = min(piece.upperBound - 1, i + half)
+                let nearby = route[lower...upper]
+                result[i].latitude = nearby.reduce(0) { $0 + $1.latitude } / Double(nearby.count)
+                result[i].longitude = nearby.reduce(0) { $0 + $1.longitude } / Double(nearby.count)
+            }
+        }
+        return result
+    }
+
     /// Distância em metros entre dois pontos (haversine).
     static func distance(_ a: TrackPoint, _ b: TrackPoint) -> Double {
         let radius = 6_371_000.0
@@ -249,8 +345,9 @@ struct RunTracker {
         guard var from = series.first else { return [] }
         var previous = from
         for sample in series.dropFirst() {
-            // Um buraco grande entre dois pontos é pausa: fecha o pedaço antes dele.
-            let gap = sample.time.timeIntervalSince(previous.time) > 30
+            // Pausa (troca de trecho) ou buraco grande entre dois pontos: fecha o pedaço antes dele. Um pedaço que
+            // atravessa a pausa perde a distância na análise, que ignora o tempo pausado (511 m contra 620 m em 13/11).
+            let gap = sample.segment != previous.segment || sample.time.timeIntervalSince(previous.time) > 30
             if gap || sample.time.timeIntervalSince(from.time) >= seconds {
                 let end = gap ? previous : sample
                 if end.meters > from.meters, end.time > from.time {

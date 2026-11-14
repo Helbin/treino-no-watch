@@ -291,6 +291,84 @@ do {
     for t in 0...60 { if caminhada.update(ponto(Double(t), metros: Double(t))) != nil { pausou = true } }
     confere(!pausou, "pausa automática: caminhada lenta não pausa")
 
+    // Correção de 14/11 (teste real de 13/11: app 0,62 km × Apple Watch 0,48 km).
+    // Ponto com desvio lateral (leste–oeste) e velocidade do GPS, como o iPhone entrega.
+    func pontoGPS(_ segundo: Double, metros: Double, lado: Double = 0, velocidade: Double = -1, erroVelocidade: Double? = nil,
+                  precisao: Double = 5, altitude: Double = 850, precisaoVertical: Double = -1) -> TrackPoint {
+        TrackPoint(time: inicio.addingTimeInterval(segundo), latitude: -19.9 + metros / 111_194.9,
+                   longitude: -43.9 + lado / (111_194.9 * cos(19.9 * .pi / 180)), altitude: altitude, accuracy: precisao,
+                   verticalAccuracy: precisaoVertical, speed: velocidade, speedAccuracy: erroVelocidade)
+    }
+    // 3 min a 2,7 m/s (6:10/km, ~486 m) com o GPS oscilando 4 m para cada lado a cada segundo.
+    var zigue = RunTracker()
+    var semDoppler = RunTracker()
+    for t in 0...180 {
+        let lado = t % 2 == 0 ? 4.0 : -4.0
+        _ = zigue.update(elapsed: Double(t), point: pontoGPS(Double(t), metros: Double(t) * 2.7, lado: lado, velocidade: 2.7, erroVelocidade: 0.4))
+        _ = semDoppler.update(elapsed: Double(t), point: pontoGPS(Double(t), metros: Double(t) * 2.7, lado: lado))
+    }
+    confere(abs(zigue.meters - 486) < 5, "distância: com a velocidade do GPS, o zigue-zague não infla (486 m)")
+    confere(semDoppler.meters > 1.5 * 486, "distância: somando posições, o mesmo zigue-zague infla (motivo da correção)")
+    confere(abs((zigue.averagePace(elapsed: 180) ?? 0) - 370) < 5, "ritmo: médio volta a 6:10/km")
+
+    // Parado com o GPS tremendo 3 m e Doppler de 0,2 m/s: nada de distância.
+    var paradoDoppler = RunTracker()
+    for t in 0...60 {
+        _ = paradoDoppler.update(elapsed: Double(t), point: pontoGPS(Double(t), metros: t % 2 == 0 ? 0 : 3, velocidade: 0.2, erroVelocidade: 0.3))
+    }
+    confere(paradoDoppler.meters == 0, "distância: parado com Doppler baixo não soma")
+
+    // Velocidade com erro grande (3 m/s) é descartada: a distância sai das posições.
+    var erroAlto = RunTracker()
+    for t in 0...60 { _ = erroAlto.update(elapsed: Double(t), point: pontoGPS(Double(t), metros: Double(t) * 3, velocidade: 9, erroVelocidade: 3)) }
+    confere(abs(erroAlto.meters - 180) < 2, "distância: Doppler impreciso não é usado")
+
+    // Primeira posição ruim (25 m) não vira ponto de partida: o salto até a posição certa não soma.
+    var primeiro = RunTracker()
+    _ = primeiro.update(elapsed: 0, point: pontoGPS(0, metros: -25, precisao: 25))
+    for t in 1...20 { _ = primeiro.update(elapsed: Double(t), point: pontoGPS(Double(t), metros: Double(t - 1) * 3, velocidade: 3, erroVelocidade: 0.3)) }
+    confere(abs(primeiro.meters - 57) < 2, "distância: primeira posição imprecisa é ignorada")
+
+    // Pedaços para o app Saúde não atravessam a pausa (a análise ignora o tempo pausado).
+    var comPausa = RunTracker()
+    for t in 0...20 { _ = comPausa.update(elapsed: Double(t), point: pontoGPS(Double(t), metros: Double(t) * 3, velocidade: 3, erroVelocidade: 0.3)) }
+    comPausa.resume()
+    for t in 35...55 { _ = comPausa.update(elapsed: Double(t - 14), point: pontoGPS(Double(t), metros: 60 + Double(t - 35) * 3, velocidade: 3, erroVelocidade: 0.3)) }
+    let pedacosPausa = comPausa.distanceChunks()
+    let pausaInicio = inicio.addingTimeInterval(20), pausaFim = inicio.addingTimeInterval(35)
+    confere(!pedacosPausa.contains { $0.start < pausaFim && $0.end > pausaInicio }, "pedaços: nenhum atravessa a pausa")
+    confere(abs(pedacosPausa.reduce(0) { $0 + $1.meters } - comPausa.meters) < 0.5, "pedaços: somam a distância inteira com pausa")
+
+    // Subida pelo barômetro: plano com ruído de 0,4 m não soma; subir 10 m soma ~10 m.
+    var barometro = RunTracker()
+    for i in 0..<60 { barometro.barometer(i % 2 == 0 ? 0.4 : -0.4) }
+    confere(barometro.elevationGain == 0, "subida: ruído do barômetro não soma")
+    for i in 0...40 { barometro.barometer(Double(i) * 0.25) }
+    confere(abs(barometro.elevationGain - 10) <= 1, "subida: 10 m pelo barômetro")
+    // Pelo GPS (sem barômetro), oscilação de ±4 m num plano não soma.
+    var altitudeGPS = RunTracker()
+    for t in 0...120 {
+        _ = altitudeGPS.update(elapsed: Double(t), point: pontoGPS(Double(t), metros: Double(t) * 3, velocidade: 3, erroVelocidade: 0.3,
+                                                                    altitude: 850 + (t % 2 == 0 ? 4 : -4), precisaoVertical: 6))
+    }
+    confere(altitudeGPS.elevationGain == 0, "subida: oscilação da altitude do GPS num plano não soma (24 m em 13/11)")
+    // Subida real pelo GPS: rampa de 30 m em 2 min, com o mesmo ruído, ainda aparece.
+    var rampa = RunTracker()
+    for t in 0...120 {
+        _ = rampa.update(elapsed: Double(t), point: pontoGPS(Double(t), metros: Double(t) * 3, velocidade: 3, erroVelocidade: 0.3,
+                                                              altitude: 850 + Double(t) * 0.25 + (t % 2 == 0 ? 4 : -4), precisaoVertical: 6))
+    }
+    confere(rampa.elevationGain >= 20 && rampa.elevationGain <= 32, "subida: rampa de 30 m pelo GPS aparece (\(Int(rampa.elevationGain)) m)")
+    // Barômetro tem prioridade: a primeira leitura dele descarta a subida estimada pelo GPS.
+    var misto = altitudeGPS
+    misto.barometer(0)
+    confere(misto.usesBarometer && misto.elevationGain == 0, "subida: barômetro substitui o GPS")
+
+    // Rota do mapa suavizada: tira o zigue-zague, mantém início, fim e número de pontos.
+    let suave = zigue.smoothedRoute()
+    let ladoMedio = suave.dropFirst(2).dropLast(2).map { abs($0.longitude - (-43.9)) * 111_194.9 * cos(19.9 * .pi / 180) }.max() ?? 99
+    confere(suave.count == zigue.route.count && ladoMedio < 1.5, "rota: média móvel reduz o zigue-zague de 4 m para menos de 1,5 m")
+
     // Sensor de frequência cardíaca (formato padrão do Bluetooth).
     confere(HeartRateParser.bpm(from: [0x00, 152]) == 152, "sensor de FC: valor em 8 bits")
     confere(HeartRateParser.bpm(from: [0x01, 0x98, 0x00]) == 152, "sensor de FC: valor em 16 bits")
