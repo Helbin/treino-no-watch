@@ -323,6 +323,88 @@ aprovações demoram e não custam sessão de desenvolvimento.
 - Wellhub, modelo de cobrança: https://support.gympass.com/hc/pt-pt/articles/34165282769299-Como-a-Wellhub-funciona-para-as-empresas
   e preços de terceiros: https://subger.com/pt/service/wellhub
 
+## 10. Achados do primeiro teste real (13/11)
+
+Teste do Helbert: corrida curta (sexta, 13/11, ~500 m) com o app Saúde, o Apple Watch (pelo Strava) e o PowerBeats
+Pro ligados ao mesmo tempo. **Só anotação por enquanto — nada corrigido ainda.** Comparação com o Strava (que leu
+o treino do Apple Watch):
+
+| | Treino no Watch (app) | Strava (Apple Watch) |
+|---|---|---|
+| Distância | 0,62 km | 0,48 km |
+| Tempo | 3:11 | 2:59 (tempo de movimentação) |
+| Ritmo médio mostrado | 5:07/km | 6:09/km |
+| Ganho de elevação | 24 m | 0 m |
+| Parcial do 1º km (parcial) | 511 m a 6:15/km, elevação "-1 m" | — |
+
+### 1. Distância 29% maior que a real
+Hipótese mais provável: o filtro de ruído do GPS em `RunTracker.accept` (`RecordingMath.swift`) deixa passar
+deslocamento demais em baixa velocidade. `minStep` é fixo em 2 m e não cresce com `point.accuracy`; num trecho
+urbano, erro horizontal de 10–15 m pode gerar "andada" de alguns metros a cada ponto, que se acumula. Também vale
+conferir se o próprio comprimento do teste (500 m) é curto demais para a primeira leitura de GPS (que demora a
+estabilizar) pesar proporcionalmente mais.
+**Para a próxima sessão:** revisar `minStep`/`maxAccuracy`, considerar `minStep` proporcional à `accuracy` (ex.:
+`max(2, accuracy * 0.5)`), e registrar testes de campo reais (não só sintéticos) comparando a rota ponto a ponto
+com o Strava/Apple Watch do mesmo treino, se o Helbert conseguir exportar o GPX de um dos dois.
+
+### 2. Tempo de movimento maior que o do Strava (3:11 vs 2:59)
+O "tempo de movimentação" do Strava exclui paradas; o nosso `elapsed` não distingue — ou a pausa automática
+(`AutoPause`, limiar de 10 s parado) não disparou a tempo num treino tão curto. Com `minStep` subindo (item 1), o
+`AutoPause` também usa `RunTracker.distance`/`moveMeters`, então os dois problemas podem ter a mesma causa raiz.
+**Para a próxima sessão:** decidir se o "tempo" mostrado no app deve ser tempo total (como hoje) ou tempo em
+movimento (como o Strava), e documentar a escolha — hoje não está decidido, só herdado do código existente.
+
+### 3. Ritmo mostrado mais rápido que o real
+Consequência aritmética dos itens 1 e 2: distância inflada mais que o tempo inflado faz o ritmo (tempo/distância)
+sair mais rápido que o real. Resolver 1 e 2 deve resolver este também; não é um terceiro bug independente.
+
+### 4. Ganho de elevação de 24 m num teste de 500 m, contra 0 m do Strava
+`RunTracker` usa `point.altitude`, que no `CLLocation` vem do GPS (não do barômetro), muito mais ruidoso.
+`elevationGain` soma qualquer "degrau" de 3 m (`RecordingMath.swift`, bloco de `altitudeReference`), e isso é
+pouco para filtrar ruído de altitude por GPS num trajeto plano.
+**Para a próxima sessão:** usar `CMAltimeter.startRelativeAltitudeUpdates` (barométrico, bem mais estável) no
+lugar da altitude do GPS, ou subir bastante o limiar de degrau e/ou médias de vários pontos antes de contar.
+
+### 5. Parcial "511 m a 6:15/km, elevação -1 m" na análise
+Elevação negativa num pedaço de parcial sugere um sinal trocado ou um corte de intervalo errado ao montar os
+pedaços de 10 s/as parciais para a análise — fora do raciocínio dos itens 1 e 4 (esses são sobre o total do
+treino; aqui é sobre como a análise fatia os pedaços). Investigar `WorkoutAnalysis` e como ele soma elevação por
+trecho a partir das amostras de distância que `RunRecorder.distanceChunks()` grava.
+
+### 6. Frequência cardíaca do Apple Watch não chegou ao app
+O `HeartRateMonitor` (`HeartRateMonitor.swift`) só escuta o perfil Bluetooth padrão de FC (serviço `180D`) como
+central — ou seja, só pega um sensor que **anuncia** FC por Bluetooth clássico (cinta, ou um relógio com
+"transmitir FC" ligado). O Apple Watch não funciona assim: ele manda FC para o iPhone pelo HealthKit, não por
+anúncio Bluetooth GATT para apps de terceiros. Por isso, mesmo com o Watch no pulso, nosso sensor "não achou
+nada". Sobre o fone: confirmado pelo Helbert (13/11) que é o **Powerbeats Pro 2** (tem sensor de FC) e que a opção
+"Sensor de frequência cardíaca" **estava ligada** no teste. Ou seja, o `HeartRateMonitor` procurou e não achou o
+fone pelo perfil Bluetooth padrão (`180D`). Hipótese a pesquisar na próxima sessão (não verificada): no iPhone o
+fone entrega a FC aos apps por uma sessão de treino do HealthKit no próprio iPhone, e só anuncia o perfil
+Bluetooth padrão quando é posto à mão no modo de conexão com aparelhos de academia. Se for isso, a correção para
+o fone e para o Apple Watch é a mesma: ler a FC pelo HealthKit durante a gravação.
+**Para a próxima sessão:** para ler a FC do Apple Watch durante a gravação pelo iPhone, o caminho é o HealthKit
+(ex.: `HKAnchoredObjectQuery`/observador de `heartRate` com entrega em segundo plano durante o treino), não o
+`CoreBluetooth`. Isso é uma segunda fonte de FC, em paralelo ao `HeartRateMonitor` (que continua servindo a quem
+tem cinta ou um relógio de outra marca transmitindo por Bluetooth). Precisa decidir prioridade entre as duas e
+testar o atraso real do HealthKit (pode não ser "ao vivo").
+
+### 7. Tela bloqueada sem nenhuma interface de acompanhamento
+Esperado: é o item **C1** (Live Activity/Ilha Dinâmica), que a seção 2.2 já lista como não feito e que depende de
+criar um novo alvo (extensão de widget) no Xcode antes de qualquer código. Não é bug novo — mas o teste mostrou
+que, sem isso, o app fica sem nenhuma informação com a tela bloqueada (nem notificação, nem widget), o que é pior
+do que o esperado: pelo menos uma notificação fixa simples (sem Live Activity) poderia aparecer enquanto o C1 não
+sai. Considerar essa opção mais simples como ponte.
+
+### Prioridade sugerida para a próxima sessão
+1. Itens 1–3 (distância, tempo, ritmo): são a credibilidade do produto; resolver juntos.
+2. Item 6 (FC do Watch via HealthKit): é o caminho mais comum de sensor que a maioria das pessoas já tem.
+3. Item 4–5 (elevação): cosmético perto dos outros, mas rápido de ajustar junto do item 1.
+4. Item 7: notificação simples como ponte, C1 completo fica para quando o alvo novo for criado no Xcode.
+
+Nada disto foi corrigido ainda — só diagnosticado a partir do código e dos números do teste. Antes de prosseguir,
+vale um segundo teste mais longo (uns 10 min) exportando o GPX do Strava/Apple Watch do mesmo trajeto, para
+comparar ponto a ponto com a rota que o nosso app gravou.
+
 ## Situação
 
 Atualizar ao fim de cada sessão.
