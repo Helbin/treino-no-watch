@@ -321,16 +321,16 @@
     },
     "%@ · faltam %lld dias": {
       "localizations": {
-        "pt-BR": {
-          "stringUnit": {
-            "state": "new",
-            "value": "%1$@ · faltam %2$lld dias"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "%@ · %lld days left"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$@ · faltam %2$lld dias"
           }
         }
       }
@@ -395,16 +395,16 @@
     },
     "%@: %lld%%": {
       "localizations": {
-        "pt-BR": {
-          "stringUnit": {
-            "state": "new",
-            "value": "%1$@: %2$lld%%"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "%@: %lld%%"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$@: %2$lld%%"
           }
         }
       }
@@ -1156,6 +1156,16 @@
         }
       }
     },
+    "A foto fica só no seu iPhone: ela não vai para o servidor do app.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The photo stays on your iPhone: it is not sent to the app's server."
+          }
+        }
+      }
+    },
     "A nuvem recusou %lld treino(s): %@": {
       "localizations": {
         "en": {
@@ -1620,6 +1630,16 @@
         }
       }
     },
+    "Arraste a foto para enquadrar e aperte com dois dedos para aproximar.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drag the photo to frame it and pinch to zoom in."
+          }
+        }
+      }
+    },
     "As etapas deste bloco se repetem juntas %lld vezes. Deslize uma etapa para apagar.": {
       "localizations": {
         "en": {
@@ -1660,12 +1680,42 @@
         }
       }
     },
+    "Auto": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auto"
+          }
+        }
+      }
+    },
+    "Automático": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatic"
+          }
+        }
+      }
+    },
     "Automático (iPhone)": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Automatic (iPhone)"
+          }
+        }
+      }
+    },
+    "Automático: o iPhone procura pessoas, rostos e objetos principais da foto e põe os números onde cobrem menos. O percurso vai para o espaço livre.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatic: the iPhone looks for people, faces and the main objects in the photo and places the numbers where they cover the least. The route goes in the free space."
           }
         }
       }
@@ -1870,12 +1920,82 @@
         }
       }
     },
+    "Canto inferior direito": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bottom right corner"
+          }
+        }
+      }
+    },
+    "Canto inferior esquerdo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bottom left corner"
+          }
+        }
+      }
+    },
+    "Canto superior direito": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Top right corner"
+          }
+        }
+      }
+    },
+    "Canto superior esquerdo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Top left corner"
+          }
+        }
+      }
+    },
     "Ciclismo": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Cycling"
+          }
+        }
+      }
+    },
+    "Claro": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Light"
+          }
+        }
+      }
+    },
+    "Coluna à direita": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Column on the right"
+          }
+        }
+      }
+    },
+    "Coluna à esquerda": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Column on the left"
           }
         }
       }
@@ -3003,6 +3123,16 @@
         }
       }
     },
+    "Escolher foto": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose photo"
+          }
+        }
+      }
+    },
     "Escolher logo": {
       "localizations": {
         "en": {
@@ -3029,6 +3159,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Hide start and finish"
+          }
+        }
+      }
+    },
+    "Esconder início e fim corta cerca de 200 m de cada ponta, para não mostrar de onde você saiu.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hide start and end trims about 200 m from each end, so it doesn't show where you started."
+          }
+        }
+      }
+    },
+    "Escuro": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dark"
           }
         }
       }
@@ -3103,22 +3253,22 @@
         }
       }
     },
+    "Este treino não tem percurso de GPS (esteira ou sem permissão de rotas no app Saúde).": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This workout has no GPS route (treadmill, or no route permission in the Health app)."
+          }
+        }
+      }
+    },
     "Esteira": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Treadmill"
-          }
-        }
-      }
-    },
-    "Estilo": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Style"
           }
         }
       }
@@ -3355,6 +3505,26 @@
         }
       }
     },
+    "Faixa em cima": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Band at the top"
+          }
+        }
+      }
+    },
+    "Faixa embaixo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Band at the bottom"
+          }
+        }
+      }
+    },
     "Falta 1 treino para fechar a meta desta semana": {
       "localizations": {
         "en": {
@@ -3502,12 +3672,32 @@
         }
       }
     },
+    "Foto": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Photo"
+          }
+        }
+      }
+    },
     "Frequência cardíaca": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Heart rate"
+          }
+        }
+      }
+    },
+    "Fundo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Background"
           }
         }
       }
@@ -4104,6 +4294,16 @@
         }
       }
     },
+    "Lugar dos números": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Where the numbers go"
+          }
+        }
+      }
+    },
     "Lê os treinos feitos": {
       "localizations": {
         "en": {
@@ -4476,6 +4676,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Show"
+          }
+        }
+      }
+    },
+    "Mostrar o percurso": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show the route"
           }
         }
       }
@@ -5162,16 +5372,16 @@
     },
     "Nível %lld · %@ neste ano": {
       "localizations": {
-        "pt-BR": {
-          "stringUnit": {
-            "state": "new",
-            "value": "Nível %1$lld · %2$@ neste ano"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Level %lld · %@ this year"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Nível %1$lld · %2$@ neste ano"
           }
         }
       }
@@ -5386,6 +5596,16 @@
         }
       }
     },
+    "O percurso é enquadrado no espaço que os números deixam livre.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The route is framed in the space the numbers leave free."
+          }
+        }
+      }
+    },
     "O plano já chega até a prova.": {
       "localizations": {
         "en": {
@@ -5498,16 +5718,16 @@
     },
     "O treino de hoje leva o desafio a %@ de %@": {
       "localizations": {
-        "pt-BR": {
-          "stringUnit": {
-            "state": "new",
-            "value": "O treino de hoje leva o desafio a %1$@ de %2$@"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Today's workout takes the challenge to %@ of %@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "new",
+            "value": "O treino de hoje leva o desafio a %1$@ de %2$@"
           }
         }
       }
@@ -6183,18 +6403,28 @@
         }
       }
     },
+    "Prévia do cartão": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Card preview"
+          }
+        }
+      }
+    },
     "Próxima conquista: %@, %@": {
       "localizations": {
-        "pt-BR": {
-          "stringUnit": {
-            "state": "new",
-            "value": "Próxima conquista: %1$@, %2$@"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Next achievement: %@, %@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Próxima conquista: %1$@, %2$@"
           }
         }
       }
@@ -6595,6 +6825,16 @@
         }
       }
     },
+    "Retrato": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Portrait"
+          }
+        }
+      }
+    },
     "Revisar importação": {
       "localizations": {
         "en": {
@@ -6815,6 +7055,16 @@
         }
       }
     },
+    "Satélite": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Satellite"
+          }
+        }
+      }
+    },
     "Saúde e observações": {
       "localizations": {
         "en": {
@@ -6911,6 +7161,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Without a date, the workout stays under “No date” in the Plan tab. Send it whenever you want with the “Open on watch” button."
+          }
+        }
+      }
+    },
+    "Sem fundo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No background"
           }
         }
       }
@@ -7340,6 +7600,16 @@
         }
       }
     },
+    "Só os números e o percurso, para colar por cima de uma foto no Instagram.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Just the numbers and the route, to paste over a photo on Instagram."
+          }
+        }
+      }
+    },
     "TREINO DE HOJE": {
       "localizations": {
         "en": {
@@ -7470,6 +7740,16 @@
         }
       }
     },
+    "Tirar foto": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Take photo"
+          }
+        }
+      }
+    },
     "Tiro + recuperação": {
       "localizations": {
         "en": {
@@ -7556,26 +7836,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Total: "
-          }
-        }
-      }
-    },
-    "Transparente": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Transparent"
-          }
-        }
-      }
-    },
-    "Transparente: só o traçado e os números, para colar sobre uma foto. Esconder início e fim corta cerca de 200 m de cada ponta, para não mostrar de onde você saiu.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Transparent: just the route line and the numbers, to place over a photo. Hiding start and finish trims about 200 m from each end, so it doesn't show where you set out from."
           }
         }
       }
@@ -7806,6 +8066,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Share workouts"
+          }
+        }
+      }
+    },
+    "Trocar foto": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Change photo"
           }
         }
       }

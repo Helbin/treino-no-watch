@@ -46,6 +46,8 @@
 	</array>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
+	<key>NSCameraUsageDescription</key>
+	<string>O Treino no Watch usa a câmera só quando você escolhe tirar uma foto para o cartão de compartilhar o treino. A foto fica no seu iPhone.</string>
 	<key>NSCalendarsFullAccessUsageDescription</key>
 	<string>O Treino no Watch coloca seus treinos no app Calendário e mantém os eventos atualizados quando o plano muda (dia, hora ou treino).</string>
 	<key>NSLocationWhenInUseUsageDescription</key>

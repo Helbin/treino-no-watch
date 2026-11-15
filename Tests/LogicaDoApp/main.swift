@@ -426,5 +426,42 @@ do {
     confere(galeria.count == 3 && cal.component(.month, from: galeria[0].month) == 10, "desafios: galeria mostra os meses com treino, mais recente primeiro")
 }
 
+// MARK: - Cartão de compartilhar: números × percurso × foto
+do {
+    let formatos = [CGSize(width: 360, height: 640), CGSize(width: 360, height: 450), CGSize(width: 360, height: 360)]
+    var separados = true, dentro = true, espaco = true
+    for size in formatos {
+        let card = CGRect(origin: .zero, size: size)
+        for layout in ShareLayout.allCases {
+            let numeros = layout.metricsRect(in: size), rota = layout.routeArea(in: size)
+            if numeros.intersects(rota) { separados = false }
+            if !card.contains(numeros) || !card.contains(rota) { dentro = false }
+            if rota.width < 80 || rota.height < 80 { espaco = false }
+        }
+    }
+    confere(separados, "compartilhar: o percurso nunca fica embaixo dos números")
+    confere(dentro, "compartilhar: números e percurso cabem no cartão em todos os formatos")
+    confere(espaco, "compartilhar: sobra espaço para o percurso em todos os layouts")
+
+    let story = CGSize(width: 360, height: 640)
+    confere(ShareLayout.best(avoiding: [], size: story) == .stripBottom, "compartilhar: sem foto, números embaixo")
+    // Pessoa ocupando a metade de baixo da foto: os números sobem.
+    let pessoaEmbaixo = CGRect(x: 60, y: 300, width: 240, height: 340)
+    confere(ShareLayout.best(avoiding: [pessoaEmbaixo], size: story).isTop, "compartilhar: pessoa embaixo leva os números para cima")
+    // Rosto no alto à esquerda e corpo descendo pela esquerda: os números vão para a direita ou para baixo sem cobri-lo.
+    let esquerda = CGRect(x: 0, y: 0, width: 170, height: 640)
+    let escolhido = ShareLayout.best(avoiding: [esquerda], size: story)
+    confere(ShareLayout.area(escolhido.metricsRect(in: story).intersection(esquerda)) == 0, "compartilhar: objeto à esquerda não é coberto")
+
+    // Foto: preenche o cartão, o deslocamento é limitado e a caixa da Vision cai no lugar certo.
+    let foto = CGSize(width: 4000, height: 3000)
+    let cheia = SharePhotoFrame.displayed(image: foto, card: story, zoom: 1, offset: .zero)
+    confere(cheia.height == 640 && cheia.minX < 0 && cheia.maxX > 360, "compartilhar: foto deitada preenche o stories")
+    let limite = SharePhotoFrame.clamped(CGSize(width: 10_000, height: 50), image: foto, card: story, zoom: 1)
+    confere(abs(limite.width - (cheia.width - 360) / 2) < 0.01 && limite.height == 0, "compartilhar: arrastar a foto não deixa borda vazia")
+    let topo = SharePhotoFrame.toCard(CGRect(x: 0.5, y: 0.75, width: 0.5, height: 0.25), displayed: CGRect(x: 0, y: 0, width: 400, height: 800))
+    confere(topo == CGRect(x: 200, y: 0, width: 200, height: 200), "compartilhar: caixa da Vision convertida (origem embaixo vira em cima)")
+}
+
 print("\n\(total - falhas) de \(total) verificações passaram.")
 exit(falhas == 0 ? 0 : 1)
