@@ -595,6 +595,12 @@ enum ServerClient {
         return try await send(try request("/api/convites/\(clean)/logo", authorized: false))
     }
 
+    /// Recado do professor para um aluno (vira um aviso no app do aluno).
+    static func sendNote(_ text: String, to studentID: String) async throws {
+        struct Body: Encodable { let para: String; let texto: String }
+        try await send(try request("/api/avisos", method: "POST", body: try encode(Body(para: studentID, texto: text))))
+    }
+
     static func acceptInvite(_ code: String) async throws {
         try await send(try request("/api/convites/aceitar", method: "POST", body: try encode(CodeRequest(codigo: code))))
     }

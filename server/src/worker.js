@@ -29,7 +29,8 @@
 //                POST /api/share                {titulo, treinos} → link público
 //   Público:     GET /t/:id (.json | .csv), GET /c/:codigo (convite), GET /api/config
 //   MCP:         POST /mcp (OAuth 2.1: /.well-known/*, /oauth/register|authorize|token|revoke) ou POST /mcp/:token_pessoal
-//   Perfil:      GET/PUT /api/usuarios/:uid/perfil ; avisos: GET /api/avisos, POST /api/avisos/lidos
+//   Perfil:      GET/PUT /api/usuarios/:uid/perfil ; avisos: GET /api/avisos, POST /api/avisos/lidos,
+//                POST /api/avisos {para, texto} (recado do professor para um aluno)
 //   Conectores:  GET /api/eu/conectores, DELETE /api/eu/conectores/:id ; páginas /claude e /privacidade
 //   Professor:   GET /api/alunos/resumo (visão geral: semana planejado × feito, pendências e alertas em código)
 //   LGPD:        GET /api/eu/exportar (todos os dados da conta em JSON) ; GET /api/eu/atividade (quem acessou o quê)
@@ -45,7 +46,7 @@
 
 import PAINEL_HTML from "./painel.html";
 
-const VERSION = "2.8.0";
+const VERSION = "2.9.0";
 const PROTOCOL_FALLBACK = "2025-06-18";
 const DAY = 864e5;
 const APP_SESSION_MS = 365 * DAY;
@@ -185,6 +186,9 @@ const EN_ERRORS = {
   "Imagem grande demais. Use até 200 KB.": "Image too large. Use up to 200 KB.",
   "Use uma imagem PNG ou JPEG.": "Use a PNG or JPEG image.",
   "Você não é aluno desta pessoa.": "You are not this person's student.",
+  "Você não é professor desta pessoa.": "You are not this person's coach.",
+  "Escreva o recado.": "Write the message.",
+  "Recado longo demais (até 280 caracteres).": "Message too long (up to 280 characters).",
   "Assinatura do token de login inválida.": "Invalid sign-in token signature.",
   "Chave do token de login desconhecida.": "Unknown sign-in token key.",
   "Conta não encontrada.": "Account not found.",
@@ -241,7 +245,8 @@ function noticeText(lang, texto) {
     .replace(" atualizou seu perfil de atleta.", " updated your athlete profile.")
     .replace(" colocou no seu calendário “", " added to your calendar “")
     .replace(" alterou “", " changed “")
-    .replace(" apagou “", " deleted “");
+    .replace(" apagou “", " deleted “")
+    .replace(" mandou um recado: “", " sent you a message: “");
 }
 
 /** Páginas públicas de treino e de convite: troca os textos fixos (ancorados na marcação) por inglês. */
@@ -2602,6 +2607,19 @@ async function handleApi(request, env, url, path) {
       WHERE a.usuario_id = ? AND a.lido_em IS NULL ORDER BY a.criado_em DESC LIMIT 30`, me.id);
     const lang = langOf(request);
     return json({ avisos: rows.map((r) => ({ ...r, texto: noticeText(lang, r.texto) })) });
+  }
+  // Recado do professor para um aluno: vira um aviso (cartão na aba Hoje e notificação do app).
+  if (path === "/api/avisos" && method === "POST") {
+    const body = await readJson(request);
+    const para = String(body.para || "");
+    const texto = String(body.texto || "").replace(/\s+/g, " ").trim();
+    if (!texto) throw new HttpError(400, "Escreva o recado.");
+    if (texto.length > 280) throw new HttpError(400, "Recado longo demais (até 280 caracteres).");
+    if (!para || !(await isCoachOf(env, me.id, para))) throw new HttpError(403, "Você não é professor desta pessoa.");
+    await rateLimit(env, `recado:${me.id}`, 60, 3600e3);
+    await run(env, "INSERT INTO avisos (id, usuario_id, de_id, texto, criado_em) VALUES (?, ?, ?, ?, ?)",
+      randomString(12), para, me.id, `${me.nome || "Seu professor"} mandou um recado: “${texto}”`, Date.now());
+    return json({ ok: true });
   }
   if (path === "/api/avisos/lidos" && method === "POST") {
     const body = await readJson(request);

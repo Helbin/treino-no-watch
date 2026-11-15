@@ -311,6 +311,16 @@
         }
       }
     },
+    "%@ recebe como aviso na aba Hoje (e notificação, se ligada). Até 280 caracteres.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ gets it as a notice in the Today tab (and a notification, if on). Up to 280 characters."
+          }
+        }
+      }
+    },
     "%@ tem %lld treino(s) em dias que já têm treino da mesma modalidade.": {
       "localizations": {
         "en": {
@@ -1417,6 +1427,16 @@
         }
       }
     },
+    "Ajustei sua semana, dá uma olhada.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I adjusted your week, take a look."
+          }
+        }
+      }
+    },
     "Ajustes": {
       "localizations": {
         "en": {
@@ -1824,6 +1844,16 @@
         }
       }
     },
+    "Avisos e recados": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notices and messages"
+          }
+        }
+      }
+    },
     "Baixar meus dados": {
       "localizations": {
         "en": {
@@ -1870,6 +1900,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Good morning"
+          }
+        }
+      }
+    },
+    "Bom treino hoje!": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Have a good workout today!"
           }
         }
       }
@@ -2180,6 +2220,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "How was my student Maria's week? Build the next one, a bit lighter."
+          }
+        }
+      }
+    },
+    "Como você está se sentindo?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "How are you feeling?"
           }
         }
       }
@@ -3157,6 +3207,16 @@
         }
       }
     },
+    "Enviado. %@ vê na aba Hoje.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sent. %@ sees it in the Today tab."
+          }
+        }
+      }
+    },
     "Enviando…": {
       "localizations": {
         "en": {
@@ -3333,6 +3393,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Hide start and end trims about 200 m from each end, so it doesn't show where you started."
+          }
+        }
+      }
+    },
+    "Escreva o recado": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Write the message"
           }
         }
       }
@@ -4548,6 +4618,16 @@
         }
       }
     },
+    "Mandar recado": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Send a message"
+          }
+        }
+      }
+    },
     "Mandar treinos um para o outro. Cada envio pede confirmação antes de entrar no calendário.": {
       "localizations": {
         "en": {
@@ -4940,16 +5020,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Move to…"
-          }
-        }
-      }
-    },
-    "Mudanças no seu plano": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Changes to your plan"
           }
         }
       }
@@ -6137,6 +6207,16 @@
         }
       }
     },
+    "Parabéns pelo treino!": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Great workout!"
+          }
+        }
+      }
+    },
     "Parar de compartilhar?": {
       "localizations": {
         "en": {
@@ -6403,6 +6483,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Planned × done"
+          }
+        }
+      }
+    },
+    "Planejar a semana que vem": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plan next week"
           }
         }
       }
@@ -6819,6 +6909,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Distance this month. The target is up to 10% above your average of the last 3 months."
+          }
+        }
+      }
+    },
+    "Recado": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Message"
+          }
+        }
+      }
+    },
+    "Recado para %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Message to %@"
           }
         }
       }
@@ -7583,6 +7693,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Planned week %@ above last week"
+          }
+        }
+      }
+    },
+    "Semana que vem": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Next week"
           }
         }
       }
@@ -8616,6 +8736,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "See what you did in the Health app and the injuries in your profile. You choose after accepting and can change it anytime."
+          }
+        }
+      }
+    },
+    "Ver perfil": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "View profile"
           }
         }
       }

@@ -485,3 +485,25 @@ test("prévia pública do convite: sem login, com a marca do professor; convite 
   assert.equal((await call(`/api/convites/${codigo}/previa`)).status, 404);
   assert.equal((await call(`/api/convites/${codigo}/logo`)).status, 404);
 });
+
+test("recado do professor: só para os próprios alunos, vira aviso e respeita o tamanho", async () => {
+  const prof = await login("prof-recado", "Prof Recado");
+  const aluno = await login("aluno-recado", "Aluno Recado");
+  const outro = await login("outro-recado", "Outro Recado");
+  const conv = await call("/api/convites", { token: prof.token, method: "POST", body: { tipo: "aluno" } });
+  await call("/api/convites/aceitar", { token: aluno.token, method: "POST", body: { codigo: conv.json.codigo } });
+  const alunoId = aluno.id;
+
+  let r = await call("/api/avisos", { token: prof.token, method: "POST", body: { para: alunoId, texto: "  Bom treino hoje!  " } });
+  assert.equal(r.status, 200);
+  const avisos = (await call("/api/avisos", { token: aluno.token })).json.avisos;
+  assert.ok(avisos.some((a) => a.texto === "Prof Recado mandou um recado: “Bom treino hoje!”" && a.de === "Prof Recado"));
+  const en = (await call("/api/avisos", { token: aluno.token, headers: { "accept-language": "en" } })).json.avisos;
+  assert.ok(en.some((a) => a.texto === "Prof Recado sent you a message: “Bom treino hoje!”"));
+
+  // Quem não é professor do aluno não manda; texto vazio ou longo demais é recusado.
+  assert.equal((await call("/api/avisos", { token: outro.token, method: "POST", body: { para: alunoId, texto: "oi" } })).status, 403);
+  assert.equal((await call("/api/avisos", { token: aluno.token, method: "POST", body: { para: alunoId, texto: "oi" } })).status, 403);
+  assert.equal((await call("/api/avisos", { token: prof.token, method: "POST", body: { para: alunoId, texto: "   " } })).status, 400);
+  assert.equal((await call("/api/avisos", { token: prof.token, method: "POST", body: { para: alunoId, texto: "x".repeat(281) } })).status, 400);
+});

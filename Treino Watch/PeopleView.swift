@@ -78,6 +78,9 @@ struct PeopleView: View {
     @State private var removing: RemovalRequest?
     @State private var showAllStudents = false
     @State private var errorText: String?
+    @State private var noteFor: Student?
+    @State private var route: StudentRoute?
+    @State private var profileOf: Student?
     /// Parte aberta para quem é professor (lembrada entre aberturas).
     @AppStorage("equipeParte") private var part = Part.students.rawValue
 
@@ -87,6 +90,16 @@ struct PeopleView: View {
         let id: String
         let name: String
         let kind: String
+    }
+
+    /// Calendário de um aluno, aberto pela linha (semana atual) ou por "Semana que vem".
+    struct StudentRoute: Hashable {
+        let student: Student
+        var week: Date? = nil
+    }
+
+    private static var nextWeek: Date {
+        Calendar.current.date(byAdding: .day, value: 7, to: Week.start(of: Date())) ?? Date()
     }
 
     private var isCoach: Bool { !(account.people?.alunos.isEmpty ?? true) }
@@ -138,6 +151,16 @@ struct PeopleView: View {
                 }
             }
             .sheet(item: $invite) { InviteSheet(invite: $0) }
+            .sheet(item: $noteFor) { NoteSheet(student: $0) }
+            .navigationDestination(for: StudentRoute.self) { r in
+                StudentCalendarView(student: r.student, initialWeek: r.week)
+            }
+            .navigationDestination(item: $route) { r in
+                StudentCalendarView(student: r.student, initialWeek: r.week)
+            }
+            .navigationDestination(item: $profileOf) { s in
+                AthleteProfileView(userID: s.id, title: String(localized: "Perfil de \(s.nome)"))
+            }
             .alert("Código do convite", isPresented: $askCode) {
                 TextField("ABCD-2345", text: $codeText)
                     .textInputAutocapitalization(.characters)
@@ -291,10 +314,8 @@ struct PeopleView: View {
                 (account.overview[$0.id]?.atencao.count ?? 0) > (account.overview[$1.id]?.atencao.count ?? 0)
             }
             ForEach(ordered) { s in
-                NavigationLink {
-                    StudentCalendarView(student: s)
-                } label: {
-                    VStack(alignment: .leading, spacing: 3) {
+                NavigationLink(value: StudentRoute(student: s)) {
+                    VStack(alignment: .leading, spacing: 6) {
                         Text(s.nome).font(.body.weight(.semibold))
                         if let o = account.overview[s.id] {
                             StudentWeekSummary(overview: o)
@@ -303,12 +324,46 @@ struct PeopleView: View {
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
                         }
+                        // Ações rápidas para quem pede atenção (revisão de UX de 15/11, item 0.4).
+                        if !(account.overview[s.id]?.atencao.isEmpty ?? true) {
+                            HStack(spacing: 8) {
+                                Button {
+                                    noteFor = s
+                                } label: {
+                                    Label("Recado", systemImage: "text.bubble.fill")
+                                }
+                                Button {
+                                    route = StudentRoute(student: s, week: Self.nextWeek)
+                                } label: {
+                                    Label("Semana que vem", systemImage: "calendar.badge.plus")
+                                }
+                            }
+                            .font(.footnote.weight(.heavy))
+                            .buttonStyle(.bordered)
+                            .controlSize(.small)
+                            .padding(.top, 2)
+                        }
                     }
                 }
                 .swipeActions {
                     Button("Remover", role: .destructive) {
                         removing = RemovalRequest(id: s.id, name: s.nome, kind: "aluno")
                     }
+                }
+                .swipeActions(edge: .leading) {
+                    Button {
+                        noteFor = s
+                    } label: {
+                        Label("Recado", systemImage: "text.bubble.fill")
+                    }
+                    .tint(Brand.navy)
+                }
+                .contextMenu {
+                    Button { noteFor = s } label: { Label("Mandar recado", systemImage: "text.bubble") }
+                    Button { route = StudentRoute(student: s, week: Self.nextWeek) } label: {
+                        Label("Planejar a semana que vem", systemImage: "calendar.badge.plus")
+                    }
+                    Button { profileOf = s } label: { Label("Ver perfil", systemImage: "person.text.rectangle") }
                 }
             }
         } header: {
@@ -461,6 +516,8 @@ private struct InviteSheet: View {
 /// Semana de um aluno: ver o planejado e o feito, criar, editar, duplicar e apagar treinos dele.
 struct StudentCalendarView: View {
     let student: Student
+    /// Semana que abre primeiro (ex.: "Semana que vem"); `nil` = a atual.
+    var initialWeek: Date? = nil
     @Environment(PlanStore.self) private var store
 
     @State private var weekStart = Week.start(of: Date())
@@ -470,6 +527,7 @@ struct StudentCalendarView: View {
     @State private var editor: EditorRequest?
     @State private var copied: String?
     @State private var healthShared = true
+    @State private var appliedInitialWeek = false
 
     struct Entry: Identifiable {
         let id: String
@@ -587,6 +645,12 @@ struct StudentCalendarView: View {
             }
         }
         .refreshable { await load() }
+        .onAppear {
+            if !appliedInitialWeek, let initialWeek {
+                weekStart = Week.start(of: initialWeek)
+            }
+            appliedInitialWeek = true
+        }
         .task(id: weekStart) { await load() }
         .sheet(item: $editor) { request in
             WorkoutEditorView(spec: request.spec, isNew: request.isNew,
@@ -671,6 +735,77 @@ struct StudentCalendarView: View {
             await load()
         } catch {
             errorText = String(localized: "Não apaguei: \(error.localizedDescription)")
+        }
+    }
+}
+
+// MARK: - Recado para um aluno
+
+/// Recado do professor: chega ao aluno como aviso (cartão na aba Hoje e notificação).
+private struct NoteSheet: View {
+    let student: Student
+    @Environment(\.dismiss) private var dismiss
+    @State private var text = ""
+    @State private var sending = false
+    @State private var errorText: String?
+    @State private var sent = false
+
+    private let quick = [String(localized: "Bom treino hoje!"), String(localized: "Como você está se sentindo?"),
+                         String(localized: "Parabéns pelo treino!"), String(localized: "Ajustei sua semana, dá uma olhada.")]
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section {
+                    TextField("Escreva o recado", text: $text, axis: .vertical)
+                        .lineLimit(3...6)
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack(spacing: 8) {
+                            ForEach(quick, id: \.self) { item in
+                                Button(item) { text = item }
+                                    .buttonStyle(.bordered)
+                                    .controlSize(.small)
+                            }
+                        }
+                    }
+                } footer: {
+                    Text(sent ? String(localized: "Enviado. \(student.nome) vê na aba Hoje.")
+                         : String(localized: "\(student.nome) recebe como aviso na aba Hoje (e notificação, se ligada). Até 280 caracteres."))
+                }
+                if let errorText {
+                    Section { Text(errorText).foregroundStyle(.red) }
+                }
+            }
+            .navigationTitle("Recado para \(student.nome)")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Fechar") { dismiss() }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button {
+                        Task { await sendNote() }
+                    } label: {
+                        if sending { ProgressView() } else { Text("Enviar") }
+                    }
+                    .disabled(sending || text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || text.count > 280)
+                }
+            }
+        }
+        .presentationDetents([.medium, .large])
+    }
+
+    private func sendNote() async {
+        sending = true
+        defer { sending = false }
+        do {
+            try await ServerClient.sendNote(text, to: student.id)
+            errorText = nil
+            sent = true
+            try? await Task.sleep(for: .milliseconds(700))
+            dismiss()
+        } catch {
+            errorText = error.localizedDescription
         }
     }
 }

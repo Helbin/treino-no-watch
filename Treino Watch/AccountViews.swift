@@ -526,7 +526,7 @@ struct NoticesCard: View {
             .background(Color.blue.opacity(0.1), in: RoundedRectangle(cornerRadius: 14))
         } else if !account.notices.isEmpty {
             VStack(alignment: .leading, spacing: 8) {
-                Label("Mudanças no seu plano", systemImage: "bell.badge.fill")
+                Label("Avisos e recados", systemImage: "bell.badge.fill")
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(.orange)
                 ForEach(account.notices.prefix(4)) { notice in
