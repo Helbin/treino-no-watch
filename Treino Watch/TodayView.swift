@@ -32,6 +32,10 @@ struct TodayView: View {
                         }
                         NoticesCard()
                         DayDetail(day: selectedDay, editor: $editor, moving: $moving)
+                        if Calendar.current.isDateInToday(selectedDay) {
+                            // Desafios do mês logo abaixo do treino do dia: ao ver o treino, vê quanto ele vale.
+                            ChallengesCard()
+                        }
                     }
                     .padding()
                 }
@@ -44,9 +48,6 @@ struct TodayView: View {
             .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
-                    RecordRunButton()
-                }
                 ToolbarItem(placement: .primaryAction) {
                     NewWorkoutMenu(day: selectedDay, onPick: { editor = $0 }) {
                         Label("Novo treino", systemImage: "plus")

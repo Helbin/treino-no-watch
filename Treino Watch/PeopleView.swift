@@ -646,7 +646,7 @@ struct SendToPersonSheet: View {
             List {
                 if !account.isSignedIn {
                     Section {
-                        Text("Entre na sua conta (aba Turma ou Perfil) para mandar treinos a alunos, professores e amigos.")
+                        Text("Entre na sua conta (aba Turma ou Você → Ajustes) para mandar treinos a alunos, professores e amigos.")
                             .foregroundStyle(.secondary)
                     }
                 } else if account.contacts.isEmpty {

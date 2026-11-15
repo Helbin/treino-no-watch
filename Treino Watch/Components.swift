@@ -297,7 +297,7 @@ struct WorkoutFullCard: View {
             StepsDescription(spec: spec)
 
             // Sem relógio: o iPhone grava e guia o treino por voz (esteira não tem GPS).
-            // Quem não usa Apple Watch (Perfil → Como você treina) tem a gravação pelo iPhone como botão principal.
+            // Quem não usa Apple Watch (Você → Ajustes → Como você treina) tem a gravação pelo iPhone como botão principal.
             let usesPhone = TrainingDevice(rawValue: trainingDevice)?.usesPhone ?? false
             if spec.activity == .running, !spec.isIndoor, health.match(for: spec) == nil {
                 if usesPhone {

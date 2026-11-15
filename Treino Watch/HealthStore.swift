@@ -19,6 +19,8 @@ final class HealthStore {
         var isIndoor = false
         /// App ou aparelho que gravou o treino (ex.: "Apple Watch de Ana", "Zepp", "COROS").
         var source: String? = nil
+        /// Caminhada (conta nos desafios do mês).
+        var isWalking = false
 
         /// Ritmo médio em segundos por km (corridas).
         var pace: Double? {
@@ -211,7 +213,7 @@ final class HealthStore {
     func dismissIntro() {
         introDismissed = true
         UserDefaults.standard.set(true, forKey: Self.introDismissedKey)
-        message = String(localized: "App Saúde desligado. Para marcar o que foi feito e ver o histórico, ligue em Perfil → App Saúde.")
+        message = String(localized: "App Saúde desligado. Para marcar o que foi feito e ver o histórico, ligue em Você → Ajustes → App Saúde.")
     }
 
     private func setAllowed() {
@@ -273,7 +275,8 @@ final class HealthStore {
                     meters: w.statistics(for: distanceType)?.sumQuantity()?.doubleValue(for: .meter()),
                     averageHeartRate: w.statistics(for: heartType)?.averageQuantity()?.doubleValue(for: bpm),
                     isIndoor: Self.isIndoor(w),
-                    source: w.sourceRevision.source.name
+                    source: w.sourceRevision.source.name,
+                    isWalking: w.workoutActivityType == .walking
                 )
             }
             // Treinos gravados pelo iPhone não trazem FC própria: a do Apple Watch (ou do fone) usado junto fica no

@@ -47,6 +47,16 @@
         }
       }
     },
+    "%@ Um desafio = bronze, dois = prata, três = ouro. As metas saem dos seus últimos 3 meses e mudam todo mês.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ One challenge = bronze, two = silver, three = gold. Targets come from your last 3 months and change every month."
+          }
+        }
+      }
+    },
     "%@ abaixo do seu normal de %@.": {
       "localizations": {
         "en": {
@@ -217,28 +227,12 @@
         }
       }
     },
-    "%@ no mês": {
+    "%@ no ano": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ in a month"
-          }
-        }
-      }
-    },
-    "%@ no mês (faltam %@)": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ in a month (%2$@ to go)"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "new",
-            "value": "%1$@ no mês (faltam %2$@)"
+            "value": "%@ this year"
           }
         }
       }
@@ -325,6 +319,22 @@
         }
       }
     },
+    "%@ · faltam %lld dias": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$@ · faltam %2$lld dias"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · %lld days left"
+          }
+        }
+      }
+    },
     "%@ às %@": {
       "localizations": {
         "en": {
@@ -357,6 +367,16 @@
         }
       }
     },
+    "%@: %@": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$@: %2$@"
+          }
+        }
+      }
+    },
     "%@: %lld bpm": {
       "localizations": {
         "en": {
@@ -369,6 +389,32 @@
           "stringUnit": {
             "state": "new",
             "value": "%1$@: %2$lld bpm"
+          }
+        }
+      }
+    },
+    "%@: %lld%%": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$@: %2$lld%%"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: %lld%%"
+          }
+        }
+      }
+    },
+    "%@: concluído": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: done"
           }
         }
       }
@@ -394,12 +440,32 @@
         }
       }
     },
+    "%lld antes das 8h": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld before 8 am"
+          }
+        }
+      }
+    },
     "%lld atualizado(s) ou removido(s)": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "%lld updated or removed"
+          }
+        }
+      }
+    },
+    "%lld caminhadas": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld walks"
           }
         }
       }
@@ -554,6 +620,16 @@
           "stringUnit": {
             "state": "new",
             "value": "%1$lld de %2$lld treinos planejados feitos"
+          }
+        }
+      }
+    },
+    "%lld dias": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld days"
           }
         }
       }
@@ -792,6 +868,16 @@
         }
       }
     },
+    "%lld semanas fortes": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld strong weeks"
+          }
+        }
+      }
+    },
     "%lld semanas seguidas": {
       "localizations": {
         "en": {
@@ -898,12 +984,12 @@
         }
       }
     },
-    "%lld treinos no ano": {
+    "%lld treinos": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld workouts this year"
+            "value": "%lld workouts"
           }
         }
       }
@@ -1029,16 +1115,6 @@
         }
       }
     },
-    "2 semanas seguidas": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "2 weeks in a row"
-          }
-        }
-      }
-    },
     "30 min antes": {
       "localizations": {
         "en": {
@@ -1136,12 +1212,12 @@
         }
       }
     },
-    "A rota e os gráficos nunca saem do aparelho. Sem conta, nada sai daqui. Com conta, só um resumo vai ao servidor, e só se você autorizar em Perfil → Conta → Privacidade.": {
+    "A rota e os gráficos nunca saem do aparelho. Sem conta, nada sai daqui. Com conta, só um resumo vai ao servidor, e só se você autorizar em Você → Ajustes → Conta → Privacidade.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Your route and charts never leave the device. Without an account, nothing leaves it. With an account, only a summary goes to the server, and only if you allow it in Profile → Account → Privacy."
+            "value": "Your route and charts never leave the device. Without an account, nothing leaves it. With an account, only a summary goes to the server, and only if you allow it in You → Settings → Account → Privacy."
           }
         }
       }
@@ -1293,6 +1369,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "There are too few recent runs to calculate. Fill it in by hand for now."
+          }
+        }
+      }
+    },
+    "Ajustes": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Settings"
           }
         }
       }
@@ -1503,12 +1589,12 @@
         }
       }
     },
-    "App Saúde desligado. Para marcar o que foi feito e ver o histórico, ligue em Perfil → App Saúde.": {
+    "App Saúde desligado. Para marcar o que foi feito e ver o histórico, ligue em Você → Ajustes → App Saúde.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Health app is off. To mark completed workouts and see your history, turn it on in Profile → Health app."
+            "value": "Health app is off. To mark completed workouts and see your history, turn it on in You → Settings → Health app."
           }
         }
       }
@@ -1664,6 +1750,26 @@
         }
       }
     },
+    "Bronze": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bronze"
+          }
+        }
+      }
+    },
+    "Bronze garantido · mais 1 para a prata": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bronze secured · 1 more for silver"
+          }
+        }
+      }
+    },
     "Cadência": {
       "localizations": {
         "en": {
@@ -1674,12 +1780,12 @@
         }
       }
     },
-    "Calculado das suas corridas das últimas semanas e atualizado sozinho a cada treino. Com o app Saúde compartilhado (Perfil → Conta → Privacidade), seu professor e o Claude veem esse retrato, com seus recordes, ao montar o plano.": {
+    "Calculado das suas corridas das últimas semanas e atualizado sozinho a cada treino. Com o app Saúde compartilhado (Você → Ajustes → Conta → Privacidade), seu professor e o Claude veem esse retrato, com seus recordes, ao montar o plano.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Calculated from your runs in recent weeks and updated automatically after each workout. With Health app sharing on (Profile → Account → Privacy), your coach and Claude see this snapshot, with your records, when building your plan."
+            "value": "Calculated from your runs in recent weeks and updated automatically after each workout. With Health app sharing on (You → Settings → Account → Privacy), your coach and Claude see this snapshot, with your records, when building your plan."
           }
         }
       }
@@ -1740,6 +1846,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Free walk"
+          }
+        }
+      }
+    },
+    "Caminhadas de pelo menos 1 km. Bom para os dias leves.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Walks of at least 1 km. Good for easy days."
           }
         }
       }
@@ -1964,6 +2080,26 @@
         }
       }
     },
+    "Complete 1 desafio para ganhar o bronze.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Complete 1 challenge to earn bronze."
+          }
+        }
+      }
+    },
+    "Concluído": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Done"
+          }
+        }
+      }
+    },
     "Conectado como": {
       "localizations": {
         "en": {
@@ -1994,12 +2130,12 @@
         }
       }
     },
-    "Conquistas": {
+    "Conquista: %@": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Achievements"
+            "value": "Achievement: %@"
           }
         }
       }
@@ -2010,6 +2146,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Account"
+          }
+        }
+      }
+    },
+    "Conta para os desafios": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Counts toward challenges"
+          }
+        }
+      }
+    },
+    "Conta, privacidade e ajustes": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Account, privacy and settings"
           }
         }
       }
@@ -2351,6 +2507,16 @@
         }
       }
     },
+    "Desafios de %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ challenges"
+          }
+        }
+      }
+    },
     "Desaquecimento": {
       "localizations": {
         "en": {
@@ -2467,6 +2633,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Day and time"
+          }
+        }
+      }
+    },
+    "Dias com algum treino no mês.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Days with any workout this month."
           }
         }
       }
@@ -2677,22 +2853,22 @@
         }
       }
     },
-    "Entre na sua conta (aba Turma ou Perfil) para mandar treinos a alunos, professores e amigos.": {
+    "Entre na sua conta (aba Turma ou Você → Ajustes) para mandar treinos a alunos, professores e amigos.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sign in to your account (Team tab or Profile) to send workouts to students, coaches and friends."
+            "value": "Sign in to your account (Team tab or You → Settings) to send workouts to students, coaches and friends."
           }
         }
       }
     },
-    "Entre na sua conta em Perfil.": {
+    "Entre na sua conta em Você → Ajustes.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sign in to your account in Profile."
+            "value": "Sign in to your account in You → Settings."
           }
         }
       }
@@ -3049,12 +3225,12 @@
         }
       }
     },
-    "Etapas de ritmo: preencha os limites rápido e lento, e o relógio avisa fora da faixa (com a folga de Perfil → Alertas de ritmo). Só o limite rápido serve para treino leve.": {
+    "Etapas de ritmo: preencha os limites rápido e lento, e o relógio avisa fora da faixa (com a folga de Você → Ajustes → Alertas de ritmo). Só o limite rápido serve para treino leve.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pace steps: fill in the fast and slow limits and the watch alerts you outside the range (with the margin from Profile → Pace alerts). The fast limit alone is enough for easy runs."
+            "value": "Pace steps: fill in the fast and slow limits and the watch alerts you outside the range (with the margin from You → Settings → Pace alerts). The fast limit alone is enough for easy runs."
           }
         }
       }
@@ -3416,6 +3592,16 @@
         }
       }
     },
+    "Gravar": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Record"
+          }
+        }
+      }
+    },
     "Gravar com o iPhone": {
       "localizations": {
         "en": {
@@ -3426,12 +3612,12 @@
         }
       }
     },
-    "Gravar corrida": {
+    "Gravar treino": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Record run"
+            "value": "Record workout"
           }
         }
       }
@@ -3452,6 +3638,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Full guide"
+          }
+        }
+      }
+    },
+    "Guiado por voz: etapas e ritmo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voice-guided: steps and pace"
           }
         }
       }
@@ -3628,12 +3824,12 @@
         }
       }
     },
-    "Lesões e restrições são dados de saúde: seus professores e o Claude só veem se você autorizar em Perfil → Conta → Privacidade. O restante fica visível para seus professores e para o Claude conectado à conta.": {
+    "Lesões e restrições são dados de saúde: seus professores e o Claude só veem se você autorizar em Você → Ajustes → Conta → Privacidade. O restante fica visível para seus professores e para o Claude conectado à conta.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Injuries and restrictions are health data: your coaches and Claude only see them if you allow it in Profile → Account → Privacy. Everything else is visible to your coaches and to the Claude connected to your account."
+            "value": "Injuries and restrictions are health data: your coaches and Claude only see them if you allow it in You → Settings → Account → Privacy. Everything else is visible to your coaches and to the Claude connected to your account."
           }
         }
       }
@@ -3668,22 +3864,22 @@
         }
       }
     },
-    "Lidas do app Saúde e atualizadas sozinhas. São dados de saúde: seu professor e o Claude só veem com o app Saúde compartilhado (Perfil → Conta → Privacidade), e usam para dosar a carga do plano. Desligar apaga as medidas do servidor.": {
+    "Lidas do app Saúde e atualizadas sozinhas. São dados de saúde: seu professor e o Claude só veem com o app Saúde compartilhado (Você → Ajustes → Conta → Privacidade), e usam para dosar a carga do plano. Desligar apaga as medidas do servidor.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Read from the Health app and kept up to date automatically. This is health data: your coach and Claude only see it when Health sharing is on (Profile → Account → Privacy), and use it to set the training load. Turning this off deletes the measurements from the server."
+            "value": "Read from the Health app and kept up to date automatically. This is health data: your coach and Claude only see it when Health sharing is on (You → Settings → Account → Privacy), and use it to set the training load. Turning this off deletes the measurements from the server."
           }
         }
       }
     },
-    "Lidas do app Saúde; por enquanto ficam só neste iPhone. Ligue para seu professor e o Claude considerarem idade, peso, altura e composição ao montar o plano (vale junto com o compartilhamento do app Saúde em Perfil → Conta → Privacidade).": {
+    "Lidas do app Saúde; por enquanto ficam só neste iPhone. Ligue para seu professor e o Claude considerarem idade, peso, altura e composição ao montar o plano (vale junto com o compartilhamento do app Saúde em Você → Ajustes → Conta → Privacidade).": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Read from the Health app; for now they stay on this iPhone only. Turn this on so your coach and Claude take age, weight, height and composition into account when building the plan (it works together with Health sharing in Profile → Account → Privacy)."
+            "value": "Read from the Health app; for now they stay on this iPhone only. Turn this on so your coach and Claude take age, weight, height and composition into account when building the plan (it works together with Health sharing in You → Settings → Account → Privacy)."
           }
         }
       }
@@ -3738,12 +3934,12 @@
         }
       }
     },
-    "Ligue o app Saúde (Perfil → App Saúde) para comparar com o que você fez.": {
+    "Ligue o app Saúde (Você → Ajustes → App Saúde) para comparar com o que você fez.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Turn on the Health app (Profile → Health app) to compare with what you did."
+            "value": "Turn on the Health app (You → Settings → Health app) to compare with what you did."
           }
         }
       }
@@ -3878,6 +4074,16 @@
         }
       }
     },
+    "Longão %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Long run %@"
+          }
+        }
+      }
+    },
     "Longão 16 km": {
       "localizations": {
         "en": {
@@ -4008,6 +4214,16 @@
         }
       }
     },
+    "Maratona": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marathon"
+          }
+        }
+      }
+    },
     "Marca da assessoria": {
       "localizations": {
         "en": {
@@ -4058,12 +4274,42 @@
         }
       }
     },
+    "Marcos": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Milestones"
+          }
+        }
+      }
+    },
     "Massa magra": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Lean mass"
+          }
+        }
+      }
+    },
+    "Medalhas": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Medals"
+          }
+        }
+      }
+    },
+    "Medalhas do mês": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Monthly medals"
           }
         }
       }
@@ -4914,6 +5160,22 @@
         }
       }
     },
+    "Nível %lld · %@ neste ano": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Nível %1$lld · %2$@ neste ano"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Level %lld · %@ this year"
+          }
+        }
+      }
+    },
     "Nível / experiência": {
       "localizations": {
         "en": {
@@ -4994,12 +5256,12 @@
         }
       }
     },
-    "O app lê o que seu relógio grava no app Saúde. Para seguir as etapas do plano, o iPhone guia por voz. Veja como ligar em Perfil → Conecte seu relógio.": {
+    "O app lê o que seu relógio grava no app Saúde. Para seguir as etapas do plano, o iPhone guia por voz. Veja como ligar em Você → Conecte seu relógio.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The app reads what your watch saves to the Health app. To follow the plan's steps, the iPhone guides you by voice. See how to connect in Profile → Connect your watch."
+            "value": "The app reads what your watch saves to the Health app. To follow the plan's steps, the iPhone guides you by voice. See how to connect in You → Connect your watch."
           }
         }
       }
@@ -5144,6 +5406,16 @@
         }
       }
     },
+    "O que vamos gravar?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What are we recording?"
+          }
+        }
+      }
+    },
     "O que você faz no relógio volta pelo app Saúde.": {
       "localizations": {
         "en": {
@@ -5194,12 +5466,48 @@
         }
       }
     },
+    "O treino de hoje completa o desafio de %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Today's workout completes the %@ challenge"
+          }
+        }
+      }
+    },
     "O treino de hoje foi pesado. Ajuste o resto da semana no Treino no Watch.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Today's workout was hard. Adjust the rest of the week in Treino no Watch."
+          }
+        }
+      }
+    },
+    "O treino de hoje já está no app Exercício do relógio. Grave por lá.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Today's workout is already in the watch's Workout app. Record it there."
+          }
+        }
+      }
+    },
+    "O treino de hoje leva o desafio a %@ de %@": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "new",
+            "value": "O treino de hoje leva o desafio a %1$@ de %2$@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Today's workout takes the challenge to %@ of %@"
           }
         }
       }
@@ -5265,6 +5573,16 @@
         }
       }
     },
+    "Os marcos não acabam: depois de cada um, aparece o próximo.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Milestones never run out: after each one, the next appears."
+          }
+        }
+      }
+    },
     "Os treinos aparecem no app Calendário (e no Mac e no iPad, se o calendário for do iCloud; escolha um calendário do Google ou do Outlook para vê-los lá). Treino sem hora entra como evento de dia inteiro; feito ganha um ✓. Mão única: mude o treino no app e o evento acompanha. Tocar no link do evento abre o treino.": {
       "localizations": {
         "en": {
@@ -5291,6 +5609,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Vertical oscillation"
+          }
+        }
+      }
+    },
+    "Ouro": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gold"
+          }
+        }
+      }
+    },
+    "Ouro em %@!": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gold in %@!"
           }
         }
       }
@@ -5431,6 +5769,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Split: %@."
+          }
+        }
+      }
+    },
+    "Parte": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Section"
           }
         }
       }
@@ -5655,6 +6003,26 @@
         }
       }
     },
+    "Prata": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Silver"
+          }
+        }
+      }
+    },
+    "Prata garantida · mais 1 para o ouro": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Silver secured · 1 more for gold"
+          }
+        }
+      }
+    },
     "Precisam de você (%lld)": {
       "localizations": {
         "en": {
@@ -5815,12 +6183,38 @@
         }
       }
     },
+    "Próxima conquista: %@, %@": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Próxima conquista: %1$@, %2$@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Next achievement: %@, %@"
+          }
+        }
+      }
+    },
     "Próxima etapa": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Next step"
+          }
+        }
+      }
+    },
+    "Próxima medalha: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Next medal: %@"
           }
         }
       }
@@ -5955,6 +6349,16 @@
         }
       }
     },
+    "Quilômetros no mês. A meta é até 10% acima da sua média dos últimos 3 meses.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Distance this month. The target is up to 10% above your average of the last 3 months."
+          }
+        }
+      }
+    },
     "Recebe os treinos": {
       "localizations": {
         "en": {
@@ -5987,6 +6391,16 @@
           "stringUnit": {
             "state": "new",
             "value": "Recorde: %1$@ em %2$@"
+          }
+        }
+      }
+    },
+    "Recordes": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Records"
           }
         }
       }
@@ -6501,6 +6915,16 @@
         }
       }
     },
+    "Sem medalha": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No medal"
+          }
+        }
+      }
+    },
     "Sem meta: você encerra a etapa no relógio.": {
       "localizations": {
         "en": {
@@ -6527,6 +6951,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "No plan for next week"
+          }
+        }
+      }
+    },
+    "Sem plano, parciais por km": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No plan, splits per km"
           }
         }
       }
@@ -6661,6 +7095,26 @@
           "stringUnit": {
             "state": "new",
             "value": "Semana: %1$lld treino(s) · %2$@ planejados"
+          }
+        }
+      }
+    },
+    "Semanas com 3 treinos ou mais.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weeks with 3 or more workouts."
+          }
+        }
+      }
+    },
+    "Sensor de FC ligado": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HR sensor on"
           }
         }
       }
@@ -6816,12 +7270,12 @@
         }
       }
     },
-    "Sua sessão expirou. Entre de novo em Perfil → Conta.": {
+    "Sua sessão expirou. Entre de novo em Você → Ajustes → Conta.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Your session expired. Sign in again in Profile → Account."
+            "value": "Your session expired. Sign in again in You → Settings → Account."
           }
         }
       }
@@ -6882,6 +7336,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Phone only"
+          }
+        }
+      }
+    },
+    "TREINO DE HOJE": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TODAY'S WORKOUT"
           }
         }
       }
@@ -7286,6 +7750,16 @@
         }
       }
     },
+    "Treinos começados antes das 8h.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Workouts started before 8 am."
+          }
+        }
+      }
+    },
     "Treinos novos, movidos ou alterados são enviados sozinhos sempre que o app é aberto ou o calendário muda.": {
       "localizations": {
         "en": {
@@ -7352,6 +7826,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Team"
+          }
+        }
+      }
+    },
+    "Uma corrida desse tamanho, até 5% acima da sua maior recente.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "One run this long, up to 5% above your longest recent run."
           }
         }
       }
@@ -7432,6 +7916,16 @@
         }
       }
     },
+    "Vai com o Apple Watch?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Going with your Apple Watch?"
+          }
+        }
+      }
+    },
     "Vai para o relógio em %@": {
       "localizations": {
         "en": {
@@ -7462,6 +7956,16 @@
         }
       }
     },
+    "Ver": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "See"
+          }
+        }
+      }
+    },
     "Ver análise": {
       "localizations": {
         "en": {
@@ -7488,6 +7992,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "View invite"
+          }
+        }
+      }
+    },
+    "Ver desafios e medalhas": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "See challenges and medals"
+          }
+        }
+      }
+    },
+    "Você": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You"
           }
         }
       }
@@ -7562,6 +8086,16 @@
         }
       }
     },
+    "Voltar para a gravação": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Back to recording"
+          }
+        }
+      }
+    },
     "Volume atual": {
       "localizations": {
         "en": {
@@ -7608,6 +8142,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Volume up %@"
+          }
+        }
+      }
+    },
+    "Voz desligada": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voice off"
+          }
+        }
+      }
+    },
+    "Voz ligada": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voice on"
           }
         }
       }
@@ -7779,6 +8333,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@ to go"
+          }
+        }
+      }
+    },
+    "faltam %lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld left"
+          }
+        }
+      }
+    },
+    "faltam %lld semanas": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld weeks left"
+          }
+        }
+      }
+    },
+    "faltam %lld treinos": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld workouts left"
           }
         }
       }

@@ -35,6 +35,10 @@ enum Journey {
         let title: String
         let unlocked: Bool
         let tint: Color
+        /// 0 a 1 até a próxima (só nas que faltam).
+        var progress: Double = 0
+        /// Data em que foi ganha, ou quanto falta.
+        var detail: String? = nil
     }
 
     /// Cada nível são 100 km corridos no ano.
@@ -92,52 +96,164 @@ enum Journey {
                      fraction: inLevel / metersPerLevel, metersToNext: metersPerLevel - inLevel)
     }
 
-    /// Conquistas já alcançadas e a próxima de cada tipo (ainda bloqueada).
+    /// Marcos permanentes: o último alcançado e o próximo de cada tipo. Não têm teto: depois da última
+    /// marca da lista, o próximo vem a cada `step`.
     static func achievements(_ entries: [HealthStore.Entry]) -> [Achievement] {
         var list: [Achievement] = []
         let calendar = Calendar.current
         let runs = entries.filter { $0.activity == .running }
 
         let streak = streakWeeks(entries)
-        if streak >= 2 {
+        let streakMarks = marks([2, 4, 8, 12, 26, 52], step: 26, value: Double(streak))
+        if let reached = streakMarks.reached {
             list.append(Achievement(id: "sequencia", icon: "flame.fill",
-                                    title: String(localized: "\(streak) semanas seguidas"), unlocked: true, tint: Brand.orange))
-        } else {
-            list.append(Achievement(id: "sequencia", icon: "flame.fill",
-                                    title: String(localized: "2 semanas seguidas"), unlocked: false, tint: Brand.orange))
+                                    title: String(localized: "\(Int(reached)) semanas seguidas"), unlocked: true, tint: Brand.flame))
         }
+        list.append(Achievement(id: "sequencia-proxima", icon: "flame.fill",
+                                title: String(localized: "\(Int(streakMarks.next)) semanas seguidas"), unlocked: false, tint: Brand.flame,
+                                progress: Double(streak) / streakMarks.next,
+                                detail: String(localized: "faltam \(Int(streakMarks.next) - streak) semanas")))
 
-        let longest = runs.compactMap(\.meters).max() ?? 0
-        let longMarks = [5_000.0, 10_000, 16_000, 21_097, 30_000, 42_195]
-        if let reached = longMarks.last(where: { longest >= $0 }) {
+        let longestRun = runs.max { ($0.meters ?? 0) < ($1.meters ?? 0) }
+        let longest = longestRun?.meters ?? 0
+        let longMarks = marks([5_000, 10_000, 16_000, 21_097, 30_000, 42_195, 50_000], step: 10_000, value: longest)
+        if let reached = longMarks.reached {
             list.append(Achievement(id: "longa", icon: "mountain.2.fill",
-                                    title: String(localized: "Corrida de \(Fmt.km(reached))"), unlocked: true, tint: Brand.teal))
+                                    title: longTitle(reached), unlocked: true, tint: Brand.cyan,
+                                    detail: (runs.filter { ($0.meters ?? 0) >= reached }.map(\.start).min()).map { Fmt.format($0, "d/M/yy") }))
         }
-        if let next = longMarks.first(where: { longest < $0 }) {
-            list.append(Achievement(id: "longa-proxima", icon: "mountain.2.fill",
-                                    title: String(localized: "Corrida de \(Fmt.km(next))"), unlocked: false, tint: Brand.teal))
-        }
+        list.append(Achievement(id: "longa-proxima", icon: "mountain.2.fill",
+                                title: longTitle(longMarks.next), unlocked: false, tint: Brand.cyan,
+                                progress: longest / longMarks.next,
+                                detail: String(localized: "faltam \(Fmt.km(longMarks.next - longest))")))
 
-        let monthStart = calendar.date(from: calendar.dateComponents([.year, .month], from: Date())) ?? Date()
-        let monthMeters = runs.filter { $0.start >= monthStart }.reduce(0.0) { $0 + ($1.meters ?? 0) }
-        let monthMarks = [50_000.0, 100_000, 150_000, 200_000, 300_000]
-        if let reached = monthMarks.last(where: { monthMeters >= $0 }) {
-            list.append(Achievement(id: "mes", icon: "calendar",
-                                    title: String(localized: "\(Fmt.km(reached)) no mês"), unlocked: true, tint: Brand.navy))
+        let yearStart = calendar.dateInterval(of: .year, for: Date())?.start ?? Date()
+        let yearMeters = runs.filter { $0.start >= yearStart }.reduce(0.0) { $0 + ($1.meters ?? 0) }
+        let yearMarks = marks([100_000, 250_000, 500_000, 750_000, 1_000_000], step: 500_000, value: yearMeters)
+        if let reached = yearMarks.reached {
+            list.append(Achievement(id: "ano", icon: "calendar", title: String(localized: "\(Fmt.km(reached)) no ano"),
+                                    unlocked: true, tint: Brand.sky))
         }
-        if let next = monthMarks.first(where: { monthMeters < $0 }) {
-            list.append(Achievement(id: "mes-proxima", icon: "calendar",
-                                    title: String(localized: "\(Fmt.km(next)) no mês (faltam \(Fmt.km(next - monthMeters)))"),
-                                    unlocked: false, tint: Brand.navy))
-        }
+        list.append(Achievement(id: "ano-proxima", icon: "calendar", title: String(localized: "\(Fmt.km(yearMarks.next)) no ano"),
+                                unlocked: false, tint: Brand.sky, progress: yearMeters / yearMarks.next,
+                                detail: String(localized: "faltam \(Fmt.km(yearMarks.next - yearMeters))")))
 
-        let count = entries.filter { $0.activity != nil }.count
-        let countMarks = [10, 25, 50, 100, 200]
-        if let reached = countMarks.last(where: { count >= $0 }) {
+        let count = entries.filter { $0.activity != nil || $0.isWalking }.count
+        let countMarks = marks([10, 25, 50, 100, 200], step: 100, value: Double(count))
+        if let reached = countMarks.reached {
             list.append(Achievement(id: "treinos", icon: "checkmark.seal.fill",
-                                    title: String(localized: "\(reached) treinos no ano"), unlocked: true, tint: Brand.mintText))
+                                    title: String(localized: "\(Int(reached)) treinos"), unlocked: true, tint: Brand.lime))
         }
+        list.append(Achievement(id: "treinos-proxima", icon: "checkmark.seal.fill",
+                                title: String(localized: "\(Int(countMarks.next)) treinos"), unlocked: false, tint: Brand.lime,
+                                progress: Double(count) / countMarks.next,
+                                detail: String(localized: "faltam \(Int(countMarks.next) - count) treinos")))
         return list
+    }
+
+    private static func longTitle(_ meters: Double) -> String {
+        switch meters {
+        case 21_097: return String(localized: "Meia maratona")
+        case 42_195: return String(localized: "Maratona")
+        default: return String(localized: "Corrida de \(Fmt.km(meters))")
+        }
+    }
+
+    /// A última marca alcançada e a próxima. Depois da última da lista, as próximas vêm de `step` em `step`.
+    private static func marks(_ list: [Double], step: Double, value: Double) -> (reached: Double?, next: Double) {
+        var all = list
+        var next = (list.last ?? 0) + step
+        while next <= value { all.append(next); next += step }
+        all.append(next)
+        return (all.last { value >= $0 }, all.first { value < $0 } ?? next)
+    }
+
+    // MARK: - Desafios do mês
+
+    static func sessions(_ entries: [HealthStore.Entry]) -> [ChallengeSession] {
+        entries.compactMap { entry in
+            if entry.activity == .running { return ChallengeSession(start: entry.start, meters: entry.meters ?? 0, kind: .run) }
+            if entry.isWalking { return ChallengeSession(start: entry.start, meters: entry.meters ?? 0, kind: .walk) }
+            if entry.activity != nil { return ChallengeSession(start: entry.start, meters: 0, kind: .other) }
+            return nil
+        }
+    }
+
+    static func challenges(_ entries: [HealthStore.Entry], month: Date = Date()) -> MonthChallenges {
+        MonthChallenges.make(month: month, sessions: sessions(entries))
+    }
+}
+
+extension MonthChallenge {
+    var title: String {
+        switch kind {
+        case .volume: return Fmt.km(target)
+        case .days: return String(localized: "\(Int(target)) dias")
+        case .longRun: return String(localized: "Longão \(Fmt.km(target))")
+        case .early: return String(localized: "\(Int(target)) antes das 8h")
+        case .walks: return String(localized: "\(Int(target)) caminhadas")
+        case .strongWeeks: return String(localized: "\(Int(target)) semanas fortes")
+        }
+    }
+
+    var explanation: String {
+        switch kind {
+        case .volume: return String(localized: "Quilômetros no mês. A meta é até 10% acima da sua média dos últimos 3 meses.")
+        case .days: return String(localized: "Dias com algum treino no mês.")
+        case .longRun: return String(localized: "Uma corrida desse tamanho, até 5% acima da sua maior recente.")
+        case .early: return String(localized: "Treinos começados antes das 8h.")
+        case .walks: return String(localized: "Caminhadas de pelo menos 1 km. Bom para os dias leves.")
+        case .strongWeeks: return String(localized: "Semanas com 3 treinos ou mais.")
+        }
+    }
+
+    /// Quanto já foi feito, curto, para o centro do anel.
+    var progressText: String {
+        if isDone { return "✓" }
+        switch kind {
+        case .volume: return "\(Int(fraction * 100))%"
+        case .longRun: return Fmt.km(progress)
+        default: return "\(Int(progress))/\(Int(target))"
+        }
+    }
+
+    var tint: Color {
+        switch kind {
+        case .volume: return Brand.sky
+        case .days: return Brand.lime
+        default: return Brand.flame
+        }
+    }
+
+    var icon: String {
+        switch kind {
+        case .volume: return "road.lanes"
+        case .days: return "calendar"
+        case .longRun: return "mountain.2.fill"
+        case .early: return "sunrise.fill"
+        case .walks: return "figure.walk"
+        case .strongWeeks: return "bolt.fill"
+        }
+    }
+}
+
+extension MonthChallenges.Medal {
+    var label: String {
+        switch self {
+        case .none: return String(localized: "Sem medalha")
+        case .bronze: return String(localized: "Bronze")
+        case .silver: return String(localized: "Prata")
+        case .gold: return String(localized: "Ouro")
+        }
+    }
+
+    var color: Color {
+        switch self {
+        case .none: return Color.secondary.opacity(0.3)
+        case .bronze: return Brand.bronze
+        case .silver: return Brand.silver
+        case .gold: return Brand.gold
+        }
     }
 }
 

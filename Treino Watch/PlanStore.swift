@@ -422,7 +422,7 @@ final class PlanStore {
         }
     }
 
-    /// Espelha o plano no Calendário do iPhone, se a pessoa ligou (Perfil → Calendário do iPhone).
+    /// Espelha o plano no Calendário do iPhone, se a pessoa ligou (Você → Ajustes → Calendário do iPhone).
     func syncCalendar() {
         guard CalendarMirror.enabled else { return }
         let done = Set(workouts.filter { spec in
@@ -742,7 +742,7 @@ final class PlanStore {
             remoteChanges = all
             return incoming
         } catch ServerError.unauthorized(_) {
-            cloudMessage = String(localized: "Sua sessão expirou. Entre de novo em Perfil → Conta.")
+            cloudMessage = String(localized: "Sua sessão expirou. Entre de novo em Você → Ajustes → Conta.")
         } catch {
             cloudMessage = String(localized: "Nuvem: \(error.localizedDescription)")
         }
@@ -750,7 +750,7 @@ final class PlanStore {
     }
 
     /// Situação dos treinos dos últimos 60 dias em diante. O que vem do app Saúde ("Feito", "Não registrado" e o
-    /// resumo do que foi feito) só sai do iPhone se o atleta autorizou (Perfil → Conta → Privacidade).
+    /// resumo do que foi feito) só sai do iPhone se o atleta autorizou (Você → Ajustes → Conta → Privacidade).
     private func statusesForCloud() -> [SyncRequest.Status] {
         guard let health else { return [] }
         let shareHealth = ServerSettings.healthSharingAllowed

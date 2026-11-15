@@ -1,9 +1,8 @@
 import SwiftUI
 
-/// Topo da aba Evolução: nível do ano, recordes pessoais e conquistas.
-struct EvolutionSections: View {
+/// Nível do ano (cartão azul-marinho), no topo da aba Você → Evolução.
+struct LevelSection: View {
     @Environment(HealthStore.self) private var health
-    @Environment(RecordsStore.self) private var records
 
     var body: some View {
         let level = Journey.level(health.entries)
@@ -34,7 +33,14 @@ struct EvolutionSections: View {
             .padding(.vertical, 6)
             .listRowBackground(Brand.navy)
         }
+    }
+}
 
+/// Recordes pessoais (aba Você → Recordes).
+struct RecordsSection: View {
+    @Environment(RecordsStore.self) private var records
+
+    var body: some View {
         Section {
             if records.records.isEmpty && records.longest == nil {
                 Text(records.isUpdating
@@ -60,34 +66,6 @@ struct EvolutionSections: View {
             Text("Recordes pessoais")
         }
 
-        let achievements = Journey.achievements(health.entries)
-        if !achievements.isEmpty {
-            Section {
-                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: 3), spacing: 10) {
-                    ForEach(achievements) { item in
-                        VStack(spacing: 6) {
-                            Image(systemName: item.unlocked ? item.icon : "lock.fill")
-                                .font(.title3)
-                                .foregroundStyle(item.unlocked ? item.tint : Color.secondary)
-                                .frame(width: 48, height: 48)
-                                .background((item.unlocked ? item.tint : Color.secondary).opacity(0.15), in: Circle())
-                            Text(item.title)
-                                .font(.caption.weight(.heavy))
-                                .multilineTextAlignment(.center)
-                                .foregroundStyle(item.unlocked ? Color.primary : Color.secondary)
-                        }
-                        .frame(maxWidth: .infinity, minHeight: 104, alignment: .top)
-                        .padding(.vertical, 10)
-                        .padding(.horizontal, 6)
-                        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-                    }
-                }
-                .listRowInsets(EdgeInsets(top: 10, leading: 12, bottom: 10, trailing: 12))
-                .listRowBackground(Color.clear)
-            } header: {
-                Text("Conquistas")
-            }
-        }
     }
 
     private func recordTile(title: String, value: String, record: RecordsStore.Record) -> some View {

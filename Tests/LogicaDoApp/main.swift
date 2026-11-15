@@ -377,5 +377,54 @@ do {
             "sensor de FC: sem contato ou leitura incompleta não vira batimento")
 }
 
+
+// Desafios do mês (14/11): metas a partir dos 3 meses anteriores, nunca mais de 10% acima.
+do {
+    var cal = Calendar(identifier: .gregorian)
+    cal.timeZone = TimeZone(identifier: "America/Sao_Paulo")!
+    func d(_ m: Int, _ dia: Int, _ h: Int = 7) -> Date { cal.date(from: DateComponents(year: 2026, month: m, day: dia, hour: h))! }
+    var base: [ChallengeSession] = []
+    // Agosto a outubro: 8 corridas de 10 km por mês (80 km), maior 16 km em outubro.
+    for m in 8...10 { for i in 0..<8 { base.append(ChallengeSession(start: d(m, 2 + i * 3, 6), meters: 10_000, kind: .run)) } }
+    base.append(ChallengeSession(start: d(10, 28, 6), meters: 16_000, kind: .run))
+    let nov = MonthChallenges.make(month: d(11, 14), sessions: base, calendar: cal)
+    let volume = nov.items.first { $0.kind == .volume }!
+    // Média (80+80+96)/3 = 85,3 km; +10% = 93,9 → 90 km.
+    confere(volume.target == 90_000 && volume.progress == 0, "desafios: volume é a média dos 3 meses + 10%, arredondada para baixo")
+    let dias = nov.items.first { $0.kind == .days }!
+    confere(dias.target == 9, "desafios: dias com treino = média de antes + 1")
+    confere(nov.items.count == 3 && nov.items[2].kind == .strongWeeks, "desafios: novembro tem o tema semanas fortes")
+    confere(nov.medal == .none, "desafios: mês sem treino ainda não tem medalha")
+
+    // Dezembro (tema longão): no máximo 5% acima da maior corrida recente.
+    let dez = MonthChallenges.make(month: d(12, 1), sessions: base, calendar: cal)
+    let longao = dez.items.first { $0.kind == .longRun }
+    confere(longao?.target == 16_500, "desafios: longão vai até 5% acima da maior corrida (16 → 16,5 km)")
+
+    // Novembro com 3 treinos numa semana e 90 km: volume e semanas fortes concluídos = prata.
+    var mes = base
+    for i in 0..<9 { mes.append(ChallengeSession(start: d(11, 2 + i, 6), meters: 10_000, kind: .run)) }
+    let feito = MonthChallenges.make(month: d(11, 20), sessions: mes, calendar: cal)
+    confere(feito.items.first { $0.kind == .volume }!.isDone && feito.medal >= .silver, "desafios: concluir dois desafios dá prata")
+    confere(feito.completed == 3 && feito.medal == .gold, "desafios: 9 dias e 2 semanas fortes completam os três = ouro")
+
+    // Quem está começando: metas mínimas, sem comparar com meses vazios.
+    let novo = MonthChallenges.make(month: d(11, 1), sessions: [], calendar: cal)
+    confere(novo.items[0].target == 10_000 && novo.items[1].target == 4, "desafios: sem histórico, 10 km e 4 dias")
+    // Quem só caminha: o volume conta caminhada.
+    let caminha = (0..<10).map { ChallengeSession(start: d(10, 1 + $0 * 2), meters: 3_000, kind: .walk) }
+    let soCaminha = MonthChallenges.make(month: d(11, 1), sessions: caminha, calendar: cal)
+    confere(soCaminha.items[0].target == 30_000, "desafios: sem corridas, o volume é de caminhada")
+
+    // Projeção do treino de hoje: soma ao volume sem mudar a meta.
+    let hoje = MonthChallenges.projected(month: d(11, 14), sessions: base,
+                                         adding: ChallengeSession(start: d(11, 14), meters: 12_000, kind: .run), calendar: cal)
+    confere(hoje.items[0].progress == 12_000 && hoje.items[0].target == 90_000, "desafios: o treino de hoje soma ao volume sem mudar a meta")
+
+    // Galeria: só meses com treino, do mais recente para o mais antigo.
+    let galeria = MonthChallenges.history(before: d(11, 14), sessions: mes, calendar: cal)
+    confere(galeria.count == 3 && cal.component(.month, from: galeria[0].month) == 10, "desafios: galeria mostra os meses com treino, mais recente primeiro")
+}
+
 print("\n\(total - falhas) de \(total) verificações passaram.")
 exit(falhas == 0 ? 0 : 1)
