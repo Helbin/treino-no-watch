@@ -317,3 +317,82 @@ Esforço: P = até meia sessão, M = 1 sessão, G = 2 ou mais sessões. Impacto:
 4. Há uma assessoria (a do Fábio?) disposta a usar o modo professor e o mural por 60 dias e medir o resultado?
 5. O mural deve mostrar distância e tempo dos colegas, ou só "treinou hoje"? (decide o tamanho do consentimento)
 6. Interesse em provas virtuais com medalha física? Exige operação (estoque, envio).
+
+## 9. Respostas do Helbert (15/11) e o que muda no plano
+
+| # | Pergunta | Resposta | Consequência |
+|---|---|---|---|
+| 1 | Cliente número um | **Atletas avulsos**, para distribuir a amigos e colher opinião | A onda 0 prioriza a experiência do atleta; o grupo de **amigos** vem antes do modo professor |
+| 2 | Nome da aba | **Equipe** (pode) | Atleta vê "Equipe"; o modo professor continua "Turma" |
+| 3 | Pro | Atleta avulso compra **uma vez**; professores e assessorias pagam **assinatura**; aluno de assessoria assinante tem o Pro liberado; quem comprou o Pro usa tudo sem equipe | Ver 9.1 |
+| 4 | Assessoria para piloto | Ainda não; depois que o app estiver utilizável. Precisa de um **portal web**, de preferência com a marca SportOS | Portal SportOS entra no plano (9.3) |
+| 5 | Mural | Prefere só "treinou hoje" | Ver 9.2 |
+| 6 | Provas virtuais | Sim: só **assessorias pagantes** criam (inclusive com inscrição paga para quem não é aluno, ex.: "super treino"); o **administrador** cria provas para todos os usuários; a prova gera **medalha virtual** em Conquistas | Ver 9.4 |
+
+### 9.1 O modelo de cobrança funciona? Sim, com quatro cuidados
+
+1. **Compra única só para o que não tem custo por uso.** Calendário, relógio, gravação, análise, desafios e cartão
+   rodam no iPhone e no plano gratuito da Cloudflare: cabem numa compra única. O que tem custo por uso (IA dentro
+   do app, item 7 da seção 5) fica fora do Pro vitalício, como um extra à parte ou só para assinantes da assessoria.
+2. **Assinatura da assessoria vendida fora do app, no portal SportOS.** O app não mostra preço nem link de compra
+   desse plano; o aluno só percebe que está "liberado pela Equipe Ventania". Venda de serviço a empresas por fora é o
+   caminho que a Apple costuma aceitar, mas a regra 3.1.3 das diretrizes da App Store precisa ser conferida antes
+   de lançar (risco de rejeição).
+3. **Aluno que sai da assessoria.** Mantém tudo o que já conquistou (medalhas, recordes, histórico) e o Pro por mais
+   30 dias; depois volta ao grátis, com um convite para comprar o Pro (talvez com desconto).
+4. **Professor também é atleta.** A assinatura do professor inclui o Pro dele.
+
+Para o teste com amigos (agora): **sem paywall**. Tudo liberado no TestFlight, com a divisão grátis × Pro decidida
+depois do que os amigos usarem de fato. Ponto de partida para essa decisão:
+
+| Grátis (o que faz o app se espalhar) | Pro (aprofundamento) |
+|---|---|
+| Calendário, editor, envio ao relógio, importar planilha | Análise completa (parciais, zonas, planejado × feito de todo o histórico) |
+| Gravar pelo iPhone (corrida, caminhada, guiado por voz) | Oportunidades de ajuste, tendências e prontidão (sono) |
+| Resumo do treino, desafios do mês, medalhas, recordes | Calendário do iPhone, conector do Claude |
+| Cartão de compartilhar (com a marca do app) | Cartão sem marca, mapa satélite, layouts extras |
+| Equipe com amigos, provas virtuais gratuitas | Desafios entre amigos personalizados |
+
+### 9.2 Mural: "treinou hoje" automático e o resto por escolha, post a post
+
+- **Automático:** quem liga "Aparecer no mural da equipe" aparece só com "treinou hoje" e o **nome do treino
+  planejado**. O nome vem do calendário, não do app Saúde, então não é dado de saúde.
+- **Por escolha, a cada vez:** na tela "Treino feito!" um botão "Mostrar no mural", com o que vai junto
+  (distância e tempo, recorde, medalha). Cada publicação é um ato explícito da pessoa, o que resolve o
+  consentimento sem expor nada por padrão.
+- Frequência cardíaca, sono, lesões e percurso nunca vão ao mural.
+
+### 9.3 Portal web SportOS
+
+O servidor atual já tem o painel (`/painel`, `painel.html`). O portal SportOS seria a evolução dele num domínio da
+SportOS, com três áreas:
+- **Assessoria:** assinatura e cobrança, alunos, grupos, marca, provas virtuais e inscrições.
+- **Atleta:** o painel de hoje.
+- **Administrador (SportOS):** provas para todos, assessorias, suporte.
+
+Mesmo servidor e banco (Cloudflare Workers e D1). A cobrança pede um provedor de pagamento (Pix e cartão, com
+repasse à assessoria nas inscrições pagas). Escolher entre Mercado Pago, Stripe ou Asaas na hora de construir.
+
+### 9.4 Provas virtuais
+
+- **Prova:** nome, período, regra (distância única, como "10 km de uma vez", ou acumulado, como "50 km em
+  novembro"), modalidade (corrida ou caminhada), arte da medalha e quem pode entrar: todos, alunos da assessoria ou
+  inscritos.
+- **Quem cria:** a assessoria pagante, pelo portal (inclusive "super treino" com inscrição paga para quem não é
+  aluno), e o administrador, para todos os usuários.
+- **No app:** a prova aparece em Equipe (e em Hoje enquanto estiver aberta), conta só treinos gravados no app ou
+  vindos de relógio pelo app Saúde (antifraude da seção 4.3 do plano de expansão), e ao concluir gera a **medalha
+  virtual** em Você → Medalhas, numa linha "Provas", ao lado das medalhas do mês e dos marcos.
+- **Inscrição paga:** vendida no portal, nunca dentro do app, pelo mesmo motivo do 9.1.2. O app só mostra
+  "Inscrito".
+- **Servidor:** tabelas `provas`, `inscricoes` e `resultados`, mais um papel `admin` na conta.
+
+### 9.5 Plano ajustado
+
+| Onda | O que entra |
+|---|---|
+| **0 — app para amigos testarem (agora)** | 0.1 Hoje com o treino no topo; 0.5 Ajustes em 4 grupos; 0.6 cartões da identidade nova; 0.7 acessibilidade; acabamento da gravação (corrida real, Live Activity); TestFlight com link público para os amigos e um jeito simples de mandar opinião (o próprio TestFlight já recebe print com comentário) |
+| **1 — Equipe com amigos** | Peça `grupo` no servidor (tipo amigos primeiro); aba Equipe com amigos, "treinou hoje" e "Mostrar no mural"; 0.2 e 0.8 (convite com marca) |
+| **2 — Provas virtuais e conquistas** | Provas do administrador (sem pagamento) com medalha em Conquistas; papel `admin` |
+| **3 — Assessorias** | Portal SportOS (assinatura, grupos, provas da assessoria, inscrições pagas); modo professor (fila, agendar para grupo, recado); Pro liberado pela assessoria |
+| **4 — Pro do atleta** | StoreKit 2, compra única, divisão grátis × Pro decidida com os dados do teste |
