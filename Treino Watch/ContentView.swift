@@ -20,6 +20,11 @@ struct ContentView: View {
     @State private var tab = 0
     @AppStorage(UnitSystem.key) private var units = UnitSystem.automatic.rawValue
     @State private var selectedDay = Calendar.current.startOfDay(for: Date())
+    @State private var youSection: YouSection = .evolution
+    @State private var choosingRecord = false
+    @State private var pickedRecord: RecordChooserSheet.Choice?
+    /// Tag do lugar do botão Gravar na barra (não é uma aba de verdade).
+    static let recordTab = 9
 
     var body: some View {
         TabView(selection: $tab) {
@@ -29,16 +34,45 @@ struct ContentView: View {
             WeekView(selectedDay: $selectedDay, tab: $tab)
                 .tabItem { Label("Plano", systemImage: "calendar") }
                 .tag(1)
-            // As tags não seguem a ordem visual: links e capturas antigas usam 2 = pessoas e 3 = histórico.
-            HistoryView()
-                .tabItem { Label("Evolução", systemImage: "trophy.fill") }
-                .tag(3)
+            // Lugar do botão Gravar (desenhado por cima, maior). Tocar aqui também abre a escolha.
+            Color.clear
+                .tabItem { Label("Gravar", systemImage: "record.circle") }
+                .tag(Self.recordTab)
+            // As tags não seguem a ordem visual: links e capturas antigas usam 2 = Equipe (antiga Turma), 3 = Evolução e 4 = Perfil.
             PeopleView()
-                .tabItem { Label("Turma", systemImage: "person.2.fill") }
+                .tabItem { Label("Equipe", systemImage: "person.2.fill") }
                 .tag(2)
-            SettingsView()
-                .tabItem { Label("Perfil", systemImage: "person.crop.circle.fill") }
+            YouView(section: $youSection)
+                .tabItem { Label("Você", systemImage: "person.crop.circle.fill") }
                 .tag(4)
+        }
+        // Espaço para o botão Gravar, que sobe um pouco acima da barra.
+        .contentMargins(.bottom, 24, for: .scrollContent)
+        .overlay(alignment: .bottom) {
+            RecordTabButton { openRecord() }
+                .padding(.bottom, 6)
+                .ignoresSafeArea(.keyboard)
+        }
+        .onChange(of: tab) { old, new in
+            if new == Self.recordTab {
+                tab = old
+                openRecord()
+            } else if new == 3 {
+                // Evolução agora fica dentro da aba Você.
+                youSection = .evolution
+                tab = 4
+            }
+        }
+        .environment(\.openYou) { section in
+            youSection = section
+            tab = 4
+        }
+        .sheet(isPresented: $choosingRecord, onDismiss: startPickedRecording) {
+            RecordChooserSheet { choice in
+                pickedRecord = choice
+                choosingRecord = false
+            }
+            .fontDesign(.rounded)
         }
         .fontDesign(.rounded)
         // Primeira abertura: três passos até o primeiro treino. Quem já tem treinos ou conta não vê.
@@ -70,9 +104,20 @@ struct ContentView: View {
         )) { pending in
             ImportReviewView(pending: pending)
         }
+        // Convite (link ou "Tenho um código"): tela própria, antes até de a pessoa ter conta.
+        .sheet(item: Binding(
+            get: { account.pendingInvite.map(PendingInviteCode.init) },
+            set: { if $0 == nil { account.pendingInvite = nil } }
+        )) { invite in
+            InviteView(code: invite.id) { accepted in
+                account.pendingInvite = nil
+                if accepted { tab = 2 }
+            }
+            .fontDesign(.rounded)
+        }
         // Depois do login, pergunta uma vez se o atleta compartilha os dados do app Saúde.
         .sheet(isPresented: Binding(
-            get: { account.needsConsentChoice && store.pendingImport == nil },
+            get: { account.needsConsentChoice && store.pendingImport == nil && account.pendingInvite == nil },
             set: { _ in }
         )) {
             NavigationStack {
@@ -110,9 +155,10 @@ struct ContentView: View {
                 showOnboarding = !onboarded && store.workouts.isEmpty && !ServerSettings.isSignedIn
             }
             #if DEBUG
-            // Capturas de tela automatizadas (Simulador): `-abaInicial N` abre direto na aba N (0 = Hoje … 4 = Ajustes).
+            // Capturas de tela automatizadas (Simulador): `-abaInicial N` abre direto na aba N (0 = Hoje, 1 = Plano, 2 = Turma, 3 = Evolução, 4 = Você).
             if UserDefaults.standard.object(forKey: "abaInicial") != nil {
                 tab = UserDefaults.standard.integer(forKey: "abaInicial")
+                if tab == 3 { youSection = .evolution; tab = 4 }
             }
             #endif
             // Depois do login, o calendário do iPhone sobe para a conta na hora.
@@ -126,6 +172,30 @@ struct ContentView: View {
         }
     }
 
+    /// Gravação em andamento: volta para ela. Senão, pergunta o que gravar.
+    private func openRecord() {
+        if recorder.isActive {
+            recorder.prepare(nil)
+        } else {
+            choosingRecord = true
+        }
+    }
+
+    /// Começa depois que a folha fechou (a tela de gravação abre por cima de tudo).
+    private func startPickedRecording() {
+        guard let choice = pickedRecord else { return }
+        pickedRecord = nil
+        switch choice {
+        case .planned(let spec):
+            recorder.prepare(spec)
+        case .freeRun:
+            recorder.prepare(nil)
+        case .walk:
+            recorder.prepare(nil)
+            recorder.walking = true
+        }
+    }
+
     private func refresh() async {
         await health.load()
         await sleep.load()
@@ -136,6 +206,9 @@ struct ContentView: View {
         // Perfil de atleta: o momento atual (volume, ritmo leve, recordes) sobe sozinho para professor e Claude.
         await AutoProfile.sync(health: health, records: records)
         await AutoProfile.syncBody(health: health)
+        // Mural da equipe: "treinou hoje" automático, só com "Aparecer no mural" ligado.
+        await MuralSync.publishRecent(health: health, store: store, account: account)
+        await recorder.cleanUpOrphanSession()
         await recorder.recoverInterrupted(health: health)
         celebrateIfNew()
     }
@@ -161,10 +234,15 @@ struct ContentView: View {
             return
         }
         if url.scheme?.lowercased() == "treinowatch", url.host() == "convite" {
-            // Convite de professor/aluno/amigo: a aba Turma mostra e pede confirmação.
+            // Convite de professor/aluno/amigo: abre a tela do convite (InviteView).
             let code = URLComponents(url: url, resolvingAgainstBaseURL: false)?
                 .queryItems?.first(where: { $0.name == "codigo" })?.value
             if let code {
+                // Quem chega por convite não precisa da primeira abertura: a tela do convite já explica o app.
+                if showOnboarding {
+                    onboarded = true
+                    showOnboarding = false
+                }
                 account.pendingInvite = code
                 tab = 2
             }

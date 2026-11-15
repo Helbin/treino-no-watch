@@ -2,7 +2,7 @@ import Foundation
 import HealthKit
 import WorkoutKit
 
-/// Preferências dos alertas de ritmo, guardadas no iPhone (Perfil → Alertas de ritmo).
+/// Preferências dos alertas de ritmo, guardadas no iPhone (Você → Ajustes → Treino → Alertas de ritmo).
 ///
 /// Padrão (desde 10/11, depois de um treino de ritmo em que a faixa ficou solta demais):
 /// - compara com o RITMO ATUAL;

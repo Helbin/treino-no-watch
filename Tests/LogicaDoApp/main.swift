@@ -291,12 +291,176 @@ do {
     for t in 0...60 { if caminhada.update(ponto(Double(t), metros: Double(t))) != nil { pausou = true } }
     confere(!pausou, "pausa automática: caminhada lenta não pausa")
 
+    // Correção de 14/11 (teste real de 13/11: app 0,62 km × Apple Watch 0,48 km).
+    // Ponto com desvio lateral (leste–oeste) e velocidade do GPS, como o iPhone entrega.
+    func pontoGPS(_ segundo: Double, metros: Double, lado: Double = 0, velocidade: Double = -1, erroVelocidade: Double? = nil,
+                  precisao: Double = 5, altitude: Double = 850, precisaoVertical: Double = -1) -> TrackPoint {
+        TrackPoint(time: inicio.addingTimeInterval(segundo), latitude: -19.9 + metros / 111_194.9,
+                   longitude: -43.9 + lado / (111_194.9 * cos(19.9 * .pi / 180)), altitude: altitude, accuracy: precisao,
+                   verticalAccuracy: precisaoVertical, speed: velocidade, speedAccuracy: erroVelocidade)
+    }
+    // 3 min a 2,7 m/s (6:10/km, ~486 m) com o GPS oscilando 4 m para cada lado a cada segundo.
+    var zigue = RunTracker()
+    var semDoppler = RunTracker()
+    for t in 0...180 {
+        let lado = t % 2 == 0 ? 4.0 : -4.0
+        _ = zigue.update(elapsed: Double(t), point: pontoGPS(Double(t), metros: Double(t) * 2.7, lado: lado, velocidade: 2.7, erroVelocidade: 0.4))
+        _ = semDoppler.update(elapsed: Double(t), point: pontoGPS(Double(t), metros: Double(t) * 2.7, lado: lado))
+    }
+    confere(abs(zigue.meters - 486) < 5, "distância: com a velocidade do GPS, o zigue-zague não infla (486 m)")
+    confere(semDoppler.meters > 1.5 * 486, "distância: somando posições, o mesmo zigue-zague infla (motivo da correção)")
+    confere(abs((zigue.averagePace(elapsed: 180) ?? 0) - 370) < 5, "ritmo: médio volta a 6:10/km")
+
+    // Parado com o GPS tremendo 3 m e Doppler de 0,2 m/s: nada de distância.
+    var paradoDoppler = RunTracker()
+    for t in 0...60 {
+        _ = paradoDoppler.update(elapsed: Double(t), point: pontoGPS(Double(t), metros: t % 2 == 0 ? 0 : 3, velocidade: 0.2, erroVelocidade: 0.3))
+    }
+    confere(paradoDoppler.meters == 0, "distância: parado com Doppler baixo não soma")
+
+    // Velocidade com erro grande (3 m/s) é descartada: a distância sai das posições.
+    var erroAlto = RunTracker()
+    for t in 0...60 { _ = erroAlto.update(elapsed: Double(t), point: pontoGPS(Double(t), metros: Double(t) * 3, velocidade: 9, erroVelocidade: 3)) }
+    confere(abs(erroAlto.meters - 180) < 2, "distância: Doppler impreciso não é usado")
+
+    // Primeira posição ruim (25 m) não vira ponto de partida: o salto até a posição certa não soma.
+    var primeiro = RunTracker()
+    _ = primeiro.update(elapsed: 0, point: pontoGPS(0, metros: -25, precisao: 25))
+    for t in 1...20 { _ = primeiro.update(elapsed: Double(t), point: pontoGPS(Double(t), metros: Double(t - 1) * 3, velocidade: 3, erroVelocidade: 0.3)) }
+    confere(abs(primeiro.meters - 57) < 2, "distância: primeira posição imprecisa é ignorada")
+
+    // Pedaços para o app Saúde não atravessam a pausa (a análise ignora o tempo pausado).
+    var comPausa = RunTracker()
+    for t in 0...20 { _ = comPausa.update(elapsed: Double(t), point: pontoGPS(Double(t), metros: Double(t) * 3, velocidade: 3, erroVelocidade: 0.3)) }
+    comPausa.resume()
+    for t in 35...55 { _ = comPausa.update(elapsed: Double(t - 14), point: pontoGPS(Double(t), metros: 60 + Double(t - 35) * 3, velocidade: 3, erroVelocidade: 0.3)) }
+    let pedacosPausa = comPausa.distanceChunks()
+    let pausaInicio = inicio.addingTimeInterval(20), pausaFim = inicio.addingTimeInterval(35)
+    confere(!pedacosPausa.contains { $0.start < pausaFim && $0.end > pausaInicio }, "pedaços: nenhum atravessa a pausa")
+    confere(abs(pedacosPausa.reduce(0) { $0 + $1.meters } - comPausa.meters) < 0.5, "pedaços: somam a distância inteira com pausa")
+
+    // Subida pelo barômetro: plano com ruído de 0,4 m não soma; subir 10 m soma ~10 m.
+    var barometro = RunTracker()
+    for i in 0..<60 { barometro.barometer(i % 2 == 0 ? 0.4 : -0.4) }
+    confere(barometro.elevationGain == 0, "subida: ruído do barômetro não soma")
+    for i in 0...40 { barometro.barometer(Double(i) * 0.25) }
+    confere(abs(barometro.elevationGain - 10) <= 1, "subida: 10 m pelo barômetro")
+    // Pelo GPS (sem barômetro), oscilação de ±4 m num plano não soma.
+    var altitudeGPS = RunTracker()
+    for t in 0...120 {
+        _ = altitudeGPS.update(elapsed: Double(t), point: pontoGPS(Double(t), metros: Double(t) * 3, velocidade: 3, erroVelocidade: 0.3,
+                                                                    altitude: 850 + (t % 2 == 0 ? 4 : -4), precisaoVertical: 6))
+    }
+    confere(altitudeGPS.elevationGain == 0, "subida: oscilação da altitude do GPS num plano não soma (24 m em 13/11)")
+    // Subida real pelo GPS: rampa de 30 m em 2 min, com o mesmo ruído, ainda aparece.
+    var rampa = RunTracker()
+    for t in 0...120 {
+        _ = rampa.update(elapsed: Double(t), point: pontoGPS(Double(t), metros: Double(t) * 3, velocidade: 3, erroVelocidade: 0.3,
+                                                              altitude: 850 + Double(t) * 0.25 + (t % 2 == 0 ? 4 : -4), precisaoVertical: 6))
+    }
+    confere(rampa.elevationGain >= 20 && rampa.elevationGain <= 32, "subida: rampa de 30 m pelo GPS aparece (\(Int(rampa.elevationGain)) m)")
+    // Barômetro tem prioridade: a primeira leitura dele descarta a subida estimada pelo GPS.
+    var misto = altitudeGPS
+    misto.barometer(0)
+    confere(misto.usesBarometer && misto.elevationGain == 0, "subida: barômetro substitui o GPS")
+
+    // Rota do mapa suavizada: tira o zigue-zague, mantém início, fim e número de pontos.
+    let suave = zigue.smoothedRoute()
+    let ladoMedio = suave.dropFirst(2).dropLast(2).map { abs($0.longitude - (-43.9)) * 111_194.9 * cos(19.9 * .pi / 180) }.max() ?? 99
+    confere(suave.count == zigue.route.count && ladoMedio < 1.5, "rota: média móvel reduz o zigue-zague de 4 m para menos de 1,5 m")
+
     // Sensor de frequência cardíaca (formato padrão do Bluetooth).
     confere(HeartRateParser.bpm(from: [0x00, 152]) == 152, "sensor de FC: valor em 8 bits")
     confere(HeartRateParser.bpm(from: [0x01, 0x98, 0x00]) == 152, "sensor de FC: valor em 16 bits")
     confere(HeartRateParser.bpm(from: [0x10, 148, 0x20, 0x03]) == 148, "sensor de FC: ignora os intervalos entre batimentos")
     confere(HeartRateParser.bpm(from: [0x00, 0]) == nil && HeartRateParser.bpm(from: [0x01, 0x98]) == nil && HeartRateParser.bpm(from: []) == nil,
             "sensor de FC: sem contato ou leitura incompleta não vira batimento")
+}
+
+
+// Desafios do mês (14/11): metas a partir dos 3 meses anteriores, nunca mais de 10% acima.
+do {
+    var cal = Calendar(identifier: .gregorian)
+    cal.timeZone = TimeZone(identifier: "America/Sao_Paulo")!
+    func d(_ m: Int, _ dia: Int, _ h: Int = 7) -> Date { cal.date(from: DateComponents(year: 2026, month: m, day: dia, hour: h))! }
+    var base: [ChallengeSession] = []
+    // Agosto a outubro: 8 corridas de 10 km por mês (80 km), maior 16 km em outubro.
+    for m in 8...10 { for i in 0..<8 { base.append(ChallengeSession(start: d(m, 2 + i * 3, 6), meters: 10_000, kind: .run)) } }
+    base.append(ChallengeSession(start: d(10, 28, 6), meters: 16_000, kind: .run))
+    let nov = MonthChallenges.make(month: d(11, 14), sessions: base, calendar: cal)
+    let volume = nov.items.first { $0.kind == .volume }!
+    // Média (80+80+96)/3 = 85,3 km; +10% = 93,9 → 90 km.
+    confere(volume.target == 90_000 && volume.progress == 0, "desafios: volume é a média dos 3 meses + 10%, arredondada para baixo")
+    let dias = nov.items.first { $0.kind == .days }!
+    confere(dias.target == 9, "desafios: dias com treino = média de antes + 1")
+    confere(nov.items.count == 3 && nov.items[2].kind == .strongWeeks, "desafios: novembro tem o tema semanas fortes")
+    confere(nov.medal == .none, "desafios: mês sem treino ainda não tem medalha")
+
+    // Dezembro (tema longão): no máximo 5% acima da maior corrida recente.
+    let dez = MonthChallenges.make(month: d(12, 1), sessions: base, calendar: cal)
+    let longao = dez.items.first { $0.kind == .longRun }
+    confere(longao?.target == 16_500, "desafios: longão vai até 5% acima da maior corrida (16 → 16,5 km)")
+
+    // Novembro com 3 treinos numa semana e 90 km: volume e semanas fortes concluídos = prata.
+    var mes = base
+    for i in 0..<9 { mes.append(ChallengeSession(start: d(11, 2 + i, 6), meters: 10_000, kind: .run)) }
+    let feito = MonthChallenges.make(month: d(11, 20), sessions: mes, calendar: cal)
+    confere(feito.items.first { $0.kind == .volume }!.isDone && feito.medal >= .silver, "desafios: concluir dois desafios dá prata")
+    confere(feito.completed == 3 && feito.medal == .gold, "desafios: 9 dias e 2 semanas fortes completam os três = ouro")
+
+    // Quem está começando: metas mínimas, sem comparar com meses vazios.
+    let novo = MonthChallenges.make(month: d(11, 1), sessions: [], calendar: cal)
+    confere(novo.items[0].target == 10_000 && novo.items[1].target == 4, "desafios: sem histórico, 10 km e 4 dias")
+    // Quem só caminha: o volume conta caminhada.
+    let caminha = (0..<10).map { ChallengeSession(start: d(10, 1 + $0 * 2), meters: 3_000, kind: .walk) }
+    let soCaminha = MonthChallenges.make(month: d(11, 1), sessions: caminha, calendar: cal)
+    confere(soCaminha.items[0].target == 30_000, "desafios: sem corridas, o volume é de caminhada")
+
+    // Projeção do treino de hoje: soma ao volume sem mudar a meta.
+    let hoje = MonthChallenges.projected(month: d(11, 14), sessions: base,
+                                         adding: ChallengeSession(start: d(11, 14), meters: 12_000, kind: .run), calendar: cal)
+    confere(hoje.items[0].progress == 12_000 && hoje.items[0].target == 90_000, "desafios: o treino de hoje soma ao volume sem mudar a meta")
+
+    // Galeria: só meses com treino, do mais recente para o mais antigo.
+    let galeria = MonthChallenges.history(before: d(11, 14), sessions: mes, calendar: cal)
+    confere(galeria.count == 3 && cal.component(.month, from: galeria[0].month) == 10, "desafios: galeria mostra os meses com treino, mais recente primeiro")
+}
+
+// MARK: - Cartão de compartilhar: números × percurso × foto
+do {
+    let formatos = [CGSize(width: 360, height: 640), CGSize(width: 360, height: 450), CGSize(width: 360, height: 360)]
+    var separados = true, dentro = true, espaco = true
+    for size in formatos {
+        let card = CGRect(origin: .zero, size: size)
+        for layout in ShareLayout.allCases {
+            let numeros = layout.metricsRect(in: size), rota = layout.routeArea(in: size)
+            if numeros.intersects(rota) { separados = false }
+            if !card.contains(numeros) || !card.contains(rota) { dentro = false }
+            if rota.width < 80 || rota.height < 80 { espaco = false }
+        }
+    }
+    confere(separados, "compartilhar: o percurso nunca fica embaixo dos números")
+    confere(dentro, "compartilhar: números e percurso cabem no cartão em todos os formatos")
+    confere(espaco, "compartilhar: sobra espaço para o percurso em todos os layouts")
+
+    let story = CGSize(width: 360, height: 640)
+    confere(ShareLayout.best(avoiding: [], size: story) == .stripBottom, "compartilhar: sem foto, números embaixo")
+    // Pessoa ocupando a metade de baixo da foto: os números sobem.
+    let pessoaEmbaixo = CGRect(x: 60, y: 300, width: 240, height: 340)
+    confere(ShareLayout.best(avoiding: [pessoaEmbaixo], size: story).isTop, "compartilhar: pessoa embaixo leva os números para cima")
+    // Rosto no alto à esquerda e corpo descendo pela esquerda: os números vão para a direita ou para baixo sem cobri-lo.
+    let esquerda = CGRect(x: 0, y: 0, width: 170, height: 640)
+    let escolhido = ShareLayout.best(avoiding: [esquerda], size: story)
+    confere(ShareLayout.area(escolhido.metricsRect(in: story).intersection(esquerda)) == 0, "compartilhar: objeto à esquerda não é coberto")
+
+    // Foto: preenche o cartão, o deslocamento é limitado e a caixa da Vision cai no lugar certo.
+    let foto = CGSize(width: 4000, height: 3000)
+    let cheia = SharePhotoFrame.displayed(image: foto, card: story, zoom: 1, offset: .zero)
+    confere(cheia.height == 640 && cheia.minX < 0 && cheia.maxX > 360, "compartilhar: foto deitada preenche o stories")
+    let limite = SharePhotoFrame.clamped(CGSize(width: 10_000, height: 50), image: foto, card: story, zoom: 1)
+    confere(abs(limite.width - (cheia.width - 360) / 2) < 0.01 && limite.height == 0, "compartilhar: arrastar a foto não deixa borda vazia")
+    let topo = SharePhotoFrame.toCard(CGRect(x: 0.5, y: 0.75, width: 0.5, height: 0.25), displayed: CGRect(x: 0, y: 0, width: 400, height: 800))
+    confere(topo == CGRect(x: 200, y: 0, width: 200, height: 200), "compartilhar: caixa da Vision convertida (origem embaixo vira em cima)")
 }
 
 print("\n\(total - falhas) de \(total) verificações passaram.")

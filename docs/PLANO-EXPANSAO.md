@@ -423,6 +423,10 @@ Atualizar ao fim de cada sessão.
 - [x] C4 frequência cardíaca por Bluetooth (cinta ou relógio transmitindo; vai para o app Saúde), C3 cadência ao
       vivo pelo sensor do iPhone, C8 em parte (opção de manter a tela acesa; mapa ao vivo não) (13/11; compila,
       85 verificações passam; **sem teste com sensor de verdade**)
+- [x] Achados do teste de 13/11 (seção 10), pelo Opus em 14/11, detalhes em `docs/LOG-OPUS-2026-11-14.md`:
+      distância pela velocidade do GPS, pedaços sem atravessar pausas, subida pelo barômetro, rota suavizada,
+      sessão de treino do iPhone (FC do Powerbeats Pro 2), FC do Apple Watch pelo app Saúde, aviso na tela
+      bloqueada como ponte (compila, 99 verificações passam; **falta corrida real**)
 - [ ] C1 tela bloqueada (Live Activity): precisa de um alvo novo no projeto, criado no Xcode (File → New → Target →
       Widget Extension, com "Include Live Activity"); depois disso o código é uma sessão
 - [ ] C5, mapa ao vivo, R2 a R6, E1 a E7, B1 a B7 e Android: não começados

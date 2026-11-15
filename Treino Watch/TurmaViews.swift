@@ -148,3 +148,14 @@ struct BrandEditorSection: View {
         return small.jpegData(compressionQuality: 0.8)
     }
 }
+
+/// Equipe → Meus alunos → Minha assessoria: a marca que aparece no cartão e no painel dos alunos.
+struct AssessoriaView: View {
+    var body: some View {
+        Form {
+            BrandEditorSection()
+        }
+        .navigationTitle("Minha assessoria")
+        .navigationBarTitleDisplayMode(.inline)
+    }
+}

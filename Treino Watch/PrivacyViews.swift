@@ -23,7 +23,7 @@ struct HealthIntroView: View {
                     VStack(alignment: .leading, spacing: 12) {
                         point("checkmark.circle", "Para quê", "Marcar o que foi feito no calendário e mostrar seu histórico.")
                         point("eye", "Grava só o que você gravar", "O app só escreve no app Saúde as corridas que você gravar pelo iPhone. O resto é leitura.")
-                        point("iphone", "Fica no iPhone", "A rota e os gráficos nunca saem do aparelho. Sem conta, nada sai daqui. Com conta, só um resumo vai ao servidor, e só se você autorizar em Perfil → Conta → Privacidade.")
+                        point("iphone", "Fica no iPhone", "A rota e os gráficos nunca saem do aparelho. Sem conta, nada sai daqui. Com conta, só um resumo vai ao servidor, e só se você autorizar em Você → Ajustes → Conta e privacidade → Privacidade.")
                         point("slider.horizontal.3", "Você decide", "Na próxima tela, escolha o que liberar. Dá para mudar depois em Ajustes do iPhone → Saúde → Acesso a Dados.")
                     }
                     .padding()

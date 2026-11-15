@@ -92,7 +92,7 @@ struct WorkoutEditorView: View {
                             LabeledContent("Tempo estimado", value: "~" + Fmt.duration(estimate))
                         }
                     } footer: {
-                        Text("Etapas de ritmo: preencha os limites rápido e lento, e o relógio avisa fora da faixa (com a folga de Perfil → Alertas de ritmo). Só o limite rápido serve para treino leve.")
+                        Text("Etapas de ritmo: preencha os limites rápido e lento, e o relógio avisa fora da faixa (com a folga de Você → Ajustes → Treino → Alertas de ritmo). Só o limite rápido serve para treino leve.")
                     }
                 }
             }

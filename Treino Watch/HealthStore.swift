@@ -14,11 +14,13 @@ final class HealthStore {
         let activity: ActivityKind?
         let typeName: String
         let meters: Double?
-        let averageHeartRate: Double?
+        var averageHeartRate: Double?
         /// Treino em ambiente fechado (esteira): não tem rota.
         var isIndoor = false
         /// App ou aparelho que gravou o treino (ex.: "Apple Watch de Ana", "Zepp", "COROS").
         var source: String? = nil
+        /// Caminhada (conta nos desafios do mês).
+        var isWalking = false
 
         /// Ritmo médio em segundos por km (corridas).
         var pace: Double? {
@@ -211,7 +213,7 @@ final class HealthStore {
     func dismissIntro() {
         introDismissed = true
         UserDefaults.standard.set(true, forKey: Self.introDismissedKey)
-        message = String(localized: "App Saúde desligado. Para marcar o que foi feito e ver o histórico, ligue em Perfil → App Saúde.")
+        message = String(localized: "App Saúde desligado. Para marcar o que foi feito e ver o histórico, ligue em Você → Ajustes → Conta e privacidade → App Saúde.")
     }
 
     private func setAllowed() {
@@ -273,8 +275,16 @@ final class HealthStore {
                     meters: w.statistics(for: distanceType)?.sumQuantity()?.doubleValue(for: .meter()),
                     averageHeartRate: w.statistics(for: heartType)?.averageQuantity()?.doubleValue(for: bpm),
                     isIndoor: Self.isIndoor(w),
-                    source: w.sourceRevision.source.name
+                    source: w.sourceRevision.source.name,
+                    isWalking: w.workoutActivityType == .walking
                 )
+            }
+            // Treinos gravados pelo iPhone não trazem FC própria: a do Apple Watch (ou do fone) usado junto fica no
+            // app Saúde no mesmo período.
+            let ownBundle = Bundle.main.bundleIdentifier
+            for i in entries.indices where entries[i].averageHeartRate == nil {
+                guard let w = self.workouts[entries[i].id], w.sourceRevision.source.bundleIdentifier == ownBundle else { continue }
+                entries[i].averageHeartRate = await WorkoutMetrics.periodHeartRate(w, store: store)?.average
             }
             message = entries.isEmpty
                 ? String(localized: "Nenhum treino encontrado. Se você negou o acesso, libere em Ajustes > Saúde > Acesso a Dados > Treino no Watch.")

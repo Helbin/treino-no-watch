@@ -1,250 +1,248 @@
 import SwiftUI
 import WorkoutKit
 
-/// Aba "Ajustes": alertas, sincronização com o relógio, servidor e calendário.
+/// Ajustes (aba Você → engrenagem), em quatro grupos (revisão de UX de 15/11): Treino, Integrações,
+/// Conta e privacidade e, só em desenvolvimento, Avançado. Antes eram 11 seções numa lista só.
 struct SettingsView: View {
-    @Environment(PlanStore.self) private var store
-    @Environment(HealthStore.self) private var health
-
-    @AppStorage(PlanStore.autoSyncKey) private var autoSync = true
-    @AppStorage(PlanStore.windowKey) private var windowDays = 14
     @Environment(AccountStore.self) private var account
-    @Environment(\.openURL) private var openURL
-    @AppStorage(ServerSettings.urlKey) private var serverURL = ""
-
-    @State private var webCode: WebCode?
-    @State private var webCodeError: String?
-    @State private var confirmSignOut = false
-    @State private var confirmDeleteAccount = false
-    @State private var confirmRemoveAll = false
-    @State private var confirmDeletePast = false
-    @State private var calendarURL: URL?
-    @AppStorage(BackgroundRefresh.enabledKey) private var notifyChanges = true
-    @AppStorage(UnitSystem.key) private var units = UnitSystem.automatic.rawValue
+    @Environment(HealthStore.self) private var health
+    @AppStorage(TrainingDevice.key) private var trainingDevice = ""
 
     var body: some View {
-        NavigationStack {
-            Form {
-                Section {
-                    Picker("Distância e ritmo", selection: $units) {
-                        ForEach(UnitSystem.allCases) { system in
-                            Text(system.label).tag(system.rawValue)
+        List {
+            Section {
+                NavigationLink {
+                    AccountPrivacySettingsView()
+                } label: {
+                    HStack(spacing: 12) {
+                        Text(verbatim: String((account.user?.nome ?? "").prefix(1)).uppercased())
+                            .font(.title3.weight(.black))
+                            .foregroundStyle(Brand.lime)
+                            .frame(width: 48, height: 48)
+                            .background(Brand.navy, in: Circle())
+                            .accessibilityHidden(true)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(account.user.map { $0.nome.isEmpty ? String(localized: "Sua conta") : $0.nome }
+                                 ?? String(localized: "Entrar ou criar conta"))
+                                .font(.headline)
+                            Text(account.isSignedIn ? String(localized: "Conta e privacidade")
+                                 : String(localized: "Calendário na nuvem, professor, amigos e Claude"))
+                                .font(.subheadline)
+                                .foregroundStyle(.secondary)
                         }
                     }
-                } header: {
-                    Text("Unidades")
-                } footer: {
-                    Text("No automático o app segue a região do iPhone. Os treinos não mudam: só a forma de mostrar e de digitar distâncias e ritmos.")
+                    .padding(.vertical, 4)
                 }
+            }
 
-                TrainingDeviceSection()
-
-                PaceAlertSection()
-
-                Section {
-                    Toggle("Manter o relógio sincronizado", isOn: $autoSync)
-                    Stepper("Enviar os próximos \(windowDays) dias", value: $windowDays, in: 3...28)
-                    LabeledContent("Agendados no relógio", value: String(localized: "\(store.scheduledCount) de \(WorkoutScheduler.maxAllowedScheduledWorkoutCount)"))
-                    if let last = store.lastSync {
-                        LabeledContent("Última sincronização", value: Fmt.format(last, "d/M HH:mm"))
-                    }
-                    Button {
-                        Task { await store.syncWatch() }
-                    } label: {
-                        if store.isSyncing {
-                            ProgressView()
-                        } else {
-                            Label("Sincronizar agora", systemImage: "arrow.triangle.2.circlepath")
-                        }
-                    }
-                    Button(role: .destructive) {
-                        confirmRemoveAll = true
-                    } label: {
-                        Label("Remover todos do relógio", systemImage: "applewatch.slash")
-                    }
-                } header: {
-                    Text("Apple Watch")
-                } footer: {
-                    Text(store.syncMessage ?? String(localized: "Treinos novos, movidos ou alterados são enviados sozinhos sempre que o app é aberto ou o calendário muda."))
+            Section {
+                NavigationLink {
+                    TrainingSettingsView()
+                } label: {
+                    row("Treino", icon: "figure.run", tint: Brand.orange,
+                        detail: TrainingDevice(rawValue: trainingDevice)?.title ?? String(localized: "Relógio, alertas de ritmo, unidades"))
                 }
-
-                Section {
-                    Toggle("Avisar quando meus treinos mudarem", isOn: $notifyChanges)
-                        .onChange(of: notifyChanges) { _, on in
-                            BackgroundRefresh.schedule()
-                            if on { Task { await BackgroundRefresh.requestPermission() } }
-                        }
-                } header: {
-                    Text("Notificações")
-                } footer: {
-                    Text("Com o app aberto, as mudanças aparecem na aba Hoje. Com o app fechado, o iPhone verifica de tempos em tempos (o iOS decide quando, em geral algumas vezes por dia) e avisa se o professor, o Claude ou o painel mudaram seus treinos. Precisa de \"Atualização em segundo plano\" ligada nos Ajustes do iPhone e de não fechar o app à força.")
+                NavigationLink {
+                    IntegrationsSettingsView()
+                } label: {
+                    row("Integrações", icon: "square.stack.3d.up.fill", tint: Brand.sky,
+                        detail: String(localized: "Calendário do iPhone, Claude, painel web"))
                 }
-
-                PhoneCalendarSection()
-
-                Section {
-                    if let calendarURL {
-                        ShareLink(item: calendarURL) {
-                            Label("Exportar calendário (.csv)", systemImage: "square.and.arrow.up")
-                        }
-                    }
-                    Button(role: .destructive) {
-                        confirmDeletePast = true
-                    } label: {
-                        Label("Apagar treinos passados", systemImage: "calendar.badge.minus")
-                    }
-                } header: {
-                    Text("Calendário")
-                } footer: {
-                    Text("\(store.workouts.count) treino(s) no calendário.")
-                }
-
-                Section {
-                    if let user = account.user {
-                        LabeledContent("Conectado como", value: user.nome.isEmpty ? "—" : user.nome)
-                        Button {
-                            Task { await openWebPanel() }
-                        } label: {
-                            Label("Entrar no painel web", systemImage: "safari")
-                        }
-                        if let webCode {
-                            VStack(alignment: .leading, spacing: 4) {
-                                Text("No computador, abra \(ServerSettings.baseURL.host() ?? "")/painel e digite:")
-                                    .font(.caption)
-                                    .foregroundStyle(.secondary)
-                                Text(webCode.codigo)
-                                    .font(.system(.title2, design: .monospaced).weight(.bold))
-                                    .textSelection(.enabled)
-                                Text("Vale 10 minutos, uma vez.")
-                                    .font(.caption2)
-                                    .foregroundStyle(.secondary)
-                            }
-                        }
-                        if let webCodeError {
-                            Text(webCodeError).font(.caption).foregroundStyle(.red)
-                        }
-                        NavigationLink {
-                            ConnectClaudeView()
-                        } label: {
-                            Label("Usar com o Claude", systemImage: "sparkles")
-                        }
-                        NavigationLink {
-                            AthleteProfileView(userID: "eu")
-                        } label: {
-                            Label("Perfil de atleta", systemImage: "figure.run.circle")
-                        }
-                        NavigationLink {
-                            PrivacySettingsView()
-                        } label: {
-                            LabeledContent {
-                                Text(privacySummary)
-                            } label: {
-                                Label("Privacidade (dados de saúde)", systemImage: "hand.raised")
-                            }
-                        }
-                        NavigationLink {
-                            AccountActivityView()
-                        } label: {
-                            Label("Atividade da conta", systemImage: "list.bullet.rectangle")
-                        }
-                        ExportDataRow()
-                        if let message = store.cloudMessage {
-                            Text(message).font(.caption).foregroundStyle(.orange)
-                        } else if let last = store.lastCloudSync {
-                            LabeledContent("Nuvem sincronizada", value: Fmt.format(last, "d/M HH:mm"))
-                        }
-                        Button("Sair da conta", role: .destructive) { confirmSignOut = true }
-                        Button("Apagar conta", role: .destructive) { confirmDeleteAccount = true }
-                    } else {
-                        AccountSignInView()
-                    }
-                } header: {
-                    Text("Conta")
-                } footer: {
-                    VStack(alignment: .leading, spacing: 6) {
-                        Text(account.isSignedIn
-                             ? String(localized: "Seu calendário fica salvo na nuvem e sincroniza sozinho.")
-                             : String(localized: "Com a conta: calendário na nuvem, professor e alunos, troca de treinos e o conector do Claude. Sem conta, o app continua funcionando só no iPhone."))
-                        DisclaimerText()
-                    }
-                }
-
-                Section {
-                    Button {
-                        Task { await health.allowAndLoad() }
-                    } label: {
-                        Label(health.allowed ? "Ler o app Saúde de novo" : "Ligar o app Saúde", systemImage: "heart.text.square")
-                    }
-                    if let message = health.message {
-                        Text(message)
-                            .font(.caption)
-                    }
-                } header: {
-                    Text("App Saúde")
-                } footer: {
-                    Text("O app lê seus treinos (corridas e musculação) para marcar o que foi feito e montar o histórico, e grava no app Saúde só as corridas que você gravar pelo iPhone. Nada disso sai do iPhone, a menos que você tenha conta e autorize em Conta → Privacidade.")
+                NavigationLink {
+                    AccountPrivacySettingsView()
+                } label: {
+                    row("Conta e privacidade", icon: "hand.raised.fill", tint: Brand.mintText,
+                        detail: health.allowed ? String(localized: "App Saúde ligado") : String(localized: "App Saúde desligado"))
                 }
                 #if DEBUG
-                Section {
-                    DisclosureGroup("Avançado (só em desenvolvimento)") {
-                        TextField(ServerSettings.defaultURL.absoluteString, text: $serverURL)
-                            .keyboardType(.URL)
-                            .textInputAutocapitalization(.never)
-                            .autocorrectionDisabled()
-                            .font(.footnote)
-                        Text("Endereço do servidor (https, ou localhost para testes). Deixe vazio para usar o padrão. No app publicado esta opção não existe.")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                        LabeledContent {
-                            Text(verbatim: UserDefaults.standard.string(forKey: WorkoutNotifier.logKey) ?? "—")
-                        } label: {
-                            Text(verbatim: "Aviso de treino concluído")
-                        }
-                        .font(.caption)
-                    }
+                NavigationLink {
+                    AdvancedSettingsView()
+                } label: {
+                    row("Avançado", icon: "wrench.and.screwdriver.fill", tint: .gray,
+                        detail: String(localized: "Só em desenvolvimento"))
                 }
                 #endif
             }
-            .navigationTitle("Perfil")
-            .onChange(of: autoSync) { store.scheduleSync() }
-            .onChange(of: windowDays) { store.scheduleSync() }
-            .onChange(of: store.workouts.map(\.id), initial: true) {
-                calendarURL = store.workouts.isEmpty ? nil : PlanExporter.calendarFileURL(store.sortedWorkouts)
-            }
-            .confirmationDialog("Remover do relógio todos os treinos agendados por este app?",
-                                isPresented: $confirmRemoveAll, titleVisibility: .visible) {
-                Button("Remover todos", role: .destructive) {
-                    Task { await store.removeAllFromWatch() }
-                }
-            } message: {
-                Text("Com a sincronização ligada, os treinos dos próximos dias voltam na próxima sincronização.")
-            }
-            .confirmationDialog("Sair da conta neste iPhone?", isPresented: $confirmSignOut, titleVisibility: .visible) {
-                Button("Sair", role: .destructive) { Task { await account.signOut() } }
-            } message: {
-                Text("O calendário continua no iPhone e na nuvem. Para voltar, é só entrar de novo.")
-            }
-            .confirmationDialog("Apagar sua conta?", isPresented: $confirmDeleteAccount, titleVisibility: .visible) {
-                Button("Apagar conta", role: .destructive) { Task { await account.deleteAccount() } }
-            } message: {
-                Text("Apaga do servidor, na hora, seu calendário, perfil, conexões com professores, alunos e amigos, envios, links, dados de saúde e o histórico de privacidade e atividade. Os treinos no iPhone e no relógio continuam. Não tem volta.")
-            }
-            .confirmationDialog("Apagar do calendário os treinos de dias anteriores a hoje?",
-                                isPresented: $confirmDeletePast, titleVisibility: .visible) {
-                Button("Apagar treinos passados", role: .destructive) {
-                    store.deletePast()
-                }
+        }
+        .navigationTitle("Ajustes")
+    }
+
+    private func row(_ title: LocalizedStringKey, icon: String, tint: Color, detail: String) -> some View {
+        HStack(spacing: 12) {
+            Image(systemName: icon)
+                .font(.body.weight(.semibold))
+                .foregroundStyle(.white)
+                .frame(width: 32, height: 32)
+                .background(tint, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(title).font(.body.weight(.semibold))
+                Text(detail).font(.caption).foregroundStyle(.secondary).lineLimit(1)
             }
         }
     }
+}
 
-    private var privacySummary: String {
-        switch (account.consents.professores, account.consents.claude) {
-        case (true, true): return String(localized: "Professores e Claude")
-        case (true, false): return String(localized: "Professores")
-        case (false, true): return "Claude"
-        default: return String(localized: "Não compartilha")
+/// Ajustes → Treino: como você treina, alertas de ritmo, Apple Watch, avisos, unidades e o calendário do app.
+struct TrainingSettingsView: View {
+    @Environment(PlanStore.self) private var store
+    @AppStorage(PlanStore.autoSyncKey) private var autoSync = true
+    @AppStorage(PlanStore.windowKey) private var windowDays = 14
+    @AppStorage(BackgroundRefresh.enabledKey) private var notifyChanges = true
+    @AppStorage(UnitSystem.key) private var units = UnitSystem.automatic.rawValue
+    @State private var confirmRemoveAll = false
+    @State private var confirmDeletePast = false
+    @State private var calendarURL: URL?
+
+    var body: some View {
+        Form {
+            TrainingDeviceSection()
+
+            PaceAlertSection()
+
+            Section {
+                Toggle("Manter o relógio sincronizado", isOn: $autoSync)
+                Stepper("Enviar os próximos \(windowDays) dias", value: $windowDays, in: 3...28)
+                LabeledContent("Agendados no relógio", value: String(localized: "\(store.scheduledCount) de \(WorkoutScheduler.maxAllowedScheduledWorkoutCount)"))
+                if let last = store.lastSync {
+                    LabeledContent("Última sincronização", value: Fmt.format(last, "d/M HH:mm"))
+                }
+                Button {
+                    Task { await store.syncWatch() }
+                } label: {
+                    if store.isSyncing {
+                        ProgressView()
+                    } else {
+                        Label("Sincronizar agora", systemImage: "arrow.triangle.2.circlepath")
+                    }
+                }
+                Button(role: .destructive) {
+                    confirmRemoveAll = true
+                } label: {
+                    Label("Remover todos do relógio", systemImage: "applewatch.slash")
+                }
+            } header: {
+                Text("Apple Watch")
+            } footer: {
+                Text(store.syncMessage ?? String(localized: "Treinos novos, movidos ou alterados são enviados sozinhos sempre que o app é aberto ou o calendário muda."))
+            }
+
+            Section {
+                Toggle("Avisar quando meus treinos mudarem", isOn: $notifyChanges)
+                    .onChange(of: notifyChanges) { _, on in
+                        BackgroundRefresh.schedule()
+                        if on { Task { await BackgroundRefresh.requestPermission() } }
+                    }
+            } header: {
+                Text("Notificações")
+            } footer: {
+                Text("Com o app aberto, as mudanças aparecem na aba Hoje. Com o app fechado, o iPhone verifica de tempos em tempos (o iOS decide quando, em geral algumas vezes por dia) e avisa se o professor, o Claude ou o painel mudaram seus treinos. Precisa de \"Atualização em segundo plano\" ligada nos Ajustes do iPhone e de não fechar o app à força.")
+            }
+
+            Section {
+                Picker("Distância e ritmo", selection: $units) {
+                    ForEach(UnitSystem.allCases) { system in
+                        Text(system.label).tag(system.rawValue)
+                    }
+                }
+            } header: {
+                Text("Unidades")
+            } footer: {
+                Text("No automático o app segue a região do iPhone. Os treinos não mudam: só a forma de mostrar e de digitar distâncias e ritmos.")
+            }
+
+            Section {
+                if let calendarURL {
+                    ShareLink(item: calendarURL) {
+                        Label("Exportar calendário (.csv)", systemImage: "square.and.arrow.up")
+                    }
+                }
+                Button(role: .destructive) {
+                    confirmDeletePast = true
+                } label: {
+                    Label("Apagar treinos passados", systemImage: "calendar.badge.minus")
+                }
+            } header: {
+                Text("Calendário")
+            } footer: {
+                Text("\(store.workouts.count) treino(s) no calendário.")
+            }
         }
+        .navigationTitle("Treino")
+        .onChange(of: autoSync) { store.scheduleSync() }
+        .onChange(of: windowDays) { store.scheduleSync() }
+        .onChange(of: store.workouts.map(\.id), initial: true) {
+            calendarURL = store.workouts.isEmpty ? nil : PlanExporter.calendarFileURL(store.sortedWorkouts)
+        }
+        .confirmationDialog("Remover do relógio todos os treinos agendados por este app?",
+                            isPresented: $confirmRemoveAll, titleVisibility: .visible) {
+            Button("Remover todos", role: .destructive) {
+                Task { await store.removeAllFromWatch() }
+            }
+        } message: {
+            Text("Com a sincronização ligada, os treinos dos próximos dias voltam na próxima sincronização.")
+        }
+        .confirmationDialog("Apagar do calendário os treinos de dias anteriores a hoje?",
+                            isPresented: $confirmDeletePast, titleVisibility: .visible) {
+            Button("Apagar treinos passados", role: .destructive) {
+                store.deletePast()
+            }
+        }
+    }
+}
+
+/// Ajustes → Integrações: Calendário do iPhone, Claude e painel web.
+struct IntegrationsSettingsView: View {
+    @Environment(AccountStore.self) private var account
+    @Environment(\.openURL) private var openURL
+    @State private var webCode: WebCode?
+    @State private var webCodeError: String?
+
+    var body: some View {
+        Form {
+            PhoneCalendarSection()
+
+            Section {
+                if account.isSignedIn {
+                    NavigationLink {
+                        ConnectClaudeView()
+                    } label: {
+                        Label("Usar com o Claude", systemImage: "sparkles")
+                    }
+                    Button {
+                        Task { await openWebPanel() }
+                    } label: {
+                        Label("Entrar no painel web", systemImage: "safari")
+                    }
+                    if let webCode {
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text("No computador, abra \(ServerSettings.baseURL.host() ?? "")/painel e digite:")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                            Text(webCode.codigo)
+                                .font(.system(.title2, design: .monospaced).weight(.bold))
+                                .textSelection(.enabled)
+                            Text("Vale 10 minutos, uma vez.")
+                                .font(.caption2)
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+                    if let webCodeError {
+                        Text(webCodeError).font(.caption).foregroundStyle(.red)
+                    }
+                } else {
+                    NavigationLink {
+                        AccountPrivacySettingsView()
+                    } label: {
+                        Text("Entre na sua conta para usar o Claude e o painel web.")
+                            .foregroundStyle(.secondary)
+                    }
+                }
+            } header: {
+                Text("Claude e painel web")
+            }
+        }
+        .navigationTitle("Integrações")
     }
 
     private func openWebPanel() async {
@@ -259,7 +257,137 @@ struct SettingsView: View {
     }
 }
 
-/// Perfil → Alertas de ritmo: com que ritmo comparar, quanta folga dar e o que fazer nas etapas leves.
+/// Ajustes → Conta e privacidade: conta, consentimentos, app Saúde, atividade, baixar dados, sair e apagar.
+struct AccountPrivacySettingsView: View {
+    @Environment(PlanStore.self) private var store
+    @Environment(HealthStore.self) private var health
+    @Environment(AccountStore.self) private var account
+    @State private var confirmSignOut = false
+    @State private var confirmDeleteAccount = false
+
+    var body: some View {
+        Form {
+            Section {
+                if let user = account.user {
+                    LabeledContent("Conectado como", value: user.nome.isEmpty ? "—" : user.nome)
+                    if let message = store.cloudMessage {
+                        Text(message).font(.caption).foregroundStyle(.orange)
+                    } else if let last = store.lastCloudSync {
+                        LabeledContent("Nuvem sincronizada", value: Fmt.format(last, "d/M HH:mm"))
+                    }
+                } else {
+                    AccountSignInView()
+                }
+            } header: {
+                Text("Conta")
+            } footer: {
+                VStack(alignment: .leading, spacing: 6) {
+                    Text(account.isSignedIn
+                         ? String(localized: "Seu calendário fica salvo na nuvem e sincroniza sozinho.")
+                         : String(localized: "Com a conta: calendário na nuvem, professor e alunos, troca de treinos e o conector do Claude. Sem conta, o app continua funcionando só no iPhone."))
+                    DisclaimerText()
+                }
+            }
+
+            if account.isSignedIn {
+                Section {
+                    NavigationLink {
+                        PrivacySettingsView()
+                    } label: {
+                        LabeledContent {
+                            Text(privacySummary)
+                        } label: {
+                            Label("Privacidade (dados de saúde)", systemImage: "hand.raised")
+                        }
+                    }
+                    NavigationLink {
+                        AccountActivityView()
+                    } label: {
+                        Label("Atividade da conta", systemImage: "list.bullet.rectangle")
+                    }
+                    ExportDataRow()
+                } header: {
+                    Text("Privacidade")
+                }
+            }
+
+            Section {
+                Button {
+                    Task { await health.allowAndLoad() }
+                } label: {
+                    Label(health.allowed ? "Ler o app Saúde de novo" : "Ligar o app Saúde", systemImage: "heart.text.square")
+                }
+                if let message = health.message {
+                    Text(message)
+                        .font(.caption)
+                }
+            } header: {
+                Text("App Saúde")
+            } footer: {
+                Text("O app lê seus treinos (corridas e musculação) para marcar o que foi feito e montar o histórico, e grava no app Saúde só as corridas que você gravar pelo iPhone. Nada disso sai do iPhone, a menos que você tenha conta e autorize em Privacidade, logo acima.")
+            }
+
+            if account.isSignedIn {
+                Section {
+                    Button("Sair da conta", role: .destructive) { confirmSignOut = true }
+                    Button("Apagar conta", role: .destructive) { confirmDeleteAccount = true }
+                }
+            }
+        }
+        .navigationTitle("Conta e privacidade")
+        .confirmationDialog("Sair da conta neste iPhone?", isPresented: $confirmSignOut, titleVisibility: .visible) {
+            Button("Sair", role: .destructive) { Task { await account.signOut() } }
+        } message: {
+            Text("O calendário continua no iPhone e na nuvem. Para voltar, é só entrar de novo.")
+        }
+        .confirmationDialog("Apagar sua conta?", isPresented: $confirmDeleteAccount, titleVisibility: .visible) {
+            Button("Apagar conta", role: .destructive) { Task { await account.deleteAccount() } }
+        } message: {
+            Text("Apaga do servidor, na hora, seu calendário, perfil, conexões com professores, alunos e amigos, envios, links, dados de saúde e o histórico de privacidade e atividade. Os treinos no iPhone e no relógio continuam. Não tem volta.")
+        }
+    }
+
+    private var privacySummary: String {
+        switch (account.consents.professores, account.consents.claude) {
+        case (true, true): return String(localized: "Professores e Claude")
+        case (true, false): return String(localized: "Professores")
+        case (false, true): return "Claude"
+        default: return String(localized: "Não compartilha")
+        }
+    }
+}
+
+#if DEBUG
+/// Ajustes → Avançado (só em build de desenvolvimento): endereço do servidor e o último aviso de treino concluído.
+struct AdvancedSettingsView: View {
+    @AppStorage(ServerSettings.urlKey) private var serverURL = ""
+
+    var body: some View {
+        Form {
+            Section {
+                TextField(ServerSettings.defaultURL.absoluteString, text: $serverURL)
+                    .keyboardType(.URL)
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
+                    .font(.footnote)
+            } footer: {
+                Text("Endereço do servidor (https, ou localhost para testes). Deixe vazio para usar o padrão. No app publicado esta opção não existe.")
+            }
+            Section {
+                LabeledContent {
+                    Text(verbatim: UserDefaults.standard.string(forKey: WorkoutNotifier.logKey) ?? "—")
+                } label: {
+                    Text(verbatim: "Aviso de treino concluído")
+                }
+                .font(.caption)
+            }
+        }
+        .navigationTitle("Avançado")
+    }
+}
+#endif
+
+/// Você → Ajustes → Treino → Alertas de ritmo: com que ritmo comparar, quanta folga dar e o que fazer nas etapas leves.
 /// Qualquer mudança reenvia os treinos ao relógio.
 struct PaceAlertSection: View {
     @Environment(PlanStore.self) private var store
@@ -304,7 +432,7 @@ struct PaceAlertSection: View {
     }
 }
 
-/// Perfil → Calendário do iPhone: mostra os treinos no app Calendário e os mantém atualizados.
+/// Você → Ajustes → Integrações → Calendário do iPhone: mostra os treinos no app Calendário e os mantém atualizados.
 struct PhoneCalendarSection: View {
     @Environment(PlanStore.self) private var store
     @Environment(\.openURL) private var openURL

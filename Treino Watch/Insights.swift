@@ -211,7 +211,7 @@ extension Insights {
     }
 }
 
-/// Lista de observações, para a aba Evolução.
+/// Lista de observações, para a aba Você → Evolução.
 struct InsightsSection: View {
     let insights: [Insight]
 

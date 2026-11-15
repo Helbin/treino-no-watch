@@ -65,28 +65,45 @@ struct AccountSignInView: View {
 
 // MARK: - Aba Pessoas
 
-/// Aba "Pessoas": alunos (calendário que você edita), professores (editam o seu) e amigos (trocam treinos).
+/// Aba "Equipe" (revisão de UX de 15/11). Duas partes:
+/// - **Minha equipe** (todo mundo): professores, que editam seu calendário, e amigos, que trocam treinos;
+/// - **Meus alunos** (só para quem tem alunos): a turma do professor, com a visão geral e a marca da assessoria.
+/// Antes era uma lista só, com "Meus alunos" no topo mesmo para quem não é professor.
 struct PeopleView: View {
     @Environment(AccountStore.self) private var account
 
     @State private var invite: Invite?
     @State private var askCode = false
     @State private var codeText = ""
-    @State private var preview: PendingInvitePreview?
     @State private var removing: RemovalRequest?
     @State private var showAllStudents = false
     @State private var errorText: String?
+    @State private var noteFor: Student?
+    @State private var route: StudentRoute?
+    @State private var profileOf: Student?
+    /// Parte aberta para quem é professor (lembrada entre aberturas).
+    @AppStorage("equipeParte") private var part = Part.students.rawValue
 
-    struct PendingInvitePreview: Identifiable {
-        let id: String
-        let info: InvitePreview
-    }
+    enum Part: String { case team, students }
 
     struct RemovalRequest: Identifiable {
         let id: String
         let name: String
         let kind: String
     }
+
+    /// Calendário de um aluno, aberto pela linha (semana atual) ou por "Semana que vem".
+    struct StudentRoute: Hashable {
+        let student: Student
+        var week: Date? = nil
+    }
+
+    private static var nextWeek: Date {
+        Calendar.current.date(byAdding: .day, value: 7, to: Week.start(of: Date())) ?? Date()
+    }
+
+    private var isCoach: Bool { !(account.people?.alunos.isEmpty ?? true) }
+    private var showingStudents: Bool { isCoach && part == Part.students.rawValue }
 
     var body: some View {
         NavigationStack {
@@ -97,26 +114,35 @@ struct PeopleView: View {
                     signedOut
                 }
             }
-            .navigationTitle("Turma")
+            .navigationTitle(showingStudents ? String(localized: "Meus alunos") : String(localized: "Equipe"))
             .toolbar {
                 if account.isSignedIn {
                     ToolbarItem(placement: .primaryAction) {
                         Menu {
-                            Button { Task { await makeInvite("aluno") } } label: {
-                                Label("Convidar aluno(a)", systemImage: "figure.run")
+                            if showingStudents {
+                                Button { Task { await makeInvite("aluno") } } label: {
+                                    Label("Convidar aluno(a)", systemImage: "figure.run")
+                                }
+                            } else {
+                                Button { Task { await makeInvite("amigo") } } label: {
+                                    Label("Convidar amigo(a)", systemImage: "person.2")
+                                }
+                                Button { Task { await makeInvite("professor") } } label: {
+                                    Label("Convidar meu professor(a)", systemImage: "person.badge.shield.checkmark")
+                                }
                             }
-                            Button { Task { await makeInvite("professor") } } label: {
-                                Label("Convidar professor(a)", systemImage: "person.badge.shield.checkmark")
-                            }
-                            Button { Task { await makeInvite("amigo") } } label: {
-                                Label("Convidar amigo(a)", systemImage: "person.2")
-                            }
-                            Divider()
                             Button {
                                 codeText = ""
                                 askCode = true
                             } label: {
                                 Label("Tenho um código", systemImage: "number")
+                            }
+                            if !isCoach {
+                                Section("Para professores") {
+                                    Button { Task { await makeInvite("aluno") } } label: {
+                                        Label("Convidar aluno(a)", systemImage: "figure.run")
+                                    }
+                                }
                             }
                         } label: {
                             Label("Convidar", systemImage: "person.badge.plus")
@@ -125,19 +151,25 @@ struct PeopleView: View {
                 }
             }
             .sheet(item: $invite) { InviteSheet(invite: $0) }
+            .sheet(item: $noteFor) { NoteSheet(student: $0) }
+            .navigationDestination(for: StudentRoute.self) { r in
+                StudentCalendarView(student: r.student, initialWeek: r.week)
+            }
+            .navigationDestination(item: $route) { r in
+                StudentCalendarView(student: r.student, initialWeek: r.week)
+            }
+            .navigationDestination(item: $profileOf) { s in
+                AthleteProfileView(userID: s.id, title: String(localized: "Perfil de \(s.nome)"))
+            }
             .alert("Código do convite", isPresented: $askCode) {
                 TextField("ABCD-2345", text: $codeText)
                     .textInputAutocapitalization(.characters)
                     .autocorrectionDisabled()
-                Button("Ver convite") { Task { await loadPreview(codeText) } }
+                Button("Ver convite") {
+                    let clean = codeText.uppercased().filter { $0.isLetter || $0.isNumber }
+                    if !clean.isEmpty { account.pendingInvite = clean }
+                }
                 Button("Cancelar", role: .cancel) {}
-            }
-            .alert("Convite", isPresented: Binding(get: { preview != nil }, set: { if !$0 { preview = nil } }),
-                   presenting: preview) { p in
-                Button("Aceitar") { Task { await accept(p.id) } }
-                Button("Agora não", role: .cancel) {}
-            } message: { p in
-                Text(p.info.texto)
             }
             .confirmationDialog("Remover \(removing?.name ?? "")?",
                                 isPresented: Binding(get: { removing != nil }, set: { if !$0 { removing = nil } }),
@@ -146,16 +178,10 @@ struct PeopleView: View {
             } message: { r in
                 Text(removalText(r))
             }
-            .onChange(of: account.pendingInvite, initial: true) {
-                guard let code = account.pendingInvite, account.isSignedIn else { return }
-                account.pendingInvite = nil
-                Task { await loadPreview(code) }
-            }
-            .onChange(of: account.isSignedIn) {
-                if account.isSignedIn, let code = account.pendingInvite {
-                    account.pendingInvite = nil
-                    Task { await loadPreview(code) }
-                }
+            .alert("Não deu certo", isPresented: Binding(get: { errorText != nil }, set: { if !$0 { errorText = nil } })) {
+                Button("OK", role: .cancel) {}
+            } message: {
+                Text(errorText ?? "")
             }
         }
     }
@@ -164,9 +190,9 @@ struct PeopleView: View {
         List {
             Section {
                 VStack(alignment: .leading, spacing: 8) {
-                    Text("Treine com outras pessoas")
-                        .font(.headline)
-                    Text("Com uma conta, seu professor acompanha e edita seus treinos, você acompanha seus alunos e troca treinos com amigos. O calendário fica salvo na nuvem e o Claude pode mandar treinos para o app.")
+                    Text("Treine com a sua equipe")
+                        .font(.title3.weight(.black))
+                    Text("Seu professor monta e ajusta seus treinos direto no seu calendário, e eles vão sozinhos para o relógio. Com amigos, vocês trocam treinos. O calendário fica salvo na nuvem.")
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                     DisclaimerText()
@@ -177,119 +203,220 @@ struct PeopleView: View {
                 AccountSignInView()
                     .listRowBackground(Color.clear)
             }
-            if account.pendingInvite != nil {
-                Section {
-                    Label("Você abriu um convite. Entre para aceitá-lo.", systemImage: "envelope.open")
-                }
-            }
         }
+        .brandList()
     }
 
     private var peopleList: some View {
         List {
-            let people = account.people
-            Section {
-                if let alunos = people?.alunos, !alunos.isEmpty {
-                    let needing = alunos.filter { !(account.overview[$0.id]?.atencao.isEmpty ?? true) }
-                    if !account.overview.isEmpty {
-                        TurmaSummaryCard(students: alunos, overview: account.overview)
-                            .listRowInsets(EdgeInsets(top: 8, leading: 12, bottom: 8, trailing: 12))
-                            .listRowBackground(Color.clear)
-                        Picker("Mostrar", selection: $showAllStudents) {
-                            Text("Precisam de você (\(needing.count))").tag(false)
-                            Text("Todos (\(alunos.count))").tag(true)
-                        }
-                        .pickerStyle(.segmented)
-                        .listRowBackground(Color.clear)
-                        if !showAllStudents && needing.isEmpty {
-                            Label("Todos em dia nesta semana", systemImage: "checkmark.circle.fill")
-                                .font(.subheadline.weight(.semibold))
-                                .foregroundStyle(.green)
-                        }
-                    }
-                    // Quem tem mais pendências primeiro. Sem a visão geral (servidor antigo), mostra todos.
-                    let ordered = (account.overview.isEmpty || showAllStudents ? alunos : needing).sorted {
-                        (account.overview[$0.id]?.atencao.count ?? 0) > (account.overview[$1.id]?.atencao.count ?? 0)
-                    }
-                    ForEach(ordered) { s in
-                        NavigationLink {
-                            StudentCalendarView(student: s)
-                        } label: {
-                            VStack(alignment: .leading, spacing: 3) {
-                                Text(s.nome).font(.body.weight(.semibold))
-                                if let o = account.overview[s.id] {
-                                    StudentWeekSummary(overview: o)
-                                } else {
-                                    Text(studentSummary(s))
-                                        .font(.caption)
-                                        .foregroundStyle(.secondary)
-                                }
-                            }
-                        }
-                        .swipeActions {
-                            Button("Remover", role: .destructive) {
-                                removing = RemovalRequest(id: s.id, name: s.nome, kind: "aluno")
-                            }
-                        }
-                    }
-                } else {
-                    emptyRow(String(localized: "Nenhum aluno. Convide pelo botão no canto superior."))
-                }
-            } header: {
-                Text("Meus alunos")
-            } footer: {
-                Text("Você vê e edita o calendário dos alunos. As mudanças chegam ao relógio deles na próxima sincronização.")
-            }
-
-            if !(people?.alunos.isEmpty ?? true) {
-                BrandEditorSection()
-            }
-
-            Section {
-                if let list = people?.professores, !list.isEmpty {
-                    ForEach(list) { p in
-                        personRow(p, subtitle: String(localized: "Vê e edita seus treinos"))
-                            .swipeActions {
-                                Button("Remover", role: .destructive) {
-                                    removing = RemovalRequest(id: p.id, name: p.nome, kind: "professor")
-                                }
-                            }
-                    }
-                } else {
-                    emptyRow(String(localized: "Nenhum professor."))
-                }
-            } header: {
-                Text("Meus professores")
-            }
-
-            Section {
-                if let list = people?.amigos, !list.isEmpty {
-                    ForEach(list) { f in
-                        personRow(f, subtitle: String(localized: "Trocam treinos"))
-                            .swipeActions {
-                                Button("Remover", role: .destructive) {
-                                    removing = RemovalRequest(id: f.id, name: f.nome, kind: "amigo")
-                                }
-                            }
-                    }
-                } else {
-                    emptyRow(String(localized: "Nenhum amigo."))
-                }
-            } header: {
-                Text("Amigos")
-            } footer: {
-                Text("Para mandar um treino: abra o treino e toque em “Enviar para…”.")
-            }
-
-            if let errorText {
+            if isCoach {
                 Section {
-                    Text(errorText)
-                        .foregroundStyle(.red)
+                    Picker("Parte", selection: $part) {
+                        Text("Minha equipe").tag(Part.team.rawValue)
+                        Text("Meus alunos").tag(Part.students.rawValue)
+                    }
+                    .pickerStyle(.segmented)
+                    .listRowInsets(EdgeInsets())
+                    .listRowBackground(Color.clear)
                 }
+            }
+            if showingStudents {
+                studentSections
+            } else {
+                teamSections
             }
         }
-        .refreshable { await account.refresh() }
-        .task { await account.refresh() }
+        .brandList()
+        .refreshable {
+            await account.refresh()
+            await account.refreshTeam()
+        }
+        .task {
+            await account.refresh()
+            await account.refreshTeam()
+        }
+    }
+
+    // MARK: Minha equipe
+
+    @ViewBuilder
+    private var teamSections: some View {
+        let people = account.people
+        MuralSection()
+        GroupsSection()
+        Section {
+            if let list = people?.professores, !list.isEmpty {
+                ForEach(list) { p in
+                    personRow(p, subtitle: String(localized: "Monta e ajusta seus treinos"))
+                        .swipeActions {
+                            Button("Remover", role: .destructive) {
+                                removing = RemovalRequest(id: p.id, name: p.nome, kind: "professor")
+                            }
+                        }
+                }
+            } else {
+                emptyCard(icon: "person.badge.shield.checkmark",
+                          title: String(localized: "Treina com professor ou assessoria?"),
+                          text: String(localized: "Peça o código do convite a ele. Ao aceitar, ele monta seus treinos direto no seu calendário, e eles vão sozinhos para o relógio."),
+                          button: String(localized: "Tenho um código")) {
+                    codeText = ""
+                    askCode = true
+                }
+            }
+        } header: {
+            Text("Professores")
+        }
+
+        Section {
+            if let list = people?.amigos, !list.isEmpty {
+                ForEach(list) { f in
+                    personRow(f, subtitle: String(localized: "Trocam treinos"))
+                        .swipeActions {
+                            Button("Remover", role: .destructive) {
+                                removing = RemovalRequest(id: f.id, name: f.nome, kind: "amigo")
+                            }
+                        }
+                }
+            } else {
+                emptyCard(icon: "person.2.fill",
+                          title: String(localized: "Treinar junto é mais fácil"),
+                          text: String(localized: "Chame amigos para trocar treinos. Em breve: ver quem treinou hoje e fazer desafios juntos."),
+                          button: String(localized: "Convidar amigo(a)")) {
+                    Task { await makeInvite("amigo") }
+                }
+            }
+        } header: {
+            Text("Amigos")
+        } footer: {
+            if !(people?.amigos.isEmpty ?? true) {
+                Text("Para mandar um treino: abra o treino e toque em “Enviar para…”.")
+            }
+        }
+    }
+
+    // MARK: Meus alunos
+
+    @ViewBuilder
+    private var studentSections: some View {
+        let alunos = account.people?.alunos ?? []
+        Section {
+            let needing = alunos.filter { !(account.overview[$0.id]?.atencao.isEmpty ?? true) }
+            if !account.overview.isEmpty {
+                TurmaSummaryCard(students: alunos, overview: account.overview)
+                    .listRowInsets(EdgeInsets(top: 8, leading: 12, bottom: 8, trailing: 12))
+                    .listRowBackground(Color.clear)
+                Picker("Mostrar", selection: $showAllStudents) {
+                    Text("Precisam de você (\(needing.count))").tag(false)
+                    Text("Todos (\(alunos.count))").tag(true)
+                }
+                .pickerStyle(.segmented)
+                .listRowBackground(Color.clear)
+                if !showAllStudents && needing.isEmpty {
+                    Label("Todos em dia nesta semana", systemImage: "checkmark.circle.fill")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(.green)
+                }
+            }
+            // Quem tem mais pendências primeiro. Sem a visão geral (servidor antigo), mostra todos.
+            let ordered = (account.overview.isEmpty || showAllStudents ? alunos : needing).sorted {
+                (account.overview[$0.id]?.atencao.count ?? 0) > (account.overview[$1.id]?.atencao.count ?? 0)
+            }
+            ForEach(ordered) { s in
+                NavigationLink(value: StudentRoute(student: s)) {
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text(s.nome).font(.body.weight(.semibold))
+                        if let o = account.overview[s.id] {
+                            StudentWeekSummary(overview: o)
+                        } else {
+                            Text(studentSummary(s))
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
+                        // Ações rápidas para quem pede atenção (revisão de UX de 15/11, item 0.4).
+                        if !(account.overview[s.id]?.atencao.isEmpty ?? true) {
+                            HStack(spacing: 8) {
+                                Button {
+                                    noteFor = s
+                                } label: {
+                                    Label("Recado", systemImage: "text.bubble.fill")
+                                }
+                                Button {
+                                    route = StudentRoute(student: s, week: Self.nextWeek)
+                                } label: {
+                                    Label("Semana que vem", systemImage: "calendar.badge.plus")
+                                }
+                            }
+                            .font(.footnote.weight(.heavy))
+                            .buttonStyle(.bordered)
+                            .controlSize(.small)
+                            .padding(.top, 2)
+                        }
+                    }
+                }
+                .swipeActions {
+                    Button("Remover", role: .destructive) {
+                        removing = RemovalRequest(id: s.id, name: s.nome, kind: "aluno")
+                    }
+                }
+                .swipeActions(edge: .leading) {
+                    Button {
+                        noteFor = s
+                    } label: {
+                        Label("Recado", systemImage: "text.bubble.fill")
+                    }
+                    .tint(Brand.navy)
+                }
+                .contextMenu {
+                    Button { noteFor = s } label: { Label("Mandar recado", systemImage: "text.bubble") }
+                    Button { route = StudentRoute(student: s, week: Self.nextWeek) } label: {
+                        Label("Planejar a semana que vem", systemImage: "calendar.badge.plus")
+                    }
+                    Button { profileOf = s } label: { Label("Ver perfil", systemImage: "person.text.rectangle") }
+                }
+            }
+        } header: {
+            Text("Alunos")
+        } footer: {
+            Text("Você vê e edita o calendário dos alunos. As mudanças chegam ao relógio deles na próxima sincronização.")
+        }
+
+        Section {
+            NavigationLink {
+                AssessoriaView()
+            } label: {
+                Label {
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text("Minha assessoria")
+                        Text(account.myBrand?.nome.flatMap { $0.isEmpty ? nil : $0 } ?? String(localized: "Nome, logo e cor no cartão dos alunos"))
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                } icon: {
+                    Image(systemName: "flag.fill")
+                }
+            }
+            Button {
+                Task { await makeInvite("aluno") }
+            } label: {
+                Label("Convidar aluno(a)", systemImage: "person.badge.plus")
+            }
+        }
+    }
+
+    /// Estado vazio que explica o valor e já oferece a ação.
+    private func emptyCard(icon: String, title: String, text: String, button: String, action: @escaping () -> Void) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Label(title, systemImage: icon)
+                .font(.headline.weight(.heavy))
+            Text(text)
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+            Button(button, action: action)
+                .font(.subheadline.weight(.heavy))
+                .buttonStyle(.bordered)
+                .padding(.top, 2)
+        }
+        .padding(.vertical, 6)
     }
 
     private func personRow(_ p: AccountUser, subtitle: String) -> some View {
@@ -345,26 +472,6 @@ struct PeopleView: View {
         }
     }
 
-    private func loadPreview(_ code: String) async {
-        let clean = code.uppercased().filter { $0.isLetter || $0.isNumber }
-        guard !clean.isEmpty else { return }
-        do {
-            preview = PendingInvitePreview(id: clean, info: try await account.previewInvite(clean))
-            errorText = nil
-        } catch {
-            errorText = error.localizedDescription
-        }
-    }
-
-    private func accept(_ code: String) async {
-        do {
-            try await account.acceptInvite(code)
-            errorText = nil
-        } catch {
-            errorText = error.localizedDescription
-        }
-    }
-
     private func remove(_ r: RemovalRequest) async {
         do {
             try await account.remove(r.id, kind: r.kind)
@@ -375,7 +482,7 @@ struct PeopleView: View {
 }
 
 /// Convite criado: código, link e botão de compartilhar (WhatsApp, Mensagens…).
-private struct InviteSheet: View {
+struct InviteSheet: View {
     let invite: Invite
     @Environment(\.dismiss) private var dismiss
 
@@ -393,7 +500,7 @@ private struct InviteSheet: View {
                         .frame(maxWidth: .infinity, minHeight: 44)
                 }
                 .buttonStyle(.borderedProminent)
-                Text("Quem tem o app abre o link e aceita. Quem não tem pode digitar o código em Turma → Tenho um código, ou aceitar pelo painel web.")
+                Text("Quem tem o app abre o link e aceita. Quem não tem pode digitar o código em Equipe → Tenho um código, ou aceitar pelo painel web.")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
@@ -417,6 +524,8 @@ private struct InviteSheet: View {
 /// Semana de um aluno: ver o planejado e o feito, criar, editar, duplicar e apagar treinos dele.
 struct StudentCalendarView: View {
     let student: Student
+    /// Semana que abre primeiro (ex.: "Semana que vem"); `nil` = a atual.
+    var initialWeek: Date? = nil
     @Environment(PlanStore.self) private var store
 
     @State private var weekStart = Week.start(of: Date())
@@ -426,6 +535,7 @@ struct StudentCalendarView: View {
     @State private var editor: EditorRequest?
     @State private var copied: String?
     @State private var healthShared = true
+    @State private var appliedInitialWeek = false
 
     struct Entry: Identifiable {
         let id: String
@@ -530,6 +640,7 @@ struct StudentCalendarView: View {
                 }
             }
         }
+        .brandList()
         .navigationTitle(student.nome)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -542,6 +653,12 @@ struct StudentCalendarView: View {
             }
         }
         .refreshable { await load() }
+        .onAppear {
+            if !appliedInitialWeek, let initialWeek {
+                weekStart = Week.start(of: initialWeek)
+            }
+            appliedInitialWeek = true
+        }
         .task(id: weekStart) { await load() }
         .sheet(item: $editor) { request in
             WorkoutEditorView(spec: request.spec, isNew: request.isNew,
@@ -630,6 +747,77 @@ struct StudentCalendarView: View {
     }
 }
 
+// MARK: - Recado para um aluno
+
+/// Recado do professor: chega ao aluno como aviso (cartão na aba Hoje e notificação).
+private struct NoteSheet: View {
+    let student: Student
+    @Environment(\.dismiss) private var dismiss
+    @State private var text = ""
+    @State private var sending = false
+    @State private var errorText: String?
+    @State private var sent = false
+
+    private let quick = [String(localized: "Bom treino hoje!"), String(localized: "Como você está se sentindo?"),
+                         String(localized: "Parabéns pelo treino!"), String(localized: "Ajustei sua semana, dá uma olhada.")]
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section {
+                    TextField("Escreva o recado", text: $text, axis: .vertical)
+                        .lineLimit(3...6)
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack(spacing: 8) {
+                            ForEach(quick, id: \.self) { item in
+                                Button(item) { text = item }
+                                    .buttonStyle(.bordered)
+                                    .controlSize(.small)
+                            }
+                        }
+                    }
+                } footer: {
+                    Text(sent ? String(localized: "Enviado. \(student.nome) vê na aba Hoje.")
+                         : String(localized: "\(student.nome) recebe como aviso na aba Hoje (e notificação, se ligada). Até 280 caracteres."))
+                }
+                if let errorText {
+                    Section { Text(errorText).foregroundStyle(.red) }
+                }
+            }
+            .navigationTitle("Recado para \(student.nome)")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Fechar") { dismiss() }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button {
+                        Task { await sendNote() }
+                    } label: {
+                        if sending { ProgressView() } else { Text("Enviar") }
+                    }
+                    .disabled(sending || text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || text.count > 280)
+                }
+            }
+        }
+        .presentationDetents([.medium, .large])
+    }
+
+    private func sendNote() async {
+        sending = true
+        defer { sending = false }
+        do {
+            try await ServerClient.sendNote(text, to: student.id)
+            errorText = nil
+            sent = true
+            try? await Task.sleep(for: .milliseconds(700))
+            dismiss()
+        } catch {
+            errorText = error.localizedDescription
+        }
+    }
+}
+
 // MARK: - Enviar para…
 
 /// Manda um treino para uma pessoa conectada. Para alunos, dá para gravar direto no calendário deles.
@@ -646,12 +834,12 @@ struct SendToPersonSheet: View {
             List {
                 if !account.isSignedIn {
                     Section {
-                        Text("Entre na sua conta (aba Turma ou Perfil) para mandar treinos a alunos, professores e amigos.")
+                        Text("Entre na sua conta (aba Equipe ou Você → Ajustes) para mandar treinos a alunos, professores e amigos.")
                             .foregroundStyle(.secondary)
                     }
                 } else if account.contacts.isEmpty {
                     Section {
-                        Text("Você ainda não está conectado a ninguém. Convide pela aba Turma.")
+                        Text("Você ainda não está conectado a ninguém. Convide pela aba Equipe.")
                             .foregroundStyle(.secondary)
                     }
                 } else {

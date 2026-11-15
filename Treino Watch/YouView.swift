@@ -1,0 +1,198 @@
+import SwiftUI
+import Charts
+
+/// Aba "Você" (Perfil + Evolução, como no Strava): cabeçalho com nome e nível, três partes
+/// (Evolução, Medalhas, Recordes) e, no fim, perfil de atleta, relógio e ajustes.
+struct YouView: View {
+    @Binding var section: YouSection
+    @Environment(HealthStore.self) private var health
+    @Environment(PlanStore.self) private var store
+    @Environment(AccountStore.self) private var account
+    @State private var analyzing: HealthStore.Entry?
+    /// Perfil de atleta (prova e data) para a contagem regressiva; só com conta.
+    @State private var profile: AthleteProfile?
+
+    var body: some View {
+        NavigationStack {
+            List {
+                header
+
+                Section {
+                    Picker("Parte", selection: $section) {
+                        ForEach(YouSection.allCases) { item in
+                            Text(item.label).tag(item)
+                        }
+                    }
+                    .pickerStyle(.segmented)
+                    .listRowInsets(EdgeInsets())
+                    .listRowBackground(Color.clear)
+                }
+
+                switch section {
+                case .evolution: evolution
+                case .medals: MedalsSections()
+                case .records: RecordsSection()
+                }
+
+                Section {
+                    if account.isSignedIn {
+                        NavigationLink {
+                            AthleteProfileView(userID: "eu")
+                        } label: {
+                            Label("Perfil de atleta", systemImage: "figure.run.circle")
+                        }
+                    }
+                    NavigationLink {
+                        WatchConnectView()
+                    } label: {
+                        Label("Conecte seu relógio", systemImage: "applewatch")
+                    }
+                }
+            }
+            .brandList()
+            .navigationTitle("Você")
+            .toolbar {
+                ToolbarItem(placement: .primaryAction) {
+                    NavigationLink {
+                        SettingsView()
+                    } label: {
+                        Label("Ajustes", systemImage: "gearshape")
+                    }
+                }
+            }
+            .sheet(item: $analyzing) { entry in
+                WorkoutAnalysisView(entry: entry)
+            }
+            .overlay {
+                if health.isLoading && health.entries.isEmpty {
+                    ProgressView("Lendo o app Saúde…")
+                }
+            }
+            .refreshable {
+                await health.load()
+                await loadProfile()
+            }
+            .task { await loadProfile() }
+        }
+    }
+
+    private var header: some View {
+        let level = Journey.level(health.entries)
+        let name = account.user?.nome.split(separator: " ").first.map(String.init)
+        return HStack(spacing: 14) {
+            Text(verbatim: String((name ?? "?").prefix(1)).uppercased())
+                .font(.title2.weight(.black))
+                .foregroundStyle(Brand.lime)
+                .frame(width: 60, height: 60)
+                .background(Brand.navy, in: Circle())
+                .overlay(Circle().strokeBorder(Brand.lime, lineWidth: 3))
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(name.flatMap { $0.isEmpty ? nil : $0 } ?? String(localized: "Você"))
+                    .font(.title2.weight(.black))
+                Text("Nível \(level.number) · \(Fmt.km(level.yearMeters)) neste ano")
+                    .font(.subheadline.weight(.bold))
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .listRowBackground(Color.clear)
+        .listRowInsets(EdgeInsets(top: 4, leading: 4, bottom: 4, trailing: 4))
+    }
+
+    /// Parte "Evolução": nível, semana, prova, observações e o que foi feito (app Saúde).
+    @ViewBuilder
+    private var evolution: some View {
+        if let message = health.message {
+            Section {
+                Text(message)
+                    .font(.footnote)
+            }
+        }
+
+        LevelSection()
+
+        // Esta semana (planejado × feito) e rumo à prova, antes das observações.
+        let progress = PlanProgress(
+            plan: store.workouts,
+            done: health.entries.map { DoneSession(start: $0.start, activity: $0.activity, meters: $0.meters) },
+            isDone: { store.status(for: $0, health: health) == .done },
+            calendar: .mondayFirst)
+        ThisWeekSection(progress: progress, healthOn: health.allowed)
+        if let p = profile,
+           let race = RaceCountdown(name: p.prova, isoDate: p.dataProva, distanceKm: p.distanciaProvaKm,
+                                    plan: store.workouts, calendar: .mondayFirst) {
+            RaceSection(race: race)
+        }
+
+        let insights = Insights.make(health: health, plan: store.workouts)
+        if !insights.isEmpty {
+            InsightsSection(insights: insights)
+        }
+
+        let weeks = health.weeklySummaries(weeks: 12)
+        Section {
+            PlannedVsDoneChart(weeks: progress.weeks, healthOn: health.allowed)
+        } header: {
+            Text("Últimas 12 semanas")
+        }
+
+        Section("Por semana") {
+            ForEach(weeks) { week in
+                HStack {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Semana de \(Fmt.format(week.weekStart, "d/M"))")
+                            .font(.subheadline.weight(.semibold))
+                        Text("\(week.runs) corrida(s) · maior \(Fmt.km(week.longestKm * 1000)) · \(week.strengthSessions) força")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                    Spacer()
+                    Text(Fmt.km(week.runKm * 1000))
+                        .font(.subheadline.monospacedDigit().weight(.semibold))
+                }
+            }
+        }
+
+        Section("Treinos recentes") {
+            ForEach(health.entries.prefix(30)) { entry in
+                HStack(alignment: .top) {
+                    Image(systemName: entry.activity == .strength ? "dumbbell.fill"
+                          : entry.activity == .running ? "figure.run" : "figure.mixed.cardio")
+                        .frame(width: 26)
+                        .foregroundStyle(.secondary)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(entry.typeName)
+                            .font(.subheadline.weight(.semibold))
+                        Text(Fmt.format(entry.start, "EEE d/M, HH:mm"))
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                    Spacer()
+                    VStack(alignment: .trailing, spacing: 2) {
+                        if let m = entry.meters, m > 0 {
+                            Text(Fmt.km(m))
+                        }
+                        HStack(spacing: 6) {
+                            Text(Fmt.duration(entry.duration))
+                            if entry.activity == .running, let p = entry.pace {
+                                Text(Fmt.paceUnit(p))
+                            }
+                        }
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                    }
+                    .font(.subheadline.monospacedDigit())
+                }
+                .contentShape(Rectangle())
+                .onTapGesture {
+                    if entry.activity == .running { analyzing = entry }
+                }
+            }
+        }
+    }
+
+    private func loadProfile() async {
+        guard ServerSettings.isSignedIn else { profile = nil; return }
+        if let p = try? await ServerClient.profile(of: "eu").perfil { profile = p }
+    }
+}

@@ -15,11 +15,29 @@ enum Brand {
     static let amberText = Color(red: 0.290, green: 0.180, blue: 0.0)
     static let mint = Color(red: 0.867, green: 0.961, blue: 0.902)
     static let mintText = Color(red: 0.055, green: 0.353, blue: 0.204)
+    // Medalhas e desafios: cores vivas, que aparecem no fundo claro e no escuro.
+    static let sky = Color(red: 0.357, green: 0.549, blue: 1.0)
+    static let cyan = Color(red: 0.180, green: 0.769, blue: 0.839)
+    static let flame = Color(red: 1.0, green: 0.478, blue: 0.184)
+    static let bronze = Color(red: 0.816, green: 0.541, blue: 0.306)
+    static let silver = Color(red: 0.780, green: 0.804, blue: 0.839)
+    static let gold = Color(red: 0.961, green: 0.773, blue: 0.259)
 
     static let corner: CGFloat = 22
 }
 
 extension View {
+    /// Listas de conteúdo (Turma, calendário do aluno, Você, detalhe e análise do treino) no visual da marca:
+    /// títulos de seção grandes e fortes (sem caixa alta), cartões com folga entre si e linhas mais altas.
+    /// Os Ajustes continuam com a lista padrão do iOS.
+    func brandList() -> some View {
+        self
+            .listStyle(.insetGrouped)
+            .headerProminence(.increased)
+            .listSectionSpacing(18)
+            .environment(\.defaultMinListRowHeight, 50)
+    }
+
     /// Cartão arredondado da nova interface.
     func brandCard(_ background: Color = Color(.secondarySystemGroupedBackground), padding: CGFloat = 16) -> some View {
         self

@@ -18,6 +18,7 @@ struct WorkoutDoneView: View {
     @State private var route: [CLLocation] = []
     @State private var sharing = false
     @State private var analyzing = false
+    @State private var sharingToTeam = false
 
     private var spec: WorkoutSpec? {
         store.workouts.first { health.match(for: $0)?.id == entry.id }
@@ -41,6 +42,16 @@ struct WorkoutDoneView: View {
                         Label("Compartilhar", systemImage: "square.and.arrow.up")
                     }
                     .buttonStyle(NavyButtonStyle())
+                    if account.isSignedIn {
+                        Button {
+                            sharingToTeam = true
+                        } label: {
+                            Label("Mostrar no mural da equipe", systemImage: "megaphone.fill")
+                        }
+                        .font(.headline.weight(.heavy))
+                        .frame(maxWidth: .infinity, minHeight: 48)
+                        .background(Color(.tertiarySystemFill), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                    }
                     if entry.activity == .running {
                         Button("Ver análise completa") { analyzing = true }
                             .font(.headline.weight(.heavy))
@@ -71,13 +82,19 @@ struct WorkoutDoneView: View {
         .sheet(isPresented: $sharing) {
             ShareCardSheet(stats: shareStats, locations: route, brands: ShareCardStats.brands(account))
         }
+        .sheet(isPresented: $sharingToTeam) {
+            ShareToTeamSheet(ref: entry.id.uuidString, title: spec?.name ?? entry.typeName,
+                             numbers: teamNumbers, record: records.records(setBy: entry.id).first.map(Self.recordText))
+        }
         .sheet(isPresented: $analyzing) {
             WorkoutAnalysisView(entry: entry, spec: spec)
         }
         .task {
+            // O percurso vem primeiro: é o que o cartão de compartilhar precisa (antes chegava depois da análise,
+            // e quem tocava em Compartilhar logo via um cartão preto, sem mapa).
+            if !entry.isIndoor { route = await health.route(for: entry.id) }
             await records.update(health: health)
             analysis = await health.analysis(for: entry.id)
-            if !entry.isIndoor { route = await health.route(for: entry.id) }
         }
     }
 
@@ -88,6 +105,15 @@ struct WorkoutDoneView: View {
                        duration: Fmt.duration(entry.duration),
                        pace: entry.pace.map { Fmt.paceUnit($0) },
                        record: records.records(setBy: entry.id).first.map(Self.recordText))
+    }
+
+    /// Distância e tempo (e ritmo, na corrida) para o mural, quando a pessoa escolhe mostrar.
+    private var teamNumbers: String? {
+        var parts: [String] = []
+        if let meters = entry.meters, meters > 0 { parts.append(Fmt.km(meters)) }
+        parts.append(Fmt.duration(entry.duration))
+        if entry.activity == .running, let pace = entry.pace { parts.append(Fmt.paceUnit(pace)) }
+        return parts.joined(separator: " · ")
     }
 
     static func recordText(_ record: RecordsStore.Record) -> String {

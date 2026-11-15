@@ -116,7 +116,7 @@ struct WatchConnectView: View {
     }
 }
 
-/// Perfil → Como você treina: a escolha e o caminho para ligar outros relógios.
+/// Você → Ajustes → Treino → Como você treina: a escolha e o caminho para ligar outros relógios.
 struct TrainingDeviceSection: View {
     @AppStorage(TrainingDevice.key) private var device = ""
 

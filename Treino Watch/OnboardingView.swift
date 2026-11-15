@@ -165,7 +165,7 @@ struct OnboardingView: View {
                 case .phone:
                     Label(String(localized: "Em cada treino, toque em \"Gravar com o iPhone\": ele grava o percurso e avisa por voz cada etapa."), systemImage: "iphone")
                 case .otherWatch:
-                    Label(String(localized: "O app lê o que seu relógio grava no app Saúde. Para seguir as etapas do plano, o iPhone guia por voz. Veja como ligar em Perfil → Conecte seu relógio."), systemImage: "applewatch.radiowaves.left.and.right")
+                    Label(String(localized: "O app lê o que seu relógio grava no app Saúde. Para seguir as etapas do plano, o iPhone guia por voz. Veja como ligar em Você → Conecte seu relógio."), systemImage: "applewatch.radiowaves.left.and.right")
                 }
                 Label(String(localized: "Sem conta, tudo fica só no seu iPhone."), systemImage: "lock.fill")
             }

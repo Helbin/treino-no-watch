@@ -8,7 +8,7 @@ struct DoneSession {
     let meters: Double?
 }
 
-/// Resumo do plano para o atleta (aba Evolução): a semana atual planejado × feito e as últimas semanas.
+/// Resumo do plano para o atleta (aba Você → Evolução): a semana atual planejado × feito e as últimas semanas.
 /// Complementa as "Oportunidades de ajuste" (`Insights`), que comentam tendências; aqui são os números da semana.
 struct PlanProgress {
     struct Week: Identifiable {

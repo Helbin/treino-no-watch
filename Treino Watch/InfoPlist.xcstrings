@@ -126,6 +126,23 @@
           }
         }
       }
+    },
+    "NSCameraUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Treino no Watch uses the camera only when you choose to take a photo for the workout share card. The photo stays on your iPhone."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Treino no Watch usa a câmera só quando você escolhe tirar uma foto para o cartão de compartilhar o treino. A foto fica no seu iPhone."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

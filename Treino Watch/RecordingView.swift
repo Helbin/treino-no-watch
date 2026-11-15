@@ -246,10 +246,10 @@ struct RecordingView: View {
                 tile(pace.map(Fmt.paceNumber) ?? "–:––", String(localized: "ritmo atual"), color: paceColor(pace))
                 tile(tracker.averagePace(elapsed: recorder.elapsed).map(Fmt.paceNumber) ?? "–:––", String(localized: "ritmo médio"))
             }
-            if recorder.heart.enabled || recorder.cadence != nil {
+            if recorder.heart.enabled || recorder.currentBPM != nil || recorder.cadence != nil {
                 HStack(spacing: 10) {
-                    if recorder.heart.enabled {
-                        tile(recorder.heart.currentBPM.map { "\($0)" } ?? "––", String(localized: "batimentos"))
+                    if recorder.heart.enabled || recorder.currentBPM != nil {
+                        tile(recorder.currentBPM.map { "\($0)" } ?? "––", String(localized: "batimentos"))
                     }
                     if let cadence = recorder.cadence {
                         tile("\(Int(cadence.rounded()))", String(localized: "passos/min"))
@@ -408,21 +408,165 @@ struct RecordingView: View {
     }
 }
 
-/// Botão da barra da aba Hoje: começa uma corrida livre ou volta para a gravação em andamento.
-struct RecordRunButton: View {
+/// Botão grande do centro da barra de abas (protótipo de 14/11): abre a escolha do que gravar,
+/// ou volta para a gravação em andamento.
+struct RecordTabButton: View {
     @Environment(RunRecorder.self) private var recorder
+    let action: () -> Void
 
     var body: some View {
-        Button {
-            recorder.prepare(nil)
-        } label: {
-            if recorder.isActive {
-                Label("Gravando", systemImage: "record.circle.fill")
-                    .labelStyle(.titleAndIcon)
-                    .foregroundStyle(.red)
-            } else {
-                Label("Gravar corrida", systemImage: "record.circle")
+        Button(action: action) {
+            VStack(spacing: 1) {
+                Image(systemName: recorder.isActive ? "record.circle.fill" : "record.circle")
+                    .font(.system(size: 26, weight: .bold))
+                Text(recorder.isActive ? "Gravando" : "Gravar")
+                    .font(.system(size: 10, weight: .black, design: .rounded))
             }
+            .foregroundStyle(recorder.isActive ? Color.white : Brand.navy)
+            .frame(width: 66, height: 66)
+            .background(recorder.isActive ? Color.red : Brand.lime, in: Circle())
+            .overlay(Circle().strokeBorder(Color(.systemBackground), lineWidth: 4))
+            .shadow(color: .black.opacity(0.25), radius: 6, y: 2)
         }
+        .buttonStyle(.plain)
+        .accessibilityLabel(recorder.isActive ? String(localized: "Voltar para a gravação") : String(localized: "Gravar treino"))
+    }
+}
+
+/// O que gravar: o treino de hoje em primeiro lugar, depois corrida livre e caminhada.
+struct RecordChooserSheet: View {
+    enum Choice {
+        case planned(WorkoutSpec)
+        case freeRun
+        case walk
+    }
+
+    @Environment(PlanStore.self) private var store
+    @Environment(HealthStore.self) private var health
+    @Environment(\.dismiss) private var dismiss
+    @AppStorage(TrainingDevice.key) private var trainingDevice = ""
+    @AppStorage(HeartRateMonitor.enabledKey) private var heartSensor = false
+    @AppStorage(RunRecorder.voiceKey) private var voice = true
+    let onPick: (Choice) -> Void
+
+    /// Corrida de hoje, na rua e ainda não feita.
+    private var today: WorkoutSpec? {
+        store.sortedWorkouts.first { spec in
+            spec.activity == .running && !spec.isIndoor && health.match(for: spec) == nil &&
+            (spec.fullDate.map { Calendar.current.isDateInToday($0) } ?? false)
+        }
+    }
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 14) {
+                HStack {
+                    Text("O que vamos gravar?")
+                        .font(.title2.weight(.black))
+                    Spacer()
+                    Button {
+                        dismiss()
+                    } label: {
+                        Image(systemName: "xmark")
+                            .font(.subheadline.weight(.black))
+                            .frame(width: 36, height: 36)
+                            .background(Color(.tertiarySystemFill), in: Circle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(String(localized: "Fechar"))
+                }
+
+                if let spec = today {
+                    Button {
+                        onPick(.planned(spec))
+                    } label: {
+                        VStack(alignment: .leading, spacing: 8) {
+                            Text("TREINO DE HOJE")
+                                .font(.caption.weight(.black))
+                                .tracking(0.6)
+                            Text(spec.name)
+                                .font(.title2.weight(.black))
+                                .multilineTextAlignment(.leading)
+                            Text("Guiado por voz: etapas e ritmo")
+                                .font(.subheadline.weight(.bold))
+                            Label("Começar", systemImage: "play.fill")
+                                .font(.headline.weight(.black))
+                                .foregroundStyle(Brand.lime)
+                                .frame(maxWidth: .infinity, minHeight: 50)
+                                .background(Brand.navy, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                        }
+                        .foregroundStyle(Brand.navy)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(18)
+                        .background(Brand.lime, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+                    }
+                    .buttonStyle(.plain)
+                }
+
+                HStack(spacing: 10) {
+                    choiceTile(title: String(localized: "Corrida livre"), detail: String(localized: "Sem plano, parciais por km"),
+                               icon: "figure.run", tint: Brand.lime) { onPick(.freeRun) }
+                    choiceTile(title: String(localized: "Caminhada"), detail: String(localized: "Conta para os desafios"),
+                               icon: "figure.walk", tint: Brand.cyan) { onPick(.walk) }
+                }
+
+                if today != nil, (TrainingDevice(rawValue: trainingDevice) ?? .appleWatch) == .appleWatch {
+                    HStack(spacing: 12) {
+                        Image(systemName: "applewatch")
+                            .font(.title2)
+                            .foregroundStyle(.secondary)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("Vai com o Apple Watch?")
+                                .font(.subheadline.weight(.heavy))
+                            Text("O treino de hoje já está no app Exercício do relógio. Grave por lá.")
+                                .font(.footnote)
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+                    .padding(14)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                }
+
+                HStack(spacing: 8) {
+                    chip(voice ? String(localized: "Voz ligada") : String(localized: "Voz desligada"), icon: "speaker.wave.2.fill")
+                    if heartSensor {
+                        chip(String(localized: "Sensor de FC ligado"), icon: "heart.fill")
+                    }
+                }
+            }
+            .padding(20)
+        }
+        .background(Color(.systemGroupedBackground))
+        .presentationDetents([.medium, .large])
+        .presentationDragIndicator(.visible)
+    }
+
+    private func choiceTile(title: String, detail: String, icon: String, tint: Color, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            VStack(alignment: .leading, spacing: 6) {
+                Image(systemName: icon)
+                    .font(.title.weight(.bold))
+                    .foregroundStyle(tint)
+                Text(title)
+                    .font(.headline.weight(.black))
+                Text(detail)
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(.secondary)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(16)
+            .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        }
+        .buttonStyle(.plain)
+    }
+
+    private func chip(_ text: String, icon: String) -> some View {
+        Label(text, systemImage: icon)
+            .font(.footnote.weight(.bold))
+            .foregroundStyle(.secondary)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 8)
+            .background(Color(.tertiarySystemFill), in: Capsule())
     }
 }

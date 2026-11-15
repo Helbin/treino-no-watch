@@ -457,3 +457,110 @@ test("conector: manual do treinador, atalhos prontos e reforço nas respostas", 
   // A página pública diz como o Claude age.
   assert.match((await call("/claude")).text, /treinador cauteloso/);
 });
+
+test("prévia pública do convite: sem login, com a marca do professor; convite usado some", async () => {
+  const prof = await login("prof-previa", "Prof Prévia");
+  const aluno = await login("aluno-previa", "Aluno Prévia");
+  const png = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==";
+  await call("/api/marca", { token: prof.token, method: "PUT", body: { nome: "Equipe Prévia", cor: "#2ec4d6", logo_base64: png } });
+  const conv = await call("/api/convites", { token: prof.token, method: "POST", body: { tipo: "aluno" } });
+  const codigo = conv.json.codigo;
+
+  let r = await call(`/api/convites/${codigo}/previa`);
+  assert.equal(r.status, 200);
+  assert.equal(r.json.tipo, "aluno");
+  assert.equal(r.json.de.nome, "Prof Prévia");
+  assert.deepEqual(r.json.marca, { nome: "Equipe Prévia", cor: "#2ec4d6", tem_logo: true });
+  assert.equal(r.json.de.email, undefined, "a prévia pública não mostra e-mail");
+  assert.equal((await call(`/api/convites/${codigo}/logo`)).status, 200);
+
+  // Convite de amigo não leva marca.
+  const amigo = await call("/api/convites", { token: prof.token, method: "POST", body: { tipo: "amigo" } });
+  r = await call(`/api/convites/${amigo.json.codigo}/previa`);
+  assert.equal(r.json.marca, null);
+  assert.equal((await call(`/api/convites/${amigo.json.codigo}/logo`)).status, 404);
+
+  // Depois de aceito, o convite não existe mais para ninguém.
+  await call("/api/convites/aceitar", { token: aluno.token, method: "POST", body: { codigo } });
+  assert.equal((await call(`/api/convites/${codigo}/previa`)).status, 404);
+  assert.equal((await call(`/api/convites/${codigo}/logo`)).status, 404);
+});
+
+test("recado do professor: só para os próprios alunos, vira aviso e respeita o tamanho", async () => {
+  const prof = await login("prof-recado", "Prof Recado");
+  const aluno = await login("aluno-recado", "Aluno Recado");
+  const outro = await login("outro-recado", "Outro Recado");
+  const conv = await call("/api/convites", { token: prof.token, method: "POST", body: { tipo: "aluno" } });
+  await call("/api/convites/aceitar", { token: aluno.token, method: "POST", body: { codigo: conv.json.codigo } });
+  const alunoId = aluno.id;
+
+  let r = await call("/api/avisos", { token: prof.token, method: "POST", body: { para: alunoId, texto: "  Bom treino hoje!  " } });
+  assert.equal(r.status, 200);
+  const avisos = (await call("/api/avisos", { token: aluno.token })).json.avisos;
+  assert.ok(avisos.some((a) => a.texto === "Prof Recado mandou um recado: “Bom treino hoje!”" && a.de === "Prof Recado"));
+  const en = (await call("/api/avisos", { token: aluno.token, headers: { "accept-language": "en" } })).json.avisos;
+  assert.ok(en.some((a) => a.texto === "Prof Recado sent you a message: “Bom treino hoje!”"));
+
+  // Quem não é professor do aluno não manda; texto vazio ou longo demais é recusado.
+  assert.equal((await call("/api/avisos", { token: outro.token, method: "POST", body: { para: alunoId, texto: "oi" } })).status, 403);
+  assert.equal((await call("/api/avisos", { token: aluno.token, method: "POST", body: { para: alunoId, texto: "oi" } })).status, 403);
+  assert.equal((await call("/api/avisos", { token: prof.token, method: "POST", body: { para: alunoId, texto: "   " } })).status, 400);
+  assert.equal((await call("/api/avisos", { token: prof.token, method: "POST", body: { para: alunoId, texto: "x".repeat(281) } })).status, 400);
+});
+
+test("equipe: grupo por convite, mural só com consentimento, aplauso entre conectados e apagado ao desligar", async () => {
+  const ana = await login("ana-mural", "Ana Mural");
+  const bia = await login("bia-mural", "Bia Mural");
+  const fora = await login("fora-mural", "Fora Mural");
+  const consent = (u, mural) => call("/api/eu", { token: u.token, method: "PATCH", body: { consentimentos: { mural } } });
+
+  // Grupo e convite (serve a mais de uma pessoa até vencer).
+  const g = (await call("/api/grupos", { token: ana.token, method: "POST", body: { nome: "  Corrida de domingo " } })).json.grupo;
+  assert.equal(g.nome, "Corrida de domingo");
+  const conv = (await call(`/api/grupos/${g.id}/convite`, { token: ana.token, method: "POST" })).json;
+  const previa = (await call(`/api/convites/${conv.codigo}/previa`)).json;
+  assert.equal(previa.tipo, "grupo");
+  assert.equal(previa.grupo, "Corrida de domingo");
+  assert.equal((await call("/api/convites/aceitar", { token: bia.token, method: "POST", body: { codigo: conv.codigo } })).status, 200);
+  assert.equal((await call(`/api/convites/${conv.codigo}/previa`)).status, 200, "convite de grupo continua valendo");
+  assert.equal((await call(`/api/grupos/${g.id}`, { token: bia.token })).json.membros.length, 2);
+  assert.equal((await call(`/api/grupos/${g.id}`, { token: fora.token })).status, 404);
+
+  // Sem consentimento não publica.
+  const post = (u, body) => call("/api/mural", { token: u.token, method: "POST", body });
+  assert.equal((await post(ana, { tipo: "treinou", ref: "w1", titulo: "Leve 6 km" })).status, 403);
+  await consent(ana, true);
+  // "Treinou" automático não leva números, mesmo que o app mande.
+  assert.equal((await post(ana, { tipo: "treinou", ref: "w1", titulo: "Leve 6 km", detalhe: "6,1 km · FC 150" })).status, 200);
+  let feed = (await call("/api/equipe", { token: bia.token })).json;
+  assert.equal(feed.mural.length, 1);
+  assert.equal(feed.mural[0].detalhe, null);
+  assert.equal(feed.mural[0].autor.nome, "Ana Mural");
+  // Mostrar no mural (escolha da pessoa) atualiza a mesma publicação com os números escolhidos.
+  await post(ana, { tipo: "compartilhado", ref: "w1", titulo: "Leve 6 km", detalhe: "6,1 km · 36:20" });
+  feed = (await call("/api/equipe", { token: bia.token })).json;
+  assert.equal(feed.mural.length, 1);
+  assert.equal(feed.mural[0].detalhe, "6,1 km · 36:20");
+
+  // Quem não está conectado não vê nem aplaude.
+  assert.equal((await call("/api/equipe", { token: fora.token })).json.mural.length, 0);
+  const pid = feed.mural[0].id;
+  assert.equal((await call(`/api/mural/${pid}/aplauso`, { token: fora.token, method: "POST" })).status, 404);
+  assert.equal((await call(`/api/mural/${pid}/aplauso`, { token: bia.token, method: "POST" })).json.aplaudi, true);
+  feed = (await call("/api/equipe", { token: ana.token })).json;
+  assert.equal(feed.mural[0].aplausos, 1);
+  assert.equal(feed.mural[0].meu, true);
+
+  // Desligar o mural apaga as publicações na hora e fica no histórico de consentimentos.
+  await consent(ana, false);
+  assert.equal((await call("/api/equipe", { token: bia.token })).json.mural.length, 0);
+  const exp = (await call("/api/eu/exportar", { token: ana.token })).json;
+  assert.equal(exp.mural.length, 0);
+  assert.ok(exp.historico_de_consentimentos.some((c) => c.mural === 1));
+
+  // Quem criou sai: o grupo passa para a Bia.
+  await call(`/api/grupos/${g.id}/membros/eu`, { token: ana.token, method: "DELETE" });
+  const depois = (await call(`/api/grupos/${g.id}`, { token: bia.token })).json;
+  assert.equal(depois.membros.length, 1);
+  assert.equal(depois.membros[0].papel, "dono");
+});
