@@ -26,16 +26,22 @@ struct TodayView: View {
                 Divider()
 
                 ScrollView {
+                    // Ordem (revisão de UX de 15/11): o treino do dia primeiro; depois sequência, meta e sono em chips,
+                    // a sugestão que vira ação, os desafios do mês e o próximo treino.
                     VStack(spacing: 14) {
-                        if Calendar.current.isDateInToday(selectedDay) {
-                            TodayDashboard()
+                        let isToday = Calendar.current.isDateInToday(selectedDay)
+                        if isToday {
+                            TodayGreeting()
                         }
+                        // Avisos de mudança no plano vêm antes: explicam o treino que aparece logo abaixo.
                         NoticesCard()
-                        DayDetail(day: selectedDay, editor: $editor, moving: $moving)
-                        if Calendar.current.isDateInToday(selectedDay) {
+                        DayWorkouts(day: selectedDay, editor: $editor, moving: $moving)
+                        if isToday {
+                            TodayDashboard()
                             // Desafios do mês logo abaixo do treino do dia: ao ver o treino, vê quanto ele vale.
                             ChallengesCard()
                         }
+                        DayFooter(day: selectedDay)
                     }
                     .padding()
                 }
@@ -179,12 +185,13 @@ private struct DayCell: View {
     }
 }
 
-/// Detalhes do dia selecionado.
-private struct DayDetail: View {
+/// Treinos do dia selecionado. O de hoje, ainda por fazer, aparece em destaque.
+private struct DayWorkouts: View {
     let day: Date
     @Binding var editor: EditorRequest?
     @Binding var moving: WorkoutSpec?
     @Environment(PlanStore.self) private var store
+    @Environment(HealthStore.self) private var health
 
     private var isPast: Bool { day < Calendar.current.startOfDay(for: Date()) }
 
@@ -194,7 +201,7 @@ private struct DayDetail: View {
             if list.isEmpty {
                 VStack(alignment: .leading, spacing: 10) {
                     Label(isPast ? "Nenhum treino neste dia" : "Dia de descanso", systemImage: "bed.double.fill")
-                        .font(.title3.weight(.semibold))
+                        .font(.title3.weight(.bold))
                     if !isPast {
                         Text("Descansar também é treino.")
                             .foregroundStyle(.secondary)
@@ -204,19 +211,30 @@ private struct DayDetail: View {
                         }
                     }
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding()
-                .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 14))
+                .brandCard(padding: 18)
             } else {
                 ForEach(list) { spec in
-                    WorkoutFullCard(spec: spec, editor: $editor, moving: $moving)
+                    WorkoutFullCard(spec: spec, editor: $editor, moving: $moving,
+                                    featured: Calendar.current.isDateInToday(day) && health.match(for: spec) == nil)
                 }
                 NewWorkoutMenu(day: day, onPick: { editor = $0 }) {
                     Label("Adicionar outro treino neste dia", systemImage: "plus")
                         .font(.footnote.weight(.semibold))
                 }
             }
+        }
+    }
+}
 
+/// Fim do dia selecionado: o próximo treino e a mensagem da sincronização.
+private struct DayFooter: View {
+    let day: Date
+    @Environment(PlanStore.self) private var store
+
+    private var isPast: Bool { day < Calendar.current.startOfDay(for: Date()) }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
             if let next = store.nextWorkout(after: day), !isPast {
                 VStack(alignment: .leading, spacing: 6) {
                     Text("Próximo treino")
@@ -242,5 +260,6 @@ private struct DayDetail: View {
                     .foregroundStyle(.secondary)
             }
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }

@@ -57,34 +57,22 @@
         }
       }
     },
-    "%@ abaixo do seu normal de %@.": {
+    "%@ abaixo do normal": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ below your usual %2$@."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "new",
-            "value": "%1$@ abaixo do seu normal de %2$@."
+            "value": "%@ below normal"
           }
         }
       }
     },
-    "%@ acima do seu normal de %@.": {
+    "%@ acima do normal": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ above your usual %2$@."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "new",
-            "value": "%1$@ acima do seu normal de %2$@."
+            "value": "%@ above normal"
           }
         }
       }
@@ -608,6 +596,22 @@
         }
       }
     },
+    "%lld de %lld treinos": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$lld de %2$lld treinos"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld of %lld workouts"
+          }
+        }
+      }
+    },
     "%lld de %lld treinos planejados feitos": {
       "localizations": {
         "en": {
@@ -858,16 +862,6 @@
         }
       }
     },
-    "%lld semanas": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld weeks"
-          }
-        }
-      }
-    },
     "%lld semanas fortes": {
       "localizations": {
         "en": {
@@ -1075,16 +1069,6 @@
         }
       }
     },
-    "1 semana": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "1 week"
-          }
-        }
-      }
-    },
     "1 semana com treino": {
       "localizations": {
         "en": {
@@ -1249,6 +1233,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Opens Apple's preview, from where the workout goes straight to the Workout app."
+          }
+        }
+      }
+    },
+    "Abre a sua evolução": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opens your progress"
           }
         }
       }
@@ -2717,12 +2711,12 @@
         }
       }
     },
-    "Detalhes": {
+    "Detalhes do treino": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Details"
+            "value": "Workout details"
           }
         }
       }
@@ -3551,16 +3545,6 @@
         }
       }
     },
-    "Faltam %lld noites para o app conhecer o seu normal.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld more nights until the app learns your usual sleep."
-          }
-        }
-      }
-    },
     "Faltam %lld treinos para fechar a meta desta semana": {
       "localizations": {
         "en": {
@@ -3964,6 +3948,16 @@
         }
       }
     },
+    "Já está no app Exercício. Sem o relógio hoje? Toque em Gravar, no centro da barra.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It's already in the Workout app. No watch today? Tap Record, in the middle of the bar."
+          }
+        }
+      }
+    },
     "Já estão nesses dias": {
       "localizations": {
         "en": {
@@ -4344,6 +4338,16 @@
         }
       }
     },
+    "Mais opções do treino": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "More workout options"
+          }
+        }
+      }
+    },
     "Mais um treino concluído. Toque para ver o resumo e o que saiu do plano.": {
       "localizations": {
         "en": {
@@ -4550,16 +4554,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Goal '%@' not recognized. Examples: 4 km, 400 m, 10 min, 90 s, open."
-          }
-        }
-      }
-    },
-    "Meta da semana": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Weekly goal"
           }
         }
       }
@@ -5456,16 +5450,6 @@
         }
       }
     },
-    "O app ainda está conhecendo o seu normal.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The app is still learning your usual sleep."
-          }
-        }
-      }
-    },
     "O app lê o que seu relógio grava no app Saúde. Para seguir as etapas do plano, o iPhone guia por voz. Veja como ligar em Você → Conecte seu relógio.": {
       "localizations": {
         "en": {
@@ -6129,16 +6113,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Profile saved."
-          }
-        }
-      }
-    },
-    "Perto do seu normal de %@.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Close to your usual %@."
           }
         }
       }
@@ -7499,16 +7473,6 @@
         }
       }
     },
-    "Sono": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sleep"
-          }
-        }
-      }
-    },
     "Sou professor": {
       "localizations": {
         "en": {
@@ -7616,6 +7580,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "TODAY'S WORKOUT"
+          }
+        }
+      }
+    },
+    "TREINO DE HOJE · %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TODAY'S WORKOUT · %@"
           }
         }
       }
@@ -8708,6 +8682,16 @@
         }
       }
     },
+    "no seu normal": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "about your usual"
+          }
+        }
+      }
+    },
     "novo": {
       "localizations": {
         "en": {
@@ -8921,16 +8905,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "time"
-          }
-        }
-      }
-    },
-    "treinos": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "workouts"
           }
         }
       }

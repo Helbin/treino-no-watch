@@ -223,11 +223,13 @@ enum Week {
 
 // MARK: - Treino aberto
 
-/// Cartão completo de um treino: situação, o que foi feito, descrição e ações.
+/// Cartão completo de um treino: situação, o que foi feito, descrição e uma ação principal.
+/// `featured`: o treino de hoje ainda por fazer, em destaque (azul-marinho) no topo da aba Hoje.
 struct WorkoutFullCard: View {
     let spec: WorkoutSpec
     @Binding var editor: EditorRequest?
     @Binding var moving: WorkoutSpec?
+    var featured = false
     @Environment(PlanStore.self) private var store
     @Environment(HealthStore.self) private var health
     @Environment(RunRecorder.self) private var recorder
@@ -235,23 +237,38 @@ struct WorkoutFullCard: View {
     @State private var showPreview = false
     @State private var confirmDelete = false
     @State private var sendTo = false
+    @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
+        let done = health.match(for: spec)
+        let usesPhone = TrainingDevice(rawValue: trainingDevice)?.usesPhone ?? false
+        // Sem relógio, o iPhone grava e guia por voz (esteira não tem GPS).
+        let canRecord = spec.activity == .running && !spec.isIndoor
         VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .top) {
-                Image(systemName: Fmt.activityIcon(spec.activity))
-                    .font(.title2)
-                    .foregroundStyle(spec.activity == .strength ? Color.purple : Color.accentColor)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(spec.name)
-                        .font(.title3.weight(.bold))
+                VStack(alignment: .leading, spacing: 4) {
+                    if featured {
+                        Text(spec.fullDate.flatMap { spec.date?.hour != nil ? $0 : nil }
+                                .map { String(localized: "TREINO DE HOJE · \(Fmt.time($0))") } ?? String(localized: "TREINO DE HOJE"))
+                            .font(.caption.weight(.black))
+                            .tracking(0.6)
+                            .foregroundStyle(Brand.lime)
+                    }
+                    HStack(alignment: .firstTextBaseline, spacing: 8) {
+                        if !featured {
+                            Image(systemName: Fmt.activityIcon(spec.activity))
+                                .foregroundStyle(spec.activity == .strength ? Color.purple : Color.accentColor)
+                        }
+                        Text(spec.name)
+                            .font(featured ? .title2.weight(.black) : .title3.weight(.bold))
+                    }
                     HStack(spacing: 6) {
-                        if let d = spec.fullDate, spec.date?.hour != nil {
+                        if !featured, let d = spec.fullDate, spec.date?.hour != nil {
                             Text(Fmt.time(d))
                         }
                         Text(Fmt.summary(spec))
                     }
-                    .font(.subheadline)
+                    .font(.subheadline.weight(featured ? .semibold : .regular))
                     .foregroundStyle(.secondary)
                 }
                 Spacer()
@@ -276,77 +293,79 @@ struct WorkoutFullCard: View {
                     } label: {
                         Label("Enviar para…", systemImage: "paperplane")
                     }
+                    if canRecord, done == nil, !usesPhone {
+                        Button {
+                            recorder.prepare(spec)
+                        } label: {
+                            Label("Gravar com o iPhone", systemImage: "iphone.radiowaves.left.and.right")
+                        }
+                    }
                     Button(role: .destructive) {
                         confirmDelete = true
                     } label: {
                         Label("Apagar", systemImage: "trash")
                     }
                 } label: {
-                    Image(systemName: "ellipsis.circle")
-                        .font(.title3)
+                    Image(systemName: "ellipsis")
+                        .font(.headline.weight(.bold))
+                        .frame(width: 44, height: 44)
+                        .contentShape(Rectangle())
                 }
+                .accessibilityLabel("Mais opções do treino")
             }
 
-            StatusBadge(status: store.status(for: spec, health: health))
+            if !featured {
+                StatusBadge(status: store.status(for: spec, health: health))
+            }
 
-            if let done = health.match(for: spec) {
+            if let done {
                 DoneSummary(entry: done, spec: spec)
             }
 
-            Divider()
             StepsDescription(spec: spec)
+                .padding(featured ? 12 : 0)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(featured ? Color.black.opacity(0.25) : Color.clear,
+                            in: RoundedRectangle(cornerRadius: 14, style: .continuous))
 
-            // Sem relógio: o iPhone grava e guia o treino por voz (esteira não tem GPS).
-            // Quem não usa Apple Watch (Você → Ajustes → Como você treina) tem a gravação pelo iPhone como botão principal.
-            let usesPhone = TrainingDevice(rawValue: trainingDevice)?.usesPhone ?? false
-            if spec.activity == .running, !spec.isIndoor, health.match(for: spec) == nil {
-                if usesPhone {
+            // Uma ação principal: com Apple Watch, abrir no relógio; sem ele, gravar com o iPhone.
+            if done == nil {
+                if usesPhone, canRecord {
                     Button {
                         recorder.prepare(spec)
                     } label: {
                         Label("Gravar com o iPhone", systemImage: "iphone.radiowaves.left.and.right")
-                            .frame(maxWidth: .infinity)
                     }
                     .buttonStyle(LimeButtonStyle())
-                } else {
-                    Button {
-                        recorder.prepare(spec)
-                    } label: {
-                        Label("Gravar com o iPhone", systemImage: "iphone.radiowaves.left.and.right")
-                            .frame(maxWidth: .infinity)
-                    }
-                    .buttonStyle(.bordered)
-                }
-            }
-
-            HStack {
-                if !usesPhone {
+                } else if !usesPhone {
                     Button {
                         showPreview = true
                     } label: {
                         Label("Abrir no relógio", systemImage: "applewatch")
                     }
-                    .buttonStyle(.borderedProminent)
+                    .buttonStyle(LimeButtonStyle())
+                    if featured, canRecord {
+                        Text("Já está no app Exercício. Sem o relógio hoje? Toque em Gravar, no centro da barra.")
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(.secondary)
+                    }
                 }
-
-                Button {
-                    editor = .edit(spec)
-                } label: {
-                    Label("Editar", systemImage: "pencil")
-                }
-                .buttonStyle(.bordered)
-
-                NavigationLink {
-                    WorkoutDetailView(id: spec.id)
-                } label: {
-                    Image(systemName: "info.circle")
-                }
-                .buttonStyle(.bordered)
-                .accessibilityLabel("Detalhes")
             }
+
+            NavigationLink {
+                WorkoutDetailView(id: spec.id)
+            } label: {
+                HStack(spacing: 4) {
+                    Text("Detalhes do treino")
+                    Image(systemName: "chevron.right").font(.caption.weight(.bold))
+                }
+                .font(.footnote.weight(.bold))
+                .frame(minHeight: 32)
+            }
+            .tint(featured ? Brand.lime : .accentColor)
         }
-        .padding()
-        .background(Color(.systemBackground), in: RoundedRectangle(cornerRadius: 14))
+        .brandCard(featured ? Brand.navy : Color(.secondarySystemGroupedBackground), padding: 18)
+        .environment(\.colorScheme, featured ? .dark : colorScheme)
         .workoutPreview(WorkoutBuilder.plan(for: spec), isPresented: $showPreview)
         .sheet(isPresented: $sendTo) {
             SendToPersonSheet(spec: spec)
