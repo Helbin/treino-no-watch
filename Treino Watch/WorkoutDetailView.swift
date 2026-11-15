@@ -118,6 +118,7 @@ struct WorkoutDetailView: View {
                 }
             }
         }
+        .brandList()
         .navigationTitle(spec.name)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {

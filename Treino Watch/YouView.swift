@@ -49,6 +49,7 @@ struct YouView: View {
                     }
                 }
             }
+            .brandList()
             .navigationTitle("Você")
             .toolbar {
                 ToolbarItem(placement: .primaryAction) {

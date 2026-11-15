@@ -183,6 +183,7 @@ struct PeopleView: View {
                 }
             }
         }
+        .brandList()
     }
 
     private var peopleList: some View {
@@ -288,6 +289,7 @@ struct PeopleView: View {
                 }
             }
         }
+        .brandList()
         .refreshable { await account.refresh() }
         .task { await account.refresh() }
     }
@@ -530,6 +532,7 @@ struct StudentCalendarView: View {
                 }
             }
         }
+        .brandList()
         .navigationTitle(student.nome)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {

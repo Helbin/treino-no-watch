@@ -27,6 +27,17 @@ enum Brand {
 }
 
 extension View {
+    /// Listas de conteúdo (Turma, calendário do aluno, Você, detalhe e análise do treino) no visual da marca:
+    /// títulos de seção grandes e fortes (sem caixa alta), cartões com folga entre si e linhas mais altas.
+    /// Os Ajustes continuam com a lista padrão do iOS.
+    func brandList() -> some View {
+        self
+            .listStyle(.insetGrouped)
+            .headerProminence(.increased)
+            .listSectionSpacing(18)
+            .environment(\.defaultMinListRowHeight, 50)
+    }
+
     /// Cartão arredondado da nova interface.
     func brandCard(_ background: Color = Color(.secondarySystemGroupedBackground), padding: CGFloat = 16) -> some View {
         self

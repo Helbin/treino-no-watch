@@ -29,6 +29,7 @@ struct WorkoutAnalysisView: View {
                                            description: Text("O app Saúde não tem distância nem frequência cardíaca ao longo deste treino."))
                 }
             }
+            .brandList()
             .navigationTitle(spec?.name ?? entry.typeName)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

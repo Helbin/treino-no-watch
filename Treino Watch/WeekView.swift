@@ -158,12 +158,13 @@ struct WeekView: View {
                 } label: {
                     Image(systemName: "chevron.left")
                         .font(.subheadline.weight(.semibold))
-                        .frame(width: 32, height: 28)
+                        .frame(width: 44, height: 44)
+                        .contentShape(Rectangle())
                 }
                 .accessibilityLabel("Semana anterior")
                 Spacer()
                 Text(Week.rangeText(from: weekStart))
-                    .font(.headline)
+                    .font(.headline.weight(.heavy))
                 if !isCurrentWeek {
                     Button("Hoje") {
                         weekStart = Week.start(of: Date())
@@ -178,7 +179,8 @@ struct WeekView: View {
                 } label: {
                     Image(systemName: "chevron.right")
                         .font(.subheadline.weight(.semibold))
-                        .frame(width: 32, height: 28)
+                        .frame(width: 44, height: 44)
+                        .contentShape(Rectangle())
                 }
                 .accessibilityLabel("Próxima semana")
             }
@@ -271,15 +273,15 @@ private struct WeekDayRow: View {
             }
             Spacer(minLength: 0)
         }
-        .padding(.vertical, 8)
-        .padding(.horizontal, 10)
-        .frame(minHeight: 50)
+        .padding(.vertical, 10)
+        .padding(.horizontal, 12)
+        .frame(minHeight: 54)
         .background(
-            RoundedRectangle(cornerRadius: 12)
+            RoundedRectangle(cornerRadius: 16, style: .continuous)
                 .fill(isTargeted ? Color.accentColor.opacity(0.12) : Color(.secondarySystemGroupedBackground))
         )
         .overlay(
-            RoundedRectangle(cornerRadius: 12)
+            RoundedRectangle(cornerRadius: 16, style: .continuous)
                 .strokeBorder(isTargeted ? Color.accentColor : (isToday ? Color.accentColor.opacity(0.6) : Color.clear),
                               style: StrokeStyle(lineWidth: isTargeted ? 2 : 1.5, dash: isTargeted ? [6] : []))
         )

@@ -86,7 +86,8 @@ private struct WeekStrip: View {
                 } label: {
                     Image(systemName: "chevron.left")
                         .font(.subheadline.weight(.semibold))
-                        .frame(width: 32, height: 28)
+                        .frame(width: 44, height: 44)
+                        .contentShape(Rectangle())
                 }
                 .accessibilityLabel("Semana anterior")
                 Spacer()
@@ -108,7 +109,8 @@ private struct WeekStrip: View {
                 } label: {
                     Image(systemName: "chevron.right")
                         .font(.subheadline.weight(.semibold))
-                        .frame(width: 32, height: 28)
+                        .frame(width: 44, height: 44)
+                        .contentShape(Rectangle())
                 }
                 .accessibilityLabel("Próxima semana")
             }
@@ -166,12 +168,20 @@ private struct DayCell: View {
                 .foregroundStyle(isSelected ? Color.white : Color.primary)
             HStack(spacing: 3) {
                 ForEach(workouts.prefix(3)) { spec in
-                    Circle()
-                        .fill(dotColor(spec))
-                        .frame(width: 6, height: 6)
+                    // Feito ganha um ✓ (não só a cor verde), para quem não distingue cores.
+                    if store.status(for: spec, health: health) == .done {
+                        Image(systemName: "checkmark")
+                            .font(.system(size: 8, weight: .black))
+                            .foregroundStyle(.green)
+                            .frame(width: 8, height: 8)
+                    } else {
+                        Circle()
+                            .fill(dotColor(spec))
+                            .frame(width: 6, height: 6)
+                    }
                 }
             }
-            .frame(height: 6)
+            .frame(height: 8)
         }
         .frame(maxWidth: .infinity)
         .contentShape(Rectangle())
