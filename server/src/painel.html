@@ -192,14 +192,14 @@ function renderLogin(error) {
     ${google ? `<div class="card"><h2>Google</h2><div id="gbtn"></div></div>` : ""}
     <div class="card">
       <h2>Código do app</h2>
-      <p class="muted small">No iPhone: <b>Perfil → Conta → Entrar no painel web</b>. O código vale 10 minutos.</p>
+      <p class="muted small">No iPhone: <b>Você → Ajustes → Integrações → Entrar no painel web</b>. O código vale 10 minutos.</p>
       <form id="codeForm" class="row">
         <input type="text" id="code" placeholder="ABCD-2345" autocomplete="one-time-code" style="flex:1;text-transform:uppercase;font-family:ui-monospace,Menlo,monospace;letter-spacing:.06em" maxlength="9">
         <button class="btn primary" type="submit">Entrar</button>
       </form>
       <div id="loginErr" class="err">${esc(error || "")}</div>
     </div>
-    <p class="muted small">Ainda não tem conta? Crie no app Treino no Watch (Perfil → Conta → Entrar com a Apple)${google ? " ou entre com Google acima" : ""}.</p>
+    <p class="muted small">Ainda não tem conta? Crie no app Treino no Watch (Você → Ajustes → Conta e privacidade → Entrar com a Apple)${google ? " ou entre com Google acima" : ""}.</p>
   </div>`;
   $("#codeForm").onsubmit = async (ev) => {
     ev.preventDefault();
