@@ -252,6 +252,23 @@ struct Invite: Codable, Identifiable {
     let texto: String
 }
 
+/// Prévia pública do convite (sem login), com a marca da assessoria quando um professor convida um aluno.
+struct PublicInvite: Codable {
+    struct From: Codable { let nome: String? }
+    struct Brand: Codable {
+        let nome: String?
+        let cor: String?
+        let temLogo: Bool
+        enum CodingKeys: String, CodingKey { case nome, cor, temLogo = "tem_logo" }
+    }
+    let tipo: String
+    let de: From
+    let expiraEm: Double?
+    let marca: Brand?
+    let texto: String
+    enum CodingKeys: String, CodingKey { case tipo, de, marca, texto, expiraEm = "expira_em" }
+}
+
 struct InvitePreview: Codable {
     let tipo: String
     let de: AccountUser
@@ -565,6 +582,17 @@ enum ServerClient {
     static func previewInvite(_ code: String) async throws -> InvitePreview {
         let clean = code.uppercased().filter { $0.isLetter || $0.isNumber }
         return try await get(InvitePreview.self, "/api/convites/\(clean)")
+    }
+
+    static func publicInvite(_ code: String) async throws -> PublicInvite {
+        let clean = code.uppercased().filter { $0.isLetter || $0.isNumber }
+        return try JSONDecoder().decode(PublicInvite.self,
+                                        from: try await send(try request("/api/convites/\(clean)/previa", authorized: false)))
+    }
+
+    static func publicInviteLogo(_ code: String) async throws -> Data {
+        let clean = code.uppercased().filter { $0.isLetter || $0.isNumber }
+        return try await send(try request("/api/convites/\(clean)/logo", authorized: false))
     }
 
     static func acceptInvite(_ code: String) async throws {

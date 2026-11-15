@@ -22,6 +22,7 @@
 //                DELETE /api/pessoas/:uid?tipo=aluno|professor|amigo
 //                POST /api/convites             {tipo: aluno|professor|amigo} → código e link
 //                GET  /api/convites/:codigo     quem convidou e para quê
+//                GET  /api/convites/:codigo/previa e /logo   (sem login) prévia com a marca da assessoria
 //                POST /api/convites/aceitar     {codigo}
 //                POST /api/enviar               {para, titulo, treinos}  treinos para a caixa de entrada de outra pessoa
 //                GET  /api/inbox ; POST /api/inbox/ack {ids}
@@ -44,7 +45,7 @@
 
 import PAINEL_HTML from "./painel.html";
 
-const VERSION = "2.7.0";
+const VERSION = "2.8.0";
 const PROTOCOL_FALLBACK = "2025-06-18";
 const DAY = 864e5;
 const APP_SESSION_MS = 365 * DAY;
@@ -2458,6 +2459,25 @@ async function handleApi(request, env, url, path) {
     // apple_bundles: o app só mostra "Entrar com a Apple" se o bundle dele estiver aqui (senão o login falharia).
     return json({ versao: VERSION, google_client_id: env.GOOGLE_CLIENT_ID || null, testflight_url: env.TESTFLIGHT_URL || null,
       apple_bundles: appleAudiences(env), versao_privacidade: PRIVACY_VERSION });
+  }
+
+  // Prévia pública do convite (sem login): quem convida, para quê e, se for professor convidando aluno, a marca da
+  // assessoria. É o que a página /c/:codigo já mostra; o app usa para a tela de convite antes de a pessoa entrar.
+  let pm;
+  if ((pm = path.match(/^\/api\/convites\/([A-Za-z0-9-]+)\/(previa|logo)$/)) && method === "GET") {
+    await rateLimit(env, `previa:${request.headers.get("cf-connecting-ip") || "local"}`, 60, 10 * 60e3);
+    const inv = await loadInvite(env, pm[1]);
+    const marcaDe = inv.tipo === "convite_aluno" ? inv.usuario_id : null;
+    if (pm[2] === "logo") {
+      const r = marcaDe ? await one(env, "SELECT logo, logo_tipo FROM marcas WHERE usuario_id = ?", marcaDe) : null;
+      if (!r?.logo) throw new HttpError(404, "Não encontrado.");
+      return new Response(Uint8Array.from(atob(r.logo), (c) => c.charCodeAt(0)), {
+        headers: { "content-type": r.logo_tipo || "image/png", "cache-control": "private, max-age=600" } });
+    }
+    const marca = marcaDe ? await brandInfo(env, marcaDe) : null;
+    return json({ tipo: inv.tipo.replace("convite_", ""), de: { nome: inv.nome || null }, expira_em: inv.expira_em,
+      marca: marca ? { nome: marca.nome, cor: marca.cor, tem_logo: marca.tem_logo } : null,
+      texto: inviteText(inv.tipo, inv.nome || "Alguém") });
   }
 
   const { user: me, sessionHash, session } = await authenticate(request, env);

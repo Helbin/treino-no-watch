@@ -104,9 +104,20 @@ struct ContentView: View {
         )) { pending in
             ImportReviewView(pending: pending)
         }
+        // Convite (link ou "Tenho um código"): tela própria, antes até de a pessoa ter conta.
+        .sheet(item: Binding(
+            get: { account.pendingInvite.map(PendingInviteCode.init) },
+            set: { if $0 == nil { account.pendingInvite = nil } }
+        )) { invite in
+            InviteView(code: invite.id) { accepted in
+                account.pendingInvite = nil
+                if accepted { tab = 2 }
+            }
+            .fontDesign(.rounded)
+        }
         // Depois do login, pergunta uma vez se o atleta compartilha os dados do app Saúde.
         .sheet(isPresented: Binding(
-            get: { account.needsConsentChoice && store.pendingImport == nil },
+            get: { account.needsConsentChoice && store.pendingImport == nil && account.pendingInvite == nil },
             set: { _ in }
         )) {
             NavigationStack {
@@ -221,10 +232,15 @@ struct ContentView: View {
             return
         }
         if url.scheme?.lowercased() == "treinowatch", url.host() == "convite" {
-            // Convite de professor/aluno/amigo: a aba Turma mostra e pede confirmação.
+            // Convite de professor/aluno/amigo: abre a tela do convite (InviteView).
             let code = URLComponents(url: url, resolvingAgainstBaseURL: false)?
                 .queryItems?.first(where: { $0.name == "codigo" })?.value
             if let code {
+                // Quem chega por convite não precisa da primeira abertura: a tela do convite já explica o app.
+                if showOnboarding {
+                    onboarded = true
+                    showOnboarding = false
+                }
                 account.pendingInvite = code
                 tab = 2
             }

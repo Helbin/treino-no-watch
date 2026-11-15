@@ -75,7 +75,6 @@ struct PeopleView: View {
     @State private var invite: Invite?
     @State private var askCode = false
     @State private var codeText = ""
-    @State private var preview: PendingInvitePreview?
     @State private var removing: RemovalRequest?
     @State private var showAllStudents = false
     @State private var errorText: String?
@@ -83,11 +82,6 @@ struct PeopleView: View {
     @AppStorage("equipeParte") private var part = Part.students.rawValue
 
     enum Part: String { case team, students }
-
-    struct PendingInvitePreview: Identifiable {
-        let id: String
-        let info: InvitePreview
-    }
 
     struct RemovalRequest: Identifiable {
         let id: String
@@ -148,15 +142,11 @@ struct PeopleView: View {
                 TextField("ABCD-2345", text: $codeText)
                     .textInputAutocapitalization(.characters)
                     .autocorrectionDisabled()
-                Button("Ver convite") { Task { await loadPreview(codeText) } }
+                Button("Ver convite") {
+                    let clean = codeText.uppercased().filter { $0.isLetter || $0.isNumber }
+                    if !clean.isEmpty { account.pendingInvite = clean }
+                }
                 Button("Cancelar", role: .cancel) {}
-            }
-            .alert("Convite", isPresented: Binding(get: { preview != nil }, set: { if !$0 { preview = nil } }),
-                   presenting: preview) { p in
-                Button("Aceitar") { Task { await accept(p.id) } }
-                Button("Agora não", role: .cancel) {}
-            } message: { p in
-                Text(p.info.texto)
             }
             .confirmationDialog("Remover \(removing?.name ?? "")?",
                                 isPresented: Binding(get: { removing != nil }, set: { if !$0 { removing = nil } }),
@@ -169,17 +159,6 @@ struct PeopleView: View {
                 Button("OK", role: .cancel) {}
             } message: {
                 Text(errorText ?? "")
-            }
-            .onChange(of: account.pendingInvite, initial: true) {
-                guard let code = account.pendingInvite, account.isSignedIn else { return }
-                account.pendingInvite = nil
-                Task { await loadPreview(code) }
-            }
-            .onChange(of: account.isSignedIn) {
-                if account.isSignedIn, let code = account.pendingInvite {
-                    account.pendingInvite = nil
-                    Task { await loadPreview(code) }
-                }
             }
         }
     }
@@ -200,11 +179,6 @@ struct PeopleView: View {
             Section {
                 AccountSignInView()
                     .listRowBackground(Color.clear)
-            }
-            if account.pendingInvite != nil {
-                Section {
-                    Label("Você abriu um convite. Entre para aceitá-lo.", systemImage: "envelope.open")
-                }
             }
         }
         .brandList()
@@ -429,26 +403,6 @@ struct PeopleView: View {
     private func makeInvite(_ kind: String) async {
         do {
             invite = try await account.createInvite(kind: kind)
-            errorText = nil
-        } catch {
-            errorText = error.localizedDescription
-        }
-    }
-
-    private func loadPreview(_ code: String) async {
-        let clean = code.uppercased().filter { $0.isLetter || $0.isNumber }
-        guard !clean.isEmpty else { return }
-        do {
-            preview = PendingInvitePreview(id: clean, info: try await account.previewInvite(clean))
-            errorText = nil
-        } catch {
-            errorText = error.localizedDescription
-        }
-    }
-
-    private func accept(_ code: String) async {
-        do {
-            try await account.acceptInvite(code)
             errorText = nil
         } catch {
             errorText = error.localizedDescription

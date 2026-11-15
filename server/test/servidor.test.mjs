@@ -457,3 +457,31 @@ test("conector: manual do treinador, atalhos prontos e reforço nas respostas", 
   // A página pública diz como o Claude age.
   assert.match((await call("/claude")).text, /treinador cauteloso/);
 });
+
+test("prévia pública do convite: sem login, com a marca do professor; convite usado some", async () => {
+  const prof = await login("prof-previa", "Prof Prévia");
+  const aluno = await login("aluno-previa", "Aluno Prévia");
+  const png = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==";
+  await call("/api/marca", { token: prof.token, method: "PUT", body: { nome: "Equipe Prévia", cor: "#2ec4d6", logo_base64: png } });
+  const conv = await call("/api/convites", { token: prof.token, method: "POST", body: { tipo: "aluno" } });
+  const codigo = conv.json.codigo;
+
+  let r = await call(`/api/convites/${codigo}/previa`);
+  assert.equal(r.status, 200);
+  assert.equal(r.json.tipo, "aluno");
+  assert.equal(r.json.de.nome, "Prof Prévia");
+  assert.deepEqual(r.json.marca, { nome: "Equipe Prévia", cor: "#2ec4d6", tem_logo: true });
+  assert.equal(r.json.de.email, undefined, "a prévia pública não mostra e-mail");
+  assert.equal((await call(`/api/convites/${codigo}/logo`)).status, 200);
+
+  // Convite de amigo não leva marca.
+  const amigo = await call("/api/convites", { token: prof.token, method: "POST", body: { tipo: "amigo" } });
+  r = await call(`/api/convites/${amigo.json.codigo}/previa`);
+  assert.equal(r.json.marca, null);
+  assert.equal((await call(`/api/convites/${amigo.json.codigo}/logo`)).status, 404);
+
+  // Depois de aceito, o convite não existe mais para ninguém.
+  await call("/api/convites/aceitar", { token: aluno.token, method: "POST", body: { codigo } });
+  assert.equal((await call(`/api/convites/${codigo}/previa`)).status, 404);
+  assert.equal((await call(`/api/convites/${codigo}/logo`)).status, 404);
+});

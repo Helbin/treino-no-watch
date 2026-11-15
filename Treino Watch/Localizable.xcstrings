@@ -281,6 +281,36 @@
         }
       }
     },
+    "%@ quer ser seu professor no Treino no Watch": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ wants to be your coach on Treino no Watch"
+          }
+        }
+      }
+    },
+    "%@ quer trocar treinos com você": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ wants to swap workouts with you"
+          }
+        }
+      }
+    },
+    "%@ quer você como professor(a) no Treino no Watch": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ wants you as their coach on Treino no Watch"
+          }
+        }
+      }
+    },
     "%@ tem %lld treino(s) em dias que já têm treino da mesma modalidade.": {
       "localizations": {
         "en": {
@@ -1120,6 +1150,16 @@
         }
       }
     },
+    "A conexão já aparece na aba Equipe.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The connection now shows in the Team tab."
+          }
+        }
+      }
+    },
     "A corrida é salva no app Saúde do iPhone.": {
       "localizations": {
         "en": {
@@ -1403,6 +1443,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Pace alerts"
+          }
+        }
+      }
+    },
+    "Alguém": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Someone"
           }
         }
       }
@@ -2434,6 +2484,26 @@
         }
       }
     },
+    "Convite não encontrado, já usado ou expirado.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Invite not found, already used or expired."
+          }
+        }
+      }
+    },
+    "Convite válido até %@. Você pode desfazer a conexão quando quiser, na aba Equipe.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Invite valid until %@. You can remove the connection anytime in the Team tab."
+          }
+        }
+      }
+    },
     "Copiar": {
       "localizations": {
         "en": {
@@ -3063,6 +3133,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sign in to your account to use Claude and the web dashboard."
+          }
+        }
+      }
+    },
+    "Entre para aceitar. É rápido e o convite é aceito logo em seguida.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sign in to accept. It's quick, and the invite is accepted right after."
           }
         }
       }
@@ -4468,6 +4548,16 @@
         }
       }
     },
+    "Mandar treinos um para o outro. Cada envio pede confirmação antes de entrar no calendário.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Send workouts to each other. Each one asks for confirmation before going into the calendar."
+          }
+        }
+      }
+    },
     "Mande o convite para a pessoa. Vale 7 dias e só uma vez.": {
       "localizations": {
         "en": {
@@ -4780,6 +4870,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Builds and adjusts your workouts"
+          }
+        }
+      }
+    },
+    "Montar e mudar os treinos do seu calendário (eles vão sozinhos para o relógio) e ver o seu perfil de atleta.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Build and change the workouts in your calendar (they go to your watch on their own) and see your athlete profile."
           }
         }
       }
@@ -5917,6 +6017,16 @@
         }
       }
     },
+    "Os treinos que %@ montar aparecem no seu calendário e vão sozinhos para o relógio.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The workouts %@ builds show up in your calendar and go to your watch on their own."
+          }
+        }
+      }
+    },
     "Os treinos vão para o relógio, com alertas de ritmo": {
       "localizations": {
         "en": {
@@ -6503,6 +6613,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Progression 12 km"
+          }
+        }
+      }
+    },
+    "Pronto! Vocês estão conectados.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Done! You're connected."
           }
         }
       }
@@ -7754,6 +7874,26 @@
         }
       }
     },
+    "Só se a pessoa deixar": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Only if they allow it"
+          }
+        }
+      }
+    },
+    "Só se você deixar": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Only if you allow it"
+          }
+        }
+      }
+    },
     "TREINO DE HOJE": {
       "localizations": {
         "en": {
@@ -8370,6 +8510,16 @@
         }
       }
     },
+    "Vai poder": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "They'll be able to"
+          }
+        }
+      }
+    },
     "Vale 10 minutos, uma vez.": {
       "localizations": {
         "en": {
@@ -8440,22 +8590,42 @@
         }
       }
     },
+    "Ver e editar os treinos e o perfil de atleta de %@.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "See and edit %@'s workouts and athlete profile."
+          }
+        }
+      }
+    },
+    "Ver o que ela fez no app Saúde e as lesões do perfil.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "See what they did in the Health app and the injuries in their profile."
+          }
+        }
+      }
+    },
+    "Ver o que você fez no app Saúde e as lesões do seu perfil. Você escolhe depois de aceitar e pode mudar quando quiser.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "See what you did in the Health app and the injuries in your profile. You choose after accepting and can change it anytime."
+          }
+        }
+      }
+    },
     "Você": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "You"
-          }
-        }
-      }
-    },
-    "Você abriu um convite. Entre para aceitá-lo.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "You opened an invite. Sign in to accept it."
           }
         }
       }
@@ -8490,6 +8660,16 @@
         }
       }
     },
+    "Você vai poder": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You'll be able to"
+          }
+        }
+      }
+    },
     "Você vê e edita o calendário dos alunos. As mudanças chegam ao relógio deles na próxima sincronização.": {
       "localizations": {
         "en": {
@@ -8506,6 +8686,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "You will no longer share workouts."
+          }
+        }
+      }
+    },
+    "Vocês vão poder": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You'll both be able to"
           }
         }
       }
