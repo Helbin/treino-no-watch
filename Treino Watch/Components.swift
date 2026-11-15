@@ -210,10 +210,13 @@ enum Week {
         (0..<7).compactMap { Calendar.current.date(byAdding: .day, value: $0, to: start) }
     }
 
-    /// "9 – 15 nov"
+    /// "9–15 de nov." / "Nov 9 – 15"; na virada do mês, "28 de nov. – 4 de dez." (ordem do idioma do app).
     static func rangeText(from start: Date) -> String {
         let end = Calendar.current.date(byAdding: .day, value: 6, to: start) ?? start
-        return "\(Fmt.format(start, "d")) – \(Fmt.format(end, "d MMM"))"
+        let f = DateIntervalFormatter()
+        f.locale = Fmt.locale
+        f.dateTemplate = "dMMM"
+        return f.string(from: start, to: end)
     }
 
     static func contains(_ date: Date, weekStart: Date) -> Bool {

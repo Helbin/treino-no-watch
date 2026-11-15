@@ -236,6 +236,12 @@ final class HealthStore {
         }
         // Sem a pessoa ter visto a explicação, não pede acesso (o pedido do sistema só aparece uma vez).
         guard allowed else { return }
+        #if DEBUG
+        if UserDefaults.standard.bool(forKey: "modoCaptura") {
+            loadCaptureDemo(weeks: weeks)
+            return
+        }
+        #endif
         isLoading = true
         defer { isLoading = false }
 
@@ -296,6 +302,55 @@ final class HealthStore {
             message = String(localized: "Erro ao ler o app Saúde: \(error.localizedDescription)")
         }
     }
+
+    #if DEBUG
+    /// Capturas de tela no Simulador (`-modoCaptura YES -saudeLiberado YES`): um ano de treinos de exemplo no lugar
+    /// do app Saúde, na mesma rotina do calendário de exemplo (`docs/app/dados-exemplo/`). Nada vai ao app Saúde.
+    private func loadCaptureDemo(weeks: Int) {
+        let cal = Calendar.mondayFirst
+        let today = cal.startOfDay(for: Date())
+        guard let thisWeek = cal.dateInterval(of: .weekOfYear, for: today)?.start else { return }
+        var seed: UInt64 = 2026
+        func noise() -> Double {   // -0,5 a 0,5, sempre a mesma sequência
+            seed = seed &* 6364136223846793005 &+ 1442695040888963407
+            return Double(seed >> 33) / Double(UInt64(1) << 31) - 0.5
+        }
+        // Dia da semana (0 = segunda), hora, modalidade, km, ritmo (s/km) e FC média da rotina de agora.
+        let routine: [(day: Int, hour: Int, activity: ActivityKind, km: Double, pace: Double, bpm: Double)] = [
+            (0, 6, .running, 6, 372, 142), (1, 6, .running, 8.3, 342, 157), (2, 18, .strength, 0, 0, 112),
+            (3, 6, .running, 9.5, 328, 161), (5, 7, .running, 8, 370, 143), (6, 7, .running, 16, 366, 149),
+        ]
+        var list: [Entry] = []
+        for offset in 0..<weeks {
+            // Duas semanas de férias em julho: a sequência atual começa depois delas.
+            guard offset != 18, offset != 19,
+                  let week = cal.date(byAdding: .weekOfYear, value: -offset, to: thisWeek) else { continue }
+            let ago = Double(offset) / Double(max(weeks, 1))            // 0 = agora, 1 = há um ano
+            let volume = (1 - 0.45 * ago) * (offset % 4 == 3 ? 0.8 : 1)  // uma semana mais leve a cada quatro
+            for item in routine {
+                guard let day = cal.date(byAdding: .day, value: item.day, to: week), day < today,
+                      let start = cal.date(bySettingHour: item.hour, minute: Int(abs(noise()) * 40), second: 0, of: day)
+                else { continue }
+                if item.activity == .strength {
+                    list.append(Entry(id: UUID(), start: start, duration: 50 * 60 + noise() * 600, activity: .strength,
+                                      typeName: Self.typeName(of: .traditionalStrengthTraining), meters: nil,
+                                      averageHeartRate: item.bpm + noise() * 8, source: "Apple Watch"))
+                    continue
+                }
+                let meters = (item.km * volume * (1 + noise() * 0.08) * 10).rounded() * 100
+                let pace = item.pace * (1 + 0.07 * ago + noise() * 0.03)
+                list.append(Entry(id: UUID(), start: start, duration: meters / 1000 * pace, activity: .running,
+                                  typeName: Self.typeName(of: .running), meters: meters,
+                                  averageHeartRate: item.bpm + noise() * 6, source: "Apple Watch"))
+            }
+        }
+        entries = list.sorted { $0.start > $1.start }
+        observedMaxHeartRate = 188
+        vo2Max = (48.6, 46.9)
+        message = nil
+        lastLoad = Date()
+    }
+    #endif
 
     /// Treino feito no mesmo dia e da mesma modalidade de um treino planejado.
     func match(for spec: WorkoutSpec) -> Entry? {

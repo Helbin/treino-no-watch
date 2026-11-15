@@ -33,6 +33,10 @@ enum BackgroundRefresh {
     /// Pede permissão para notificações (o iOS só pergunta uma vez).
     @discardableResult
     static func requestPermission() async -> Bool {
+        #if DEBUG
+        // Capturas de tela no Simulador: sem o pedido do sistema por cima da tela.
+        if UserDefaults.standard.bool(forKey: "modoCaptura") { return false }
+        #endif
         let center = UNUserNotificationCenter.current()
         let settings = await center.notificationSettings()
         switch settings.authorizationStatus {

@@ -155,10 +155,14 @@ struct ContentView: View {
                 showOnboarding = !onboarded && store.workouts.isEmpty && !ServerSettings.isSignedIn
             }
             #if DEBUG
-            // Capturas de tela automatizadas (Simulador): `-abaInicial N` abre direto na aba N (0 = Hoje, 1 = Plano, 2 = Turma, 3 = Evolução, 4 = Você).
+            // Capturas de tela automatizadas (Simulador): `-abaInicial N` abre direto na aba N (0 = Hoje, 1 = Plano, 2 = Equipe, 3 = Evolução, 4 = Você).
             if UserDefaults.standard.object(forKey: "abaInicial") != nil {
                 tab = UserDefaults.standard.integer(forKey: "abaInicial")
                 if tab == 3 { youSection = .evolution; tab = 4 }
+                // `-secaoVoce medals|records` abre a aba Você nessa parte.
+                if let raw = UserDefaults.standard.string(forKey: "secaoVoce"), let section = YouSection(rawValue: raw) {
+                    youSection = section
+                }
             }
             #endif
             // Depois do login, o calendário do iPhone sobe para a conta na hora.

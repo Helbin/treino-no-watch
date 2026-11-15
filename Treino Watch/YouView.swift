@@ -80,7 +80,14 @@ struct YouView: View {
         let level = Journey.level(health.entries)
         let name = account.user?.nome.split(separator: " ").first.map(String.init)
         return HStack(spacing: 14) {
-            Text(verbatim: String((name ?? "?").prefix(1)).uppercased())
+            Group {
+                // Sem conta (ou sem nome), um corredor no lugar da inicial.
+                if let initial = name?.first {
+                    Text(verbatim: String(initial).uppercased())
+                } else {
+                    Image(systemName: "figure.run")
+                }
+            }
                 .font(.title2.weight(.black))
                 .foregroundStyle(Brand.lime)
                 .frame(width: 60, height: 60)

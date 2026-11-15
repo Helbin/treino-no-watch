@@ -78,9 +78,9 @@ Também atualiza os caminhos de tela (Você → Ajustes → …).
 
 ## 5. Antes de enviar (checklist)
 
-- [ ] Servidor v2.11.0 publicado (a política nova precisa estar no ar no link acima).
-- [ ] Notas da seção 2 coladas em App Review Information → Notes.
-- [ ] Rótulo de privacidade da seção 3 conferido no App Store Connect.
-- [ ] "Sign-In Required" desmarcado (o app funciona sem conta).
-- [ ] Capturas de tela atualizadas (`docs/app/loja/` ainda tem as de 10/11, com as abas antigas).
-- [ ] `ITSAppUsesNonExemptEncryption = NO` continua no Info.plist.
+- [x] Servidor v2.11.0 publicado (a política nova precisa estar no ar no link acima). Conferido em 15/11.
+- [x] Notas da seção 2 coladas em App Review Information → Notes (pela API, na versão 1.0.1 e na revisão do TestFlight externo, em 15/11).
+- [x] Rótulo de privacidade da seção 3 conferido no App Store Connect (15/11): nome, e-mail, ID do usuário, saúde, condicionamento e outro conteúdo do usuário, ligados à pessoa, só para funcionamento do app; sem rastreamento; localização e fotos fora. Publicado em 10/11, segue valendo.
+- [x] "Sign-In Required" desmarcado (o app funciona sem conta).
+- [x] Capturas de tela atualizadas: 5 por idioma, com a navegação nova, em `docs/app/loja/` e no App Store Connect (15/11).
+- [x] `ITSAppUsesNonExemptEncryption = NO` continua no Info.plist.
