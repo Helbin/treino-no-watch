@@ -598,16 +598,16 @@
     },
     "%lld de %lld treinos": {
       "localizations": {
-        "pt-BR": {
-          "stringUnit": {
-            "state": "new",
-            "value": "%1$lld de %2$lld treinos"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "%lld of %lld workouts"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$lld de %2$lld treinos"
           }
         }
       }
@@ -1206,12 +1206,12 @@
         }
       }
     },
-    "A rota e os gráficos nunca saem do aparelho. Sem conta, nada sai daqui. Com conta, só um resumo vai ao servidor, e só se você autorizar em Você → Ajustes → Conta → Privacidade.": {
+    "A rota e os gráficos nunca saem do aparelho. Sem conta, nada sai daqui. Com conta, só um resumo vai ao servidor, e só se você autorizar em Você → Ajustes → Conta e privacidade → Privacidade.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Your route and charts never leave the device. Without an account, nothing leaves it. With an account, only a summary goes to the server, and only if you allow it in You → Settings → Account → Privacy."
+            "value": "Your route and charts never leave the device. Without an account, nothing leaves it. With an account, only a summary goes to the server, and only if you allow it in You → Settings → Account and privacy → Privacy."
           }
         }
       }
@@ -1593,12 +1593,32 @@
         }
       }
     },
-    "App Saúde desligado. Para marcar o que foi feito e ver o histórico, ligue em Você → Ajustes → App Saúde.": {
+    "App Saúde desligado": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Health app is off. To mark completed workouts and see your history, turn it on in You → Settings → Health app."
+            "value": "Health app off"
+          }
+        }
+      }
+    },
+    "App Saúde desligado. Para marcar o que foi feito e ver o histórico, ligue em Você → Ajustes → Conta e privacidade → App Saúde.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Health app is off. To mark completed workouts and see your history, turn it on in You → Settings → Account and privacy → Health app."
+          }
+        }
+      }
+    },
+    "App Saúde ligado": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Health app on"
           }
         }
       }
@@ -1714,12 +1734,12 @@
         }
       }
     },
-    "Avançado (só em desenvolvimento)": {
+    "Avançado": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Advanced (development only)"
+            "value": "Advanced"
           }
         }
       }
@@ -1824,12 +1844,12 @@
         }
       }
     },
-    "Calculado das suas corridas das últimas semanas e atualizado sozinho a cada treino. Com o app Saúde compartilhado (Você → Ajustes → Conta → Privacidade), seu professor e o Claude veem esse retrato, com seus recordes, ao montar o plano.": {
+    "Calculado das suas corridas das últimas semanas e atualizado sozinho a cada treino. Com o app Saúde compartilhado (Você → Ajustes → Conta e privacidade → Privacidade), seu professor e o Claude veem esse retrato, com seus recordes, ao montar o plano.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Calculated from your runs in recent weeks and updated automatically after each workout. With Health app sharing on (You → Settings → Account → Privacy), your coach and Claude see this snapshot, with your records, when building your plan."
+            "value": "Calculated from your runs in recent weeks and updated automatically after each workout. With Health app sharing on (You → Settings → Account and privacy → Privacy), your coach and Claude see this snapshot, with your records, when building your plan."
           }
         }
       }
@@ -1860,6 +1880,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "iPhone Calendar"
+          }
+        }
+      }
+    },
+    "Calendário do iPhone, Claude, painel web": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhone Calendar, Claude, web dashboard"
+          }
+        }
+      }
+    },
+    "Calendário na nuvem, professor, amigos e Claude": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cloud calendar, coach, friends and Claude"
           }
         }
       }
@@ -1970,6 +2010,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Light"
+          }
+        }
+      }
+    },
+    "Claude e painel web": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude and web dashboard"
           }
         }
       }
@@ -2264,22 +2314,22 @@
         }
       }
     },
+    "Conta e privacidade": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Account and privacy"
+          }
+        }
+      }
+    },
     "Conta para os desafios": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Counts toward challenges"
-          }
-        }
-      }
-    },
-    "Conta, privacidade e ajustes": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Account, privacy and settings"
           }
         }
       }
@@ -2967,6 +3017,16 @@
         }
       }
     },
+    "Entrar ou criar conta": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sign in or create an account"
+          }
+        }
+      }
+    },
     "Entre na sua conta (aba Turma ou Você → Ajustes) para mandar treinos a alunos, professores e amigos.": {
       "localizations": {
         "en": {
@@ -2983,6 +3043,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sign in to your account in You → Settings."
+          }
+        }
+      }
+    },
+    "Entre na sua conta para usar o Claude e o painel web.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sign in to your account to use Claude and the web dashboard."
           }
         }
       }
@@ -3369,12 +3439,12 @@
         }
       }
     },
-    "Etapas de ritmo: preencha os limites rápido e lento, e o relógio avisa fora da faixa (com a folga de Você → Ajustes → Alertas de ritmo). Só o limite rápido serve para treino leve.": {
+    "Etapas de ritmo: preencha os limites rápido e lento, e o relógio avisa fora da faixa (com a folga de Você → Ajustes → Treino → Alertas de ritmo). Só o limite rápido serve para treino leve.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pace steps: fill in the fast and slow limits and the watch alerts you outside the range (with the margin from You → Settings → Pace alerts). The fast limit alone is enough for easy runs."
+            "value": "Pace steps: fill in the fast and slow limits and the watch alerts you outside the range (with the margin from You → Settings → Training → Pace alerts). The fast limit alone is enough for easy runs."
           }
         }
       }
@@ -3907,6 +3977,16 @@
       }
     },
     "Indoor": {},
+    "Integrações": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Integrations"
+          }
+        }
+      }
+    },
     "Intensidade equilibrada": {
       "localizations": {
         "en": {
@@ -4008,12 +4088,12 @@
         }
       }
     },
-    "Lesões e restrições são dados de saúde: seus professores e o Claude só veem se você autorizar em Você → Ajustes → Conta → Privacidade. O restante fica visível para seus professores e para o Claude conectado à conta.": {
+    "Lesões e restrições são dados de saúde: seus professores e o Claude só veem se você autorizar em Você → Ajustes → Conta e privacidade → Privacidade. O restante fica visível para seus professores e para o Claude conectado à conta.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Injuries and restrictions are health data: your coaches and Claude only see them if you allow it in You → Settings → Account → Privacy. Everything else is visible to your coaches and to the Claude connected to your account."
+            "value": "Injuries and restrictions are health data: your coaches and Claude only see them if you allow it in You → Settings → Account and privacy → Privacy. Everything else is visible to your coaches and to the Claude connected to your account."
           }
         }
       }
@@ -4048,22 +4128,22 @@
         }
       }
     },
-    "Lidas do app Saúde e atualizadas sozinhas. São dados de saúde: seu professor e o Claude só veem com o app Saúde compartilhado (Você → Ajustes → Conta → Privacidade), e usam para dosar a carga do plano. Desligar apaga as medidas do servidor.": {
+    "Lidas do app Saúde e atualizadas sozinhas. São dados de saúde: seu professor e o Claude só veem com o app Saúde compartilhado (Você → Ajustes → Conta e privacidade → Privacidade), e usam para dosar a carga do plano. Desligar apaga as medidas do servidor.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Read from the Health app and kept up to date automatically. This is health data: your coach and Claude only see it when Health sharing is on (You → Settings → Account → Privacy), and use it to set the training load. Turning this off deletes the measurements from the server."
+            "value": "Read from the Health app and kept up to date automatically. This is health data: your coach and Claude only see it when Health sharing is on (You → Settings → Account and privacy → Privacy), and use it to set the training load. Turning this off deletes the measurements from the server."
           }
         }
       }
     },
-    "Lidas do app Saúde; por enquanto ficam só neste iPhone. Ligue para seu professor e o Claude considerarem idade, peso, altura e composição ao montar o plano (vale junto com o compartilhamento do app Saúde em Você → Ajustes → Conta → Privacidade).": {
+    "Lidas do app Saúde; por enquanto ficam só neste iPhone. Ligue para seu professor e o Claude considerarem idade, peso, altura e composição ao montar o plano (vale junto com o compartilhamento do app Saúde em Você → Ajustes → Conta e privacidade → Privacidade).": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Read from the Health app; for now they stay on this iPhone only. Turn this on so your coach and Claude take age, weight, height and composition into account when building the plan (it works together with Health sharing in You → Settings → Account → Privacy)."
+            "value": "Read from the Health app; for now they stay on this iPhone only. Turn this on so your coach and Claude take age, weight, height and composition into account when building the plan (it works together with Health sharing in You → Settings → Account and privacy → Privacy)."
           }
         }
       }
@@ -4118,12 +4198,12 @@
         }
       }
     },
-    "Ligue o app Saúde (Você → Ajustes → App Saúde) para comparar com o que você fez.": {
+    "Ligue o app Saúde (Você → Ajustes → Conta e privacidade → App Saúde) para comparar com o que você fez.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Turn on the Health app (You → Settings → Health app) to compare with what you did."
+            "value": "Turn on the Health app (You → Settings → Account and privacy → Health app) to compare with what you did."
           }
         }
       }
@@ -5470,12 +5550,12 @@
         }
       }
     },
-    "O app lê seus treinos (corridas e musculação) para marcar o que foi feito e montar o histórico, e grava no app Saúde só as corridas que você gravar pelo iPhone. Nada disso sai do iPhone, a menos que você tenha conta e autorize em Conta → Privacidade.": {
+    "O app lê seus treinos (corridas e musculação) para marcar o que foi feito e montar o histórico, e grava no app Saúde só as corridas que você gravar pelo iPhone. Nada disso sai do iPhone, a menos que você tenha conta e autorize em Privacidade, logo acima.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The app reads your workouts (runs and strength) to mark what was done and build your history, and saves to the Health app only the runs you record with the iPhone. None of this leaves the iPhone unless you have an account and allow it in Account → Privacy."
+            "value": "The app reads your workouts (runs and strength) to mark what was done and build your history, and saves to the Health app only the runs you record with the iPhone. None of this leaves the iPhone unless you have an account and allow it under Privacy, just above."
           }
         }
       }
@@ -6679,6 +6759,16 @@
         }
       }
     },
+    "Relógio, alertas de ritmo, unidades": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Watch, pace alerts, units"
+          }
+        }
+      }
+    },
     "Relógio: ": {
       "localizations": {
         "en": {
@@ -7484,6 +7574,16 @@
       }
     },
     "Stories": {},
+    "Sua conta": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your account"
+          }
+        }
+      }
+    },
     "Sua prova": {
       "localizations": {
         "en": {
@@ -7494,12 +7594,12 @@
         }
       }
     },
-    "Sua sessão expirou. Entre de novo em Você → Ajustes → Conta.": {
+    "Sua sessão expirou. Entre de novo em Você → Ajustes → Conta e privacidade.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Your session expired. Sign in again in You → Settings → Account."
+            "value": "Your session expired. Sign in again in You → Settings → Account and privacy."
           }
         }
       }
@@ -7550,6 +7650,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Only %@ of the time in the last 4 weeks was in hard runs. If the goal is to improve pace, there is room for one quality session per week."
+          }
+        }
+      }
+    },
+    "Só em desenvolvimento": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Development only"
           }
         }
       }

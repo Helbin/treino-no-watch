@@ -36,7 +36,7 @@ struct ThisWeekSection: View {
                     } else {
                         Text("\(Fmt.km(progress.plannedMeters)) planejados · \(progress.plannedSessions) treino(s) na semana")
                             .font(.subheadline.weight(.semibold))
-                        Text("Ligue o app Saúde (Você → Ajustes → App Saúde) para comparar com o que você fez.")
+                        Text("Ligue o app Saúde (Você → Ajustes → Conta e privacidade → App Saúde) para comparar com o que você fez.")
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }

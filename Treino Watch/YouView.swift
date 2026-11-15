@@ -47,11 +47,6 @@ struct YouView: View {
                     } label: {
                         Label("Conecte seu relógio", systemImage: "applewatch")
                     }
-                    NavigationLink {
-                        SettingsView()
-                    } label: {
-                        Label("Conta, privacidade e ajustes", systemImage: "gearshape")
-                    }
                 }
             }
             .navigationTitle("Você")

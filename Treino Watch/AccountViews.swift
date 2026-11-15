@@ -172,7 +172,7 @@ struct AthleteProfileView: View {
                 Text("Momento atual")
             } footer: {
                 if snapshot != nil {
-                    Text("Calculado das suas corridas das últimas semanas e atualizado sozinho a cada treino. Com o app Saúde compartilhado (Você → Ajustes → Conta → Privacidade), seu professor e o Claude veem esse retrato, com seus recordes, ao montar o plano.")
+                    Text("Calculado das suas corridas das últimas semanas e atualizado sozinho a cada treino. Com o app Saúde compartilhado (Você → Ajustes → Conta e privacidade → Privacidade), seu professor e o Claude veem esse retrato, com seus recordes, ao montar o plano.")
                 } else if userID == "eu", automatic, health.allowed {
                     Text("Ainda há poucas corridas recentes para calcular. Preencha à mão por enquanto.")
                 } else if userID != "eu", savedMoment != nil {
@@ -209,9 +209,9 @@ struct AthleteProfileView: View {
                     if health.body == nil {
                         Text("Registre idade, altura e peso no app Saúde (uma balança inteligente também grava gordura e massa magra) e libere a leitura para este app em Ajustes → Saúde → Acesso a dados.")
                     } else if includeBody {
-                        Text("Lidas do app Saúde e atualizadas sozinhas. São dados de saúde: seu professor e o Claude só veem com o app Saúde compartilhado (Você → Ajustes → Conta → Privacidade), e usam para dosar a carga do plano. Desligar apaga as medidas do servidor.")
+                        Text("Lidas do app Saúde e atualizadas sozinhas. São dados de saúde: seu professor e o Claude só veem com o app Saúde compartilhado (Você → Ajustes → Conta e privacidade → Privacidade), e usam para dosar a carga do plano. Desligar apaga as medidas do servidor.")
                     } else {
-                        Text("Lidas do app Saúde; por enquanto ficam só neste iPhone. Ligue para seu professor e o Claude considerarem idade, peso, altura e composição ao montar o plano (vale junto com o compartilhamento do app Saúde em Você → Ajustes → Conta → Privacidade).")
+                        Text("Lidas do app Saúde; por enquanto ficam só neste iPhone. Ligue para seu professor e o Claude considerarem idade, peso, altura e composição ao montar o plano (vale junto com o compartilhamento do app Saúde em Você → Ajustes → Conta e privacidade → Privacidade).")
                     }
                 }
             } else if userID != "eu", let savedBody {
@@ -240,7 +240,7 @@ struct AthleteProfileView: View {
                 Text(healthHidden
                      ? "O aluno não autorizou compartilhar dados de saúde com professores, então lesões e restrições ficam ocultas (e continuam guardadas como ele deixou)."
                      : userID == "eu"
-                        ? "Lesões e restrições são dados de saúde: seus professores e o Claude só veem se você autorizar em Você → Ajustes → Conta → Privacidade. O restante fica visível para seus professores e para o Claude conectado à conta."
+                        ? "Lesões e restrições são dados de saúde: seus professores e o Claude só veem se você autorizar em Você → Ajustes → Conta e privacidade → Privacidade. O restante fica visível para seus professores e para o Claude conectado à conta."
                         : "Fica visível para você, para o aluno e para o Claude que vocês conectarem.")
             }
             Section {

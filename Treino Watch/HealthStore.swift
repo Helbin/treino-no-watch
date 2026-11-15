@@ -213,7 +213,7 @@ final class HealthStore {
     func dismissIntro() {
         introDismissed = true
         UserDefaults.standard.set(true, forKey: Self.introDismissedKey)
-        message = String(localized: "App Saúde desligado. Para marcar o que foi feito e ver o histórico, ligue em Você → Ajustes → App Saúde.")
+        message = String(localized: "App Saúde desligado. Para marcar o que foi feito e ver o histórico, ligue em Você → Ajustes → Conta e privacidade → App Saúde.")
     }
 
     private func setAllowed() {
