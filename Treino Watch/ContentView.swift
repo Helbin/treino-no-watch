@@ -38,9 +38,9 @@ struct ContentView: View {
             Color.clear
                 .tabItem { Label("Gravar", systemImage: "record.circle") }
                 .tag(Self.recordTab)
-            // As tags não seguem a ordem visual: links e capturas antigas usam 2 = Turma, 3 = Evolução e 4 = Perfil.
+            // As tags não seguem a ordem visual: links e capturas antigas usam 2 = Equipe (antiga Turma), 3 = Evolução e 4 = Perfil.
             PeopleView()
-                .tabItem { Label("Turma", systemImage: "person.2.fill") }
+                .tabItem { Label("Equipe", systemImage: "person.2.fill") }
                 .tag(2)
             YouView(section: $youSection)
                 .tabItem { Label("Você", systemImage: "person.crop.circle.fill") }

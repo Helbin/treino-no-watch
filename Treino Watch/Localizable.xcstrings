@@ -1427,6 +1427,16 @@
         }
       }
     },
+    "Alunos": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Students"
+          }
+        }
+      }
+    },
     "Alvo: %@": {
       "localizations": {
         "en": {
@@ -1994,6 +2004,16 @@
         }
       }
     },
+    "Chame amigos para trocar treinos. Em breve: ver quem treinou hoje e fazer desafios juntos.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Invite friends to swap workouts. Coming soon: see who trained today and take on challenges together."
+          }
+        }
+      }
+    },
     "Ciclismo": {
       "localizations": {
         "en": {
@@ -2080,16 +2100,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "With the app open, changes show up in the Today tab. With the app closed, the iPhone checks from time to time (iOS decides when, usually a few times a day) and notifies you if your coach, Claude or the web panel changed your workouts. This needs \"Background App Refresh\" turned on in iPhone Settings, and the app must not be force-closed."
-          }
-        }
-      }
-    },
-    "Com uma conta, seu professor acompanha e edita seus treinos, você acompanha seus alunos e troca treinos com amigos. O calendário fica salvo na nuvem e o Claude pode mandar treinos para o app.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "With an account, your coach follows and edits your workouts, you follow your students and share workouts with friends. The calendar is saved in the cloud and Claude can send workouts to the app."
           }
         }
       }
@@ -2404,12 +2414,12 @@
         }
       }
     },
-    "Convidar professor(a)": {
+    "Convidar meu professor(a)": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Invite coach"
+            "value": "Invite my coach"
           }
         }
       }
@@ -3027,12 +3037,12 @@
         }
       }
     },
-    "Entre na sua conta (aba Turma ou Você → Ajustes) para mandar treinos a alunos, professores e amigos.": {
+    "Entre na sua conta (aba Equipe ou Você → Ajustes) para mandar treinos a alunos, professores e amigos.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sign in to your account (Team tab or You → Settings) to send workouts to students, coaches and friends."
+            "value": "Sign in (Team tab or You → Settings) to send workouts to students, coaches and friends."
           }
         }
       }
@@ -3153,6 +3163,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Delivery from %@"
+          }
+        }
+      }
+    },
+    "Equipe": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Team"
           }
         }
       }
@@ -4704,6 +4724,26 @@
         }
       }
     },
+    "Minha assessoria": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "My coaching team"
+          }
+        }
+      }
+    },
+    "Minha equipe": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "My team"
+          }
+        }
+      }
+    },
     "Minuto": {
       "localizations": {
         "en": {
@@ -4730,6 +4770,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Current status"
+          }
+        }
+      }
+    },
+    "Monta e ajusta seus treinos": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Builds and adjusts your workouts"
           }
         }
       }
@@ -4944,36 +4994,6 @@
         }
       }
     },
-    "Nenhum aluno. Convide pelo botão no canto superior.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No students. Invite with the button in the top corner."
-          }
-        }
-      }
-    },
-    "Nenhum amigo.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No friends."
-          }
-        }
-      }
-    },
-    "Nenhum professor.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No coaches."
-          }
-        }
-      }
-    },
     "Nenhum treino encontrado. Se você negou o acesso, libere em Ajustes > Saúde > Acesso a Dados > Treino no Watch.": {
       "localizations": {
         "en": {
@@ -5140,6 +5160,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Workout name"
+          }
+        }
+      }
+    },
+    "Nome, logo e cor no cartão dos alunos": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Name, logo and color on your students' card"
           }
         }
       }
@@ -5350,6 +5380,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Couldn't save the calendar: %@"
+          }
+        }
+      }
+    },
+    "Não deu certo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "That didn't work"
           }
         }
       }
@@ -5957,6 +5997,16 @@
         }
       }
     },
+    "Para professores": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "For coaches"
+          }
+        }
+      }
+    },
     "Para quê": {
       "localizations": {
         "en": {
@@ -6213,6 +6263,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ask like this"
+          }
+        }
+      }
+    },
+    "Peça o código do convite a ele. Ao aceitar, ele monta seus treinos direto no seu calendário, e eles vão sozinhos para o relógio.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ask them for the invite code. Once you accept, they build your workouts right in your calendar, and they go to your watch on their own."
           }
         }
       }
@@ -6573,12 +6633,12 @@
         }
       }
     },
-    "Quem tem o app abre o link e aceita. Quem não tem pode digitar o código em Turma → Tenho um código, ou aceitar pelo painel web.": {
+    "Quem tem o app abre o link e aceita. Quem não tem pode digitar o código em Equipe → Tenho um código, ou aceitar pelo painel web.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "People with the app open the link and accept. Those without it can type the code in Team → I have a code, or accept through the web panel."
+            "value": "People with the app open the link and accept. Others can type the code in Team → I have a code, or accept on the web dashboard."
           }
         }
       }
@@ -7483,6 +7543,16 @@
         }
       }
     },
+    "Seu professor monta e ajusta seus treinos direto no seu calendário, e eles vão sozinhos para o relógio. Com amigos, vocês trocam treinos. O calendário fica salvo na nuvem.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your coach builds and adjusts your workouts right in your calendar, and they go to your watch on their own. With friends, you swap workouts. Your calendar is saved in the cloud."
+          }
+        }
+      }
+    },
     "Seu treino, direto no relógio": {
       "localizations": {
         "en": {
@@ -7924,12 +7994,32 @@
         }
       }
     },
-    "Treine com outras pessoas": {
+    "Treina com professor ou assessoria?": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Train with other people"
+            "value": "Do you train with a coach or a running club?"
+          }
+        }
+      }
+    },
+    "Treinar junto é mais fácil": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Training together is easier"
+          }
+        }
+      }
+    },
+    "Treine com a sua equipe": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Train with your team"
           }
         }
       }
@@ -8174,16 +8264,6 @@
         }
       }
     },
-    "Turma": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Team"
-          }
-        }
-      }
-    },
     "Uma corrida desse tamanho, até 5% acima da sua maior recente.": {
       "localizations": {
         "en": {
@@ -8380,12 +8460,12 @@
         }
       }
     },
-    "Você ainda não está conectado a ninguém. Convide pela aba Turma.": {
+    "Você ainda não está conectado a ninguém. Convide pela aba Equipe.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "You aren't connected to anyone yet. Invite from the Team tab."
+            "value": "You're not connected to anyone yet. Invite people from the Team tab."
           }
         }
       }
@@ -8526,16 +8606,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Will be replaced"
-          }
-        }
-      }
-    },
-    "Vê e edita seus treinos": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sees and edits your workouts"
           }
         }
       }
