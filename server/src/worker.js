@@ -31,6 +31,9 @@
 //   MCP:         POST /mcp (OAuth 2.1: /.well-known/*, /oauth/register|authorize|token|revoke) ou POST /mcp/:token_pessoal
 //   Perfil:      GET/PUT /api/usuarios/:uid/perfil ; avisos: GET /api/avisos, POST /api/avisos/lidos,
 //                POST /api/avisos {para, texto} (recado do professor para um aluno)
+//   Equipe:      GET /api/equipe (grupos e mural) ; POST /api/grupos {nome} ; GET /api/grupos/:id ;
+//                POST /api/grupos/:id/convite ; DELETE /api/grupos/:id/membros/eu ;
+//                POST /api/mural {tipo, ref, titulo, detalhe} ; DELETE /api/mural/:id ; POST /api/mural/:id/aplauso
 //   Conectores:  GET /api/eu/conectores, DELETE /api/eu/conectores/:id ; páginas /claude e /privacidade
 //   Professor:   GET /api/alunos/resumo (visão geral: semana planejado × feito, pendências e alertas em código)
 //   LGPD:        GET /api/eu/exportar (todos os dados da conta em JSON) ; GET /api/eu/atividade (quem acessou o quê)
@@ -46,7 +49,7 @@
 
 import PAINEL_HTML from "./painel.html";
 
-const VERSION = "2.9.0";
+const VERSION = "2.10.0";
 const PROTOCOL_FALLBACK = "2025-06-18";
 const DAY = 864e5;
 const APP_SESSION_MS = 365 * DAY;
@@ -63,7 +66,7 @@ const UUID_RE = /^[0-9A-F]{8}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{12}$/
 const LEGACY_MCP_CUTOFF = Date.UTC(2027, 0, 31);
 const LEGACY_MCP_MS = 90 * DAY;
 /** Versão do texto de consentimento e da política. Mude quando o texto mudar: fica gravada em cada consentimento. */
-const PRIVACY_VERSION = "2026-11-12";
+const PRIVACY_VERSION = "2026-11-15";
 /** Prazos de retenção (LGPD, arts. 15 e 16). A política de privacidade mostra estes mesmos números. */
 const RETENCAO = {
   treinosApagadosDias: 90,
@@ -73,6 +76,7 @@ const RETENCAO = {
   avisosPendentesDias: 180,
   auditoriaDias: 365,
   clientesOauthSemUsoDias: 30,
+  muralDias: 30,
 };
 /** Destinos de retorno do conector oficial do Claude. Outros aparecem com aviso na tela de permissão. */
 const CLAUDE_HOSTS = ["claude.ai", "claude.com"];
@@ -140,6 +144,25 @@ const MIGRATIONS = [
   "ALTER TABLE historico ADD COLUMN indoor INTEGER",
   "ALTER TABLE historico ADD COLUMN detalhes TEXT",
   "ALTER TABLE marcas ADD COLUMN cor TEXT",
+  // Mural da equipe (15/11): consentimento próprio e o grupo de um convite de grupo.
+  "ALTER TABLE consentimentos ADD COLUMN mural INTEGER NOT NULL DEFAULT 0",
+  "ALTER TABLE consentimentos_log ADD COLUMN mural INTEGER",
+  "ALTER TABLE codigos ADD COLUMN alvo TEXT",
+];
+
+// Equipe (15/11): grupos (amigos; depois assessorias e empresas), mural e aplausos.
+// O mural só tem o que a pessoa escolheu mostrar, com o consentimento "mural" ligado; ao desligar, some na hora.
+const TEAM_TABLES = [
+  `CREATE TABLE IF NOT EXISTS grupos (id TEXT PRIMARY KEY, nome TEXT NOT NULL, tipo TEXT NOT NULL DEFAULT 'amigos',
+     dono_id TEXT NOT NULL, criado_em INTEGER NOT NULL)`,
+  `CREATE TABLE IF NOT EXISTS membros (grupo_id TEXT NOT NULL, usuario_id TEXT NOT NULL, papel TEXT NOT NULL DEFAULT 'membro',
+     criado_em INTEGER NOT NULL, PRIMARY KEY (grupo_id, usuario_id))`,
+  `CREATE INDEX IF NOT EXISTS membros_usuario ON membros(usuario_id)`,
+  `CREATE TABLE IF NOT EXISTS publicacoes (id TEXT PRIMARY KEY, usuario_id TEXT NOT NULL, tipo TEXT NOT NULL, ref TEXT NOT NULL,
+     titulo TEXT NOT NULL, detalhe TEXT, criado_em INTEGER NOT NULL, UNIQUE (usuario_id, ref))`,
+  `CREATE INDEX IF NOT EXISTS publicacoes_usuario ON publicacoes(usuario_id, criado_em)`,
+  `CREATE TABLE IF NOT EXISTS aplausos (publicacao_id TEXT NOT NULL, usuario_id TEXT NOT NULL, criado_em INTEGER NOT NULL,
+     PRIMARY KEY (publicacao_id, usuario_id))`,
 ];
 
 let schemaReady = false;
@@ -154,6 +177,7 @@ async function ensureSchema(env) {
       if (!/duplicate column/i.test(String(e?.message || e))) throw e;
     }
   }
+  await env.DB.batch(TEAM_TABLES.map((sql) => env.DB.prepare(sql)));
   schemaReady = true;
 }
 
@@ -186,7 +210,11 @@ const EN_ERRORS = {
   "Imagem grande demais. Use até 200 KB.": "Image too large. Use up to 200 KB.",
   "Use uma imagem PNG ou JPEG.": "Use a PNG or JPEG image.",
   "Você não é aluno desta pessoa.": "You are not this person's student.",
-  "Você não é professor desta pessoa.": "You are not this person's coach.",
+  "Dê um nome ao grupo.": "Give the group a name.",
+  "Grupo não encontrado.": "Group not found.",
+  "Ligue “Aparecer no mural” para publicar.": "Turn on “Show me on the team feed” to post.",
+  "Faltam dados da publicação.": "Post details are missing.",
+  "Publicação não encontrada.": "Post not found.",
   "Escreva o recado.": "Write the message.",
   "Recado longo demais (até 280 caracteres).": "Message too long (up to 280 characters).",
   "Assinatura do token de login inválida.": "Invalid sign-in token signature.",
@@ -729,8 +757,8 @@ async function resolveTarget(env, me, uid) {
  * Sem consentimento, o servidor não guarda esses dados e nunca os mostra.
  */
 async function getConsents(env, userId) {
-  const r = await one(env, "SELECT professores, claude FROM consentimentos WHERE usuario_id = ?", userId);
-  return { professores: !!r?.professores, claude: !!r?.claude };
+  const r = await one(env, "SELECT professores, claude, mural FROM consentimentos WHERE usuario_id = ?", userId);
+  return { professores: !!r?.professores, claude: !!r?.claude, mural: !!r?.mural };
 }
 
 async function setConsents(env, userId, input, origem = "app") {
@@ -738,18 +766,22 @@ async function setConsents(env, userId, input, origem = "app") {
   const next = {
     professores: typeof input.professores === "boolean" ? input.professores : current.professores,
     claude: typeof input.claude === "boolean" ? input.claude : current.claude,
+    mural: typeof input.mural === "boolean" ? input.mural : current.mural,
   };
   const now = Date.now();
-  await run(env, `INSERT INTO consentimentos (usuario_id, professores, claude, atualizado_em) VALUES (?, ?, ?, ?)
-    ON CONFLICT(usuario_id) DO UPDATE SET professores = excluded.professores, claude = excluded.claude, atualizado_em = excluded.atualizado_em`,
-    userId, next.professores ? 1 : 0, next.claude ? 1 : 0, now);
+  await run(env, `INSERT INTO consentimentos (usuario_id, professores, claude, mural, atualizado_em) VALUES (?, ?, ?, ?, ?)
+    ON CONFLICT(usuario_id) DO UPDATE SET professores = excluded.professores, claude = excluded.claude, mural = excluded.mural,
+    atualizado_em = excluded.atualizado_em`,
+    userId, next.professores ? 1 : 0, next.claude ? 1 : 0, next.mural ? 1 : 0, now);
   // Cada escolha fica registrada com a versão do texto mostrado (prova do consentimento).
-  await run(env, `INSERT INTO consentimentos_log (id, usuario_id, professores, claude, maioridade, versao, origem, criado_em)
-    VALUES (?, ?, ?, ?, NULL, ?, ?, ?)`, randomString(14), userId, next.professores ? 1 : 0, next.claude ? 1 : 0,
-    PRIVACY_VERSION, String(origem).slice(0, 20), now);
+  await run(env, `INSERT INTO consentimentos_log (id, usuario_id, professores, claude, mural, maioridade, versao, origem, criado_em)
+    VALUES (?, ?, ?, ?, ?, NULL, ?, ?, ?)`, randomString(14), userId, next.professores ? 1 : 0, next.claude ? 1 : 0,
+    next.mural ? 1 : 0, PRIVACY_VERSION, String(origem).slice(0, 20), now);
   await audit(env, { usuario: userId, ator: userId, via: origem, acao: "consentimento",
-    detalhe: `professores=${next.professores ? "sim" : "não"}; claude=${next.claude ? "sim" : "não"}` });
+    detalhe: `professores=${next.professores ? "sim" : "não"}; claude=${next.claude ? "sim" : "não"}; mural=${next.mural ? "sim" : "não"}` });
   if (!next.professores && !next.claude) await purgeHealth(env, userId);
+  // Desligou o mural: o que estava lá sai na hora (com os aplausos recebidos).
+  if (current.mural && !next.mural) await purgeMural(env, userId);
   return next;
 }
 
@@ -1283,7 +1315,8 @@ const INVITE_TYPES = {
   amigo: "convite_amigo",
 };
 
-function inviteText(tipo, nome) {
+function inviteText(tipo, nome, grupo) {
+  if (tipo === "convite_grupo") return `${nome} convidou você para o grupo “${grupo || ""}” no Treino no Watch.`;
   if (tipo === "convite_aluno") return `${nome} convidou você para ser aluno(a) e acompanhar seus treinos no Treino no Watch.`;
   if (tipo === "convite_professor") return `${nome} convidou você para ser professor(a): você verá e poderá editar os treinos e o perfil de atleta dessa pessoa. Dados do app Saúde e lesões só aparecem se ela autorizar.`;
   return `${nome} quer trocar treinos com você no Treino no Watch.`;
@@ -1305,8 +1338,10 @@ async function createCode(env, userId, tipo, ttl) {
 
 async function loadInvite(env, raw) {
   const codigo = normCode(raw);
-  const row = await one(env, "SELECT c.*, u.nome, u.email FROM codigos c JOIN usuarios u ON u.id = c.usuario_id WHERE c.codigo = ?", codigo);
-  if (!row || !row.tipo.startsWith("convite_") || row.usado_em || row.expira_em < Date.now()) {
+  const row = await one(env, `SELECT c.*, u.nome, u.email, g.nome AS grupo_nome FROM codigos c JOIN usuarios u ON u.id = c.usuario_id
+    LEFT JOIN grupos g ON g.id = c.alvo WHERE c.codigo = ?`, codigo);
+  if (!row || !row.tipo.startsWith("convite_") || row.usado_em || row.expira_em < Date.now()
+      || (row.tipo === "convite_grupo" && !row.grupo_nome)) {
     throw new HttpError(404, "Convite não encontrado, já usado ou expirado.");
   }
   return row;
@@ -1316,6 +1351,12 @@ async function acceptInvite(env, me, raw) {
   const inv = await loadInvite(env, raw);
   if (inv.usuario_id === me.id) throw new HttpError(400, "Este convite é seu. Mande para a outra pessoa.");
   const now = Date.now();
+  if (inv.tipo === "convite_grupo") {
+    await run(env, "INSERT OR IGNORE INTO membros (grupo_id, usuario_id, papel, criado_em) VALUES (?, ?, 'membro', ?)", inv.alvo, me.id, now);
+    // Um convite de grupo serve a várias pessoas até vencer: não é marcado como usado.
+    return { ok: true, com: publicUser({ id: inv.usuario_id, nome: inv.nome, email: inv.email }), papel_da_outra_pessoa: "grupo",
+      grupo: { id: inv.alvo, nome: inv.grupo_nome } };
+  }
   if (inv.tipo === "convite_aluno") {
     await run(env, "INSERT OR IGNORE INTO vinculos (professor_id, aluno_id, criado_em) VALUES (?, ?, ?)", inv.usuario_id, me.id, now);
   } else if (inv.tipo === "convite_professor") {
@@ -1337,6 +1378,63 @@ async function removeConnection(env, me, uid, tipo) {
   else if (tipo === "amigo") {
     await run(env, "DELETE FROM amizades WHERE (a = ?1 AND b = ?2) OR (a = ?2 AND b = ?1)", me.id, uid);
   } else throw new HttpError(400, "tipo deve ser aluno, professor ou amigo.");
+}
+
+// ---------------------------------------------------------------- equipe: grupos e mural
+
+/** Se `other` está na minha equipe (eu, meus amigos ou alguém dos meus grupos). */
+async function inMyTeam(env, meId, other) {
+  return !!(await one(env, `SELECT 1 AS ok WHERE ?2 IN (${TEAM_SQL})`, meId, other));
+}
+
+async function purgeMural(env, userId) {
+  await env.DB.batch([
+    env.DB.prepare("DELETE FROM aplausos WHERE publicacao_id IN (SELECT id FROM publicacoes WHERE usuario_id = ?)").bind(userId),
+    env.DB.prepare("DELETE FROM publicacoes WHERE usuario_id = ?").bind(userId),
+  ]);
+}
+
+async function myGroups(env, meId) {
+  return all(env, `SELECT g.id, g.nome, g.tipo, m.papel, (SELECT COUNT(*) FROM membros x WHERE x.grupo_id = g.id) AS membros
+    FROM membros m JOIN grupos g ON g.id = m.grupo_id WHERE m.usuario_id = ? ORDER BY g.nome`, meId);
+}
+
+/** Subconsulta com as pessoas cujo mural eu vejo (?1 = eu): não depende do tamanho da equipe. */
+const TEAM_SQL = `SELECT ?1 UNION SELECT b FROM amizades WHERE a = ?1
+  UNION SELECT m2.usuario_id FROM membros m1 JOIN membros m2 ON m2.grupo_id = m1.grupo_id WHERE m1.usuario_id = ?1`;
+
+async function teamFeed(env, meId) {
+  const rows = await all(env, `SELECT p.id, p.usuario_id, u.nome, p.tipo, p.titulo, p.detalhe, p.criado_em,
+      (SELECT COUNT(*) FROM aplausos a WHERE a.publicacao_id = p.id) AS aplausos,
+      EXISTS (SELECT 1 FROM aplausos a WHERE a.publicacao_id = p.id AND a.usuario_id = ?1) AS aplaudi
+    FROM publicacoes p JOIN usuarios u ON u.id = p.usuario_id
+    JOIN consentimentos c ON c.usuario_id = p.usuario_id AND c.mural = 1
+    WHERE p.usuario_id IN (${TEAM_SQL}) AND p.criado_em > ?2
+    ORDER BY p.criado_em DESC LIMIT 60`, meId, Date.now() - 14 * DAY);
+  return rows.map((r) => ({ id: r.id, autor: { id: r.usuario_id, nome: r.nome }, tipo: r.tipo, titulo: r.titulo,
+    detalhe: r.detalhe, criado_em: r.criado_em, aplausos: r.aplausos, aplaudi: !!r.aplaudi, meu: r.usuario_id === meId }));
+}
+
+async function requireMember(env, groupId, meId) {
+  const g = await one(env, `SELECT g.*, m.papel FROM grupos g JOIN membros m ON m.grupo_id = g.id AND m.usuario_id = ?
+    WHERE g.id = ?`, meId, groupId);
+  if (!g) throw new HttpError(404, "Grupo não encontrado.");
+  return g;
+}
+
+async function leaveGroup(env, groupId, meId) {
+  const g = await requireMember(env, groupId, meId);
+  await run(env, "DELETE FROM membros WHERE grupo_id = ? AND usuario_id = ?", groupId, meId);
+  if (g.dono_id !== meId) return;
+  // Quem criou saiu: o grupo passa para quem entrou primeiro; sem ninguém, acaba.
+  const next = await one(env, "SELECT usuario_id FROM membros WHERE grupo_id = ? ORDER BY criado_em LIMIT 1", groupId);
+  if (next) {
+    await run(env, "UPDATE grupos SET dono_id = ? WHERE id = ?", next.usuario_id, groupId);
+    await run(env, "UPDATE membros SET papel = 'dono' WHERE grupo_id = ? AND usuario_id = ?", groupId, next.usuario_id);
+  } else {
+    await run(env, "DELETE FROM grupos WHERE id = ?", groupId);
+    await run(env, "DELETE FROM codigos WHERE alvo = ?", groupId);
+  }
 }
 
 // ---------------------------------------------------------------- envios e links
@@ -1454,7 +1552,7 @@ async function invitePage(env, raw, lang = "pt") {
   const testflight = env.TESTFLIGHT_URL
     ? `<p class="small">Ainda não tem o app? <a href="${escapeHtml(env.TESTFLIGHT_URL)}">Instale pelo TestFlight</a>.</p>` : "";
   return html(enPage(lang, page("Convite · Treino no Watch", `<h1>Convite</h1>
-<p>${escapeHtml(inviteText(inv.tipo, inv.nome || "Alguém"))}</p>
+<p>${escapeHtml(inviteText(inv.tipo, inv.nome || "Alguém", inv.grupo_nome))}</p>
 <div class="card"><p class="meta">Código do convite</p><p class="code">${codigo}</p>
 <p class="small">Válido até ${new Date(inv.expira_em).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" })}.</p></div>
 <a class="btn primary" href="${appLink}">Aceitar no app</a>
@@ -1576,14 +1674,15 @@ Responsáveis: ${escapeHtml(responsaveis)}.</p>
 <li><b>Conta</b> — identificador do login Apple ou Google, nome e e-mail. Para criar e manter a conta. Base: execução do contrato (art. 7º, V).</li>
 <li><b>Calendário e perfil de atleta</b> — treinos (nome, data, etapas, ritmos, observações e se a corrida é ao ar livre ou na esteira) e o perfil que você preencher (objetivo, prova, disponibilidade, nível, volume, ritmos). Para prestar o serviço: guardar, sincronizar e compartilhar o plano. Base: execução do contrato (art. 7º, V).</li>
 <li><b>Dados de saúde, só se você autorizar</b> — do app Saúde: se o treino foi feito, um resumo (distância, duração, ritmo e frequência cardíaca média), o histórico das últimas semanas e, das corridas recentes, o tempo de cada quilômetro e o tempo em cada zona de frequência cardíaca (rotas de GPS e mapas não saem do iPhone); do perfil: um resumo do momento atual calculado pelo app (volume e frequência das últimas semanas, ritmo leve, recordes pessoais e VO2 máx), lesões, dores e restrições e, só se você ligar essa opção no perfil de atleta, as medidas do corpo (idade, sexo, altura, peso, percentual de gordura e massa magra). Para mostrar a quem você autorizar (seus professores e/ou o seu Claude). Base: consentimento específico e destacado (art. 11, I), que você dá e retira em Perfil → Conta → Privacidade.</li>
-<li><b>Conexões, convites, envios e avisos</b> — com professores, alunos e amigos. Base: execução do contrato (art. 7º, V).</li>
+<li><b>Conexões, convites, envios e avisos</b> — com professores, alunos e amigos, e os grupos de que você participa. Base: execução do contrato (art. 7º, V).</li>
+<li><b>Mural da equipe, só se você ligar</b> — "treinou hoje" com o nome do treino e, quando você escolher mostrar um treino, os números que escolher (distância, tempo, recorde, medalha); e os aplausos. Quem vê: seus amigos e as pessoas dos seus grupos. Frequência cardíaca, sono, lesões e percurso nunca vão ao mural. Base: consentimento (art. 11, I), que você retira desligando "Aparecer no mural" — aí suas publicações são apagadas na hora.</li>
 <li><b>Registros de segurança</b> — logins, mudanças de consentimento, acessos de professores e do Claude aos seus dados e exportações; e uma contagem de tentativas por endereço IP contra abuso. Base: legítimo interesse em proteger a sua conta (art. 7º, IX).</li>
 <li><b>Declaração de idade</b> — veja o item 8.</li></ul></div>
 <div class="card"><h2>3. Quem vê e com quem compartilhamos</h2><ul>
 <li>Você, sempre.</li>
 <li>Seus professores: veem e editam seu calendário e perfil. Dados de saúde (inclusive lesões) só com "Compartilhar com meus professores" ligado — isso inclui as ferramentas que eles usam, como o Claude deles.</li>
 <li>O Claude que você conectar (serviço da Anthropic, com termos e política próprios): vê seu calendário e perfil; dados de saúde só com "Compartilhar com o meu Claude" ligado.</li>
-<li>Amigos: só os treinos que você enviar. Links públicos de treino: quem tiver o endereço; você vê e apaga seus links no painel.</li>
+<li>Amigos e pessoas dos seus grupos: os treinos que você enviar e, com "Aparecer no mural" ligado, o que você publicar no mural. Links públicos de treino: quem tiver o endereço; você vê e apaga seus links no painel.</li>
 <li>Operadores que tratam dados em nosso nome, só para o serviço funcionar: Cloudflare (hospedagem e banco de dados), Google e Apple (login, se você usar).</li></ul>
 <p>Não vendemos dados, não usamos para publicidade e não fazemos rastreamento entre apps.</p></div>
 <div class="card"><h2>4. Transferência internacional</h2>
@@ -1595,8 +1694,9 @@ Responsáveis: ${escapeHtml(responsaveis)}.</p>
 <li>Envios de treino: ${r.enviosRecebidosDias} dias depois de recebidos; não recebidos, ${r.enviosPendentesDias} dias.</li>
 <li>Avisos: ${r.avisosLidosDias} dias depois de lidos; não lidos, ${r.avisosPendentesDias} dias.</li>
 <li>Registros de segurança: ${r.auditoriaDias} dias. Tentativas por endereço IP: 1 dia.</li>
+<li>Mural: ${r.muralDias} dias, ou até você desligar "Aparecer no mural".</li>
 <li>Links públicos: até você apagar o link ou a conta.</li></ul>
-<p>Apagar a conta (app: Perfil → Conta → Apagar conta; painel: Conta → Apagar minha conta) apaga tudo do servidor na hora.</p></div>
+<p>Apagar a conta (app: Você → Ajustes → Conta e privacidade → Apagar conta; painel: Conta → Apagar minha conta) apaga tudo do servidor na hora.</p></div>
 <div class="card"><h2>6. Seus direitos (art. 18) e como exercer</h2><ul>
 <li>Confirmação, acesso e portabilidade: "Baixar meus dados" no app (Perfil → Conta) ou no painel gera um arquivo com tudo o que guardamos.</li>
 <li>Correção: edite nome, perfil e treinos no app ou no painel.</li>
@@ -2482,7 +2582,8 @@ async function handleApi(request, env, url, path) {
     const marca = marcaDe ? await brandInfo(env, marcaDe) : null;
     return json({ tipo: inv.tipo.replace("convite_", ""), de: { nome: inv.nome || null }, expira_em: inv.expira_em,
       marca: marca ? { nome: marca.nome, cor: marca.cor, tem_logo: marca.tem_logo } : null,
-      texto: inviteText(inv.tipo, inv.nome || "Alguém") });
+      grupo: inv.tipo === "convite_grupo" ? inv.grupo_nome : null,
+      texto: inviteText(inv.tipo, inv.nome || "Alguém", inv.grupo_nome) });
   }
 
   const { user: me, sessionHash, session } = await authenticate(request, env);
@@ -2533,6 +2634,10 @@ async function handleApi(request, env, url, path) {
         env.DB.prepare("DELETE FROM envios WHERE usuario_id = ? OR de_id = ?").bind(me.id, me.id),
         env.DB.prepare("DELETE FROM vinculos WHERE professor_id = ? OR aluno_id = ?").bind(me.id, me.id),
         env.DB.prepare("DELETE FROM amizades WHERE a = ? OR b = ?").bind(me.id, me.id),
+        env.DB.prepare("DELETE FROM aplausos WHERE usuario_id = ? OR publicacao_id IN (SELECT id FROM publicacoes WHERE usuario_id = ?)").bind(me.id, me.id),
+        env.DB.prepare("DELETE FROM publicacoes WHERE usuario_id = ?").bind(me.id),
+        env.DB.prepare("DELETE FROM membros WHERE usuario_id = ? OR grupo_id IN (SELECT id FROM grupos WHERE dono_id = ?)").bind(me.id, me.id),
+        env.DB.prepare("DELETE FROM grupos WHERE dono_id = ?").bind(me.id),
         env.DB.prepare("DELETE FROM codigos WHERE usuario_id = ?").bind(me.id),
         env.DB.prepare("DELETE FROM links WHERE usuario_id = ?").bind(me.id),
         env.DB.prepare("DELETE FROM sessoes WHERE usuario_id = ?").bind(me.id),
@@ -2620,6 +2725,73 @@ async function handleApi(request, env, url, path) {
     await run(env, "INSERT INTO avisos (id, usuario_id, de_id, texto, criado_em) VALUES (?, ?, ?, ?, ?)",
       randomString(12), para, me.id, `${me.nome || "Seu professor"} mandou um recado: “${texto}”`, Date.now());
     return json({ ok: true });
+  }
+  // Equipe: grupos, mural e aplausos.
+  if (path === "/api/equipe" && method === "GET") {
+    const consentimentos = await getConsents(env, me.id);
+    return json({ mural_ligado: consentimentos.mural, grupos: await myGroups(env, me.id), mural: await teamFeed(env, me.id) });
+  }
+  if (path === "/api/grupos" && method === "POST") {
+    const body = await readJson(request);
+    const nome = String(body.nome || "").replace(/\s+/g, " ").trim().slice(0, 60);
+    if (!nome) throw new HttpError(400, "Dê um nome ao grupo.");
+    await rateLimit(env, `grupo:${me.id}`, 20, 24 * 3600e3);
+    const id = randomString(12);
+    const now = Date.now();
+    await env.DB.batch([
+      env.DB.prepare("INSERT INTO grupos (id, nome, tipo, dono_id, criado_em) VALUES (?, ?, 'amigos', ?, ?)").bind(id, nome, me.id, now),
+      env.DB.prepare("INSERT INTO membros (grupo_id, usuario_id, papel, criado_em) VALUES (?, ?, 'dono', ?)").bind(id, me.id, now),
+    ]);
+    return json({ grupo: { id, nome, tipo: "amigos", papel: "dono", membros: 1 } });
+  }
+  if ((m = path.match(/^\/api\/grupos\/([A-Za-z0-9]+)$/)) && method === "GET") {
+    const g = await requireMember(env, m[1], me.id);
+    const membros = await all(env, `SELECT u.id, u.nome, m.papel FROM membros m JOIN usuarios u ON u.id = m.usuario_id
+      WHERE m.grupo_id = ? ORDER BY m.criado_em`, g.id);
+    return json({ grupo: { id: g.id, nome: g.nome, tipo: g.tipo, papel: g.papel }, membros });
+  }
+  if ((m = path.match(/^\/api\/grupos\/([A-Za-z0-9]+)\/convite$/)) && method === "POST") {
+    const g = await requireMember(env, m[1], me.id);
+    const c = await createCode(env, me.id, "convite_grupo", INVITE_MS);
+    await run(env, "UPDATE codigos SET alvo = ? WHERE codigo = ?", g.id, c.codigo);
+    const link = `${origin}/c/${c.codigo}`;
+    return json({ codigo: prettyCode(c.codigo), url: link, expira_em: c.expira_em,
+      texto: `${me.nome || "Eu"} chamou você para o grupo “${g.nome}” no Treino no Watch. Abra: ${link} (código ${prettyCode(c.codigo)})` });
+  }
+  if ((m = path.match(/^\/api\/grupos\/([A-Za-z0-9]+)\/membros\/eu$/)) && method === "DELETE") {
+    await leaveGroup(env, m[1], me.id);
+    return json({ ok: true });
+  }
+  if (path === "/api/mural" && method === "POST") {
+    if (!(await getConsents(env, me.id)).mural) throw new HttpError(403, "Ligue “Aparecer no mural” para publicar.");
+    const body = await readJson(request);
+    const tipo = body.tipo === "compartilhado" ? "compartilhado" : "treinou";
+    const ref = String(body.ref || "").slice(0, 64);
+    const titulo = String(body.titulo || "").replace(/\s+/g, " ").trim().slice(0, 80);
+    // "Treinou hoje" automático leva só o nome do treino; números, recorde ou medalha só quando a pessoa escolhe mostrar.
+    const detalhe = tipo === "compartilhado" ? (String(body.detalhe || "").replace(/\s+/g, " ").trim().slice(0, 120) || null) : null;
+    if (!ref || !titulo) throw new HttpError(400, "Faltam dados da publicação.");
+    await rateLimit(env, `mural:${me.id}`, 60, 3600e3);
+    await run(env, `INSERT INTO publicacoes (id, usuario_id, tipo, ref, titulo, detalhe, criado_em) VALUES (?, ?, ?, ?, ?, ?, ?)
+      ON CONFLICT(usuario_id, ref) DO UPDATE SET
+        tipo = CASE WHEN excluded.tipo = 'compartilhado' THEN 'compartilhado' ELSE publicacoes.tipo END,
+        titulo = excluded.titulo,
+        detalhe = CASE WHEN excluded.tipo = 'compartilhado' THEN excluded.detalhe ELSE publicacoes.detalhe END`,
+      randomString(12), me.id, tipo, ref, titulo, detalhe, Date.now());
+    return json({ ok: true });
+  }
+  if ((m = path.match(/^\/api\/mural\/([A-Za-z0-9]+)$/)) && method === "DELETE") {
+    await run(env, "DELETE FROM aplausos WHERE publicacao_id = ? AND publicacao_id IN (SELECT id FROM publicacoes WHERE usuario_id = ?)", m[1], me.id);
+    await run(env, "DELETE FROM publicacoes WHERE id = ? AND usuario_id = ?", m[1], me.id);
+    return json({ ok: true });
+  }
+  if ((m = path.match(/^\/api\/mural\/([A-Za-z0-9]+)\/aplauso$/)) && method === "POST") {
+    const p = await one(env, "SELECT usuario_id FROM publicacoes WHERE id = ?", m[1]);
+    if (!p || !(await inMyTeam(env, me.id, p.usuario_id))) throw new HttpError(404, "Publicação não encontrada.");
+    const had = await one(env, "SELECT 1 AS ok FROM aplausos WHERE publicacao_id = ? AND usuario_id = ?", m[1], me.id);
+    if (had) await run(env, "DELETE FROM aplausos WHERE publicacao_id = ? AND usuario_id = ?", m[1], me.id);
+    else await run(env, "INSERT INTO aplausos (publicacao_id, usuario_id, criado_em) VALUES (?, ?, ?)", m[1], me.id, Date.now());
+    return json({ aplaudi: !had });
   }
   if (path === "/api/avisos/lidos" && method === "POST") {
     const body = await readJson(request);
@@ -2762,7 +2934,7 @@ async function handleApi(request, env, url, path) {
     await rateLimit(env, `convite:${me.id}`, 30, 10 * 60e3);
     const inv = await loadInvite(env, m[1]);
     return json({ tipo: inv.tipo.replace("convite_", ""), de: publicUser({ id: inv.usuario_id, nome: inv.nome, email: inv.email }),
-      texto: inviteText(inv.tipo, inv.nome || "Alguém") });
+      texto: inviteText(inv.tipo, inv.nome || "Alguém", inv.grupo_nome) });
   }
 
   // Envios entre pessoas
@@ -2820,7 +2992,7 @@ async function exportData(env, origin, me) {
     },
     consentimentos_atuais: await getConsents(env, me.id),
     historico_de_consentimentos: (await all(env,
-      "SELECT professores, claude, maioridade, versao, origem, criado_em FROM consentimentos_log WHERE usuario_id = ? ORDER BY criado_em",
+      "SELECT professores, claude, mural, maioridade, versao, origem, criado_em FROM consentimentos_log WHERE usuario_id = ? ORDER BY criado_em",
       me.id)).map((c) => ({ ...c, criado_em: iso(c.criado_em) })),
     perfil_de_atleta: (await getProfile(env, me.id)).perfil,
     treinos: treinos.map((r) => ({ ...rowToItem(r), atualizado_em: iso(r.atualizado_em) })),
@@ -2831,6 +3003,9 @@ async function exportData(env, origin, me) {
     envios: envios.map((e) => ({ id: e.id, titulo: e.titulo, de: e.de_id ? e.de_nome : "Claude", para: e.para_nome,
       treinos: JSON.parse(e.treinos), criado_em: iso(e.criado_em), recebido_em: iso(e.recebido_em) })),
     links_publicos: await listLinks(env, origin, me.id),
+    grupos: await myGroups(env, me.id),
+    mural: (await all(env, "SELECT tipo, titulo, detalhe, criado_em FROM publicacoes WHERE usuario_id = ? ORDER BY criado_em", me.id))
+      .map((p) => ({ ...p, criado_em: iso(p.criado_em) })),
     avisos: (await all(env, "SELECT texto, criado_em, lido_em FROM avisos WHERE usuario_id = ? ORDER BY criado_em", me.id))
       .map((a) => ({ texto: a.texto, criado_em: iso(a.criado_em), lido_em: iso(a.lido_em) })),
     conexoes_do_claude: (await all(env, `SELECT c.nome, MIN(t.criado_em) AS desde FROM oauth_tokens t JOIN oauth_clientes c
@@ -2886,6 +3061,8 @@ async function cleanup(env, now = Date.now()) {
     ["avisos_lidos", "DELETE FROM avisos WHERE lido_em IS NOT NULL AND lido_em < ?", d(r.avisosLidosDias)],
     ["avisos_pendentes", "DELETE FROM avisos WHERE lido_em IS NULL AND criado_em < ?", d(r.avisosPendentesDias)],
     ["auditoria", "DELETE FROM auditoria WHERE criado_em < ?", d(r.auditoriaDias)],
+    ["aplausos", "DELETE FROM aplausos WHERE publicacao_id IN (SELECT id FROM publicacoes WHERE criado_em < ?)", d(r.muralDias)],
+    ["mural", "DELETE FROM publicacoes WHERE criado_em < ?", d(r.muralDias)],
     ["tentativas", "DELETE FROM tentativas WHERE janela < ?", d(1)],
     ["codigos", "DELETE FROM codigos WHERE expira_em < ?", d(1)],
     ["sessoes", "DELETE FROM sessoes WHERE expira_em < ?", now],

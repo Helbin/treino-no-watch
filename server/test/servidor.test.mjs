@@ -507,3 +507,60 @@ test("recado do professor: só para os próprios alunos, vira aviso e respeita o
   assert.equal((await call("/api/avisos", { token: prof.token, method: "POST", body: { para: alunoId, texto: "   " } })).status, 400);
   assert.equal((await call("/api/avisos", { token: prof.token, method: "POST", body: { para: alunoId, texto: "x".repeat(281) } })).status, 400);
 });
+
+test("equipe: grupo por convite, mural só com consentimento, aplauso entre conectados e apagado ao desligar", async () => {
+  const ana = await login("ana-mural", "Ana Mural");
+  const bia = await login("bia-mural", "Bia Mural");
+  const fora = await login("fora-mural", "Fora Mural");
+  const consent = (u, mural) => call("/api/eu", { token: u.token, method: "PATCH", body: { consentimentos: { mural } } });
+
+  // Grupo e convite (serve a mais de uma pessoa até vencer).
+  const g = (await call("/api/grupos", { token: ana.token, method: "POST", body: { nome: "  Corrida de domingo " } })).json.grupo;
+  assert.equal(g.nome, "Corrida de domingo");
+  const conv = (await call(`/api/grupos/${g.id}/convite`, { token: ana.token, method: "POST" })).json;
+  const previa = (await call(`/api/convites/${conv.codigo}/previa`)).json;
+  assert.equal(previa.tipo, "grupo");
+  assert.equal(previa.grupo, "Corrida de domingo");
+  assert.equal((await call("/api/convites/aceitar", { token: bia.token, method: "POST", body: { codigo: conv.codigo } })).status, 200);
+  assert.equal((await call(`/api/convites/${conv.codigo}/previa`)).status, 200, "convite de grupo continua valendo");
+  assert.equal((await call(`/api/grupos/${g.id}`, { token: bia.token })).json.membros.length, 2);
+  assert.equal((await call(`/api/grupos/${g.id}`, { token: fora.token })).status, 404);
+
+  // Sem consentimento não publica.
+  const post = (u, body) => call("/api/mural", { token: u.token, method: "POST", body });
+  assert.equal((await post(ana, { tipo: "treinou", ref: "w1", titulo: "Leve 6 km" })).status, 403);
+  await consent(ana, true);
+  // "Treinou" automático não leva números, mesmo que o app mande.
+  assert.equal((await post(ana, { tipo: "treinou", ref: "w1", titulo: "Leve 6 km", detalhe: "6,1 km · FC 150" })).status, 200);
+  let feed = (await call("/api/equipe", { token: bia.token })).json;
+  assert.equal(feed.mural.length, 1);
+  assert.equal(feed.mural[0].detalhe, null);
+  assert.equal(feed.mural[0].autor.nome, "Ana Mural");
+  // Mostrar no mural (escolha da pessoa) atualiza a mesma publicação com os números escolhidos.
+  await post(ana, { tipo: "compartilhado", ref: "w1", titulo: "Leve 6 km", detalhe: "6,1 km · 36:20" });
+  feed = (await call("/api/equipe", { token: bia.token })).json;
+  assert.equal(feed.mural.length, 1);
+  assert.equal(feed.mural[0].detalhe, "6,1 km · 36:20");
+
+  // Quem não está conectado não vê nem aplaude.
+  assert.equal((await call("/api/equipe", { token: fora.token })).json.mural.length, 0);
+  const pid = feed.mural[0].id;
+  assert.equal((await call(`/api/mural/${pid}/aplauso`, { token: fora.token, method: "POST" })).status, 404);
+  assert.equal((await call(`/api/mural/${pid}/aplauso`, { token: bia.token, method: "POST" })).json.aplaudi, true);
+  feed = (await call("/api/equipe", { token: ana.token })).json;
+  assert.equal(feed.mural[0].aplausos, 1);
+  assert.equal(feed.mural[0].meu, true);
+
+  // Desligar o mural apaga as publicações na hora e fica no histórico de consentimentos.
+  await consent(ana, false);
+  assert.equal((await call("/api/equipe", { token: bia.token })).json.mural.length, 0);
+  const exp = (await call("/api/eu/exportar", { token: ana.token })).json;
+  assert.equal(exp.mural.length, 0);
+  assert.ok(exp.historico_de_consentimentos.some((c) => c.mural === 1));
+
+  // Quem criou sai: o grupo passa para a Bia.
+  await call(`/api/grupos/${g.id}/membros/eu`, { token: ana.token, method: "DELETE" });
+  const depois = (await call(`/api/grupos/${g.id}`, { token: bia.token })).json;
+  assert.equal(depois.membros.length, 1);
+  assert.equal(depois.membros[0].papel, "dono");
+});

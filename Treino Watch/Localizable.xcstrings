@@ -77,6 +77,22 @@
         }
       }
     },
+    "%@ chamou você para o grupo “%@”": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$@ chamou você para o grupo “%2$@”"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ invited you to the group “%@”"
+          }
+        }
+      }
+    },
     "%@ coloca treino(s) em dias que já têm outro treino. Confira se algum deve sair.": {
       "localizations": {
         "en": {
@@ -337,6 +353,16 @@
         }
       }
     },
+    "%@ treinou": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ trained"
+          }
+        }
+      }
+    },
     "%@ · %@": {
       "localizations": {
         "pt-BR": {
@@ -474,6 +500,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld before 8 am"
+          }
+        }
+      }
+    },
+    "%lld aplausos": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld claps"
           }
         }
       }
@@ -812,6 +848,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld not recorded"
+          }
+        }
+      }
+    },
+    "%lld pessoas": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld people"
           }
         }
       }
@@ -1663,6 +1709,26 @@
         }
       }
     },
+    "Aparecer no mural": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show me on the team feed"
+          }
+        }
+      }
+    },
+    "Aplaudir": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clap"
+          }
+        }
+      }
+    },
     "App Saúde": {
       "localizations": {
         "en": {
@@ -2224,6 +2290,16 @@
         }
       }
     },
+    "Como vai aparecer": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "How it will look"
+          }
+        }
+      }
+    },
     "Como você está se sentindo?": {
       "localizations": {
         "en": {
@@ -2524,6 +2600,16 @@
         }
       }
     },
+    "Convidar para o grupo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Invite to the group"
+          }
+        }
+      }
+    },
     "Convite": {
       "localizations": {
         "en": {
@@ -2701,6 +2787,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Runs per week"
+          }
+        }
+      }
+    },
+    "Criar": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Create"
+          }
+        }
+      }
+    },
+    "Criar grupo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Create group"
           }
         }
       }
@@ -3001,6 +3107,16 @@
         }
       }
     },
+    "Distância e tempo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Distance and time"
+          }
+        }
+      }
+    },
     "Distância total": {
       "localizations": {
         "en": {
@@ -3163,6 +3279,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sign in (Team tab or You → Settings) to send workouts to students, coaches and friends."
+          }
+        }
+      }
+    },
+    "Entre na sua conta (aba Equipe) para usar o mural.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sign in (Team tab) to use the team feed."
           }
         }
       }
@@ -4046,6 +4172,16 @@
         }
       }
     },
+    "Grupos": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Groups"
+          }
+        }
+      }
+    },
     "Guia completo": {
       "localizations": {
         "en": {
@@ -4314,6 +4450,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Read from the Health app; for now they stay on this iPhone only. Turn this on so your coach and Claude take age, weight, height and composition into account when building the plan (it works together with Health sharing in You → Settings → Account and privacy → Privacy)."
+          }
+        }
+      }
+    },
+    "Ligar": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turn on"
           }
         }
       }
@@ -4984,6 +5130,26 @@
         }
       }
     },
+    "Mostrar no mural": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show on the team feed"
+          }
+        }
+      }
+    },
+    "Mostrar no mural da equipe": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show on the team feed"
+          }
+        }
+      }
+    },
     "Mostrar o percurso": {
       "localizations": {
         "en": {
@@ -5054,6 +5220,16 @@
         }
       }
     },
+    "Mural": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Team feed"
+          }
+        }
+      }
+    },
     "Musculação": {
       "localizations": {
         "en": {
@@ -5090,6 +5266,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "On the next screen, choose what to allow. You can change it later in iPhone Settings → Health → Data Access."
+          }
+        }
+      }
+    },
+    "Nada nos últimos 14 dias. Quando seus amigos e grupos treinarem, aparece aqui.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing in the last 14 days. When your friends and groups train, it shows up here."
           }
         }
       }
@@ -5284,6 +5470,16 @@
         }
       }
     },
+    "No grupo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In the group"
+          }
+        }
+      }
+    },
     "No plano gratuito do Claude dá para ter um conector personalizado. Você pode revogar o acesso no painel web (Conta → Conexões do Claude).": {
       "localizations": {
         "en": {
@@ -5324,6 +5520,16 @@
         }
       }
     },
+    "Nome do grupo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Group name"
+          }
+        }
+      }
+    },
     "Nome do treino": {
       "localizations": {
         "en": {
@@ -5360,6 +5566,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Notifications"
+          }
+        }
+      }
+    },
+    "Novo grupo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New group"
           }
         }
       }
@@ -5816,6 +6032,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "The connector guides Claude to act as a cautious coach: it warns you when a goal looks risky for where you are now and asks for confirmation before changing the plan. The suggestions are Claude's; Treino no Watch runs the plan and doesn't replace a professional."
+          }
+        }
+      }
+    },
+    "O convite vale 7 dias e serve para quantas pessoas você mandar.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The invite is valid for 7 days and works for as many people as you send it to."
           }
         }
       }
@@ -6447,6 +6673,16 @@
         }
       }
     },
+    "Pessoas": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "People"
+          }
+        }
+      }
+    },
     "Peça assim": {
       "localizations": {
         "en": {
@@ -6813,6 +7049,26 @@
         }
       }
     },
+    "Publicar": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Post"
+          }
+        }
+      }
+    },
+    "Publicar liga “Aparecer no mural”: seus amigos e as pessoas dos seus grupos passam a ver quando você treina, com o nome do treino. Desligue quando quiser na aba Equipe.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Posting turns on “Show me on the team feed”: your friends and the people in your groups will see when you train, with the workout name. Turn it off anytime in the Team tab."
+          }
+        }
+      }
+    },
     "Pular por agora": {
       "localizations": {
         "en": {
@@ -6939,6 +7195,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Receives workouts"
+          }
+        }
+      }
+    },
+    "Recorde": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Record"
           }
         }
       }
@@ -7355,6 +7621,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sign out on this iPhone?"
+          }
+        }
+      }
+    },
+    "Sair de “%@”?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leave “%@”?"
+          }
+        }
+      }
+    },
+    "Sair do grupo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leave group"
           }
         }
       }
@@ -7803,6 +8089,26 @@
         }
       }
     },
+    "Seus amigos e as pessoas dos seus grupos veem quando você treinou, com o nome do treino. Números, recordes e medalhas só aparecem quando você escolher mostrar. Frequência cardíaca, sono, lesões e percurso nunca vão ao mural.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your friends and the people in your groups see when you trained, with the workout name. Numbers, records and medals only show when you choose to share them. Heart rate, sleep, injuries and route never go to the feed."
+          }
+        }
+      }
+    },
+    "Seus amigos e as pessoas dos seus grupos veem. Frequência cardíaca e percurso nunca vão ao mural.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your friends and the people in your groups will see it. Heart rate and route never go to the feed."
+          }
+        }
+      }
+    },
     "Seus melhores tempos em 1 km, 5 km, 10 km e meia maratona aparecem aqui depois das primeiras corridas.": {
       "localizations": {
         "en": {
@@ -8014,6 +8320,16 @@
         }
       }
     },
+    "Só você, por enquanto": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Just you, for now"
+          }
+        }
+      }
+    },
     "TREINO DE HOJE": {
       "localizations": {
         "en": {
@@ -8150,6 +8466,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Type"
+          }
+        }
+      }
+    },
+    "Tirar aplauso": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove clap"
           }
         }
       }
@@ -8524,6 +8850,16 @@
         }
       }
     },
+    "Um grupo junta várias pessoas no mesmo mural: a turma do treino de domingo, os colegas da prova. Crie e mande o convite.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A group brings several people into the same feed: the Sunday run crew, your race buddies. Create one and send the invite."
+          }
+        }
+      }
+    },
     "Uma corrida desse tamanho, até 5% acima da sua maior recente.": {
       "localizations": {
         "en": {
@@ -8770,6 +9106,16 @@
         }
       }
     },
+    "Você aparece no mural. Parar de aparecer": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You're on the team feed. Stop showing me"
+          }
+        }
+      }
+    },
     "Você decide": {
       "localizations": {
         "en": {
@@ -8786,6 +9132,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "You will no longer see or edit this person's workouts."
+          }
+        }
+      }
+    },
+    "Você deixa de ver o mural do grupo e as pessoas dele deixam de ver o seu (a menos que sejam seus amigos).": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You stop seeing the group's feed and its people stop seeing yours (unless they're your friends)."
+          }
+        }
+      }
+    },
+    "Você só aparece no mural se ligar “Aparecer no mural”. Frequência cardíaca, sono, lesões e percurso nunca vão ao mural.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You only appear on the feed if you turn on “Show me on the team feed”. Heart rate, sleep, injuries and route never go to the feed."
+          }
+        }
+      }
+    },
+    "Você treinou": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You trained"
           }
         }
       }
@@ -8816,6 +9192,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "You will no longer share workouts."
+          }
+        }
+      }
+    },
+    "Vocês veem o mural uns dos outros: quem treinou, com o nome do treino, e o que cada um escolher mostrar.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You see each other's feed: who trained, with the workout name, and whatever each person chooses to share."
           }
         }
       }
@@ -8997,6 +9383,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "unknown text encoding."
+          }
+        }
+      }
+    },
+    "criou o grupo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "created the group"
           }
         }
       }

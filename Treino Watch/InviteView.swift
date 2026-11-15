@@ -74,7 +74,7 @@ struct InviteView: View {
             .frame(width: 88, height: 88)
             .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
             .accessibilityHidden(true)
-            Text(info?.marca?.nome.flatMap { $0.isEmpty ? nil : $0 } ?? "Treino no Watch")
+            Text(info?.marca?.nome.flatMap { $0.isEmpty ? nil : $0 } ?? info?.grupo ?? "Treino no Watch")
                 .font(.title2.weight(.black))
                 .foregroundStyle(.white)
                 .multilineTextAlignment(.center)
@@ -90,6 +90,7 @@ struct InviteView: View {
         switch info?.tipo {
         case "aluno": return String(localized: "\(inviter) quer ser seu professor no Treino no Watch")
         case "professor": return String(localized: "\(inviter) quer você como professor(a) no Treino no Watch")
+        case "grupo": return String(localized: "\(inviter) chamou você para o grupo “\(info?.grupo ?? "")”")
         default: return String(localized: "\(inviter) quer trocar treinos com você")
         }
     }
@@ -103,6 +104,9 @@ struct InviteView: View {
             case "professor":
                 item(String(localized: "Você vai poder"), String(localized: "Ver e editar os treinos e o perfil de atleta de \(inviter)."), icon: "calendar.badge.checkmark")
                 item(String(localized: "Só se a pessoa deixar"), String(localized: "Ver o que ela fez no app Saúde e as lesões do perfil."), icon: "hand.raised.fill")
+            case "grupo":
+                item(String(localized: "No grupo"), String(localized: "Vocês veem o mural uns dos outros: quem treinou, com o nome do treino, e o que cada um escolher mostrar."), icon: "person.3.fill")
+                item(String(localized: "Só se você deixar"), String(localized: "Você só aparece no mural se ligar “Aparecer no mural”. Frequência cardíaca, sono, lesões e percurso nunca vão ao mural."), icon: "hand.raised.fill")
             default:
                 item(String(localized: "Vocês vão poder"), String(localized: "Mandar treinos um para o outro. Cada envio pede confirmação antes de entrar no calendário."), icon: "paperplane.fill")
             }
@@ -197,6 +201,7 @@ struct InviteView: View {
         defer { isAccepting = false }
         do {
             try await account.acceptInvite(code)
+            await account.refreshTeam()
             errorText = nil
             withAnimation { accepted = true }
         } catch {

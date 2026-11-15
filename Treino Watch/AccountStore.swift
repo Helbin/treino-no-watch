@@ -68,8 +68,25 @@ final class AccountStore {
     /// Com quem o atleta compartilha os dados do app Saúde (espelho da conta).
     private(set) var consents = Consents(
         professores: UserDefaults.standard.bool(forKey: ServerSettings.shareCoachesKey),
-        claude: UserDefaults.standard.bool(forKey: ServerSettings.shareClaudeKey)
+        claude: UserDefaults.standard.bool(forKey: ServerSettings.shareClaudeKey),
+        mural: UserDefaults.standard.bool(forKey: AccountStore.muralKey)
     )
+    static let muralKey = "compartilharMural"
+    /// Aba Equipe: grupos e mural (nil = ainda não carregou ou servidor antigo).
+    var team: TeamInfo?
+
+    func refreshTeam() async {
+        guard isSignedIn else { team = nil; return }
+        if let t = try? await ServerClient.team() { team = t }
+    }
+
+    /// Liga ou desliga "Aparecer no mural" sem mexer nos outros consentimentos. Desligar apaga as publicações.
+    func setMural(_ on: Bool) async {
+        var c = consents
+        c.mural = on
+        await setConsents(c)
+        await refreshTeam()
+    }
     /// O atleta já escolheu (sim ou não) sobre compartilhar os dados do Saúde.
     private(set) var consentChosen = UserDefaults.standard.bool(forKey: ServerSettings.consentChosenKey)
     var isWorking = false
@@ -183,6 +200,7 @@ final class AccountStore {
         overview = [:]
         notices = []
         consents = Consents(professores: false, claude: false)
+        team = nil
         consentChosen = false
     }
 
@@ -192,6 +210,7 @@ final class AccountStore {
         consents = c
         UserDefaults.standard.set(c.professores, forKey: ServerSettings.shareCoachesKey)
         UserDefaults.standard.set(c.claude, forKey: ServerSettings.shareClaudeKey)
+        UserDefaults.standard.set(c.mural, forKey: AccountStore.muralKey)
     }
 
     /// Grava a escolha do atleta na conta (e a declaração de idade, se veio junto).

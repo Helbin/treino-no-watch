@@ -96,7 +96,7 @@ struct PrivacySettingsView: View {
     private func save() async {
         saving = true
         defer { saving = false }
-        await account.setConsents(Consents(professores: coaches, claude: claude), confirmAge: adult)
+        await account.setConsents(Consents(professores: coaches, claude: claude, mural: account.consents.mural), confirmAge: adult)
         if onboarding || account.consentChosen { dismiss() }
     }
 }

@@ -227,8 +227,14 @@ struct PeopleView: View {
             }
         }
         .brandList()
-        .refreshable { await account.refresh() }
-        .task { await account.refresh() }
+        .refreshable {
+            await account.refresh()
+            await account.refreshTeam()
+        }
+        .task {
+            await account.refresh()
+            await account.refreshTeam()
+        }
     }
 
     // MARK: Minha equipe
@@ -236,6 +242,8 @@ struct PeopleView: View {
     @ViewBuilder
     private var teamSections: some View {
         let people = account.people
+        MuralSection()
+        GroupsSection()
         Section {
             if let list = people?.professores, !list.isEmpty {
                 ForEach(list) { p in
@@ -474,7 +482,7 @@ struct PeopleView: View {
 }
 
 /// Convite criado: código, link e botão de compartilhar (WhatsApp, Mensagens…).
-private struct InviteSheet: View {
+struct InviteSheet: View {
     let invite: Invite
     @Environment(\.dismiss) private var dismiss
 

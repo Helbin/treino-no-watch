@@ -111,6 +111,55 @@ struct AccountUser: Codable, Identifiable, Hashable {
 struct Consents: Codable, Equatable {
     var professores: Bool
     var claude: Bool
+    /// "Aparecer no mural" da aba Equipe (consentimento próprio, desde 15/11).
+    var mural: Bool = false
+}
+
+extension Consents {
+    // Servidor antigo não manda `mural`.
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        professores = try c.decode(Bool.self, forKey: .professores)
+        claude = try c.decode(Bool.self, forKey: .claude)
+        mural = try c.decodeIfPresent(Bool.self, forKey: .mural) ?? false
+    }
+}
+
+// MARK: - Equipe (grupos e mural)
+
+struct TeamGroup: Codable, Identifiable, Hashable {
+    let id: String
+    let nome: String
+    let papel: String
+    let membros: Int
+}
+
+struct FeedPost: Codable, Identifiable, Hashable {
+    struct Author: Codable, Hashable { let id: String; let nome: String }
+    let id: String
+    let autor: Author
+    let tipo: String
+    let titulo: String
+    let detalhe: String?
+    let criadoEm: Double
+    var aplausos: Int
+    var aplaudi: Bool
+    let meu: Bool
+    enum CodingKeys: String, CodingKey { case id, autor, tipo, titulo, detalhe, aplausos, aplaudi, meu, criadoEm = "criado_em" }
+}
+
+struct TeamInfo: Codable {
+    let muralLigado: Bool
+    let grupos: [TeamGroup]
+    var mural: [FeedPost]
+    enum CodingKeys: String, CodingKey { case grupos, mural, muralLigado = "mural_ligado" }
+}
+
+struct GroupDetail: Codable {
+    struct Member: Codable, Identifiable, Hashable { let id: String; let nome: String; let papel: String }
+    let grupo: TeamGroupHeader
+    let membros: [Member]
+    struct TeamGroupHeader: Codable { let id: String; let nome: String; let papel: String }
 }
 
 struct AccountInfo: Codable {
@@ -265,8 +314,9 @@ struct PublicInvite: Codable {
     let de: From
     let expiraEm: Double?
     let marca: Brand?
+    var grupo: String? = nil
     let texto: String
-    enum CodingKeys: String, CodingKey { case tipo, de, marca, texto, expiraEm = "expira_em" }
+    enum CodingKeys: String, CodingKey { case tipo, de, marca, grupo, texto, expiraEm = "expira_em" }
 }
 
 struct InvitePreview: Codable {
@@ -593,6 +643,45 @@ enum ServerClient {
     static func publicInviteLogo(_ code: String) async throws -> Data {
         let clean = code.uppercased().filter { $0.isLetter || $0.isNumber }
         return try await send(try request("/api/convites/\(clean)/logo", authorized: false))
+    }
+
+    // Equipe
+
+    static func team() async throws -> TeamInfo {
+        try await get(TeamInfo.self, "/api/equipe")
+    }
+
+    static func createGroup(_ name: String) async throws -> TeamGroup {
+        struct Body: Encodable { let nome: String }
+        struct Response: Decodable { let grupo: TeamGroup }
+        return try await post(Response.self, "/api/grupos", Body(nome: name)).grupo
+    }
+
+    static func group(_ id: String) async throws -> GroupDetail {
+        try await get(GroupDetail.self, "/api/grupos/\(id)")
+    }
+
+    static func groupInvite(_ id: String) async throws -> Invite {
+        try JSONDecoder().decode(Invite.self, from: try await send(try request("/api/grupos/\(id)/convite", method: "POST")))
+    }
+
+    static func leaveGroup(_ id: String) async throws {
+        try await send(try request("/api/grupos/\(id)/membros/eu", method: "DELETE"))
+    }
+
+    /// Publica no mural: "treinou" (só o nome do treino) ou "compartilhado" (com os números que a pessoa escolheu).
+    static func postToMural(kind: String, ref: String, title: String, detail: String?) async throws {
+        struct Body: Encodable { let tipo: String; let ref: String; let titulo: String; let detalhe: String? }
+        try await send(try request("/api/mural", method: "POST", body: try encode(Body(tipo: kind, ref: ref, titulo: title, detalhe: detail))))
+    }
+
+    static func deletePost(_ id: String) async throws {
+        try await send(try request("/api/mural/\(id)", method: "DELETE"))
+    }
+
+    static func applaud(_ id: String) async throws -> Bool {
+        struct Response: Decodable { let aplaudi: Bool }
+        return try JSONDecoder().decode(Response.self, from: try await send(try request("/api/mural/\(id)/aplauso", method: "POST"))).aplaudi
     }
 
     /// Recado do professor para um aluno (vira um aviso no app do aluno).
