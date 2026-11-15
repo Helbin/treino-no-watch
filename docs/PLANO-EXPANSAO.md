@@ -414,8 +414,10 @@ Atualizar ao fim de cada sessão.
 - [x] Gravação pelo iPhone: corrida livre e treino guiado por voz, salvando no app Saúde (12/11, ramo
       `expansao-celular`; compila, 77 verificações de lógica passam; **falta testar em corrida real**)
 - [x] Telas no protótipo (12/11): 9 telas em https://claude.ai/artifact/T18ze7k7iDn9kdCQmh7nHm
-- [ ] Política de privacidade (`worker.js`, `PRIVACY_VERSION`): citar o uso da localização na gravação pelo iPhone
-      (o percurso fica no aparelho e no app Saúde, não sobe ao servidor) antes de publicar a versão na loja
+- [x] Política de privacidade (`worker.js`, `PRIVACY_VERSION` 2026-11-15.2, servidor v2.11.0): quadro "O que o app usa
+      só no seu iPhone" (localização só durante a gravação, movimento, Bluetooth, áudio, app Saúde, câmera e fotos,
+      Calendário, atualização em segundo plano). Notas para a revisão da Apple e rótulo de privacidade em
+      `docs/app/loja/REVISAO-APPLE.md` (15/11)
 - [x] C6 "Como você treina?" (chegada e Perfil), C2 pausa automática e contagem 3-2-1, C7 caminhada na gravação
       livre, R1 tela "Conecte seu relógio" e origem do treino no resumo (13/11; compila, 81 verificações passam;
       **sem teste no aparelho**; os caminhos de menu dos apps Coros, Zepp, Huawei Health e Mi Fitness precisam ser

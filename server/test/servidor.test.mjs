@@ -564,3 +564,15 @@ test("equipe: grupo por convite, mural só com consentimento, aplauso entre cone
   assert.equal(depois.membros.length, 1);
   assert.equal(depois.membros[0].papel, "dono");
 });
+
+test("política: explica o que fica só no iPhone (localização em segundo plano, Bluetooth, áudio, câmera) e a versão do texto", async () => {
+  const html = (await call("/privacidade")).text;
+  assert.match(html, /O que o app usa só no seu iPhone/);
+  assert.match(html, /Localização \(GPS\)<\/b> — só enquanto você grava/);
+  assert.match(html, /<b>Bluetooth<\/b>/);
+  assert.match(html, /O app não usa o microfone/);
+  assert.match(html, /<b>Câmera e fotos<\/b>/);
+  assert.match(html, /versão de 15\/11\/2026 \(revisão 2\)/);
+  assert.doesNotMatch(html, /Perfil → Conta/);
+  assert.equal((await call("/api/config")).json.versao_privacidade, "2026-11-15.2");
+});
