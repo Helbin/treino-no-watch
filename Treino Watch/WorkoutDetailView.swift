@@ -140,7 +140,7 @@ struct WorkoutDetailView: View {
                 if let linkError {
                     Text(linkError)
                         .font(.caption)
-                        .foregroundStyle(.red)
+                        .foregroundStyle(Brand.dangerText)
                 }
             } header: {
                 Text("Compartilhar")

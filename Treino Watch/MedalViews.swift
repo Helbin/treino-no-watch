@@ -39,7 +39,7 @@ struct MedalBadge: View {
             if let detail = item.detail {
                 Text(detail)
                     .font(.caption2.weight(.bold))
-                    .foregroundStyle(item.unlocked ? Color.secondary : item.tint)
+                    .foregroundStyle(Color.secondary)
                     .multilineTextAlignment(.center)
             }
         }
@@ -158,7 +158,7 @@ struct ChallengesCard: View {
             if let line = todayLine(challenges, sessions: sessions) {
                 Label(line, systemImage: "arrow.up.forward.circle.fill")
                     .font(.subheadline.weight(.bold))
-                    .foregroundStyle(Brand.sky)
+                    .foregroundStyle(Brand.infoText)
             }
 
             HStack(alignment: .top) {
@@ -265,7 +265,7 @@ struct MedalsSections: View {
                             .foregroundStyle(.secondary)
                         Text(item.isDone ? String(localized: "Concluído") : remainingText(item))
                             .font(.footnote.weight(.heavy))
-                            .foregroundStyle(item.isDone ? Brand.mintText : item.tint)
+                            .foregroundStyle(item.isDone ? Brand.successText : Color.primary)
                     }
                 }
                 .padding(.vertical, 4)

@@ -14,9 +14,9 @@ struct TurmaSummaryCard: View {
             o.atencao.contains { $0.codigo == "sem_treinos_semana" || $0.codigo == "nao_registrados" }
         }.count
         HStack(spacing: 8) {
-            tile(onTrack, String(localized: "em dia"), Brand.mintText)
-            tile(attention, String(localized: "pedem atenção"), Brand.orange)
-            tile(missing, String(localized: "sem treinar"), .red)
+            tile(onTrack, String(localized: "em dia"), Brand.successText)
+            tile(attention, String(localized: "pedem atenção"), Brand.warningText)
+            tile(missing, String(localized: "sem treinar"), Brand.dangerText)
         }
     }
 

@@ -39,7 +39,7 @@ struct InviteView: View {
                         Label(errorText ?? String(localized: "Convite não encontrado, já usado ou expirado."),
                               systemImage: "exclamationmark.triangle.fill")
                             .font(.headline)
-                            .foregroundStyle(.orange)
+                            .foregroundStyle(Brand.warningText)
                         Button("Fechar") { onClose(false) }
                             .buttonStyle(NavyButtonStyle())
                     }
@@ -147,7 +147,7 @@ struct InviteView: View {
             }
         }
         if let errorText {
-            Text(errorText).font(.footnote).foregroundStyle(.red)
+            Text(errorText).font(.footnote).foregroundStyle(Brand.dangerText)
         }
         Button("Agora não") { onClose(false) }
             .font(.headline)
@@ -165,7 +165,7 @@ struct InviteView: View {
         VStack(alignment: .leading, spacing: 12) {
             Label("Pronto! Vocês estão conectados.", systemImage: "checkmark.circle.fill")
                 .font(.title3.weight(.black))
-                .foregroundStyle(Brand.mintText)
+                .foregroundStyle(Brand.successText)
             Text(info?.tipo == "aluno"
                  ? String(localized: "Os treinos que \(inviter) montar aparecem no seu calendário e vão sozinhos para o relógio.")
                  : String(localized: "A conexão já aparece na aba Equipe."))

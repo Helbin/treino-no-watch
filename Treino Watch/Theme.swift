@@ -23,6 +23,22 @@ enum Brand {
     static let silver = Color(red: 0.780, green: 0.804, blue: 0.839)
     static let gold = Color(red: 0.961, green: 0.773, blue: 0.259)
 
+    // Cores semânticas (mudam com o modo claro/escuro; valores e contraste em BrandPalette).
+    static let successText = Color(BrandPalette.successText)
+    static let warningText = Color(BrandPalette.warningText)
+    static let dangerText = Color(BrandPalette.dangerText)
+    static let infoText = Color(BrandPalette.infoText)
+    static let strengthText = Color(BrandPalette.strengthText)
+    static let successSoft = Color(BrandPalette.successSoft)
+    static let warningSoft = Color(BrandPalette.warningSoft)
+    static let onWarningSoft = Color(BrandPalette.onWarningSoft)
+    static let accentSoft = Color(BrandPalette.accentSoft)
+    static let onAccentSoft = Color(BrandPalette.onAccentSoft)
+    static let dangerSoft = Color(BrandPalette.dangerSoft)
+    /// Texto sobre a cor de destaque (`Color.accentColor`): branco no claro (fundo azul-marinho), azul-marinho no
+    /// escuro (fundo verde-limão).
+    static let onAccent = Color(BrandPalette.onAccent)
+
     static let corner: CGFloat = 22
 }
 
@@ -72,6 +88,14 @@ struct NavyButtonStyle: ButtonStyle {
 }
 
 extension Color {
+    /// Cor que muda com o modo claro/escuro.
+    init(_ pair: BrandPalette.Pair) {
+        self.init(uiColor: UIColor { traits in
+            let c = traits.userInterfaceStyle == .dark ? pair.dark : pair.light
+            return UIColor(red: c.r, green: c.g, blue: c.b, alpha: 1)
+        })
+    }
+
     /// Cor a partir de "#RRGGBB" (cor da assessoria). Nil se o texto não for uma cor.
     init?(hex: String?) {
         guard let hex, hex.count == 7, hex.hasPrefix("#"), let value = Int(hex.dropFirst(), radix: 16) else { return nil }

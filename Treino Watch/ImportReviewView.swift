@@ -30,10 +30,10 @@ struct ImportReviewView: View {
                                 }
                                 ForEach(replacement.old) { old in
                                     Label(old.name, systemImage: "minus.circle.fill")
-                                        .foregroundStyle(.red)
+                                        .foregroundStyle(Brand.dangerText)
                                 }
                                 Label(replacement.incoming.name, systemImage: "plus.circle.fill")
-                                    .foregroundStyle(.green)
+                                    .foregroundStyle(Brand.successText)
                             }
                             .font(.subheadline)
                             .padding(.vertical, 2)

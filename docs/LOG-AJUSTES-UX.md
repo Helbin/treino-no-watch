@@ -19,3 +19,20 @@
   para outra (a lista deve rolar sozinha na borda); toque longo (menu) e arrastar na mesma linha que agora é link;
   "Gravar com o iPhone" a partir de um treino aberto pela folha "Sem data" (a gravação abre por cima da tela
   principal e pode não aparecer com a folha aberta).
+
+## A1, A2 e A3 — cores com contraste suficiente (16/11, Fable)
+
+- **A1**: `BrandPalette.swift` (só Foundation) com as cores semânticas em pares claro/escuro e o cálculo de contraste
+  da WCAG; `Theme.swift` ganhou `Brand.successText`, `warningText`, `dangerText`, `infoText`, `strengthText`, os
+  fundos suaves e `Brand.onAccent`. 15 verificações novas em `scripts/testar-app.sh` (10 de texto, 4 de etiqueta e 1
+  a mais que o plano: texto sobre a cor de destaque nos dois modos).
+- **A2**: número do dia selecionado na aba Hoje usa `Brand.onAccent` (era branco sobre verde-limão no modo escuro,
+  1,29:1). "Enviar convite" e "Continuar" (explicação do app Saúde) usam `LimeButtonStyle`; "Enviar" em "Enviar
+  para…" ganhou `Brand.onAccent`. Os outros textos brancos ficam sobre azul-marinho ou foto e não mudaram.
+- **A3**: situação do treino, textos de erro e aviso, musculação, "em dia / pedem atenção / sem treinar", desafios e
+  convite usam as cores semânticas. Além da tabela do plano, entraram `Insight.Tone.color` e as cores do veredito em
+  `WorkoutAnalysisView` (eram verde, laranja e azul do sistema em texto).
+- Não mudou (fica para A4): fundos pastel (`Color.orange.opacity`, `Brand.peach/amber/mint`) e `WorkoutDoneView`.
+- Conferido: compila, 134/134 verificações.
+- **Não conferido no aparelho:** modo escuro na aba Hoje (dia selecionado), folha de convite, botão "Enviar" de
+  "Enviar para…" (o sistema pode ignorar a cor do texto no estilo `borderedProminent`) e a etiqueta de situação.

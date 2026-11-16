@@ -165,14 +165,14 @@ private struct DayCell: View {
                 .frame(width: 34, height: 34)
                 .background(Circle().fill(isSelected ? Color.accentColor : Color.clear))
                 .overlay(Circle().strokeBorder(isToday && !isSelected ? Color.accentColor : Color.clear, lineWidth: 1.5))
-                .foregroundStyle(isSelected ? Color.white : Color.primary)
+                .foregroundStyle(isSelected ? Brand.onAccent : Color.primary)
             HStack(spacing: 3) {
                 ForEach(workouts.prefix(3)) { spec in
                     // Feito ganha um ✓ (não só a cor verde), para quem não distingue cores.
                     if store.status(for: spec, health: health) == .done {
                         Image(systemName: "checkmark")
                             .font(.system(size: 8, weight: .black))
-                            .foregroundStyle(.green)
+                            .foregroundStyle(Brand.successText)
                             .frame(width: 8, height: 8)
                     } else {
                         Circle()
@@ -190,8 +190,8 @@ private struct DayCell: View {
     }
 
     private func dotColor(_ spec: WorkoutSpec) -> Color {
-        if store.status(for: spec, health: health) == .done { return .green }
-        return spec.activity == .strength ? .purple : .accentColor
+        if store.status(for: spec, health: health) == .done { return Brand.successText }
+        return spec.activity == .strength ? Brand.strengthText : .accentColor
     }
 }
 

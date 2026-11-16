@@ -463,5 +463,25 @@ do {
     confere(topo == CGRect(x: 200, y: 0, width: 200, height: 200), "compartilhar: caixa da Vision convertida (origem embaixo vira em cima)")
 }
 
+// MARK: - Contraste das cores semânticas (WCAG AA: 4,5:1 para texto)
+do {
+    let p = BrandPalette.self
+    let textos: [(String, BrandPalette.Pair)] = [("sucesso", p.successText), ("aviso", p.warningText),
+        ("erro", p.dangerText), ("informação", p.infoText), ("força", p.strengthText)]
+    for (nome, cor) in textos {
+        confere(p.contrast(cor.light, p.cardLight) >= 4.5 && p.contrast(cor.light, p.groupedLight) >= 4.5,
+                "cores: texto de \(nome) legível no modo claro")
+        confere(p.contrast(cor.dark, p.cardDark) >= 4.5 && p.contrast(cor.dark, p.groupedDark) >= 4.5,
+                "cores: texto de \(nome) legível no modo escuro")
+    }
+    let pares: [(String, BrandPalette.Pair, BrandPalette.Pair)] = [("sucesso", p.successText, p.successSoft),
+        ("aviso", p.onWarningSoft, p.warningSoft), ("destaque", p.onAccentSoft, p.accentSoft), ("erro", p.dangerText, p.dangerSoft),
+        ("cor de destaque", p.onAccent, p.accent)]
+    for (nome, texto, fundo) in pares {
+        confere(p.contrast(texto.light, fundo.light) >= 4.5 && p.contrast(texto.dark, fundo.dark) >= 4.5,
+                "cores: etiqueta de \(nome) legível nos dois modos")
+    }
+}
+
 print("\n\(total - falhas) de \(total) verificações passaram.")
 exit(falhas == 0 ? 0 : 1)
