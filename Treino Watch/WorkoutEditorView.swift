@@ -5,7 +5,8 @@ import SwiftUI
 struct WorkoutEditorView: View {
     let isNew: Bool
     /// Destino diferente do calendário do app (ex.: calendário de um aluno). Nil = salva no calendário do app.
-    var onSave: ((WorkoutSpec) -> Void)? = nil
+    /// Se falhar (ex.: sem internet), o editor continua aberto com as mudanças.
+    var onSave: ((WorkoutSpec) async throws -> Void)? = nil
     /// Texto acima do formulário (ex.: "Calendário de Maria").
     var context: String? = nil
     @Environment(PlanStore.self) private var store
@@ -15,8 +16,18 @@ struct WorkoutEditorView: View {
     @State private var hasDate: Bool
     @State private var hasTime: Bool
     @State private var date: Date
+    @State private var confirmDiscard = false
+    @State private var removingBlock: UUID?
+    @State private var isSaving = false
+    @State private var saveError: String?
 
-    init(spec: WorkoutSpec, isNew: Bool, context: String? = nil, onSave: ((WorkoutSpec) -> Void)? = nil) {
+    /// Como o treino estava quando o editor abriu, para saber se algo mudou.
+    private let original: WorkoutSpec
+    private let originalHasDate: Bool
+    private let originalHasTime: Bool
+    private let originalDate: Date
+
+    init(spec: WorkoutSpec, isNew: Bool, context: String? = nil, onSave: ((WorkoutSpec) async throws -> Void)? = nil) {
         self.isNew = isNew
         self.context = context
         self.onSave = onSave
@@ -27,6 +38,26 @@ struct WorkoutEditorView: View {
         let base = spec.fullDate ?? cal.startOfDay(for: Date())
         let withTime = spec.date?.hour != nil ? base : (cal.date(bySettingHour: 7, minute: 0, second: 0, of: base) ?? base)
         _date = State(initialValue: withTime)
+        original = spec
+        originalHasDate = spec.date?.day != nil
+        originalHasTime = spec.date?.hour != nil
+        originalDate = withTime
+    }
+
+    /// Mudou alguma coisa desde que o editor abriu? (`WorkoutSpec` não é `Equatable`; a comparação é pelo CSV.)
+    private var isDirty: Bool {
+        hasDate != originalHasDate || hasTime != originalHasTime || date != originalDate
+            || PlanExporter.csv(for: [draft]) != PlanExporter.csv(for: [original])
+    }
+
+    /// O que falta para poder salvar (nil = pode salvar).
+    private var missing: String? {
+        if draft.name.trimmingCharacters(in: .whitespaces).isEmpty { return String(localized: "Dê um nome ao treino para salvar.") }
+        if draft.activity == .running, draft.blocks.isEmpty { return String(localized: "Adicione pelo menos um bloco para salvar.") }
+        if draft.activity == .running, draft.blocks.contains(where: { $0.steps.isEmpty }) {
+            return String(localized: "Há um bloco sem etapas: adicione uma etapa ou remova o bloco.")
+        }
+        return nil
     }
 
     private var isValid: Bool {
@@ -95,19 +126,59 @@ struct WorkoutEditorView: View {
                         Text("Etapas de ritmo: preencha os limites rápido e lento, e o relógio avisa fora da faixa (com a folga de Você → Ajustes → Treino → Alertas de ritmo). Só o limite rápido serve para treino leve.")
                     }
                 }
+
+                if let missing {
+                    Section {
+                        Label(missing, systemImage: "exclamationmark.circle")
+                            .foregroundStyle(Brand.warningText)
+                    }
+                }
             }
+            .scrollDismissesKeyboard(.interactively)
             .navigationTitle(isNew ? "Novo treino" : "Editar treino")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancelar") { dismiss() }
+                    Button("Cancelar") {
+                        if isDirty { confirmDiscard = true } else { dismiss() }
+                    }
+                    .disabled(isSaving)
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Salvar") { save() }
-                        .disabled(!isValid)
+                    if isSaving {
+                        ProgressView()
+                    } else {
+                        Button("Salvar") { save() }
+                            .disabled(!isValid)
+                    }
+                }
+                ToolbarItemGroup(placement: .keyboard) {
+                    Spacer()
+                    Button("OK") {
+                        UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+                    }
                 }
             }
+            .confirmationDialog("Descartar as mudanças?", isPresented: $confirmDiscard, titleVisibility: .visible) {
+                Button("Descartar", role: .destructive) { dismiss() }
+                Button("Continuar editando", role: .cancel) {}
+            }
+            .confirmationDialog("Remover este bloco e as etapas dele?",
+                                isPresented: Binding(get: { removingBlock != nil }, set: { if !$0 { removingBlock = nil } }),
+                                titleVisibility: .visible) {
+                Button("Remover bloco", role: .destructive) {
+                    if let id = removingBlock { draft.blocks.removeAll { $0.id == id } }
+                    removingBlock = nil
+                }
+            }
+            .alert("Não foi possível salvar",
+                   isPresented: Binding(get: { saveError != nil }, set: { if !$0 { saveError = nil } })) {
+                Button("OK", role: .cancel) {}
+            } message: {
+                Text(saveError ?? "")
+            }
         }
+        .interactiveDismissDisabled(isDirty || isSaving)
     }
 
     // MARK: - Corrida
@@ -141,8 +212,7 @@ struct WorkoutEditorView: View {
                     Label("Adicionar etapa a este bloco", systemImage: "plus")
                 }
                 Button(role: .destructive) {
-                    let id = block.id
-                    draft.blocks.removeAll { $0.id == id }
+                    removingBlock = block.id
                 } label: {
                     Label("Remover bloco", systemImage: "trash")
                 }
@@ -223,11 +293,21 @@ struct WorkoutEditorView: View {
             spec.blocks = [WorkoutTemplate.block([WorkoutTemplate.work(.open)])]
         }
         if let onSave {
-            onSave(spec)
+            isSaving = true
+            saveError = nil
+            Task {
+                do {
+                    try await onSave(spec)
+                    dismiss()
+                } catch {
+                    saveError = String(localized: "Não salvei: \(error.localizedDescription) Suas mudanças continuam aqui; tente de novo.")
+                }
+                isSaving = false
+            }
         } else {
             store.upsert(spec)
+            dismiss()
         }
-        dismiss()
     }
 }
 

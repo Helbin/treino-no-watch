@@ -1423,6 +1423,16 @@
         }
       }
     },
+    "Adicione pelo menos um bloco para salvar.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add at least one block to save."
+          }
+        }
+      }
+    },
     "Agendado": {
       "localizations": {
         "en": {
@@ -2560,6 +2570,16 @@
         }
       }
     },
+    "Continuar editando": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keep editing"
+          }
+        }
+      }
+    },
     "Convidar": {
       "localizations": {
         "en": {
@@ -2957,6 +2977,16 @@
         }
       }
     },
+    "Descartar as mudanças?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Discard changes?"
+          }
+        }
+      }
+    },
     "Descartar esta corrida? Ela não será salva.": {
       "localizations": {
         "en": {
@@ -3153,6 +3183,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "You can change everything later: distance, pace, day and time."
+          }
+        }
+      }
+    },
+    "Dê um nome ao treino para salvar.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Give the workout a name to save."
           }
         }
       }
@@ -4218,6 +4258,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Time"
+          }
+        }
+      }
+    },
+    "Há um bloco sem etapas: adicione uma etapa ou remova o bloco.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A block has no steps: add a step or remove the block."
           }
         }
       }
@@ -5810,6 +5860,16 @@
         }
       }
     },
+    "Não foi possível salvar": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn’t save"
+          }
+        }
+      }
+    },
     "Não informado": {
       "localizations": {
         "en": {
@@ -5866,6 +5926,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Couldn't save: %@"
+          }
+        }
+      }
+    },
+    "Não salvei: %@ Suas mudanças continuam aqui; tente de novo.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not saved: %@ Your changes are still here; try again."
           }
         }
       }
@@ -7381,6 +7451,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Remove from the watch all workouts scheduled by this app?"
+          }
+        }
+      }
+    },
+    "Remover este bloco e as etapas dele?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove this block and its steps?"
           }
         }
       }
