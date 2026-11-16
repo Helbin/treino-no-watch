@@ -228,7 +228,7 @@ struct IntegrationsSettingsView: View {
                         }
                     }
                     if let webCodeError {
-                        Text(webCodeError).font(.caption).foregroundStyle(Brand.dangerText)
+                        ErrorNote(text: webCodeError).errorRow()
                     }
                 } else {
                     NavigationLink {

@@ -162,7 +162,7 @@ struct GroupsSection: View {
                 Label("Criar grupo", systemImage: "plus.circle.fill")
             }
             if let errorText {
-                Text(errorText).font(.footnote).foregroundStyle(Brand.dangerText)
+                ErrorNote(text: errorText).errorRow()
             }
         } header: {
             Text("Grupos")
@@ -226,7 +226,7 @@ struct GroupDetailView: View {
                 Text("Pessoas")
             }
             if let errorText {
-                Section { Text(errorText).foregroundStyle(Brand.dangerText) }
+                Section { ErrorNote(text: errorText).errorRow() }
             }
             Section {
                 Button("Sair do grupo", role: .destructive) { confirmLeave = true }
@@ -313,7 +313,7 @@ struct ShareToTeamSheet: View {
                              : String(localized: "Publicar liga “Aparecer no mural”: seus amigos e as pessoas dos seus grupos passam a ver quando você treina, com o nome do treino. Desligue quando quiser na aba Equipe."))
                     }
                     if let errorText {
-                        Section { Text(errorText).foregroundStyle(Brand.dangerText) }
+                        Section { ErrorNote(text: errorText).errorRow() }
                     }
                 }
             }
