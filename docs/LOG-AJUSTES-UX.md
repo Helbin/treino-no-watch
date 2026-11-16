@@ -65,3 +65,15 @@
 - Conferido: compila, `scripts/testar-app.sh`.
 - **Não conferido no aparelho:** Tamanho do Texto no máximo na primeira abertura e em Gravar → Corrida livre; o
   toque nos dias da faixa junto com o deslizar para trocar de semana.
+
+## A4 e A5 — cartões pastel e convite (16/11, Fable)
+
+- **A4**: o chip da sequência e o cartão de sugestão da aba Hoje, as etiquetas de etapa e o cartão da sequência no
+  resumo do treino, e o cartão de avisos usam os fundos suaves que mudam com o modo (`accentSoft`, `warningSoft`,
+  `successSoft`) e o texto próprio de cada um. No modo escuro eles eram creme e pêssego claros no meio da tela
+  escura. O cartão "mudanças vindas da nuvem" usa o fundo padrão dos cartões.
+- **A5**: no convite, o nome da assessoria fica azul-marinho quando a cor dela é clara (contraste com branco abaixo
+  de 3:1) e branco nos outros casos. 2 verificações novas.
+- Conferido: compila, `scripts/testar-app.sh` 136/136.
+- **Não conferido no aparelho:** modo escuro na aba Hoje com sugestão, resumo do treino e convite de uma assessoria
+  com cor clara (ex.: amarelo).

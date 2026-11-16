@@ -316,7 +316,7 @@ não devolve nada fora de `ShareCard.swift` e `RouteLoader.swift` (o mapa usa co
 
 ---
 
-### [ ] A4. Cartões e etiquetas pastel que respeitam o modo escuro
+### [x] A4. Cartões e etiquetas pastel que respeitam o modo escuro
 
 **Resolve:** C7. **Depende de:** A1.
 
@@ -338,7 +338,7 @@ o que está certo).
 
 ---
 
-### [ ] A5. Convite: texto do cabeçalho legível sobre qualquer cor de assessoria
+### [x] A5. Convite: texto do cabeçalho legível sobre qualquer cor de assessoria
 
 **Resolve:** C11. **Depende de:** A1.
 

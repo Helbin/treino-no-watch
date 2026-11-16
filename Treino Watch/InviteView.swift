@@ -18,6 +18,11 @@ struct InviteView: View {
     @State private var accepted = false
 
     private var tint: Color { Color(hex: info?.marca?.cor) ?? Brand.navy }
+    /// Texto do cabeçalho: escuro quando a cor da assessoria é clara.
+    private var headerInk: Color {
+        guard let hex = info?.marca?.cor, hex.count == 7, let value = Int(hex.dropFirst(), radix: 16) else { return .white }
+        return BrandPalette.contrast(BrandPalette.hex(value), BrandPalette.hex(0xFFFFFF)) >= 3 ? .white : Brand.navy
+    }
     private var inviter: String { info?.de.nome.flatMap { $0.isEmpty ? nil : $0 } ?? String(localized: "Alguém") }
 
     var body: some View {
@@ -76,7 +81,7 @@ struct InviteView: View {
             .accessibilityHidden(true)
             Text(info?.marca?.nome.flatMap { $0.isEmpty ? nil : $0 } ?? info?.grupo ?? "Treino no Watch")
                 .font(.title2.weight(.black))
-                .foregroundStyle(.white)
+                .foregroundStyle(headerInk)
                 .multilineTextAlignment(.center)
         }
         .frame(maxWidth: .infinity)

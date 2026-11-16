@@ -255,8 +255,8 @@ struct WorkoutDoneView: View {
 
     private func background(of verdict: WorkoutAnalysis.Verdict) -> Color {
         switch verdict {
-        case .onTarget: return Brand.mint
-        case .tooFast: return Brand.peach
+        case .onTarget: return Brand.successSoft
+        case .tooFast: return Brand.accentSoft
         case .tooSlow: return Color.blue.opacity(0.15)
         case .noTarget: return Color(.tertiarySystemFill)
         }
@@ -264,8 +264,8 @@ struct WorkoutDoneView: View {
 
     private func foreground(of verdict: WorkoutAnalysis.Verdict) -> Color {
         switch verdict {
-        case .onTarget: return Brand.mintText
-        case .tooFast: return Brand.peachText
+        case .onTarget: return Brand.successText
+        case .tooFast: return Brand.onAccentSoft
         case .tooSlow, .noTarget: return .primary
         }
     }
@@ -288,8 +288,8 @@ struct WorkoutDoneView: View {
             }
             Spacer(minLength: 0)
         }
-        .foregroundStyle(Brand.peachText)
-        .brandCard(Brand.peach)
+        .foregroundStyle(Brand.onAccentSoft)
+        .brandCard(Brand.accentSoft)
     }
 }
 

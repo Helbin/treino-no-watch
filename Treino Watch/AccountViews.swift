@@ -524,7 +524,7 @@ struct NoticesCard: View {
             // Mudanças vindas da nuvem sem aviso específico (ex.: editado no painel web ou em outro aparelho).
             HStack(alignment: .top, spacing: 10) {
                 Image(systemName: "arrow.triangle.2.circlepath")
-                    .foregroundStyle(.blue)
+                    .foregroundStyle(Brand.infoText)
                 Text(changes.summary)
                     .font(.subheadline)
                 Spacer(minLength: 0)
@@ -532,7 +532,7 @@ struct NoticesCard: View {
                     .font(.subheadline.weight(.semibold))
             }
             .padding()
-            .background(Color.blue.opacity(0.1), in: RoundedRectangle(cornerRadius: 14))
+            .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 14))
         } else if !account.notices.isEmpty {
             VStack(alignment: .leading, spacing: 8) {
                 Label("Avisos e recados", systemImage: "bell.badge.fill")
@@ -555,7 +555,7 @@ struct NoticesCard: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding()
-            .background(Color.orange.opacity(0.12), in: RoundedRectangle(cornerRadius: 14))
+            .background(Brand.warningSoft, in: RoundedRectangle(cornerRadius: 14))
         }
     }
 }
