@@ -50,3 +50,18 @@
 - Conferido: compila, `scripts/testar-app.sh`.
 - **Não conferido no aparelho:** modo avião ao salvar treino de aluno; a pergunta ao deslizar a folha para baixo (o
   gesto fica só bloqueado, a pergunta aparece em "Cancelar"); o botão "OK" acima do teclado numérico.
+
+## B1 e B3 — botões de verdade e telas com letra grande (16/11, Fable)
+
+- **B1**: os dias da faixa da aba Hoje são `Button` (o VoiceOver anuncia "selecionado"); em Você → "Treinos
+  recentes", só a corrida é botão e ganhou seta (as outras atividades não abrem nada); "Próximo treino" na aba Hoje
+  mostra seta no lugar das três barras de arrastar (`WorkoutRow(showsDragHandle:)`). A linha do Plano já tinha sido
+  resolvida em D2. Não existe mais `onTapGesture` no app.
+- **B3**: primeira abertura e a tela de preparar a gravação usam `ViewThatFits`: quando o conteúdo cabe, o desenho é
+  o de antes; quando não cabe (letra grande, iPhone pequeno), rola. Diferença em relação ao plano, que pedia
+  `ScrollView` direto: dentro de um `ScrollView` os espaçadores encolhem e a tela perderia a centralização no caso
+  comum. Texto "em Perfil" virou "em Você → Ajustes → Treino". O rótulo do botão Gravar usa `caption2` com teto de
+  tamanho; a tela de gravação tem teto em `accessibility1`.
+- Conferido: compila, `scripts/testar-app.sh`.
+- **Não conferido no aparelho:** Tamanho do Texto no máximo na primeira abertura e em Gravar → Corrida livre; o
+  toque nos dias da faixa junto com o deslizar para trocar de semana.

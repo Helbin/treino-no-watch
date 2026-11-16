@@ -358,7 +358,7 @@ Faça o mesmo em `ShareCard.swift` **não** (lá o texto fica sobre um escurecim
 
 ---
 
-### [ ] B1. Áreas tocáveis viram botões de verdade
+### [x] B1. Áreas tocáveis viram botões de verdade
 
 **Resolve:** A1, A2 da seção 1.3; K4. **Heurística:** WCAG 4.1.2; N6.
 
@@ -410,7 +410,7 @@ Faça o mesmo em `ShareCard.swift` **não** (lá o texto fica sobre um escurecim
 
 ---
 
-### [ ] B3. Telas que não cortam com letra grande ou iPhone pequeno
+### [x] B3. Telas que não cortam com letra grande ou iPhone pequeno
 
 **Resolve:** A3, A4 da seção 1.3; K1; K8.
 

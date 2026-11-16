@@ -162,40 +162,58 @@ struct YouView: View {
 
         Section("Treinos recentes") {
             ForEach(health.entries.prefix(30)) { entry in
-                HStack(alignment: .top) {
-                    Image(systemName: entry.activity == .strength ? "dumbbell.fill"
-                          : entry.activity == .running ? "figure.run" : "figure.mixed.cardio")
-                        .frame(width: 26)
-                        .foregroundStyle(.secondary)
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(entry.typeName)
-                            .font(.subheadline.weight(.semibold))
-                        Text(Fmt.format(entry.start, "EEE d/M, HH:mm"))
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
+                // Só a corrida tem análise; as outras atividades ficam sem botão e sem seta.
+                if entry.activity == .running {
+                    Button {
+                        analyzing = entry
+                    } label: {
+                        recentRow(entry)
                     }
-                    Spacer()
-                    VStack(alignment: .trailing, spacing: 2) {
-                        if let m = entry.meters, m > 0 {
-                            Text(Fmt.km(m))
-                        }
-                        HStack(spacing: 6) {
-                            Text(Fmt.duration(entry.duration))
-                            if entry.activity == .running, let p = entry.pace {
-                                Text(Fmt.paceUnit(p))
-                            }
-                        }
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                    }
-                    .font(.subheadline.monospacedDigit())
-                }
-                .contentShape(Rectangle())
-                .onTapGesture {
-                    if entry.activity == .running { analyzing = entry }
+                    .buttonStyle(.plain)
+                    .accessibilityHint("Abre a análise do treino")
+                } else {
+                    recentRow(entry)
                 }
             }
         }
+    }
+
+    private func recentRow(_ entry: HealthStore.Entry) -> some View {
+        HStack(alignment: .top) {
+            Image(systemName: entry.activity == .strength ? "dumbbell.fill"
+                  : entry.activity == .running ? "figure.run" : "figure.mixed.cardio")
+                .frame(width: 26)
+                .foregroundStyle(.secondary)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(entry.typeName)
+                    .font(.subheadline.weight(.semibold))
+                Text(Fmt.format(entry.start, "EEE d/M, HH:mm"))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            Spacer()
+            VStack(alignment: .trailing, spacing: 2) {
+                if let m = entry.meters, m > 0 {
+                    Text(Fmt.km(m))
+                }
+                HStack(spacing: 6) {
+                    Text(Fmt.duration(entry.duration))
+                    if entry.activity == .running, let p = entry.pace {
+                        Text(Fmt.paceUnit(p))
+                    }
+                }
+                .font(.caption)
+                .foregroundStyle(.secondary)
+            }
+            .font(.subheadline.monospacedDigit())
+            if entry.activity == .running {
+                Image(systemName: "chevron.right")
+                    .font(.caption.weight(.bold))
+                    .foregroundStyle(.tertiary)
+                    .accessibilityHidden(true)
+            }
+        }
+        .contentShape(Rectangle())
     }
 
     private func loadProfile() async {

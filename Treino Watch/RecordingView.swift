@@ -40,6 +40,8 @@ struct RecordingView: View {
                 controls
             }
         }
+        // Os números da gravação já são grandes; acima disso o desenho quebra.
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         .padding(20)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Brand.navy.ignoresSafeArea())
@@ -119,9 +121,20 @@ struct RecordingView: View {
 
     // MARK: Antes de começar
 
+    /// Cabe na tela: fica centralizado. Não cabe (letra grande, iPhone pequeno): rola, com "Começar" no fim.
     private var ready: some View {
+        ViewThatFits(in: .vertical) {
+            readyContent
+            ScrollView {
+                readyContent
+            }
+            .scrollIndicators(.hidden)
+        }
+    }
+
+    private var readyContent: some View {
         VStack(spacing: 18) {
-            Spacer(minLength: 0)
+            Spacer(minLength: 12)
             Image(systemName: recorder.walking ? "figure.walk" : "figure.run")
                 .font(.system(size: 64, weight: .black))
                 .foregroundStyle(Brand.lime)
@@ -148,7 +161,7 @@ struct RecordingView: View {
                     .foregroundStyle(Brand.navyMuted)
                     .multilineTextAlignment(.center)
             }
-            Spacer(minLength: 0)
+            Spacer(minLength: 12)
             if recorder.locationDenied {
                 Text("Para gravar o percurso, libere a localização para o Treino no Watch nos Ajustes do iPhone.")
                     .font(.footnote.weight(.semibold))
@@ -420,8 +433,10 @@ struct RecordTabButton: View {
                 Image(systemName: recorder.isActive ? "record.circle.fill" : "record.circle")
                     .font(.system(size: 26, weight: .bold))
                 Text(recorder.isActive ? "Gravando" : "Gravar")
-                    .font(.system(size: 10, weight: .black, design: .rounded))
+                    .font(.caption2.weight(.black))
             }
+            // O botão tem tamanho fixo (66 pt): o texto não pode crescer além disso.
+            .dynamicTypeSize(...DynamicTypeSize.xLarge)
             .foregroundStyle(recorder.isActive ? Color.white : Brand.navy)
             .frame(width: 66, height: 66)
             .background(recorder.isActive ? Color.red : Brand.lime, in: Circle())
