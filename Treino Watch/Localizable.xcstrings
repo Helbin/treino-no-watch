@@ -9346,6 +9346,16 @@
         }
       }
     },
+    "Voltar para hoje": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Back to today"
+          }
+        }
+      }
+    },
     "Volume atual": {
       "localizations": {
         "en": {
@@ -9453,6 +9463,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Heart rate zones"
+          }
+        }
+      }
+    },
+    "acelere": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "speed up"
           }
         }
       }
@@ -9668,6 +9688,16 @@
       }
     },
     "min": {},
+    "na faixa": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "on pace"
+          }
+        }
+      }
+    },
     "nada mudou.": {
       "localizations": {
         "en": {
@@ -9854,6 +9884,16 @@
         }
       }
     },
+    "ritmo · %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "pace · %@"
+          }
+        }
+      }
+    },
     "rápido": {
       "localizations": {
         "en": {
@@ -9865,6 +9905,16 @@
       }
     },
     "s": {},
+    "segure": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ease off"
+          }
+        }
+      }
+    },
     "sem dados do Saúde": {
       "localizations": {
         "en": {

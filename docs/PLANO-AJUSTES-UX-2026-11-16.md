@@ -387,7 +387,7 @@ Faça o mesmo em `ShareCard.swift` **não** (lá o texto fica sobre um escurecim
 
 ---
 
-### [ ] B2. Alvos de toque de pelo menos 44 pt
+### [x] B2. Alvos de toque de pelo menos 44 pt
 
 **Resolve:** T1, T2, T6.
 
@@ -434,7 +434,7 @@ Faça o mesmo em `ShareCard.swift` **não** (lá o texto fica sobre um escurecim
 
 ---
 
-### [ ] B4. Gravação legível de relance e sem depender da cor
+### [x] B4. Gravação legível de relance e sem depender da cor
 
 **Resolve:** C8, C9, T3, T4. **Heurística:** Fitts; WCAG 1.4.1; N1.
 

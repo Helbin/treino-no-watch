@@ -151,6 +151,8 @@ struct ChallengesCard: View {
                 } label: {
                     Text("Ver")
                         .font(.subheadline.weight(.heavy))
+                        .frame(minWidth: 44, minHeight: 44, alignment: .trailing)
+                        .contentShape(Rectangle())
                 }
                 .accessibilityLabel(String(localized: "Ver desafios e medalhas"))
             }
