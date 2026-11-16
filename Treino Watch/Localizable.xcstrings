@@ -1323,6 +1323,16 @@
         }
       }
     },
+    "Abre a análise do treino": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opens the workout analysis"
+          }
+        }
+      }
+    },
     "Abre a sua evolução": {
       "localizations": {
         "en": {
@@ -6066,12 +6076,12 @@
         }
       }
     },
-    "O app se ajusta ao que você usa. Dá para mudar depois em Perfil.": {
+    "O app se ajusta ao que você usa. Dá para mudar depois em Você → Ajustes → Treino.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The app adapts to what you use. You can change it later in Profile."
+            "value": "The app adapts to what you use. You can change it later in You → Settings → Training."
           }
         }
       }

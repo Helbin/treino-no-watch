@@ -28,6 +28,8 @@ struct StatusBadge: View {
 /// Linha compacta de um treino (lista da semana).
 struct WorkoutRow: View {
     let spec: WorkoutSpec
+    /// Falso onde a linha só abre o treino (não dá para arrastar): mostra uma seta no lugar das três barras.
+    var showsDragHandle = true
     @Environment(PlanStore.self) private var store
     @Environment(HealthStore.self) private var health
 
@@ -53,7 +55,8 @@ struct WorkoutRow: View {
                 StatusBadge(status: store.status(for: spec, health: health))
             }
             Spacer(minLength: 0)
-            Image(systemName: "line.3.horizontal")
+            Image(systemName: showsDragHandle ? "line.3.horizontal" : "chevron.right")
+                .font(showsDragHandle ? .body : .caption.weight(.bold))
                 .foregroundStyle(.tertiary)
                 .accessibilityHidden(true)
         }

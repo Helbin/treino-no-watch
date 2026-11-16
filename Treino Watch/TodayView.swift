@@ -117,12 +117,14 @@ private struct WeekStrip: View {
 
             HStack(spacing: 4) {
                 ForEach(Week.days(from: weekStart), id: \.self) { day in
-                    DayCell(day: day,
-                            isSelected: Calendar.current.isDate(day, inSameDayAs: selectedDay),
-                            workouts: store.workouts(on: day))
-                        .onTapGesture {
-                            withAnimation(.snappy) { selectedDay = day }
-                        }
+                    Button {
+                        withAnimation(.snappy) { selectedDay = day }
+                    } label: {
+                        DayCell(day: day,
+                                isSelected: Calendar.current.isDate(day, inSameDayAs: selectedDay),
+                                workouts: store.workouts(on: day))
+                    }
+                    .buttonStyle(.plain)
                 }
             }
         }
@@ -187,6 +189,7 @@ private struct DayCell: View {
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
         .accessibilityLabel("\(Fmt.dayTitle(day)), \(workouts.count) treino(s)")
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 
     private func dotColor(_ spec: WorkoutSpec) -> Color {
@@ -253,7 +256,7 @@ private struct DayFooter: View {
                     NavigationLink {
                         WorkoutDetailView(id: next.id)
                     } label: {
-                        WorkoutRow(spec: next)
+                        WorkoutRow(spec: next, showsDragHandle: false)
                     }
                     .buttonStyle(.plain)
                     if let date = next.fullDate {

@@ -2,7 +2,7 @@ import SwiftUI
 
 /// Primeira abertura em três passos: quem é a pessoa, o primeiro treino e como ele chega ao relógio.
 struct OnboardingView: View {
-    /// Aba para abrir ao terminar (2 = Turma, para quem tem assessoria ou é professor).
+    /// Aba para abrir ao terminar (2 = Equipe, para quem tem assessoria ou é professor).
     var onFinish: (_ tab: Int?) -> Void
 
     @Environment(PlanStore.self) private var store
@@ -50,10 +50,13 @@ struct OnboardingView: View {
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(String(localized: "Passo \(step + 1) de 3"))
 
-            switch step {
-            case 0: profileStep
-            case 1: workoutStep
-            default: watchStep
+            // Cabe na tela: fica como está. Não cabe (letra grande, iPhone pequeno): rola, com os botões fixos embaixo.
+            ViewThatFits(in: .vertical) {
+                stepContent
+                ScrollView {
+                    stepContent
+                }
+                .scrollIndicators(.hidden)
             }
 
             Spacer(minLength: 0)
@@ -81,6 +84,15 @@ struct OnboardingView: View {
     }
 
     // MARK: - Passos
+
+    @ViewBuilder
+    private var stepContent: some View {
+        switch step {
+        case 0: profileStep
+        case 1: workoutStep
+        default: watchStep
+        }
+    }
 
     private func heading(_ kicker: String, _ title: String, _ text: String) -> some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -152,7 +164,7 @@ struct OnboardingView: View {
         VStack(alignment: .leading, spacing: 18) {
             heading(String(localized: "Passo 3 de 3 · como você treina"),
                     String(localized: "Como você treina?"),
-                    String(localized: "O app se ajusta ao que você usa. Dá para mudar depois em Perfil."))
+                    String(localized: "O app se ajusta ao que você usa. Dá para mudar depois em Você → Ajustes → Treino."))
             VStack(spacing: 10) {
                 ForEach(TrainingDevice.allCases) { item in
                     option(title: item.title, subtitle: item.subtitle, selected: device == item) { device = item }
