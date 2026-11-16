@@ -660,7 +660,7 @@ Confirme antes com `grep -n "inboxIDs" "Treino Watch/PlanStore.swift"` que o cam
 
 ---
 
-### [ ] D1. Tela do treino coerente com "Como você treina"
+### [x] D1. Tela do treino coerente com "Como você treina"
 
 **Resolve:** K2, K3.
 
@@ -678,7 +678,7 @@ Confirme antes com `grep -n "inboxIDs" "Treino Watch/PlanStore.swift"` que o cam
 
 ---
 
-### [ ] D2. Aba Plano: tocar no treino abre o treino, com iniciar no relógio ou no celular
+### [x] D2. Aba Plano: tocar no treino abre o treino, com iniciar no relógio ou no celular
 
 **Resolve:** K5. **Decidido pelo Helbert em 16/11:** tocar num treino abre o detalhe dele, com a opção de iniciá-lo no
 relógio ou no próprio celular. **Depende de:** D1 (é ela que põe "Gravar com o iPhone" na tela do treino).
@@ -706,7 +706,7 @@ de iniciar para treino de corrida ainda não feito.
 
 ---
 
-### [ ] D5. Aba Plano com as semanas em rolagem contínua
+### [x] D5. Aba Plano com as semanas em rolagem contínua
 
 **Resolve:** pedido do Helbert em 16/11 ("o layout está engessado; só dá para trocar de semana por uma setinha").
 **Heurística:** N3 (controle), N7 (eficiência), Fitts. **Depende de:** D2.
@@ -785,6 +785,12 @@ para uma prova quer ver.
    (`Week.start(of: Date())`); troque o rótulo para "Compartilhar esta semana".
 6. Semanas passadas: as linhas de dias anteriores a hoje já ficam com `opacity(0.7)` (`isPast`); não mude.
 7. `selectedDay` continua sendo atualizado quando a pessoa toca na coluna da data (vai para a aba Hoje).
+
+**Como ficou (16/11):** sem cabeçalho preso. Cada semana é um bloco único (`VStack` com o cabeçalho e os 7 dias)
+dentro do `LazyVStack`, porque `scrollTo` só acha com segurança o id de um item do `ForEach` que gera uma view só; com
+`Section` + `pinnedViews` a abertura na semana atual não era garantida e não havia como conferir sem aparelho. A
+rolagem inicial acontece uma vez (`didInitialScroll`), para voltar da tela do treino não mudar a semana. A coluna da
+data já virou botão (passo 2 da tarefa B1).
 
 **Não faça:** não crie paginação horizontal (`TabView` com `.page`), não mude `Week`, não mexa em `PlanStore`.
 

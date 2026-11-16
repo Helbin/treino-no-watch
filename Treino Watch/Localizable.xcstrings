@@ -79,16 +79,16 @@
     },
     "%@ chamou você para o grupo “%@”": {
       "localizations": {
-        "pt-BR": {
-          "stringUnit": {
-            "state": "new",
-            "value": "%1$@ chamou você para o grupo “%2$@”"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "%@ invited you to the group “%@”"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$@ chamou você para o grupo “%2$@”"
           }
         }
       }
@@ -1323,22 +1323,22 @@
         }
       }
     },
-    "Abre a prévia da Apple, de onde o treino vai direto para o app Exercício.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Opens Apple's preview, from where the workout goes straight to the Workout app."
-          }
-        }
-      }
-    },
     "Abre a sua evolução": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Opens your progress"
+          }
+        }
+      }
+    },
+    "Abre este dia na aba Hoje": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opens this day in the Today tab"
           }
         }
       }
@@ -1353,12 +1353,12 @@
         }
       }
     },
-    "Abrir no relógio agora": {
+    "Abrir no relógio mostra a prévia da Apple, de onde o treino vai direto para o app Exercício.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Open on watch now"
+            "value": "Open on watch shows Apple’s preview, from where the workout goes straight to the Workout app."
           }
         }
       }
@@ -2380,6 +2380,16 @@
         }
       }
     },
+    "Compartilhar esta semana": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Share this week"
+          }
+        }
+      }
+    },
     "Compartilhar imagem": {
       "localizations": {
         "en": {
@@ -2396,16 +2406,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Share the template prompt"
-          }
-        }
-      }
-    },
-    "Compartilhar semana": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Share week"
           }
         }
       }
@@ -4320,6 +4320,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Start"
+          }
+        }
+      }
+    },
+    "Ir para esta semana": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Go to this week"
           }
         }
       }
@@ -7881,6 +7891,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "No workout planned"
+          }
+        }
+      }
+    },
+    "Sem treinos": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No workouts"
           }
         }
       }

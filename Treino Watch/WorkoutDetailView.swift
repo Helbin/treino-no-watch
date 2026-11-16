@@ -6,7 +6,9 @@ struct WorkoutDetailView: View {
     let id: UUID
     @Environment(PlanStore.self) private var store
     @Environment(HealthStore.self) private var health
+    @Environment(RunRecorder.self) private var recorder
     @Environment(\.dismiss) private var dismiss
+    @AppStorage(TrainingDevice.key) private var trainingDevice = ""
 
     @State private var showPreview = false
     @State private var exportURL: URL?
@@ -27,7 +29,53 @@ struct WorkoutDetailView: View {
 
     @ViewBuilder
     private func content(_ spec: WorkoutSpec) -> some View {
+        // Quem não respondeu "Como você treina" vê os dois jeitos de começar.
+        let usesPhone = TrainingDevice(rawValue: trainingDevice)?.usesPhone ?? false
+        let done = health.match(for: spec)
+        // O iPhone grava e guia por voz corrida ao ar livre (esteira não tem GPS).
+        let canRecord = spec.activity == .running && !spec.isIndoor && done == nil
+        let showWatch = !usesPhone
         List {
+            if showWatch || canRecord {
+                Section {
+                    VStack(spacing: 10) {
+                        if showWatch {
+                            Button {
+                                showPreview = true
+                            } label: {
+                                Label("Abrir no relógio", systemImage: "applewatch")
+                            }
+                            .buttonStyle(LimeButtonStyle())
+                        }
+                        if canRecord {
+                            if showWatch {
+                                Button {
+                                    recorder.prepare(spec)
+                                } label: {
+                                    Label("Gravar com o iPhone", systemImage: "iphone.radiowaves.left.and.right")
+                                        .font(.headline)
+                                        .frame(maxWidth: .infinity, minHeight: 44)
+                                }
+                                .buttonStyle(.bordered)
+                            } else {
+                                Button {
+                                    recorder.prepare(spec)
+                                } label: {
+                                    Label("Gravar com o iPhone", systemImage: "iphone.radiowaves.left.and.right")
+                                }
+                                .buttonStyle(LimeButtonStyle())
+                            }
+                        }
+                    }
+                    .listRowInsets(EdgeInsets())
+                    .listRowBackground(Color.clear)
+                } footer: {
+                    if showWatch {
+                        Text("Abrir no relógio mostra a prévia da Apple, de onde o treino vai direto para o app Exercício.")
+                    }
+                }
+            }
+
             Section {
                 LabeledContent("Atividade", value: spec.activity.label)
                 if spec.activity == .running {
@@ -49,7 +97,7 @@ struct WorkoutDetailView: View {
                 Text("Mudou o dia ou a hora? O app reenvia ao relógio sozinho.")
             }
 
-            if let done = health.match(for: spec) {
+            if let done {
                 Section {
                     DoneSummary(entry: done, spec: spec)
                 }
@@ -58,16 +106,6 @@ struct WorkoutDetailView: View {
             Section("Descrição") {
                 StepsDescription(spec: spec)
                     .padding(.vertical, 4)
-            }
-
-            Section {
-                Button {
-                    showPreview = true
-                } label: {
-                    Label("Abrir no relógio agora", systemImage: "applewatch")
-                }
-            } footer: {
-                Text("Abre a prévia da Apple, de onde o treino vai direto para o app Exercício.")
             }
 
             Section {
@@ -123,19 +161,13 @@ struct WorkoutDetailView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
-                Menu {
-                    Button {
-                        editor = .edit(spec)
-                    } label: {
-                        Label("Editar", systemImage: "pencil")
-                    }
-                    Button {
-                        editor = .duplicate(spec)
-                    } label: {
-                        Label("Duplicar", systemImage: "plus.square.on.square")
-                    }
+                Button("Editar") { editor = .edit(spec) }
+            }
+            ToolbarItem(placement: .secondaryAction) {
+                Button {
+                    editor = .duplicate(spec)
                 } label: {
-                    Text("Editar")
+                    Label("Duplicar", systemImage: "plus.square.on.square")
                 }
             }
         }
