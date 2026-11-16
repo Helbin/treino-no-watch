@@ -483,5 +483,8 @@ do {
     }
 }
 
+confere(BrandPalette.contrast(BrandPalette.hex(0xFFE600), BrandPalette.hex(0xFFFFFF)) < 3, "convite: amarelo pede texto escuro")
+confere(BrandPalette.contrast(BrandPalette.hex(0x1B2556), BrandPalette.hex(0xFFFFFF)) >= 3, "convite: azul-marinho mantém o texto branco")
+
 print("\n\(total - falhas) de \(total) verificações passaram.")
 exit(falhas == 0 ? 0 : 1)

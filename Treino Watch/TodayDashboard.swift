@@ -17,7 +17,7 @@ struct TodayDashboard: View {
             ChipFlow {
                 if streak > 0 {
                     chip(streak == 1 ? String(localized: "1 semana com treino") : String(localized: "\(streak) semanas seguidas"),
-                         icon: "flame.fill", foreground: Brand.peachText, background: Brand.peach)
+                         icon: "flame.fill", foreground: Brand.onAccentSoft, background: Brand.accentSoft)
                         .accessibilityLabel(String(localized: "\(streak) semanas seguidas com treino"))
                 }
                 chip(goalText(goal), icon: "target", foreground: .primary, background: Color(.secondarySystemGroupedBackground))
@@ -100,14 +100,14 @@ struct TodayDashboard: View {
                     withAnimation { dismissedSuggestion = "\(weekKey)|\(insight.id)" }
                 }
                 .font(.subheadline.weight(.heavy))
-                .foregroundStyle(Brand.amberText)
+                .foregroundStyle(Brand.onWarningSoft)
                 .padding(.horizontal, 14)
                 .frame(minHeight: 46)
-                .background(Color.orange.opacity(0.25), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                .background(Brand.onWarningSoft.opacity(0.15), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
             }
         }
-        .foregroundStyle(Brand.amberText)
-        .brandCard(Brand.amber)
+        .foregroundStyle(Brand.onWarningSoft)
+        .brandCard(Brand.warningSoft)
     }
 }
 
