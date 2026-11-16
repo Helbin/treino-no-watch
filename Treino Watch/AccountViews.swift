@@ -256,7 +256,7 @@ struct AthleteProfileView: View {
                 if let status {
                     Text(status)
                         .font(.footnote)
-                        .foregroundStyle(isError ? Color.red : Color.secondary)
+                        .foregroundStyle(isError ? Brand.dangerText : Color.secondary)
                 }
             }
         }
@@ -528,7 +528,7 @@ struct NoticesCard: View {
             VStack(alignment: .leading, spacing: 8) {
                 Label("Avisos e recados", systemImage: "bell.badge.fill")
                     .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(.orange)
+                    .foregroundStyle(Brand.warningText)
                 ForEach(account.notices.prefix(4)) { notice in
                     Text(notice.texto)
                         .font(.subheadline)

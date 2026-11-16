@@ -327,7 +327,7 @@ private struct WeekDayRow: View {
         return HStack(spacing: 6) {
             Image(systemName: Fmt.activityIcon(spec.activity))
                 .font(.caption)
-                .foregroundStyle(spec.activity == .strength ? Color.purple : Color.accentColor)
+                .foregroundStyle(spec.activity == .strength ? Brand.strengthText : Color.accentColor)
                 .frame(width: 18)
             Text(spec.name)
                 .font(.subheadline.weight(.semibold))
@@ -440,7 +440,7 @@ struct IssuesBox: View {
         } label: {
             Label("Avisos da importação (\(issues.count))", systemImage: "exclamationmark.triangle.fill")
                 .font(.footnote)
-                .foregroundStyle(.orange)
+                .foregroundStyle(Brand.warningText)
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 8)

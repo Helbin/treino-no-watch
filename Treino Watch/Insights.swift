@@ -8,8 +8,8 @@ struct Insight: Identifiable {
 
         var color: Color {
             switch self {
-            case .good: return .green
-            case .warning: return .orange
+            case .good: return Brand.successText
+            case .warning: return Brand.warningText
             case .info: return .accentColor
             }
         }

@@ -166,9 +166,9 @@ struct WorkoutAnalysisView: View {
 
     private func color(of verdict: WorkoutAnalysis.Verdict) -> Color {
         switch verdict {
-        case .onTarget: return .green
-        case .tooFast: return .orange
-        case .tooSlow: return .blue
+        case .onTarget: return Brand.successText
+        case .tooFast: return Brand.warningText
+        case .tooSlow: return Brand.infoText
         case .noTarget: return .primary
         }
     }
@@ -265,7 +265,7 @@ struct WorkoutAnalysisView: View {
                 Chart(analysis.points.filter { $0.heartRate != nil }) { p in
                     LineMark(x: .value("Minuto", p.seconds / 60), y: .value("FC", p.heartRate ?? 0))
                         .interpolationMethod(.monotone)
-                        .foregroundStyle(.red)
+                        .foregroundStyle(Brand.dangerText)
                 }
                 .chartYScale(domain: .automatic(includesZero: false))
                 .chartXAxisLabel("min")

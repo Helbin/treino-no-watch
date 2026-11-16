@@ -55,7 +55,7 @@ struct AccountSignInView: View {
             if let message = account.message {
                 Text(message)
                     .font(.caption)
-                    .foregroundStyle(.red)
+                    .foregroundStyle(Brand.dangerText)
                     .multilineTextAlignment(.center)
             }
         }
@@ -314,7 +314,7 @@ struct PeopleView: View {
                 if !showAllStudents && needing.isEmpty {
                     Label("Todos em dia nesta semana", systemImage: "checkmark.circle.fill")
                         .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(.green)
+                        .foregroundStyle(Brand.successText)
                 }
             }
             // Quem tem mais pendências primeiro. Sem a visão geral (servidor antigo), mostra todos.
@@ -497,9 +497,8 @@ struct InviteSheet: View {
                     .textSelection(.enabled)
                 ShareLink(item: invite.texto) {
                     Label("Enviar convite", systemImage: "square.and.arrow.up")
-                        .frame(maxWidth: .infinity, minHeight: 44)
                 }
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(LimeButtonStyle())
                 Text("Quem tem o app abre o link e aceita. Quem não tem pode digitar o código em Equipe → Tenho um código, ou aceitar pelo painel web.")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
@@ -636,7 +635,7 @@ struct StudentCalendarView: View {
                 Section {
                     Text(message)
                         .font(.footnote)
-                        .foregroundStyle(errorText == nil ? Color.secondary : Color.red)
+                        .foregroundStyle(errorText == nil ? Color.secondary : Brand.dangerText)
                 }
             }
         }
@@ -678,7 +677,7 @@ struct StudentCalendarView: View {
     private func entryRow(_ entry: Entry) -> some View {
         HStack(alignment: .top, spacing: 10) {
             Image(systemName: Fmt.activityIcon(entry.spec.activity))
-                .foregroundStyle(entry.spec.activity == .strength ? Color.purple : Color.accentColor)
+                .foregroundStyle(entry.spec.activity == .strength ? Brand.strengthText : Color.accentColor)
                 .frame(width: 24)
             VStack(alignment: .leading, spacing: 3) {
                 Text(entry.spec.name).font(.body.weight(.semibold))
@@ -691,12 +690,12 @@ struct StudentCalendarView: View {
                 if let situacao = entry.situacao {
                     Text(SyncStatus.label(forCode: situacao))
                         .font(.caption.weight(.semibold))
-                        .foregroundStyle(situacao == "Feito" ? Color.green : situacao == "Não registrado" ? Color.red : Color.secondary)
+                        .foregroundStyle(situacao == "Feito" ? Brand.successText : situacao == "Não registrado" ? Brand.dangerText : Color.secondary)
                 }
                 if let realizado = entry.realizado, !realizado.text.isEmpty {
                     Label(realizado.text, systemImage: "heart.text.square.fill")
                         .font(.caption)
-                        .foregroundStyle(.green)
+                        .foregroundStyle(Brand.successText)
                 }
             }
             Spacer(minLength: 0)
@@ -781,7 +780,7 @@ private struct NoteSheet: View {
                          : String(localized: "\(student.nome) recebe como aviso na aba Hoje (e notificação, se ligada). Até 280 caracteres."))
                 }
                 if let errorText {
-                    Section { Text(errorText).foregroundStyle(.red) }
+                    Section { Text(errorText).foregroundStyle(Brand.dangerText) }
                 }
             }
             .navigationTitle("Recado para \(student.nome)")
@@ -853,7 +852,7 @@ struct SendToPersonSheet: View {
                 }
                 if let errorText {
                     Section {
-                        Text(errorText).foregroundStyle(.red)
+                        Text(errorText).foregroundStyle(Brand.dangerText)
                     }
                 }
             }
@@ -881,7 +880,7 @@ struct SendToPersonSheet: View {
             if let status = done[contact.id] {
                 Label(status, systemImage: "checkmark.circle.fill")
                     .font(.caption.weight(.semibold))
-                    .foregroundStyle(.green)
+                    .foregroundStyle(Brand.successText)
             } else if working == contact.id {
                 ProgressView()
             } else {
@@ -891,6 +890,7 @@ struct SendToPersonSheet: View {
                 }
                 Button("Enviar") { Task { await run(contact, schedule: false) } }
                     .buttonStyle(.borderedProminent)
+                    .foregroundStyle(Brand.onAccent)
             }
         }
     }

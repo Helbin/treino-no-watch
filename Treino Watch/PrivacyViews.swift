@@ -39,9 +39,9 @@ struct HealthIntroView: View {
                             dismiss()
                         }
                     } label: {
-                        Text("Continuar").frame(maxWidth: .infinity, minHeight: 34)
+                        Text("Continuar")
                     }
-                    .buttonStyle(.borderedProminent)
+                    .buttonStyle(LimeButtonStyle())
                     Button("Agora não") {
                         health.dismissIntro()
                         dismiss()
@@ -92,7 +92,7 @@ struct ExportDataRow: View {
                 }
             }
             if let error {
-                Text(error).font(.caption).foregroundStyle(.red)
+                Text(error).font(.caption).foregroundStyle(Brand.dangerText)
             }
         }
     }
@@ -125,7 +125,7 @@ struct AccountActivityView: View {
                 if !loaded {
                     ProgressView()
                 } else if let error {
-                    Text(error).foregroundStyle(.red)
+                    Text(error).foregroundStyle(Brand.dangerText)
                 } else if items.isEmpty {
                     Text("Nada registrado ainda.").foregroundStyle(.secondary)
                 } else {

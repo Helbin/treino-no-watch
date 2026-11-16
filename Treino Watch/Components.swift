@@ -4,11 +4,11 @@ import WorkoutKit
 extension SyncStatus {
     var color: Color {
         switch self {
-        case .done: return .green
-        case .onWatch: return .blue
-        case .pending: return .orange
+        case .done: return Brand.successText
+        case .onWatch: return Brand.infoText
+        case .pending: return Brand.warningText
         case .later, .noDate, .notSynced: return .secondary
-        case .missed: return .red
+        case .missed: return Brand.dangerText
         }
     }
 }
@@ -35,7 +35,7 @@ struct WorkoutRow: View {
         HStack(alignment: .top, spacing: 10) {
             Image(systemName: Fmt.activityIcon(spec.activity))
                 .font(.title3)
-                .foregroundStyle(spec.activity == .strength ? Color.purple : Color.accentColor)
+                .foregroundStyle(spec.activity == .strength ? Brand.strengthText : Color.accentColor)
                 .frame(width: 28)
             VStack(alignment: .leading, spacing: 3) {
                 Text(spec.name)
@@ -150,7 +150,7 @@ struct DoneSummary: View {
         VStack(alignment: .leading, spacing: 4) {
             Label("Registrado no app Saúde", systemImage: "heart.text.square.fill")
                 .font(.subheadline.weight(.semibold))
-                .foregroundStyle(.green)
+                .foregroundStyle(Brand.successText)
             if let source = entry.source {
                 Text("Gravado por \(source)")
                     .font(.caption)
@@ -260,7 +260,7 @@ struct WorkoutFullCard: View {
                     HStack(alignment: .firstTextBaseline, spacing: 8) {
                         if !featured {
                             Image(systemName: Fmt.activityIcon(spec.activity))
-                                .foregroundStyle(spec.activity == .strength ? Color.purple : Color.accentColor)
+                                .foregroundStyle(spec.activity == .strength ? Brand.strengthText : Color.accentColor)
                         }
                         Text(spec.name)
                             .font(featured ? .title2.weight(.black) : .title3.weight(.bold))

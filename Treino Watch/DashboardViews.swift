@@ -97,7 +97,7 @@ struct RaceSection: View {
                         .foregroundStyle(.secondary)
                     Label(coverageText, systemImage: race.weeksWithoutPlan == 0 ? "checkmark.circle.fill" : "calendar.badge.exclamationmark")
                         .font(.caption.weight(.semibold))
-                        .foregroundStyle(race.weeksWithoutPlan == 0 ? Color.green : Color.orange)
+                        .foregroundStyle(race.weeksWithoutPlan == 0 ? Brand.successText : Brand.warningText)
                 }
             }
             .padding(.vertical, 4)
@@ -205,11 +205,11 @@ private struct FlowChips: View {
     @ViewBuilder private var chips: some View {
         ForEach(texts, id: \.self) { t in
             Text(t)
-                .font(.caption2.weight(.semibold))
+                .font(.caption.weight(.semibold))
                 .padding(.horizontal, 6)
                 .padding(.vertical, 2)
-                .background(Color.orange.opacity(0.15), in: Capsule())
-                .foregroundStyle(.orange)
+                .background(Brand.warningSoft, in: Capsule())
+                .foregroundStyle(Brand.onWarningSoft)
         }
     }
 }

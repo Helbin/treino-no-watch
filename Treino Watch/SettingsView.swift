@@ -228,7 +228,7 @@ struct IntegrationsSettingsView: View {
                         }
                     }
                     if let webCodeError {
-                        Text(webCodeError).font(.caption).foregroundStyle(.red)
+                        Text(webCodeError).font(.caption).foregroundStyle(Brand.dangerText)
                     }
                 } else {
                     NavigationLink {
@@ -271,7 +271,7 @@ struct AccountPrivacySettingsView: View {
                 if let user = account.user {
                     LabeledContent("Conectado como", value: user.nome.isEmpty ? "—" : user.nome)
                     if let message = store.cloudMessage {
-                        Text(message).font(.caption).foregroundStyle(.orange)
+                        Text(message).font(.caption).foregroundStyle(Brand.warningText)
                     } else if let last = store.lastCloudSync {
                         LabeledContent("Nuvem sincronizada", value: Fmt.format(last, "d/M HH:mm"))
                     }
@@ -493,7 +493,7 @@ struct PhoneCalendarSection: View {
         } footer: {
             VStack(alignment: .leading, spacing: 6) {
                 if let message = mirror.message {
-                    Text(message).foregroundStyle(.orange)
+                    Text(message).foregroundStyle(Brand.warningText)
                 }
                 Text("Os treinos aparecem no app Calendário (e no Mac e no iPad, se o calendário for do iCloud; escolha um calendário do Google ou do Outlook para vê-los lá). Treino sem hora entra como evento de dia inteiro; feito ganha um ✓. Mão única: mude o treino no app e o evento acompanha. Tocar no link do evento abre o treino.")
             }

@@ -149,7 +149,7 @@ resolvem os achados críticos e altos de maior alcance.
 
 ## 3. Tarefas
 
-### [ ] A1. Cores semânticas que mudam com o modo claro e escuro
+### [x] A1. Cores semânticas que mudam com o modo claro e escuro
 
 **Resolve:** base para C3, C4, C5, C6, C7 (seção 1.1). **Heurística:** WCAG 1.4.3; N4.
 
@@ -258,7 +258,7 @@ app compila.
 
 ---
 
-### [ ] A2. Texto legível sobre a cor de destaque (dia selecionado e botões cheios)
+### [x] A2. Texto legível sobre a cor de destaque (dia selecionado e botões cheios)
 
 **Resolve:** C1, C2. **Depende de:** A1.
 
@@ -280,7 +280,7 @@ app compila.
 
 ---
 
-### [ ] A3. Situação do treino, alertas e textos coloridos com contraste suficiente
+### [x] A3. Situação do treino, alertas e textos coloridos com contraste suficiente
 
 **Resolve:** C3, C4, C5, C6. **Depende de:** A1.
 
