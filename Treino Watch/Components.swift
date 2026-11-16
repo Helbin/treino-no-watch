@@ -366,7 +366,8 @@ struct WorkoutFullCard: View {
                     Image(systemName: "chevron.right").font(.caption.weight(.bold))
                 }
                 .font(.footnote.weight(.bold))
-                .frame(minHeight: 32)
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
             }
             .tint(featured ? Brand.lime : .accentColor)
         }

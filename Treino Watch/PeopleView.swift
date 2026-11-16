@@ -348,7 +348,7 @@ struct PeopleView: View {
                             }
                             .font(.footnote.weight(.heavy))
                             .buttonStyle(.bordered)
-                            .controlSize(.small)
+                            .controlSize(.regular)
                             .padding(.top, 2)
                         }
                     }

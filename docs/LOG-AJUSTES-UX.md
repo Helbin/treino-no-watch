@@ -77,3 +77,17 @@
 - Conferido: compila, `scripts/testar-app.sh` 136/136.
 - **Não conferido no aparelho:** modo escuro na aba Hoje com sugestão, resumo do treino e convite de uma assessoria
   com cor clara (ex.: amarelo).
+
+## B2 e B4 — alvos de toque e gravação legível de relance (16/11, Fable)
+
+- **B2**: "Hoje" na faixa da aba Hoje (cápsula pequena, toque de 44 pt), "Ver" nos desafios, "Detalhes do treino" no
+  cartão e "Recado"/"Semana que vem" na linha do aluno têm pelo menos 44 pt de área de toque. O "Hoje" da aba Plano
+  já é um botão da barra desde D5.
+- **B4** (`RecordingView.swift`): distância, ritmo atual e ritmo médio em `largeTitle` (encolhem até 60% se faltar
+  largura); com faixa de ritmo na etapa, o rótulo vira "ritmo · segure", "ritmo · acelere" ou "ritmo · na faixa",
+  além da cor; "Próxima etapa" virou uma cápsula de 44 pt; "Terminar" usa vermelho-tijolo (5,99:1 com branco, era
+  3,06:1); "Pausar" tem 64 pt de altura.
+- Conferido: compila, `scripts/testar-app.sh`.
+- **Não conferido no aparelho (o mais importante desta etapa):** uma corrida guiada curta na rua; os três números
+  grandes num iPhone pequeno (decisão 2 da seção 4 do plano: se apertar, passar para dois blocos grandes); a altura
+  da faixa da aba Hoje com o botão "Hoje" aparecendo.

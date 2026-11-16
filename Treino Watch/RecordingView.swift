@@ -256,7 +256,9 @@ struct RecordingView: View {
             }
             HStack(spacing: 10) {
                 tile(Fmt.km(tracker.meters), String(localized: "distância"))
-                tile(pace.map(Fmt.paceNumber) ?? "–:––", String(localized: "ritmo atual"), color: paceColor(pace))
+                tile(pace.map(Fmt.paceNumber) ?? "–:––",
+                     paceHint(pace).map { String(localized: "ritmo · \($0)") } ?? String(localized: "ritmo atual"),
+                     color: paceColor(pace))
                 tile(tracker.averagePace(elapsed: recorder.elapsed).map(Fmt.paceNumber) ?? "–:––", String(localized: "ritmo médio"))
             }
             if recorder.heart.enabled || recorder.currentBPM != nil || recorder.cadence != nil {
@@ -281,17 +283,27 @@ struct RecordingView: View {
         return Brand.lime
     }
 
+    /// Fora da faixa da etapa: a palavra, além da cor (para quem não distingue as cores e para ler de relance).
+    private func paceHint(_ pace: Double?) -> String? {
+        guard let pace, let limits = recorder.tracker.currentStep?.limits else { return nil }
+        if let fast = limits.fastSecondsPerKm, pace < fast { return String(localized: "segure") }
+        if let slow = limits.slowSecondsPerKm, pace > slow { return String(localized: "acelere") }
+        return String(localized: "na faixa")
+    }
+
     private func tile(_ value: String, _ label: String, color: Color = .white) -> some View {
         VStack(spacing: 2) {
             Text(value)
-                .font(.title2.weight(.black))
+                .font(.system(.largeTitle, design: .rounded).weight(.black))
                 .monospacedDigit()
                 .minimumScaleFactor(0.6)
                 .lineLimit(1)
                 .foregroundStyle(color)
             Text(label)
-                .font(.caption2.weight(.heavy))
+                .font(.caption.weight(.heavy))
                 .foregroundStyle(Brand.navyMuted)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 12)
@@ -310,7 +322,10 @@ struct RecordingView: View {
                     recorder.skipStep()
                 } label: {
                     Label("Próxima etapa", systemImage: "forward.end.fill")
-                        .font(.caption.weight(.heavy))
+                        .font(.subheadline.weight(.heavy))
+                        .padding(.horizontal, 12)
+                        .frame(minHeight: 44)
+                        .background(Brand.navyTrack, in: Capsule())
                 }
                 .tint(Brand.lime)
                 .disabled(recorder.phase != .running)
@@ -390,7 +405,7 @@ struct RecordingView: View {
                 recorder.pause()
             } label: {
                 Label("Pausar", systemImage: "pause.fill")
-                    .frame(maxWidth: .infinity)
+                    .frame(maxWidth: .infinity, minHeight: 64)
             }
             .buttonStyle(LimeButtonStyle())
         case .paused:
@@ -402,7 +417,8 @@ struct RecordingView: View {
                         .font(.headline.weight(.heavy))
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 16)
-                        .background(Brand.orange, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                        // Vermelho-tijolo: contraste de 5,99:1 com o texto branco (o laranja da marca dava 3,06:1).
+                        .background(Color(red: 0.710, green: 0.212, blue: 0.102), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
                 }
                 Button {
                     recorder.resume()

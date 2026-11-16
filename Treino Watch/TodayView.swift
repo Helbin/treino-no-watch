@@ -94,14 +94,21 @@ private struct WeekStrip: View {
                 Text(Week.rangeText(from: weekStart))
                     .font(.subheadline.weight(.semibold))
                 if !Week.contains(Date(), weekStart: weekStart) || !Calendar.current.isDateInToday(selectedDay) {
-                    Button("Hoje") {
+                    Button {
                         withAnimation(.snappy) {
                             selectedDay = Calendar.current.startOfDay(for: Date())
                         }
+                    } label: {
+                        // A cápsula continua pequena; a área de toque tem 44 pt.
+                        Text("Hoje")
+                            .font(.caption.weight(.heavy))
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 6)
+                            .background(Color(.tertiarySystemFill), in: Capsule())
+                            .frame(minHeight: 44)
+                            .contentShape(Rectangle())
                     }
-                    .font(.caption.weight(.bold))
-                    .buttonStyle(.bordered)
-                    .controlSize(.mini)
+                    .accessibilityLabel("Voltar para hoje")
                 }
                 Spacer()
                 Button {
