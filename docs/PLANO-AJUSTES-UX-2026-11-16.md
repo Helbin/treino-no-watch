@@ -492,7 +492,7 @@ Faça o mesmo em `ShareCard.swift` **não** (lá o texto fica sobre um escurecim
 
 ---
 
-### [ ] C1. Editor de treinos: não perder trabalho e dizer o que falta
+### [x] C1. Editor de treinos: não perder trabalho e dizer o que falta
 
 **Resolve:** E2, E3, E4, E5. **Heurística:** N3, N5, N9.
 
@@ -549,7 +549,7 @@ do que falta.
 
 ---
 
-### [ ] C2. Professor não perde a edição quando o servidor falha
+### [x] C2. Professor não perde a edição quando o servidor falha
 
 **Resolve:** E1 (crítico). **Depende de:** C1.
 

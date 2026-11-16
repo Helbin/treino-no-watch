@@ -662,7 +662,8 @@ struct StudentCalendarView: View {
         .sheet(item: $editor) { request in
             WorkoutEditorView(spec: request.spec, isNew: request.isNew,
                               context: String(localized: "Calendário de \(student.nome)")) { spec in
-                Task { await save(spec) }
+                try await ServerClient.putWorkout(spec, for: student.id)
+                await load()
             }
         }
         .simultaneousGesture(
@@ -724,15 +725,6 @@ struct StudentCalendarView: View {
             errorText = nil
         } catch {
             errorText = error.localizedDescription
-        }
-    }
-
-    private func save(_ spec: WorkoutSpec) async {
-        do {
-            try await ServerClient.putWorkout(spec, for: student.id)
-            await load()
-        } catch {
-            errorText = String(localized: "Não salvei: \(error.localizedDescription)")
         }
     }
 

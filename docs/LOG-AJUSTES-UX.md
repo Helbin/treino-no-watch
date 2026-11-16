@@ -36,3 +36,17 @@
 - Conferido: compila, 134/134 verificações.
 - **Não conferido no aparelho:** modo escuro na aba Hoje (dia selecionado), folha de convite, botão "Enviar" de
   "Enviar para…" (o sistema pode ignorar a cor do texto no estilo `borderedProminent`) e a etiqueta de situação.
+
+## C1 e C2 — editor de treinos (16/11, Fable)
+
+- **C1** (`WorkoutEditorView.swift`): "Cancelar" e o gesto de fechar a folha perguntam "Descartar as mudanças?" quando
+  algo mudou; "Salvar" desabilitado vem com a frase do que falta; "Remover bloco" pede confirmação; o teclado ganhou
+  o botão "OK" e some ao rolar (também no perfil de atleta, `AthleteProfileView`).
+- Diferença em relação ao plano: treino novo **não** conta como alterado só por ser novo (cancelar um modelo sem
+  mexer em nada fecha direto), e a comparação inclui dia e hora, que ficam fora do `draft`.
+- **C2**: `onSave` virou `async throws`. No calendário do aluno, o editor só fecha depois de o servidor confirmar; se
+  falhar, fica aberto com o alerta "Não foi possível salvar" e as mudanças preservadas. `StudentCalendarView.save`
+  saiu.
+- Conferido: compila, `scripts/testar-app.sh`.
+- **Não conferido no aparelho:** modo avião ao salvar treino de aluno; a pergunta ao deslizar a folha para baixo (o
+  gesto fica só bloqueado, a pergunta aparece em "Cancelar"); o botão "OK" acima do teclado numérico.
