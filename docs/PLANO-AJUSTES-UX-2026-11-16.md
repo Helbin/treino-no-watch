@@ -115,7 +115,7 @@ Medido com a fórmula de luminância relativa da WCAG.
 | K2 | Na tela do treino, o botão da barra diz "Editar" mas abre um menu (Editar, Duplicar) | `WorkoutDetailView.swift` | Baixo |
 | K3 | A tela do treino mostra "Abrir no relógio agora" para quem disse que treina só com o celular, e não oferece "Gravar com o iPhone" | `WorkoutDetailView.swift` | Alto |
 | K4 | A linha "Próximo treino" mostra o ícone de arrastar (`line.3.horizontal`), mas ali nada arrasta | `Components.swift` (`WorkoutRow`) | Baixo |
-| K5 | Na aba Plano, tocar num dia troca para a aba Hoje sem aviso | `WeekView.swift` | Médio (decisão do Helbert, ver seção 4) |
+| K5 | Na aba Plano, tocar num dia troca para a aba Hoje sem aviso, e só dá para trocar de semana por uma seta pequena no topo | `WeekView.swift` | Alto (tarefas D2 e D5) |
 | K6 | Na primeira abertura, uma opção já vem marcada ("Quero melhorar meu tempo"), e quem escolhe assessoria ou professor pula a pergunta "Como você treina?" | `OnboardingView.swift` | Médio |
 | K7 | O ritmo padrão de uma etapa nova é sempre 6:15/km (`375`), mesmo quando o app já conhece o ritmo leve da pessoa (`AutoProfile`) | `WorkoutEditorView.swift`, `WorkoutTemplates.swift` | Baixo |
 | K8 | Comentários antigos no código ("2 = Turma", "aba Turma") | `OnboardingView.swift`, `DashboardViews.swift`, `TurmaViews.swift` | Baixo |
@@ -138,10 +138,11 @@ A1 (cores semânticas) ──► A2, A3, A4, A5  (todas dependem de A1)
 B1, B2, B3, B4, B5      (independentes entre si; depois de A1)
 C1 ──► C2               (C2 usa o editor que C1 muda)
 C3, C4, C5              (independentes)
-D1, D2, D3, D4          (independentes)
+D1 ──► D2 ──► D5        (a tela do treino, depois o toque no Plano, depois a rolagem contínua)
+D3, D4                  (independentes)
 ```
 
-Faça nesta ordem: **A1, A2, A3, C2, C1, B1, B3, A4, A5, B2, B4, C3, C4, D1, D2, C5, B5, D3, D4**. As primeiras cinco
+Faça nesta ordem: **A1, A2, A3, C2, C1, D1, D2, D5, B1, B3, A4, A5, B2, B4, C3, C4, C5, B5, D3, D4**. As primeiras cinco
 resolvem os achados críticos e altos de maior alcance.
 
 ---
@@ -369,7 +370,7 @@ Faça o mesmo em `ShareCard.swift` **não** (lá o texto fica sobre um escurecim
    ```
    por um `Button { withAnimation(.snappy) { selectedDay = day } } label: { DayCell(...) }.buttonStyle(.plain)` e, em
    `DayCell`, acrescente depois de `.accessibilityLabel(...)`: `.accessibilityAddTraits(isSelected ? .isSelected : [])`.
-2. `WeekView.swift`, `WeekDayRow`: tire `.onTapGesture(perform: onOpen)` e `.contentShape(Rectangle())` do fim e envolva
+2. `WeekView.swift`, `WeekDayRow` (se D2 ainda não foi feita, faça D2 antes): tire `.onTapGesture(perform: onOpen)` e `.contentShape(Rectangle())` do fim e envolva
    **só a coluna da data** (o `VStack` com dia da semana e número) num `Button(action: onOpen)` com `.buttonStyle(.plain)`
    e `.accessibilityLabel(String(localized: "Abrir \(Fmt.dayTitle(day)) na aba Hoje"))`. As linhas dos treinos continuam
    arrastáveis e com menu de contexto. (Se a tarefa D2 já foi feita, siga o que ela definiu.)
@@ -677,13 +678,120 @@ Confirme antes com `grep -n "inboxIDs" "Treino Watch/PlanStore.swift"` que o cam
 
 ---
 
-### [ ] D2. Aba Plano: tocar no treino abre o treino (decisão pendente, ver seção 4)
+### [ ] D2. Aba Plano: tocar no treino abre o treino, com iniciar no relógio ou no celular
 
-**Resolve:** K5. **Só execute depois de o Helbert responder a pergunta 1 da seção 4.**
+**Resolve:** K5. **Decidido pelo Helbert em 16/11:** tocar num treino abre o detalhe dele, com a opção de iniciá-lo no
+relógio ou no próprio celular. **Depende de:** D1 (é ela que põe "Gravar com o iPhone" na tela do treino).
 
-Se a resposta for "abrir o treino": em `WeekView.swift`, a linha de cada treino (`line(spec)`) vira
-`NavigationLink { WorkoutDetailView(id: spec.id) } label: { line(spec) }.buttonStyle(.plain)` (mantendo `.draggable` e
-`.contextMenu`), e a coluna da data continua levando à aba Hoje (como na tarefa B1).
+**Passos:**
+1. `WeekView.swift`, em `WeekDayRow`: a linha de cada treino passa a ser
+   ```swift
+   NavigationLink {
+       WorkoutDetailView(id: spec.id)
+   } label: {
+       line(spec)
+   }
+   .buttonStyle(.plain)
+   ```
+   mantendo, no `NavigationLink`, o `.draggable(...)` e o `.contextMenu { ... }` que hoje estão em `line(spec)`.
+2. Em `line(spec)`, acrescente no fim do `HStack` (depois do ícone da situação) uma seta:
+   `Image(systemName: "chevron.right").font(.caption2.weight(.bold)).foregroundStyle(.tertiary).accessibilityHidden(true)`.
+3. A coluna da data continua levando à aba Hoje (tarefa B1, passo 2). Um dia sem treino ("Descanso") não abre nada.
+4. `WorkoutDetailView.swift`: os dois botões de iniciar ficam na **primeira** seção da lista, antes de "Atividade":
+   "Abrir no relógio" e "Gravar com o iPhone", cada um só quando faz sentido (regras da tarefa D1). Para quem não
+   respondeu "Como você treina" (`trainingDevice == ""`), mostre os dois.
+
+**Pronto quando:** tocar num treino na aba Plano abre a tela dele sem trocar de aba, e a tela tem pelo menos um botão
+de iniciar para treino de corrida ainda não feito.
+
+---
+
+### [ ] D5. Aba Plano com as semanas em rolagem contínua
+
+**Resolve:** pedido do Helbert em 16/11 ("o layout está engessado; só dá para trocar de semana por uma setinha").
+**Heurística:** N3 (controle), N7 (eficiência), Fitts. **Depende de:** D2.
+
+**Por que rolagem vertical, e não deslizar para o lado:** deslizar para o lado disputa o gesto com arrastar um treino
+para outro dia e com o gesto de voltar da borda da tela; a rolagem vertical não disputa com nada, deixa arrastar um
+treino de uma semana para outra e mostra o plano como um bloco (várias semanas de uma vez), que é o que quem treina
+para uma prova quer ver.
+
+**Arquivo:** `Treino Watch/WeekView.swift`. Leia o arquivo inteiro antes; `WeekDayRow`, `UndatedSheet`, `MoveSheet` e
+`IssuesBox` **não mudam**.
+
+**Passos:**
+1. Semanas mostradas: crie em `WeekView`
+   ```swift
+   /// Da semana mais antiga com treino (no máximo 8 para trás) até 16 semanas à frente ou a última com treino.
+   private var weekStarts: [Date] {
+       let current = Week.start(of: Date())
+       let dated = store.workouts.compactMap(\.fullDate).map { Week.start(of: $0) }
+       let calendar = Calendar.current
+       let earliest = max(dated.min() ?? current, calendar.date(byAdding: .day, value: -56, to: current) ?? current)
+       let latest = max(dated.max() ?? current, calendar.date(byAdding: .day, value: 112, to: current) ?? current)
+       var list: [Date] = []
+       var week = min(earliest, current)
+       while week <= latest, list.count < 80 {
+           list.append(week)
+           week = calendar.date(byAdding: .day, value: 7, to: week) ?? latest.addingTimeInterval(1)
+       }
+       return list
+   }
+   ```
+2. Corpo: troque o `ScrollView { VStack(spacing: 6) { header ... ForEach(days) ... } }` por
+   ```swift
+   ScrollViewReader { proxy in
+       ScrollView {
+           LazyVStack(spacing: 6, pinnedViews: [.sectionHeaders]) {
+               if !store.issues.isEmpty { IssuesBox(issues: store.issues) }
+               ForEach(weekStarts, id: \.self) { start in
+                   Section {
+                       ForEach(Week.days(from: start), id: \.self) { day in
+                           // a mesma WeekDayRow de hoje, com o mesmo .dropDestination
+                       }
+                   } header: {
+                       weekHeader(start)
+                   }
+                   .id(start)
+               }
+               // "N treino(s) sem data" e a mensagem de situação continuam aqui, no fim
+           }
+           .padding(.horizontal)
+       }
+       .onAppear { proxy.scrollTo(Week.start(of: selectedDay), anchor: .top) }
+       .onChange(of: selectedDay) { _, day in
+           withAnimation { proxy.scrollTo(Week.start(of: day), anchor: .top) }
+       }
+       .onChange(of: scrollToToday) { _, _ in
+           withAnimation { proxy.scrollTo(Week.start(of: Date()), anchor: .top) }
+       }
+   }
+   ```
+   com `@State private var scrollToToday = 0`. Tire `.scrollBounceBehavior(.basedOnSize)`.
+3. Cabeçalho de cada semana: transforme a propriedade `header` na função `weekHeader(_ start: Date) -> some View`:
+   - **sem** as setas e sem o botão "Hoje" de dentro dela;
+   - primeira linha: `Week.rangeText(from: start)` em `.headline.weight(.heavy)` e, quando `Week.contains(Date(), weekStart: start)`,
+     a etiqueta "Esta semana" (`.font(.caption.weight(.heavy))`, fundo `Brand.lime`, texto `Brand.navy`, em cápsula);
+   - segunda linha: o mesmo resumo de hoje ("32 km planejados · 18 km feitos · 4 corridas · 1 força"), calculado com os
+     treinos **daquela** semana (passe `start` para o cálculo; hoje ele usa `weekWorkouts`);
+   - `.frame(maxWidth: .infinity, alignment: .leading)`, `.padding(.vertical, 8)` e
+     `.background(Color(.systemGroupedBackground))` (o cabeçalho fica preso no topo e precisa de fundo opaco).
+4. Apague o que deixa de existir: `@State private var weekStart`, `days`, `weekWorkouts`, `isCurrentWeek`,
+   `shiftWeek`, e o `.onChange(of: weekStart)`. Onde o código usava `isCurrentWeek ? Date() : weekStart` (menu "Novo
+   treino"), use `Date()`.
+5. Barra de cima: acrescente um botão "Hoje" em `.topBarLeading`:
+   `Button("Hoje") { scrollToToday += 1 }`. O "Compartilhar semana" passa a ser um item do menu de cada cabeçalho? **Não**:
+   para não complicar, o arquivo de compartilhar (`shareURL`, `updateShareFile`) passa a ser sempre o da semana atual
+   (`Week.start(of: Date())`); troque o rótulo para "Compartilhar esta semana".
+6. Semanas passadas: as linhas de dias anteriores a hoje já ficam com `opacity(0.7)` (`isPast`); não mude.
+7. `selectedDay` continua sendo atualizado quando a pessoa toca na coluna da data (vai para a aba Hoje).
+
+**Não faça:** não crie paginação horizontal (`TabView` com `.page`), não mude `Week`, não mexa em `PlanStore`.
+
+**Pronto quando:** o app compila, `grep -n "chevron.left\|chevron.right" "Treino Watch/WeekView.swift"` só devolve a
+seta das linhas de treino (D2), e a aba Plano abre na semana atual com as outras acima e abaixo.
+**Conferir no aparelho:** arrastar um treino de uma semana para a seguinte (a lista deve rolar sozinha ao chegar na
+borda); o cabeçalho preso não pode cobrir a primeira linha; voltar da aba Hoje mantém a semana.
 
 ---
 
@@ -727,8 +835,8 @@ Se a resposta for "abrir o treino": em `WeekView.swift`, a linha de cada treino 
 
 ## 4. Decisões que só o Helbert pode tomar
 
-1. **Aba Plano (D2):** tocar num treino deve abrir a tela do treino ali mesmo (recomendado: menos surpresa, N3 e N4), ou
-   continuar levando à aba Hoje como hoje?
+1. ~~Aba Plano (D2)~~ **Decidido em 16/11:** tocar num treino abre o detalhe, com iniciar no relógio ou no celular; e as
+   semanas passam a rolar na vertical (D5).
 2. **Gravação (B4):** os números maiores (distância e ritmo em `largeTitle`) podem deixar os três blocos apertados em
    iPhones pequenos. Se ficar ruim no aparelho, a alternativa é mostrar dois blocos grandes (distância e ritmo atual) e
    levar o ritmo médio para a linha de baixo.
