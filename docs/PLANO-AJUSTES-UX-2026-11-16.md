@@ -472,7 +472,7 @@ Faça o mesmo em `ShareCard.swift` **não** (lá o texto fica sobre um escurecim
 
 ---
 
-### [ ] B5. Resposta tátil e "Reduzir movimento"
+### [x] B5. Resposta tátil e "Reduzir movimento"
 
 **Resolve:** T5; A5 da seção 1.3. **Heurística:** N1 (visibilidade do estado); HIG (Playing haptics).
 
@@ -801,7 +801,7 @@ borda); o cabeçalho preso não pode cobrir a primeira linha; voltar da aba Hoje
 
 ---
 
-### [ ] D3. Primeira abertura sem opção marcada e sem pular "Como você treina"
+### [x] D3. Primeira abertura sem opção marcada e sem pular "Como você treina"
 
 **Resolve:** K6.
 
@@ -822,7 +822,7 @@ borda); o cabeçalho preso não pode cobrir a primeira linha; voltar da aba Hoje
 
 ---
 
-### [ ] D4. Ritmo padrão de etapa nova a partir do ritmo leve da pessoa
+### [x] D4. Ritmo padrão de etapa nova a partir do ritmo leve da pessoa
 
 **Resolve:** K7. **Heurística:** N7 (eficiência), N6.
 
