@@ -2901,6 +2901,16 @@
         }
       }
     },
+    "Decidir depois": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Decide later"
+          }
+        }
+      }
+    },
     "Definir horário": {
       "localizations": {
         "en": {
@@ -3023,6 +3033,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Description"
+          }
+        }
+      }
+    },
+    "Desfazer": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Undo"
           }
         }
       }
@@ -3509,6 +3529,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Error reading the Health app: %@"
+          }
+        }
+      }
+    },
+    "Erro: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Error: %@"
           }
         }
       }
@@ -8770,6 +8800,16 @@
         }
       }
     },
+    "Treino encurtado.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Workout shortened."
+          }
+        }
+      }
+    },
     "Treino feito!": {
       "localizations": {
         "en": {
@@ -10055,6 +10095,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "“%@” has no Work or Recovery steps. Apple Watch requires at least one; workout discarded."
+          }
+        }
+      }
+    },
+    "“Decidir depois” guarda o envio: ele volta a aparecer na próxima vez que o app abrir.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“Decide later” keeps what was sent: it shows up again the next time the app opens."
           }
         }
       }

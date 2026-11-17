@@ -138,9 +138,7 @@ struct WorkoutDetailView: View {
                     }
                 }
                 if let linkError {
-                    Text(linkError)
-                        .font(.caption)
-                        .foregroundStyle(Brand.dangerText)
+                    ErrorNote(text: linkError).errorRow()
                 }
             } header: {
                 Text("Compartilhar")

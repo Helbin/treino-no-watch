@@ -152,7 +152,7 @@ struct InviteView: View {
             }
         }
         if let errorText {
-            Text(errorText).font(.footnote).foregroundStyle(Brand.dangerText)
+            ErrorNote(text: errorText)
         }
         Button("Agora não") { onClose(false) }
             .font(.headline)

@@ -9,6 +9,8 @@ struct TodayDashboard: View {
     @Environment(SleepStore.self) private var sleep
     @Environment(\.openYou) private var openYou
     @AppStorage("sugestaoDispensada") private var dismissedSuggestion = ""
+    /// Última ação de sugestão aplicada, enquanto ainda dá para desfazer.
+    @State private var undoAction: (label: String, run: () -> Void)?
 
     var body: some View {
         let goal = Journey.weekGoal(health: health, plan: store.workouts)
@@ -24,6 +26,26 @@ struct TodayDashboard: View {
                     .accessibilityLabel(String(localized: "Meta da semana: \(goal.done) de \(goal.planned) treinos"))
                 if let night = sleep.lastNight {
                     chip(sleepText(night), icon: "bed.double.fill", foreground: .primary, background: Color(.secondarySystemGroupedBackground))
+                }
+            }
+
+            if let undoAction {
+                HStack {
+                    Label(undoAction.label, systemImage: "checkmark.circle.fill")
+                    Spacer()
+                    Button("Desfazer") {
+                        undoAction.run()
+                        self.undoAction = nil
+                    }
+                    .font(.subheadline.weight(.heavy))
+                    .frame(minHeight: 44)
+                }
+                .font(.subheadline.weight(.semibold))
+                .brandCard(padding: 12)
+                .task(id: undoAction.label) {
+                    // Some sozinho depois de um tempo; o treino continua editável pelo cartão dele.
+                    try? await Task.sleep(for: .seconds(8))
+                    if !Task.isCancelled { self.undoAction = nil }
                 }
             }
 
@@ -92,6 +114,9 @@ struct TodayDashboard: View {
                 if let action = insight.action {
                     Button(action.label) {
                         action.perform()
+                        if let undo = action.undo {
+                            undoAction = (String(localized: "Treino encurtado."), undo)
+                        }
                         dismissedSuggestion = "\(weekKey)|\(insight.id)"
                     }
                     .buttonStyle(NavyButtonStyle())

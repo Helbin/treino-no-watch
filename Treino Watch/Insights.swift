@@ -27,6 +27,8 @@ struct Insight: Identifiable {
 /// Ação oferecida junto de uma observação (ex.: encurtar um treino da semana).
 struct InsightAction {
     let label: String
+    /// Como voltar atrás (nil = a ação não tem desfazer). Fica antes de `perform`, que vai como bloco no fim.
+    var undo: (() -> Void)? = nil
     let perform: () -> Void
 }
 
@@ -205,7 +207,8 @@ extension Insights {
             }
         }
         guard shorter.totalMeters < target.totalMeters else { return nil }
-        return InsightAction(label: String(localized: "Encurtar “\(target.name)” para \(Fmt.km(shorter.totalMeters))")) {
+        return InsightAction(label: String(localized: "Encurtar “\(target.name)” para \(Fmt.km(shorter.totalMeters))"),
+                             undo: { store.upsert(target) }) {
             store.upsert(shorter)
         }
     }

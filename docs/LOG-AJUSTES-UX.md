@@ -91,3 +91,17 @@
 - **Não conferido no aparelho (o mais importante desta etapa):** uma corrida guiada curta na rua; os três números
   grandes num iPhone pequeno (decisão 2 da seção 4 do plano: se apertar, passar para dois blocos grandes); a altura
   da faixa da aba Hoje com o botão "Hoje" aparecendo.
+
+## C3, C4 e C5 — desfazer, erros e revisão de importação (16/11, Fable)
+
+- **C3**: `InsightAction.undo` (antes de `perform`). Depois de "Encurtar…" na aba Hoje aparece o cartão "Treino
+  encurtado." com "Desfazer" por 8 segundos; desfazer regrava o treino original.
+- **C4**: `ErrorNote` em `Theme.swift` (ícone, texto e fundo suave; `.errorRow()` para linha de lista). Trocados os
+  textos de erro soltos em Equipe, convite, login, recado, enviar para…, grupos, mural, painel web, link do treino,
+  baixar dados e atividade da conta. Não fiz o passo 3 do plano (mover o erro para cima do botão): em todos os
+  casos o erro já fica na mesma seção do botão ou logo depois dela.
+- **C5**: na revisão de importação, envio de pessoa ou do Claude mostra "Decidir depois" (com a explicação de que
+  volta a aparecer); planilha e link não têm mais esse botão nem fecham por gesto: a saída é importar ou descartar.
+- Conferido: compila, `scripts/testar-app.sh`.
+- **Não conferido no aparelho:** o cartão de desfazer (depende de haver uma sugestão "Encurtar" na semana), a nota
+  de erro dentro das listas e a revisão de uma planilha que conflita.

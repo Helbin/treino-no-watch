@@ -87,6 +87,28 @@ struct NavyButtonStyle: ButtonStyle {
     }
 }
 
+/// Erro de uma ação, sempre do mesmo jeito: ícone, texto legível e fundo suave.
+/// Numa linha de lista, acrescente `.errorRow()` para a nota ocupar a linha toda.
+struct ErrorNote: View {
+    let text: String
+
+    var body: some View {
+        Label(text, systemImage: "exclamationmark.triangle.fill")
+            .font(.footnote.weight(.semibold))
+            .foregroundStyle(Brand.dangerText)
+            .padding(12)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(Brand.dangerSoft, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(String(localized: "Erro: \(text)"))
+    }
+
+    /// Para usar como linha de `List`/`Form`: sem o fundo e as margens da linha.
+    func errorRow() -> some View {
+        self.listRowInsets(EdgeInsets()).listRowBackground(Color.clear)
+    }
+}
+
 extension Color {
     /// Cor que muda com o modo claro/escuro.
     init(_ pair: BrandPalette.Pair) {

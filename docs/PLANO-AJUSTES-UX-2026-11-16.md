@@ -586,7 +586,7 @@ do que falta.
 
 ---
 
-### [ ] C3. Desfazer a sugestão "Encurtar"
+### [x] C3. Desfazer a sugestão "Encurtar"
 
 **Resolve:** E6. **Heurística:** N3 (controle e liberdade).
 
@@ -612,7 +612,7 @@ do que falta.
 
 ---
 
-### [ ] C4. Um jeito só de mostrar erro
+### [x] C4. Um jeito só de mostrar erro
 
 **Resolve:** E7. **Heurística:** N9, N4.
 
@@ -644,7 +644,7 @@ do que falta.
 
 ---
 
-### [ ] C5. Revisão de importação: saídas com nomes claros
+### [x] C5. Revisão de importação: saídas com nomes claros
 
 **Resolve:** E8.
 

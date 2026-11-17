@@ -10,6 +10,8 @@ struct ImportReviewView: View {
     @State private var removing: Set<UUID> = []
 
     private var hasReplacements: Bool { !pending.replacements.isEmpty }
+    /// Envio de uma pessoa ou do Claude: fica guardado na caixa de entrada e volta a aparecer.
+    private var canDecideLater: Bool { !pending.inboxIDs.isEmpty }
 
     var body: some View {
         NavigationStack {
@@ -112,17 +114,26 @@ struct ImportReviewView: View {
                         Label("Descartar esta importação", systemImage: "xmark")
                     }
                 } footer: {
-                    Text("O que sai do calendário também sai do relógio, e os novos são enviados no lugar.")
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text("O que sai do calendário também sai do relógio, e os novos são enviados no lugar.")
+                        if canDecideLater {
+                            Text("“Decidir depois” guarda o envio: ele volta a aparecer na próxima vez que o app abrir.")
+                        }
+                    }
                 }
             }
             .navigationTitle(hasReplacements ? "Substituir treinos?" : "Revisar importação")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("Agora não") { dismiss() }
+                if canDecideLater {
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button("Decidir depois") { dismiss() }
+                    }
                 }
             }
         }
+        // Planilha ou link não voltam sozinhos: a pessoa escolhe entre importar e descartar.
+        .interactiveDismissDisabled(!canDecideLater)
     }
 
     private var intro: String {

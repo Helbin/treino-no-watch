@@ -92,7 +92,7 @@ struct ExportDataRow: View {
                 }
             }
             if let error {
-                Text(error).font(.caption).foregroundStyle(Brand.dangerText)
+                ErrorNote(text: error).errorRow()
             }
         }
     }
@@ -125,7 +125,7 @@ struct AccountActivityView: View {
                 if !loaded {
                     ProgressView()
                 } else if let error {
-                    Text(error).foregroundStyle(Brand.dangerText)
+                    ErrorNote(text: error).errorRow()
                 } else if items.isEmpty {
                     Text("Nada registrado ainda.").foregroundStyle(.secondary)
                 } else {

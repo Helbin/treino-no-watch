@@ -53,10 +53,7 @@ struct AccountSignInView: View {
                 ProgressView()
             }
             if let message = account.message {
-                Text(message)
-                    .font(.caption)
-                    .foregroundStyle(Brand.dangerText)
-                    .multilineTextAlignment(.center)
+                ErrorNote(text: message)
             }
         }
         .task { await account.loadConfig() }
@@ -772,7 +769,7 @@ private struct NoteSheet: View {
                          : String(localized: "\(student.nome) recebe como aviso na aba Hoje (e notificação, se ligada). Até 280 caracteres."))
                 }
                 if let errorText {
-                    Section { Text(errorText).foregroundStyle(Brand.dangerText) }
+                    Section { ErrorNote(text: errorText).errorRow() }
                 }
             }
             .navigationTitle("Recado para \(student.nome)")
@@ -844,7 +841,7 @@ struct SendToPersonSheet: View {
                 }
                 if let errorText {
                     Section {
-                        Text(errorText).foregroundStyle(Brand.dangerText)
+                        ErrorNote(text: errorText).errorRow()
                     }
                 }
             }
