@@ -240,6 +240,14 @@ final class RunRecorder: NSObject, CLLocationManagerDelegate, AVSpeechSynthesize
         do {
             WorkoutNotifier.suppressUntil = Date().addingTimeInterval(120)
             try await Self.save(run, tracker: tracker, weightKg: health.body?.weightKg, store: store, live: liveBuilder)
+            #if DEBUG
+            // Cópia da gravação com todos os pontos aceitos (inclusive o erro da velocidade), para comparar com o relógio.
+            if let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first {
+                let copy = docs.appendingPathComponent("ultima-gravacao.json")
+                try? FileManager.default.removeItem(at: copy)
+                try? FileManager.default.copyItem(at: Self.checkpointURL, to: copy)
+            }
+            #endif
             try? FileManager.default.removeItem(at: Self.checkpointURL)
             stopEverything()
             if health.allowed { await health.load() } else { await health.allowAndLoad() }
@@ -600,9 +608,11 @@ final class RunRecorder: NSObject, CLLocationManagerDelegate, AVSpeechSynthesize
         // Rota suavizada (sem o zigue-zague do GPS) no mapa. Gravações recuperadas usam os pontos guardados.
         let points = tracker.route.isEmpty ? run.points : tracker.smoothedRoute()
         let locations = points.map {
+            // Com o erro da velocidade, a rota do Saúde serve para refazer a conta da distância depois.
             CLLocation(coordinate: CLLocationCoordinate2D(latitude: $0.latitude, longitude: $0.longitude), altitude: $0.altitude,
                        horizontalAccuracy: $0.accuracy, verticalAccuracy: $0.verticalAccuracy,
-                       course: $0.course, speed: $0.speed, timestamp: $0.time)
+                       course: $0.course, courseAccuracy: -1, speed: $0.speed, speedAccuracy: $0.speedAccuracy ?? -1,
+                       timestamp: $0.time)
         }
         guard locations.count >= 2 else { return }
         // A rota é um extra: se ela falhar, o treino já está salvo.

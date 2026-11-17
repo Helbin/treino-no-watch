@@ -361,6 +361,9 @@ struct AccountPrivacySettingsView: View {
 /// Ajustes → Avançado (só em build de desenvolvimento): endereço do servidor e o último aviso de treino concluído.
 struct AdvancedSettingsView: View {
     @AppStorage(ServerSettings.urlKey) private var serverURL = ""
+    @Environment(HealthStore.self) private var health
+    @State private var routeFile: URL?
+    @State private var exportingRoute = false
 
     var body: some View {
         Form {
@@ -380,6 +383,25 @@ struct AdvancedSettingsView: View {
                     Text(verbatim: "Aviso de treino concluído")
                 }
                 .font(.caption)
+            }
+            Section {
+                Button {
+                    exportingRoute = true
+                    Task {
+                        routeFile = await health.exportLastOwnRoute()
+                        exportingRoute = false
+                    }
+                } label: {
+                    Text(verbatim: exportingRoute ? "Exportando…" : "Exportar percurso da última gravação pelo iPhone")
+                }
+                .disabled(exportingRoute)
+                if let routeFile {
+                    ShareLink(item: routeFile) {
+                        Text(verbatim: routeFile.lastPathComponent)
+                    }
+                }
+            } footer: {
+                Text(verbatim: "JSON com cada ponto do GPS (precisão, velocidade e erro da velocidade), para comparar com o relógio. Fica também em Documentos do app.")
             }
         }
         .navigationTitle("Avançado")

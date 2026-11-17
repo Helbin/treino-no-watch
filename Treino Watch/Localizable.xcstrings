@@ -1689,6 +1689,16 @@
         }
       }
     },
+    "Apagar esta atividade do app Saúde?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete this activity from the Health app?"
+          }
+        }
+      }
+    },
     "Apagar sua conta?": {
       "localizations": {
         "en": {
@@ -1820,6 +1830,16 @@
         }
       }
     },
+    "As atividades vêm do app Saúde: o que o relógio, o iPhone ou outros apps gravaram.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activities come from the Health app: whatever your watch, iPhone or other apps recorded."
+          }
+        }
+      }
+    },
     "As etapas deste bloco se repetem juntas %lld vezes. Deslize uma etapa para apagar.": {
       "localizations": {
         "en": {
@@ -1856,6 +1876,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Account activity"
+          }
+        }
+      }
+    },
+    "Atividades": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activities"
           }
         }
       }
@@ -3057,6 +3087,16 @@
         }
       }
     },
+    "Deslize para a esquerda para apagar uma atividade gravada pelo iPhone neste app. As do relógio e de outros apps só podem ser apagadas no app Saúde, em Treinos → Mostrar Todos os Dados.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Swipe left to delete an activity recorded by the iPhone in this app. Those from your watch or other apps can only be deleted in the Health app, under Workouts → Show All Data."
+          }
+        }
+      }
+    },
     "Detalhes do treino": {
       "localizations": {
         "en": {
@@ -3243,6 +3283,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Edit workout"
+          }
+        }
+      }
+    },
+    "Ela some do app Saúde, com o percurso, e deixa de contar no app. Não dá para desfazer.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It’s removed from the Health app, along with the route, and stops counting in the app. This can’t be undone."
           }
         }
       }
@@ -4192,6 +4242,16 @@
         }
       }
     },
+    "Gravado pelo iPhone neste app": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recorded by the iPhone in this app"
+          }
+        }
+      }
+    },
     "Gravado por %@": {
       "localizations": {
         "en": {
@@ -4208,6 +4268,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Recording"
+          }
+        }
+      }
+    },
+    "Gravando também no Apple Watch? O app conta a corrida uma vez só, com os números do relógio.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Also recording on your Apple Watch? The app counts the run only once, with the watch’s numbers."
           }
         }
       }
@@ -5490,6 +5560,16 @@
         }
       }
     },
+    "Nenhuma atividade": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No activities"
+          }
+        }
+      }
+    },
     "No Calendário": {
       "localizations": {
         "en": {
@@ -5756,6 +5836,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Couldn't delete the account: %@"
+          }
+        }
+      }
+    },
+    "Não consegui apagar: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn’t delete: %@"
           }
         }
       }
@@ -6399,6 +6489,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Adjustment opportunities"
+          }
+        }
+      }
+    },
+    "Origem desconhecida": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unknown source"
           }
         }
       }
@@ -7535,6 +7635,16 @@
         }
       }
     },
+    "Repetida · não conta": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Duplicate · not counted"
+          }
+        }
+      }
+    },
     "Repetir %lld×": {
       "localizations": {
         "en": {
@@ -8656,6 +8766,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "All %lld steps with a target were on pace."
+          }
+        }
+      }
+    },
+    "Todas as atividades": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All activities"
           }
         }
       }

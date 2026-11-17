@@ -307,7 +307,8 @@ do {
         _ = zigue.update(elapsed: Double(t), point: pontoGPS(Double(t), metros: Double(t) * 2.7, lado: lado, velocidade: 2.7, erroVelocidade: 0.4))
         _ = semDoppler.update(elapsed: Double(t), point: pontoGPS(Double(t), metros: Double(t) * 2.7, lado: lado))
     }
-    confere(abs(zigue.meters - 486) < 5, "distância: com a velocidade do GPS, o zigue-zague não infla (486 m)")
+    // Com erro informado de 0,4 m/s, a correção do viés tira ~1% de uma velocidade que aqui é exata (481 m).
+    confere(abs(zigue.meters - 486) < 8, "distância: com a velocidade do GPS, o zigue-zague não infla (486 m)")
     confere(semDoppler.meters > 1.5 * 486, "distância: somando posições, o mesmo zigue-zague infla (motivo da correção)")
     confere(abs((zigue.averagePace(elapsed: 180) ?? 0) - 370) < 5, "ritmo: médio volta a 6:10/km")
 
@@ -317,6 +318,30 @@ do {
         _ = paradoDoppler.update(elapsed: Double(t), point: pontoGPS(Double(t), metros: t % 2 == 0 ? 0 : 3, velocidade: 0.2, erroVelocidade: 0.3))
     }
     confere(paradoDoppler.meters == 0, "distância: parado com Doppler baixo não soma")
+
+    // Correção de 17/11 (iPhone 9,1 km × Apple Watch 8,13 km, +12%): velocidade do GPS com ruído de ~1 m/s a 7:13/km.
+    // O ruído é um vetor somado ao movimento; o tamanho da medida sai, na média, maior que a velocidade de verdade.
+    var semente: UInt64 = 42
+    func aleatorio() -> Double {
+        semente = semente &* 6_364_136_223_846_793_005 &+ 1_442_695_040_888_963_407
+        return Double(semente >> 11) / Double(1 << 53)
+    }
+    func normal() -> Double { (-2 * log(max(aleatorio(), 1e-12))).squareRoot() * cos(2 * .pi * aleatorio()) }
+    // Ruído de 1,1 m/s em cada direção, informado como erro da velocidade: a soma crua reproduz os +12% de 17/11.
+    let verdade = 2.31, ruido = 1.1
+    var ruidoso = RunTracker()
+    var somaCrua = 0.0
+    for t in 0...1800 {
+        let frente = verdade + ruido * normal(), lado = ruido * normal()
+        let velocidade = (frente * frente + lado * lado).squareRoot()
+        if t > 0 { somaCrua += velocidade }
+        _ = ruidoso.update(elapsed: Double(t), point: pontoGPS(Double(t), metros: Double(t) * verdade, velocidade: velocidade,
+                                                               erroVelocidade: ruido))
+    }
+    let real = 1800 * verdade
+    confere(somaCrua > real * 1.08, "distância: velocidade do GPS com ruído, somada crua, infla mais de 8% (motivo da correção)")
+    // Sem correção: +10,8% neste sorteio. Com ela: −3,1% (a correção tira um pouco a mais quando o ruído é grande).
+    confere(abs(ruidoso.meters - real) / real < 0.04, "distância: com a correção do viés, fica a menos de 4% do real")
 
     // Velocidade com erro grande (3 m/s) é descartada: a distância sai das posições.
     var erroAlto = RunTracker()
@@ -485,6 +510,19 @@ do {
 
 confere(BrandPalette.contrast(BrandPalette.hex(0xFFE600), BrandPalette.hex(0xFFFFFF)) < 3, "convite: amarelo pede texto escuro")
 confere(BrandPalette.contrast(BrandPalette.hex(0x1B2556), BrandPalette.hex(0xFFFFFF)) >= 3, "convite: azul-marinho mantém o texto branco")
+
+// MARK: - Treinos sobrepostos (relógio e iPhone gravando juntos, 17/11)
+do {
+    let hoje = Date(timeIntervalSince1970: 1_800_000_000)
+    let relogio = WorkoutOverlap.Item(start: hoje, duration: 3518, kind: "corrida|false", isOwn: false)
+    let iphone = WorkoutOverlap.Item(start: hoje.addingTimeInterval(-10), duration: 3533, kind: "corrida|false", isOwn: true)
+    let forca = WorkoutOverlap.Item(start: hoje.addingTimeInterval(600), duration: 1200, kind: "forca|false", isOwn: false)
+    let depois = WorkoutOverlap.Item(start: hoje.addingTimeInterval(4000), duration: 1800, kind: "corrida|false", isOwn: true)
+    confere(WorkoutOverlap.kept([iphone, relogio]) == [1], "sobrepostos: fica o do relógio, não o do iPhone")
+    confere(WorkoutOverlap.kept([relogio, iphone, forca, depois]) == [0, 2, 3], "sobrepostos: outra modalidade e outro horário ficam")
+    let curto = WorkoutOverlap.Item(start: hoje.addingTimeInterval(3300), duration: 1200, kind: "corrida|false", isOwn: true)
+    confere(WorkoutOverlap.kept([relogio, curto]) == [0, 1], "sobrepostos: encostar no fim não é o mesmo treino")
+}
 
 print("\n\(total - falhas) de \(total) verificações passaram.")
 exit(falhas == 0 ? 0 : 1)

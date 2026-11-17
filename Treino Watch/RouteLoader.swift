@@ -15,7 +15,7 @@ enum RouteLoader {
         var color: Color { Color(hue: 0.6 * (1 - relativeSpeed), saturation: 0.85, brightness: 0.95) }
     }
 
-    static func load(_ workout: HKWorkout, store: HKHealthStore) async -> [CLLocation] {
+    static func load(_ workout: HKWorkout, store: HKHealthStore, maxAccuracy: Double = 50) async -> [CLLocation] {
         let descriptor = HKSampleQueryDescriptor(
             predicates: [.workoutRoute(HKQuery.predicateForObjects(from: workout))],
             sortDescriptors: [SortDescriptor(\.startDate)]
@@ -25,7 +25,7 @@ enum RouteLoader {
         for route in routes {
             do {
                 for try await location in HKWorkoutRouteQueryDescriptor(route).results(for: store) {
-                    if location.horizontalAccuracy >= 0 && location.horizontalAccuracy <= 50 {
+                    if location.horizontalAccuracy >= 0 && location.horizontalAccuracy <= maxAccuracy {
                         locations.append(location)
                     }
                 }

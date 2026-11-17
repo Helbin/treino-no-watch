@@ -126,3 +126,26 @@
 
 **Todas as 20 tarefas do plano de 16/11 estão feitas.** As decisões da seção 4 do plano (dois blocos grandes na
 gravação, trava de toque) continuam abertas.
+
+## Distância do iPhone, treinos repetidos e lista de atividades (17/11, Opus 5.5)
+
+Corrida de 17/11 gravada no Apple Watch e no iPhone ao mesmo tempo: relógio 8,13 km, iPhone 9,10 km (+12%). Os pontos
+do relógio (Strava, 1 por segundo) somam 7,97 km: o excesso veio do iPhone.
+
+- **Distância** (`RecordingMath.swift`, `RunTracker.unbiased`): a velocidade do GPS tem ruído que só aumenta o tamanho
+  medido (|medida|² ≈ v² + erro²). Simulado: ruído de 1,1 m/s a 7:13/km dá +12,2% (o que aconteceu); com a correção
+  `√(medida² − erro²)`, −1,3%. Teste novo (sorteio fixo: +10,8% cru, −3,1% corrigido).
+- **Treinos repetidos** (`WorkoutOverlap.swift`, testado): mesma modalidade com sobreposição de pelo menos metade do
+  mais curto conta uma vez, ficando o do relógio. Volume da semana, desafios, medalhas, mural e Claude deixam de
+  somar em dobro. O repetido continua em `HealthStore.allEntries` e `duplicateIDs`.
+- **Parciais**: a análise lê a distância só do aparelho que gravou o treino (antes o treino do iPhone mostrava as
+  parciais do relógio).
+- **Você → Todas as atividades** (`ActivitiesView.swift`, pedido do Helbert): último ano do app Saúde por mês, com
+  data, tipo, distância, duração, origem e a etiqueta "Repetida · não conta". Deslizar apaga o que foi gravado pelo
+  iPhone neste app (treino, rota e amostras do app no horário). O iOS não deixa apagar o que outro app gravou.
+- **Aviso** na preparação da gravação para quem usa Apple Watch; **rota no Saúde** passa a guardar o erro da
+  velocidade; em Debug, cópia da última gravação em Documentos e "Exportar percurso da última gravação pelo iPhone"
+  em Você → Ajustes → Avançado.
+- **Não conferido no aparelho:** a próxima corrida nos dois aparelhos (a diferença deve cair para poucos %); apagar
+  a corrida de hoje do iPhone pela lista nova; a análise do treino do iPhone com parciais próprias. A corrida de 17/11
+  foi gravada sem o erro da velocidade na rota, então a exportação dela não permite refazer a conta exata.

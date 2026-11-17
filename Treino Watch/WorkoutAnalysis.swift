@@ -90,7 +90,13 @@ struct WorkoutAnalysis {
         analysis.maxHeartRate = maxHeartRate
 
         let bpm = HKUnit.count().unitDivided(by: .minute())
-        let distance = await series(.distanceWalkingRunning, options: .cumulativeSum, unit: .meter(), workout, store)
+        // Distância só do aparelho que gravou o treino: com relógio e iPhone gravando juntos, o app Saúde entrega a do
+        // relógio para o horário inteiro, e as parciais do treino do iPhone saíam iguais às do relógio (17/11).
+        var distance = await series(.distanceWalkingRunning, options: .cumulativeSum, unit: .meter(), workout, store,
+                                    sameSource: true)
+        if distance.isEmpty {
+            distance = await series(.distanceWalkingRunning, options: .cumulativeSum, unit: .meter(), workout, store)
+        }
         let heart = await series(.heartRate, options: .discreteAverage, unit: bpm, workout, store)
         guard !distance.isEmpty || !heart.isEmpty else { return analysis }
 
@@ -136,8 +142,13 @@ struct WorkoutAnalysis {
 
     /// Valor por trecho de 10 s (soma ou média), com a chave no início do trecho.
     private static func series(_ id: HKQuantityTypeIdentifier, options: HKStatisticsOptions, unit: HKUnit,
-                               _ workout: HKWorkout, _ store: HKHealthStore) async -> [Date: Double] {
-        let period = HKQuery.predicateForSamples(withStart: workout.startDate, end: workout.endDate)
+                               _ workout: HKWorkout, _ store: HKHealthStore, sameSource: Bool = false) async -> [Date: Double] {
+        var period = HKQuery.predicateForSamples(withStart: workout.startDate, end: workout.endDate)
+        if sameSource {
+            period = NSCompoundPredicate(andPredicateWithSubpredicates: [
+                period, HKQuery.predicateForObjects(from: [workout.sourceRevision.source]),
+            ])
+        }
         let descriptor = HKStatisticsCollectionQueryDescriptor(
             predicate: .quantitySample(type: HKQuantityType(id), predicate: period),
             options: options,
