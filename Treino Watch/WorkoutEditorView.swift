@@ -20,6 +20,7 @@ struct WorkoutEditorView: View {
     @State private var removingBlock: UUID?
     @State private var isSaving = false
     @State private var saveError: String?
+    @State private var saved = false
 
     /// Como o treino estava quando o editor abriu, para saber se algo mudou.
     private let original: WorkoutSpec
@@ -179,6 +180,7 @@ struct WorkoutEditorView: View {
             }
         }
         .interactiveDismissDisabled(isDirty || isSaving)
+        .sensoryFeedback(.success, trigger: saved)
     }
 
     // MARK: - Corrida
@@ -189,7 +191,7 @@ struct WorkoutEditorView: View {
             Toggle("Aquecimento", isOn: Binding(
                 get: { draft.warmup != nil },
                 set: { on in
-                    draft.warmup = on ? WorkoutTemplate.step(.warmup, .distance(meters: 2000), fast: 375) : nil
+                    draft.warmup = on ? WorkoutTemplate.step(.warmup, .distance(meters: 2000), fast: WorkoutTemplate.defaultEasyPace) : nil
                 }
             ))
             if let warmup = Binding($draft.warmup) {
@@ -228,7 +230,7 @@ struct WorkoutEditorView: View {
         Section {
             Menu {
                 Button("Corrida contínua") {
-                    draft.blocks.append(WorkoutTemplate.block([WorkoutTemplate.work(.distance(meters: 5000), fast: 375)]))
+                    draft.blocks.append(WorkoutTemplate.block([WorkoutTemplate.work(.distance(meters: 5000), fast: WorkoutTemplate.defaultEasyPace)]))
                 }
                 Button("Tiro + recuperação") {
                     draft.blocks.append(WorkoutTemplate.block([
@@ -246,7 +248,7 @@ struct WorkoutEditorView: View {
             Toggle("Desaquecimento", isOn: Binding(
                 get: { draft.cooldown != nil },
                 set: { on in
-                    draft.cooldown = on ? WorkoutTemplate.step(.cooldown, .distance(meters: 1000), fast: 375) : nil
+                    draft.cooldown = on ? WorkoutTemplate.step(.cooldown, .distance(meters: 1000), fast: WorkoutTemplate.defaultEasyPace) : nil
                 }
             ))
             if let cooldown = Binding($draft.cooldown) {
@@ -298,6 +300,7 @@ struct WorkoutEditorView: View {
             Task {
                 do {
                     try await onSave(spec)
+                    saved = true
                     dismiss()
                 } catch {
                     saveError = String(localized: "Não salvei: \(error.localizedDescription) Suas mudanças continuam aqui; tente de novo.")
@@ -306,6 +309,7 @@ struct WorkoutEditorView: View {
             }
         } else {
             store.upsert(spec)
+            saved = true
             dismiss()
         }
     }
@@ -459,14 +463,14 @@ struct PaceRangeEditor: View {
     private var isOn: Binding<Bool> {
         Binding(
             get: { pace != nil },
-            set: { on in pace = on ? PaceRange(fastSecondsPerKm: 375, slowSecondsPerKm: nil) : nil }
+            set: { on in pace = on ? PaceRange(fastSecondsPerKm: WorkoutTemplate.defaultEasyPace, slowSecondsPerKm: nil) : nil }
         )
     }
 
     private var hasSlow: Binding<Bool> {
         Binding(
             get: { pace?.slowSecondsPerKm != nil },
-            set: { on in pace?.slowSecondsPerKm = on ? (pace?.fastSecondsPerKm ?? 375) + 20 : nil }
+            set: { on in pace?.slowSecondsPerKm = on ? (pace?.fastSecondsPerKm ?? WorkoutTemplate.defaultEasyPace) + 20 : nil }
         )
     }
 
@@ -475,7 +479,7 @@ struct PaceRangeEditor: View {
             Toggle("Alerta de ritmo", isOn: isOn)
             if pace != nil {
                 PaceField(title: String(localized: "Não mais rápido que"), seconds: Binding(
-                    get: { pace?.fastSecondsPerKm ?? 375 },
+                    get: { pace?.fastSecondsPerKm ?? WorkoutTemplate.defaultEasyPace },
                     set: { pace?.fastSecondsPerKm = $0 }
                 ))
                 Toggle("Limite lento também", isOn: hasSlow)

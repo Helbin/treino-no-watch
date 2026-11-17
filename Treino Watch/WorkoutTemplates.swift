@@ -11,6 +11,15 @@ enum WorkoutTemplate: String, CaseIterable, Identifiable {
     case strength = "Musculação"
     case blank = "Em branco"
 
+    static let easyPaceKey = "ritmoLevePadrao"
+
+    /// Limite rápido do ritmo leve para etapas novas (s/km): o da pessoa, quando o app Saúde já deu para calcular
+    /// (`AutoProfile`), ou 6:15/km.
+    static var defaultEasyPace: Double {
+        let saved = UserDefaults.standard.double(forKey: easyPaceKey)
+        return saved >= 180 && saved <= 720 ? saved : 375
+    }
+
     var id: String { rawValue }
 
     var label: String {
@@ -43,27 +52,27 @@ enum WorkoutTemplate: String, CaseIterable, Identifiable {
         switch self {
         case .easy:
             spec = WorkoutSpec(name: String(localized: "Leve 8 km"))
-            spec.blocks = [Self.block([Self.work(.distance(meters: 8000), fast: 375)])]
+            spec.blocks = [Self.block([Self.work(.distance(meters: 8000), fast: Self.defaultEasyPace)])]
         case .intervals:
             spec = WorkoutSpec(name: "6 × 400 m")
-            spec.warmup = Self.step(.warmup, .distance(meters: 1500), fast: 375)
+            spec.warmup = Self.step(.warmup, .distance(meters: 1500), fast: Self.defaultEasyPace)
             spec.blocks = [Self.block([
                 Self.work(.distance(meters: 400), fast: 290, slow: 300),
                 Self.step(.recovery, .time(seconds: 90)),
             ], times: 6)]
-            spec.cooldown = Self.step(.cooldown, .distance(meters: 1000), fast: 375)
+            spec.cooldown = Self.step(.cooldown, .distance(meters: 1000), fast: Self.defaultEasyPace)
         case .threshold:
             spec = WorkoutSpec(name: String(localized: "Limiar 3 × 2 km"))
-            spec.warmup = Self.step(.warmup, .distance(meters: 2000), fast: 375)
+            spec.warmup = Self.step(.warmup, .distance(meters: 2000), fast: Self.defaultEasyPace)
             spec.blocks = [Self.block([
                 Self.work(.distance(meters: 2000), fast: 305, slow: 315),
                 Self.step(.recovery, .time(seconds: 120)),
             ], times: 3)]
-            spec.cooldown = Self.step(.cooldown, .distance(meters: 1000), fast: 375)
+            spec.cooldown = Self.step(.cooldown, .distance(meters: 1000), fast: Self.defaultEasyPace)
         case .progressive:
             spec = WorkoutSpec(name: String(localized: "Progressivo 12 km"))
             spec.blocks = [
-                Self.block([Self.work(.distance(meters: 4000), fast: 375)]),
+                Self.block([Self.work(.distance(meters: 4000), fast: Self.defaultEasyPace)]),
                 Self.block([Self.work(.distance(meters: 4000), fast: 355)]),
                 Self.block([Self.work(.distance(meters: 4000), fast: 340)]),
             ]

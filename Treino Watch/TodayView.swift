@@ -73,6 +73,7 @@ struct TodayView: View {
 /// Faixa com os dias da semana do dia selecionado.
 private struct WeekStrip: View {
     @Binding var selectedDay: Date
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(PlanStore.self) private var store
     @Environment(HealthStore.self) private var health
 
@@ -95,7 +96,7 @@ private struct WeekStrip: View {
                     .font(.subheadline.weight(.semibold))
                 if !Week.contains(Date(), weekStart: weekStart) || !Calendar.current.isDateInToday(selectedDay) {
                     Button {
-                        withAnimation(.snappy) {
+                        withAnimation(reduceMotion ? nil : .snappy) {
                             selectedDay = Calendar.current.startOfDay(for: Date())
                         }
                     } label: {
@@ -125,7 +126,7 @@ private struct WeekStrip: View {
             HStack(spacing: 4) {
                 ForEach(Week.days(from: weekStart), id: \.self) { day in
                     Button {
-                        withAnimation(.snappy) { selectedDay = day }
+                        withAnimation(reduceMotion ? nil : .snappy) { selectedDay = day }
                     } label: {
                         DayCell(day: day,
                                 isSelected: Calendar.current.isDate(day, inSameDayAs: selectedDay),
@@ -150,7 +151,7 @@ private struct WeekStrip: View {
 
     private func shift(_ days: Int) {
         guard let d = Calendar.current.date(byAdding: .day, value: days, to: selectedDay) else { return }
-        withAnimation(.snappy) { selectedDay = d }
+        withAnimation(reduceMotion ? nil : .snappy) { selectedDay = d }
     }
 }
 

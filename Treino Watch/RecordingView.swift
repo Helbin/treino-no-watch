@@ -40,6 +40,10 @@ struct RecordingView: View {
                 controls
             }
         }
+        // Resposta tátil: começar/pausar/retomar, troca de etapa e contagem (dá para sentir sem olhar a tela).
+        .sensoryFeedback(.impact(weight: .heavy), trigger: recorder.phase)
+        .sensoryFeedback(.impact(weight: .medium), trigger: recorder.tracker.stepIndex)
+        .sensoryFeedback(.selection, trigger: countdown)
         // Os números da gravação já são grandes; acima disso o desenho quebra.
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         .padding(20)

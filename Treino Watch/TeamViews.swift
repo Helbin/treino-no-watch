@@ -108,6 +108,7 @@ struct FeedRow: View {
                     .buttonStyle(.borderless)
                     .disabled(post.meu)
                     .accessibilityLabel(post.aplaudi ? String(localized: "Tirar aplauso") : String(localized: "Aplaudir"))
+                    .sensoryFeedback(.success, trigger: post.aplaudi)
                     .accessibilityValue(String(localized: "\(post.aplausos) aplausos"))
                 }
                 .padding(.top, 2)

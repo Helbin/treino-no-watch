@@ -49,6 +49,8 @@ enum AutoProfile {
                 .sorted()
             if paces.count >= 3 {
                 easyPace = paces[paces.count / 4]...paces[min(paces.count - 1, paces.count * 3 / 4)]
+                // Ritmo padrão de etapa nova no editor e nos modelos, arredondado para 5 s.
+                UserDefaults.standard.set((paces[paces.count / 4] / 5).rounded() * 5, forKey: WorkoutTemplate.easyPaceKey)
             }
         }
 

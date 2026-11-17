@@ -105,3 +105,24 @@
 - Conferido: compila, `scripts/testar-app.sh`.
 - **Não conferido no aparelho:** o cartão de desfazer (depende de haver uma sugestão "Encurtar" na semana), a nota
   de erro dentro das listas e a revisão de uma planilha que conflita.
+
+## B5, D3 e D4 — resposta tátil, primeira abertura e ritmo padrão (16/11, Fable)
+
+- **B5**: vibração na gravação (começar, pausar, retomar, troca de etapa e contagem regressiva), ao aplaudir no
+  mural e ao salvar um treino. Trocas de dia e de semana na aba Hoje e os passos da primeira abertura não animam com
+  "Reduzir movimento" ligado. Sem som.
+- **D3** (`OnboardingView.swift`): nenhuma opção vem marcada e "Continuar" fica desabilitado até a pessoa escolher.
+  Quem tem assessoria ou é professor pula só a escolha do primeiro treino e responde "Como você treina" antes de ir
+  para a aba Equipe (antes saía direto e a pergunta nunca era feita). "Voltar" nesse caso volta ao passo 1. Quem
+  toca em "Pular por agora" grava o perfil vazio.
+- **D4**: `WorkoutTemplate.defaultEasyPace` (chave `ritmoLevePadrao`, gravada por `AutoProfile.snapshot` com o
+  limite rápido do ritmo leve da pessoa, arredondado para 5 s; 6:15/km enquanto não houver dado). Vale para o
+  editor (aquecimento, desaquecimento, corrida contínua, faixa de ritmo nova) e, além do plano, para os modelos de
+  treino. Os tiros (4:50–5:00) não mudaram. Sem teste novo: `WorkoutTemplates.swift` não é compilado pelo
+  `scripts/testar-app.sh`.
+- Conferido: compila, `scripts/testar-app.sh`. Sem textos novos.
+- **Não conferido no aparelho:** as vibrações (só existem no iPhone físico); a primeira abertura (precisa apagar e
+  reinstalar o app de desenvolvimento); o ritmo padrão depois de o perfil automático ser calculado.
+
+**Todas as 20 tarefas do plano de 16/11 estão feitas.** As decisões da seção 4 do plano (dois blocos grandes na
+gravação, trava de toque) continuam abertas.

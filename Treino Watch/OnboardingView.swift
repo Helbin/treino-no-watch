@@ -34,7 +34,12 @@ struct OnboardingView: View {
     static let profileKey = "perfilInicial"
 
     @State private var step = 0
-    @State private var profile: Profile = .improving
+    /// Nenhuma opção vem marcada: a pessoa escolhe antes de continuar.
+    @State private var profile: Profile?
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    /// Quem tem assessoria ou é professor não escolhe o primeiro treino: os treinos vêm da conta.
+    private var viaTeam: Bool { profile == .coached || profile == .coach }
     @State private var template: WorkoutTemplate = .easy
     @State private var device: TrainingDevice = .appleWatch
 
@@ -67,8 +72,14 @@ struct OnboardingView: View {
                     .foregroundStyle(Brand.navy)
                     .frame(maxWidth: .infinity, minHeight: 56)
                     .background(.white, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                    .disabled(step == 0 && profile == nil)
+                    .opacity(step == 0 && profile == nil ? 0.5 : 1)
                 Button(step == 0 ? String(localized: "Pular por agora") : String(localized: "Voltar")) {
-                    if step == 0 { finish(tab: nil) } else { withAnimation { step -= 1 } }
+                    if step == 0 {
+                        finish(tab: nil)
+                    } else {
+                        withAnimation(reduceMotion ? nil : .default) { step = (step == 2 && viaTeam) ? 0 : step - 1 }
+                    }
                 }
                 .font(.subheadline.weight(.bold))
                 .foregroundStyle(Brand.navyMuted)
@@ -189,13 +200,18 @@ struct OnboardingView: View {
     // MARK: - Fluxo
 
     private func advance() {
-        if step == 0, profile == .coached || profile == .coach {
-            // Quem tem assessoria ou é professor começa pela conta: os treinos vêm de lá.
-            finish(tab: 2)
+        if step == 0, viaTeam {
+            // Pula só a escolha do primeiro treino; "Como você treina" vale para todo mundo.
+            withAnimation(reduceMotion ? nil : .default) { step = 2 }
             return
         }
         if step < 2 {
-            withAnimation { step += 1 }
+            withAnimation(reduceMotion ? nil : .default) { step += 1 }
+            return
+        }
+        if viaTeam {
+            // Começa pela conta, na aba Equipe: os treinos vêm de lá.
+            finish(tab: 2)
             return
         }
         let tomorrow = Calendar.current.date(byAdding: .day, value: 1, to: Calendar.current.startOfDay(for: Date()))
@@ -205,7 +221,7 @@ struct OnboardingView: View {
 
     private func finish(tab: Int?) {
         UserDefaults.standard.set(true, forKey: Self.doneKey)
-        UserDefaults.standard.set(profile.rawValue, forKey: Self.profileKey)
+        UserDefaults.standard.set(profile?.rawValue ?? "", forKey: Self.profileKey)
         // Só grava a resposta de quem chegou ao passo da pergunta.
         if step == 2 { UserDefaults.standard.set(device.rawValue, forKey: TrainingDevice.key) }
         onFinish(tab)
