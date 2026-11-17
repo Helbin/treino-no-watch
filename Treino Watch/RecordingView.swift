@@ -212,6 +212,12 @@ struct RecordingView: View {
             Text("A corrida é salva no app Saúde do iPhone.")
                 .font(.caption)
                 .foregroundStyle(Brand.navyMuted)
+            if !(TrainingDevice.current?.usesPhone ?? false) {
+                Text("Gravando também no Apple Watch? O app conta a corrida uma vez só, com os números do relógio.")
+                    .font(.caption)
+                    .foregroundStyle(Brand.navyMuted)
+                    .multilineTextAlignment(.center)
+            }
         }
     }
 

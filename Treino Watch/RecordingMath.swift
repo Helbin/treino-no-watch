@@ -298,11 +298,20 @@ struct RunTracker {
     static func doppler(_ a: TrackPoint, _ b: TrackPoint) -> Double? {
         func valid(_ p: TrackPoint) -> Double? {
             guard p.speed >= 0 else { return nil }
-            if let error = p.speedAccuracy, error < 0 || error > maxSpeedError { return nil }
-            return p.speed
+            guard let error = p.speedAccuracy else { return p.speed }
+            guard error >= 0, error <= maxSpeedError else { return nil }
+            return unbiased(speed: p.speed, error: error)
         }
         guard let current = valid(b) else { return nil }
         return valid(a).map { ($0 + current) / 2 } ?? current
+    }
+
+    /// Velocidade do GPS sem o viés do ruído. O erro entra como um vetor somado ao movimento: para um lado ou para o
+    /// outro, ele quase sempre aumenta o tamanho da velocidade medida (|medida|² ≈ v² + erro²). Em ritmo lento o
+    /// efeito é grande: em 17/11 o iPhone deu 9,1 km contra 8,13 km do Apple Watch no mesmo percurso (+12%), o que
+    /// bate com um erro em torno de 1 m/s a 2,3 m/s.
+    static func unbiased(speed: Double, error: Double) -> Double {
+        (max(0, speed * speed - error * error)).squareRoot()
     }
 
     /// Rota para o mapa: média móvel de 5 pontos na latitude e longitude, sem atravessar buracos de mais de 15 s.

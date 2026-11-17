@@ -35,6 +35,11 @@ struct YouView: View {
                 }
 
                 Section {
+                    NavigationLink {
+                        ActivitiesView()
+                    } label: {
+                        Label("Todas as atividades", systemImage: "list.bullet.rectangle")
+                    }
                     if account.isSignedIn {
                         NavigationLink {
                             AthleteProfileView(userID: "eu")

@@ -21,6 +21,8 @@ final class HealthStore {
         var source: String? = nil
         /// Caminhada (conta nos desafios do mês).
         var isWalking = false
+        /// Gravado por este app (pelo iPhone): só esses o app pode apagar do app Saúde.
+        var isOwn = false
 
         /// Ritmo médio em segundos por km (corridas).
         var pace: Double? {
@@ -39,6 +41,10 @@ final class HealthStore {
     }
 
     var entries: [Entry] = []
+    /// Todos os treinos lidos, inclusive os repetidos (mesmo treino em dois aparelhos), para Você → Atividades.
+    private(set) var allEntries: [Entry] = []
+    /// Treinos repetidos que não contam (fica o do relógio).
+    private(set) var duplicateIDs: Set<UUID> = []
     var message: String?
     var isLoading = false
     var lastLoad: Date?
@@ -182,6 +188,59 @@ final class HealthStore {
         return route
     }
 
+    /// Apaga do app Saúde um treino gravado por este app, com a rota e as amostras que o app gravou no horário dele.
+    /// Treinos de outros aparelhos (relógio, outros apps) o iOS não deixa apagar: isso é feito no app Saúde.
+    func deleteOwn(_ entry: Entry) async throws {
+        guard entry.isOwn, let workout = workouts[entry.id] else { return }
+        var objects: [HKObject] = [workout]
+        let routes = HKSampleQueryDescriptor(predicates: [.workoutRoute(HKQuery.predicateForObjects(from: workout))],
+                                             sortDescriptors: [])
+        objects += (try? await routes.result(for: store)) ?? []
+        let mine = NSCompoundPredicate(andPredicateWithSubpredicates: [
+            HKQuery.predicateForSamples(withStart: workout.startDate, end: workout.endDate),
+            HKQuery.predicateForObjects(from: [workout.sourceRevision.source]),
+        ])
+        for type in [HKQuantityType(.distanceWalkingRunning), HKQuantityType(.activeEnergyBurned), HKQuantityType(.heartRate)] {
+            let samples = HKSampleQueryDescriptor(predicates: [.quantitySample(type: type, predicate: mine)], sortDescriptors: [])
+            objects += (try? await samples.result(for: store)) ?? []
+        }
+        try await store.delete(objects)
+        await load()
+    }
+
+    #if DEBUG
+    /// Percurso do último treino gravado por este app, ponto a ponto (precisão, velocidade e erro da velocidade), em
+    /// JSON na pasta Documentos. Serve para refazer a conta da distância no Mac e comparar com o relógio.
+    func exportLastOwnRoute() async -> URL? {
+        let own = Bundle.main.bundleIdentifier
+        guard let workout = workouts.values
+            .filter({ $0.sourceRevision.source.bundleIdentifier == own })
+            .max(by: { $0.startDate < $1.startDate }) else { return nil }
+        let locations = await RouteLoader.load(workout, store: store, maxAccuracy: .infinity)
+        struct Export: Encodable {
+            let start: Date, end: Date, meters: Double?, source: String
+            let points: [TrackPoint]
+        }
+        let export = Export(
+            start: workout.startDate, end: workout.endDate,
+            meters: workout.statistics(for: HKQuantityType(.distanceWalkingRunning))?.sumQuantity()?.doubleValue(for: .meter()),
+            source: workout.sourceRevision.source.name,
+            points: locations.map {
+                TrackPoint(time: $0.timestamp, latitude: $0.coordinate.latitude, longitude: $0.coordinate.longitude,
+                           altitude: $0.altitude, accuracy: $0.horizontalAccuracy, verticalAccuracy: $0.verticalAccuracy,
+                           speed: $0.speed, course: $0.course, speedAccuracy: $0.speedAccuracy)
+            })
+        let encoder = JSONEncoder()
+        encoder.dateEncodingStrategy = .iso8601
+        encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
+        guard let data = try? encoder.encode(export),
+              let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first else { return nil }
+        let url = docs.appendingPathComponent("rota-iphone-\(Fmt.format(workout.startDate, "yyyy-MM-dd-HHmm")).json")
+        try? data.write(to: url)
+        return url
+    }
+    #endif
+
     /// Parciais, zonas e linha do tempo de um treino feito.
     func analysis(for id: UUID) async -> WorkoutAnalysis? {
         if let cached = analysisCache[id], cached.splitMeters == UnitSystem.metersPerUnit { return cached }
@@ -282,9 +341,19 @@ final class HealthStore {
                     averageHeartRate: w.statistics(for: heartType)?.averageQuantity()?.doubleValue(for: bpm),
                     isIndoor: Self.isIndoor(w),
                     source: w.sourceRevision.source.name,
-                    isWalking: w.workoutActivityType == .walking
+                    isWalking: w.workoutActivityType == .walking,
+                    isOwn: w.sourceRevision.source.bundleIdentifier == Bundle.main.bundleIdentifier
                 )
             }
+            // O mesmo treino gravado no relógio e no iPhone ao mesmo tempo conta uma vez só (fica o do relógio).
+            // O treino escondido continua em `workouts`, para a análise e a rota.
+            let overlapItems = entries.map { e in
+                WorkoutOverlap.Item(start: e.start, duration: e.duration,
+                                    kind: "\(e.activity?.rawValue ?? e.typeName)|\(e.isWalking)", isOwn: e.isOwn)
+            }
+            allEntries = entries
+            entries = WorkoutOverlap.kept(overlapItems).map { entries[$0] }
+            duplicateIDs = Set(allEntries.map(\.id)).subtracting(entries.map(\.id))
             // Treinos gravados pelo iPhone não trazem FC própria: a do Apple Watch (ou do fone) usado junto fica no
             // app Saúde no mesmo período.
             let ownBundle = Bundle.main.bundleIdentifier
