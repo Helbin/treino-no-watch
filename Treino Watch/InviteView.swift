@@ -10,20 +10,28 @@ struct InviteView: View {
     let onClose: (Bool) -> Void
 
     @Environment(AccountStore.self) private var account
-    @State private var info: PublicInvite?
+    @State private var info: InvitePreview?
+    /// Convite de organização: o que ela pode ver, por categoria. Tudo desligado até a pessoa ligar.
+    @State private var shareDone = false
+    @State private var shareHealth = false
+    @State private var adult = false
     @State private var logo: UIImage?
     @State private var isLoading = true
     @State private var errorText: String?
     @State private var isAccepting = false
     @State private var accepted = false
 
-    private var tint: Color { Color(hex: info?.marca?.cor) ?? Brand.navy }
+    private var tint: Color { Color(hex: info?.brand?.color) ?? Brand.navy }
     /// Texto do cabeçalho: escuro quando a cor da assessoria é clara.
     private var headerInk: Color {
-        guard let hex = info?.marca?.cor, hex.count == 7, let value = Int(hex.dropFirst(), radix: 16) else { return .white }
+        guard let hex = info?.brand?.color, hex.count == 7, let value = Int(hex.dropFirst(), radix: 16) else { return .white }
         return BrandPalette.contrast(BrandPalette.hex(value), BrandPalette.hex(0xFFFFFF)) >= 3 ? .white : Brand.navy
     }
-    private var inviter: String { info?.de.nome.flatMap { $0.isEmpty ? nil : $0 } ?? String(localized: "Alguém") }
+    private var inviter: String { info?.from.name.flatMap { $0.isEmpty ? nil : $0 } ?? String(localized: "Alguém") }
+    private var organization: String { info?.organization?.name ?? "" }
+    private var isOrganization: Bool { info?.kind == "ORGANIZATION" }
+    /// Ligar uma permissão exige a declaração de idade (uma vez por conta).
+    private var needsAge: Bool { isOrganization && (shareDone || shareHealth) && account.needsAgeConfirmation }
 
     var body: some View {
         ScrollView {
@@ -55,9 +63,12 @@ struct InviteView: View {
         .background(Color(.systemGroupedBackground))
         .ignoresSafeArea(edges: .top)
         .task { await load() }
-        // Entrou pela Apple ou pelo Google nesta tela: aceita sozinho.
+        // Entrou nesta tela: aceita sozinho. Convite de organização espera a pessoa escolher o que compartilha.
         .onChange(of: account.isSignedIn) { _, signedIn in
-            if signedIn, info != nil, !accepted { Task { await accept() } }
+            guard signedIn, info != nil, !accepted else { return }
+            Task {
+                if isOrganization { await load() } else { await accept() }
+            }
         }
     }
 
@@ -69,7 +80,7 @@ struct InviteView: View {
                 if let logo {
                     Image(uiImage: logo).resizable().scaledToFit().padding(8).background(.white)
                 } else {
-                    Text(verbatim: String((info?.marca?.nome ?? inviter).prefix(1)).uppercased())
+                    Text(verbatim: String((info?.brand?.name ?? inviter).prefix(1)).uppercased())
                         .font(.system(size: 40, weight: .black, design: .rounded))
                         .foregroundStyle(tint)
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -79,7 +90,7 @@ struct InviteView: View {
             .frame(width: 88, height: 88)
             .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
             .accessibilityHidden(true)
-            Text(info?.marca?.nome.flatMap { $0.isEmpty ? nil : $0 } ?? info?.grupo ?? "Treino no Watch")
+            Text(info?.brand?.name.flatMap { $0.isEmpty ? nil : $0 } ?? info?.organization?.name ?? info?.group ?? "Treino no Watch")
                 .font(.title2.weight(.black))
                 .foregroundStyle(headerInk)
                 .multilineTextAlignment(.center)
@@ -92,24 +103,40 @@ struct InviteView: View {
     }
 
     private var title: String {
-        switch info?.tipo {
-        case "aluno": return String(localized: "\(inviter) quer ser seu professor no Treino no Watch")
-        case "professor": return String(localized: "\(inviter) quer você como professor(a) no Treino no Watch")
-        case "grupo": return String(localized: "\(inviter) chamou você para o grupo “\(info?.grupo ?? "")”")
+        switch info?.kind {
+        case "ATHLETE": return String(localized: "\(inviter) quer ser seu professor no Treino no Watch")
+        case "COACH": return String(localized: "\(inviter) quer você como professor(a) no Treino no Watch")
+        case "GROUP": return String(localized: "\(inviter) chamou você para o grupo “\(info?.group ?? "")”")
+        case "ORGANIZATION": return String(localized: "\(organization) quer passar seus treinos pelo Treino no Watch")
         default: return String(localized: "\(inviter) quer trocar treinos com você")
         }
     }
 
     private var permissions: some View {
         VStack(alignment: .leading, spacing: 12) {
-            switch info?.tipo {
-            case "aluno":
+            switch info?.kind {
+            case "ORGANIZATION":
+                item(String(localized: "Vai poder"), String(localized: "Montar e mudar os treinos que ela prescrever no seu calendário (eles vão sozinhos para o relógio) e ver o seu perfil de atleta, sem os dados de saúde."), icon: "calendar.badge.checkmark")
+                item(String(localized: "Só se você deixar"), String(localized: "Escolha abaixo o que \(organization) pode ver. Está tudo desligado; você pode mudar quando quiser em Você → Ajustes → Conta e privacidade."), icon: "hand.raised.fill")
+                Toggle("Treinos realizados", isOn: $shareDone)
+                if info?.hasOtherCoaches == true {
+                    Text("Se você liberar, a \(organization) recebe os dados de tudo o que você treinar, inclusive treinos de outros treinadores. Ela não vê o que os outros prescreveram.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Toggle("Lesões, restrições e medidas", isOn: $shareHealth)
+                if needsAge {
+                    Toggle("Tenho 18 anos ou mais, ou tenho autorização do meu responsável legal", isOn: $adult)
+                        .font(.subheadline)
+                }
+            case "ATHLETE":
                 item(String(localized: "Vai poder"), String(localized: "Montar e mudar os treinos do seu calendário (eles vão sozinhos para o relógio) e ver o seu perfil de atleta."), icon: "calendar.badge.checkmark")
                 item(String(localized: "Só se você deixar"), String(localized: "Ver o que você fez no app Saúde e as lesões do seu perfil. Você escolhe depois de aceitar e pode mudar quando quiser."), icon: "hand.raised.fill")
-            case "professor":
+            case "COACH":
                 item(String(localized: "Você vai poder"), String(localized: "Ver e editar os treinos e o perfil de atleta de \(inviter)."), icon: "calendar.badge.checkmark")
                 item(String(localized: "Só se a pessoa deixar"), String(localized: "Ver o que ela fez no app Saúde e as lesões do perfil."), icon: "hand.raised.fill")
-            case "grupo":
+            case "GROUP":
                 item(String(localized: "No grupo"), String(localized: "Vocês veem o mural uns dos outros: quem treinou, com o nome do treino, e o que cada um escolher mostrar."), icon: "person.3.fill")
                 item(String(localized: "Só se você deixar"), String(localized: "Você só aparece no mural se ligar “Aparecer no mural”. Frequência cardíaca, sono, lesões e percurso nunca vão ao mural."), icon: "hand.raised.fill")
             default:
@@ -142,7 +169,7 @@ struct InviteView: View {
                 if isAccepting { ProgressView().tint(Brand.navy) } else { Text("Aceitar") }
             }
             .buttonStyle(LimeButtonStyle())
-            .disabled(isAccepting)
+            .disabled(isAccepting || (needsAge && !adult))
         } else {
             VStack(alignment: .leading, spacing: 8) {
                 Text("Entre para aceitar. É rápido e o convite é aceito logo em seguida.")
@@ -157,8 +184,8 @@ struct InviteView: View {
         Button("Agora não") { onClose(false) }
             .font(.headline)
             .frame(maxWidth: .infinity, minHeight: 44)
-        if let expires = info?.expiraEm {
-            Text("Convite válido até \(Fmt.format(Date(timeIntervalSince1970: expires / 1000), "d/M")). Você pode desfazer a conexão quando quiser, na aba Equipe.")
+        if let expires = info?.expiresAt.flatMap({ ISO8601DateFormatter.parse($0) }) {
+            Text("Convite válido até \(Fmt.format(expires, "d/M")). Você pode desfazer a conexão quando quiser, na aba Equipe.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
                 .frame(maxWidth: .infinity)
@@ -171,8 +198,8 @@ struct InviteView: View {
             Label("Pronto! Vocês estão conectados.", systemImage: "checkmark.circle.fill")
                 .font(.title3.weight(.black))
                 .foregroundStyle(Brand.successText)
-            Text(info?.tipo == "aluno"
-                 ? String(localized: "Os treinos que \(inviter) montar aparecem no seu calendário e vão sozinhos para o relógio.")
+            Text(info?.kind == "ATHLETE" || isOrganization
+                 ? String(localized: "Os treinos que \(isOrganization ? organization : inviter) montar aparecem no seu calendário, com o nome de quem prescreveu, e vão sozinhos para o relógio.")
                  : String(localized: "A conexão já aparece na aba Equipe."))
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
@@ -187,16 +214,17 @@ struct InviteView: View {
         isLoading = true
         defer { isLoading = false }
         do {
-            info = try await ServerClient.publicInvite(code)
-        } catch {
-            // Servidor antigo (sem a prévia pública): com conta, usa a prévia de antes, sem marca.
-            if account.isSignedIn, let old = try? await account.previewInvite(code) {
-                info = PublicInvite(tipo: old.tipo, de: .init(nome: old.de.nome), expiraEm: nil, marca: nil, texto: old.texto)
+            // Com conta, a prévia diz também se a pessoa já tem outro treinador (só um sim ou não).
+            if account.isSignedIn, let mine = try? await account.previewInvite(code) {
+                info = mine
             } else {
-                errorText = error.localizedDescription
+                info = try await ServerClient.publicInvite(code)
             }
+            errorText = nil
+        } catch {
+            errorText = error.localizedDescription
         }
-        if info?.marca?.temLogo == true, let data = try? await ServerClient.publicInviteLogo(code) {
+        if info?.brand?.hasLogo == true, let data = try? await ServerClient.publicInviteLogo(code) {
             logo = UIImage(data: data)
         }
     }
@@ -205,7 +233,13 @@ struct InviteView: View {
         isAccepting = true
         defer { isAccepting = false }
         do {
-            try await account.acceptInvite(code)
+            var grants: [Grant] = []
+            if isOrganization, let id = info?.organization?.id {
+                if needsAge { await account.setGrants([], confirmAge: true) }
+                grants = [Grant(granteeType: Grant.tenant, granteeId: id, category: Grant.trainingDone, granted: shareDone),
+                          Grant(granteeType: Grant.tenant, granteeId: id, category: Grant.healthProfile, granted: shareHealth)]
+            }
+            try await account.acceptInvite(code, grants: grants)
             await account.refreshTeam()
             errorText = nil
             withAnimation { accepted = true }

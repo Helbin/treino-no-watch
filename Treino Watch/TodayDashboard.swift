@@ -142,7 +142,7 @@ struct TodayGreeting: View {
 
     var body: some View {
         let hour = Calendar.current.component(.hour, from: Date())
-        let name = account.user?.nome.split(separator: " ").first.map(String.init)
+        let name = account.user?.name.split(separator: " ").first.map(String.init)
         let base = hour < 12 ? String(localized: "Bom dia") : hour < 18 ? String(localized: "Boa tarde") : String(localized: "Boa noite")
         let greeting = name.flatMap { $0.isEmpty ? nil : "\(base), \($0)" } ?? base
         Text(greeting + " · " + Fmt.format(Date(), "EEEE, d MMMM"))

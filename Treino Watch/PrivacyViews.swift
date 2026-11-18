@@ -131,12 +131,12 @@ struct AccountActivityView: View {
                 } else {
                     ForEach(items) { item in
                         VStack(alignment: .leading, spacing: 3) {
-                            Text("\(item.quem) · \(item.acao)")
+                            Text("\(item.who) · \(item.what)")
                                 .font(.subheadline)
-                            if let detalhe = item.detalhe {
+                            if let detalhe = item.detail, !detalhe.isEmpty {
                                 Text(detalhe).font(.caption).foregroundStyle(.secondary)
                             }
-                            Text([item.date.map { Fmt.format($0, "d/M/yyyy HH:mm") }, item.via].compactMap { $0 }.joined(separator: " · "))
+                            Text([item.date.map { Fmt.format($0, "d/M/yyyy HH:mm") }, item.channel].compactMap { $0 }.joined(separator: " · "))
                                 .font(.caption2)
                                 .foregroundStyle(.secondary)
                         }
@@ -144,7 +144,7 @@ struct AccountActivityView: View {
                     }
                 }
             } footer: {
-                Text("Fica registrado por 1 ano: logins, mudanças de privacidade, conexões e cada vez que um professor ou o Claude vê seu calendário, perfil ou dados de saúde.")
+                Text("Fica registrado por 1 ano: logins, mudanças de privacidade, conexões e cada vez que um professor, uma organização ou o Claude vê seu calendário, perfil ou dados de saúde.")
             }
         }
         .navigationTitle("Atividade da conta")
@@ -161,5 +161,49 @@ struct AccountActivityView: View {
             self.error = error.localizedDescription
         }
         loaded = true
+    }
+}
+
+
+extension ActivityItem {
+    /// Quem fez: a própria pessoa, o Claude dela, um professor ou alguém de uma organização.
+    var who: String {
+        if via == "ASSISTANT", self.`self` || actorName == nil { return String(localized: "Seu Claude") }
+        if self.`self` { return String(localized: "Você") }
+        let parts = [actorName, tenantName].compactMap { $0 }.filter { !$0.isEmpty }
+        return parts.isEmpty ? String(localized: "Sistema") : parts.joined(separator: " · ")
+    }
+
+    /// O que foi feito, a partir do código que o servidor manda.
+    var what: String {
+        switch action {
+        case "login": return String(localized: "Entrou na conta")
+        case "calendar.viewed": return String(localized: "Viu o calendário")
+        case "calendar.viewed_with_health": return String(localized: "Viu o calendário com o que foi feito")
+        case "activities.viewed": return String(localized: "Viu os treinos realizados")
+        case "profile.viewed": return String(localized: "Viu o perfil de atleta")
+        case "profile.viewed_with_health": return String(localized: "Viu o perfil de atleta com os dados de saúde")
+        case "profile.body_shared": return String(localized: "Medidas do corpo incluídas no perfil")
+        case "profile.body_removed": return String(localized: "Medidas do corpo retiradas do perfil")
+        case "training.updated": return String(localized: "Alterou o calendário ou o perfil")
+        case "training.read": return String(localized: "Consultou os dados de treino")
+        case "consent.changed": return String(localized: "Mudou a privacidade")
+        case "data.exported": return String(localized: "Baixou os dados da conta")
+        case "data.purged": return String(localized: "Dados de saúde apagados do servidor")
+        case "connection.created": return String(localized: "Nova conexão")
+        case "connection.removed": return String(localized: "Conexão desfeita")
+        case "connector.authorized": return String(localized: "Claude conectado à conta")
+        case "connector.revoked": return String(localized: "Conexão do Claude encerrada")
+        default: return action
+        }
+    }
+
+    var channel: String? {
+        switch via {
+        case "APP": return String(localized: "pelo app")
+        case "WEB": return String(localized: "pelo site")
+        case "ASSISTANT": return String(localized: "pelo Claude")
+        default: return nil
+        }
     }
 }

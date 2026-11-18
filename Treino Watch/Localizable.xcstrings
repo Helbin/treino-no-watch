@@ -297,6 +297,16 @@
         }
       }
     },
+    "%@ quer passar seus treinos pelo Treino no Watch": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ wants to send your workouts through Treino no Watch"
+          }
+        }
+      }
+    },
     "%@ quer ser seu professor no Treino no Watch": {
       "localizations": {
         "en": {
@@ -852,6 +862,16 @@
         }
       }
     },
+    "%lld organização(ões)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld organization(s)"
+          }
+        }
+      }
+    },
     "%lld pessoas": {
       "localizations": {
         "en": {
@@ -1373,6 +1393,16 @@
         }
       }
     },
+    "Abrir o SportOS no navegador": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open SportOS in the browser"
+          }
+        }
+      }
+    },
     "Abrir os Ajustes": {
       "localizations": {
         "en": {
@@ -1453,6 +1483,16 @@
         }
       }
     },
+    "Agendado para o relógio": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scheduled for the watch"
+          }
+        }
+      }
+    },
     "Agendados no relógio": {
       "localizations": {
         "en": {
@@ -1489,6 +1529,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "There are too few recent runs to calculate. Fill it in by hand for now."
+          }
+        }
+      }
+    },
+    "Ajustado por %@ em %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adjusted by %1$@ on %2$@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Ajustado por %1$@ em %2$@"
           }
         }
       }
@@ -1539,6 +1595,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Someone"
+          }
+        }
+      }
+    },
+    "Alterou o calendário ou o perfil": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Changed the calendar or the profile"
           }
         }
       }
@@ -1729,12 +1795,12 @@
         }
       }
     },
-    "Aparece no cartão que seus alunos compartilham nas redes e no painel web deles. Prefira uma logo quadrada; ela é reduzida para caber.": {
+    "Aparece no cartão que seus alunos compartilham nas redes e na página do seu convite. Prefira uma logo quadrada; ela é reduzida para caber.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Shown on the card your students share on social media and in their web panel. A square logo works best; it is scaled down to fit."
+            "value": "Shown on the card your athletes share on social media and on your invite page. A square logo works best; it is scaled down to fit."
           }
         }
       }
@@ -1980,6 +2046,16 @@
         }
       }
     },
+    "Baixou os dados da conta": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Downloaded the account data"
+          }
+        }
+      }
+    },
     "Bloco %lld": {
       "localizations": {
         "en": {
@@ -2050,6 +2126,16 @@
         }
       }
     },
+    "Cada uma vê só o plano que prescreveu. O que você treinou só aparece para quem você autorizar.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Each one sees only the plan it prescribed. What you trained is shown only to those you authorize."
+          }
+        }
+      }
+    },
     "Cadência": {
       "localizations": {
         "en": {
@@ -2100,12 +2186,12 @@
         }
       }
     },
-    "Calendário do iPhone, Claude, painel web": {
+    "Calendário do iPhone, Claude, site": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "iPhone Calendar, Claude, web dashboard"
+            "value": "iPhone Calendar, Claude, website"
           }
         }
       }
@@ -2240,12 +2326,22 @@
         }
       }
     },
-    "Claude e painel web": {
+    "Claude conectado à conta": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Claude and web dashboard"
+            "value": "Claude connected to the account"
+          }
+        }
+      }
+    },
+    "Claude e site": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude and website"
           }
         }
       }
@@ -2530,12 +2626,82 @@
         }
       }
     },
+    "Conexão desfeita": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connection removed"
+          }
+        }
+      }
+    },
+    "Conexão do Claude encerrada": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude connection ended"
+          }
+        }
+      }
+    },
+    "Conexões do Claude": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude connections"
+          }
+        }
+      }
+    },
+    "Confirmar com a senha": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirm with the password"
+          }
+        }
+      }
+    },
+    "Confirmar com o código": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirm with the code"
+          }
+        }
+      }
+    },
+    "Confirme que ela é sua para entrar também por aqui.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirm it is yours to sign in this way too."
+          }
+        }
+      }
+    },
     "Conquista: %@": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Achievement: %@"
+          }
+        }
+      }
+    },
+    "Consultou os dados de treino": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Read the training data"
           }
         }
       }
@@ -2851,12 +3017,42 @@
         }
       }
     },
+    "Criado pelo seu Claude": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Created by your Claude"
+          }
+        }
+      }
+    },
     "Criar": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Create"
+          }
+        }
+      }
+    },
+    "Criar conta": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Create account"
+          }
+        }
+      }
+    },
+    "Criar conta com e-mail": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Create an account with e-mail"
           }
         }
       }
@@ -2901,12 +3097,32 @@
         }
       }
     },
-    "Dados de saúde são: o que o app lê no app Saúde (se cada treino foi feito, distância, tempo, ritmo, frequência cardíaca média e o histórico das últimas semanas) e as lesões e restrições do seu perfil de atleta. Você decide quem pode ver.": {
+    "Código recebido por e-mail": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Health data means what the app reads from the Health app (whether each workout was done, distance, time, pace, average heart rate and your history for the last weeks) and the injuries and restrictions in your athlete profile. You decide who can see it."
+            "value": "Code received by e-mail"
+          }
+        }
+      }
+    },
+    "Dados de saúde apagados do servidor": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Health data deleted from the server"
+          }
+        }
+      }
+    },
+    "Dados de saúde são: o que o app lê no app Saúde (se cada treino foi feito, distância, tempo, ritmo, frequência cardíaca média e o histórico das últimas semanas) e as lesões, restrições e medidas do seu perfil de atleta. Você decide quem pode ver, e o quê.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Health data means: what the app reads from the Health app (whether each workout was done, distance, time, pace, average heart rate and the history of recent weeks) and the injuries, restrictions and body measurements in your athlete profile. You decide who can see it, and what."
           }
         }
       }
@@ -3073,6 +3289,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Undo"
+          }
+        }
+      }
+    },
+    "Desfazer a mudança": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Undo the change"
           }
         }
       }
@@ -3267,6 +3493,16 @@
         }
       }
     },
+    "E-mail": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "E-mail"
+          }
+        }
+      }
+    },
     "Editar": {
       "localizations": {
         "en": {
@@ -3283,6 +3519,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Edit workout"
+          }
+        }
+      }
+    },
+    "Ela deixa de ver seus dados na hora. Os treinos que já prescreveu ficam no seu calendário.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It stops seeing your data right away. The workouts it already prescribed stay in your calendar."
           }
         }
       }
@@ -3313,6 +3559,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "On each workout, tap \"Record with iPhone\": it records the route and announces each step."
+          }
+        }
+      }
+    },
+    "Encerrar": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "End"
+          }
+        }
+      }
+    },
+    "Encerrar corta o acesso na hora. Para voltar a usar, conecte de novo.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ending cuts off access right away. To use it again, connect again."
           }
         }
       }
@@ -3363,6 +3629,16 @@
         }
       }
     },
+    "Entrar": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sign in"
+          }
+        }
+      }
+    },
     "Entrar com Google": {
       "localizations": {
         "en": {
@@ -3373,12 +3649,12 @@
         }
       }
     },
-    "Entrar no painel web": {
+    "Entrar com e-mail e senha": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sign in to the web panel"
+            "value": "Sign in with e-mail and password"
           }
         }
       }
@@ -3423,12 +3699,12 @@
         }
       }
     },
-    "Entre na sua conta para usar o Claude e o painel web.": {
+    "Entre na sua conta para usar o Claude.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sign in to your account to use Claude and the web dashboard."
+            "value": "Sign in to your account to use Claude."
           }
         }
       }
@@ -3439,6 +3715,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sign in to accept. It's quick, and the invite is accepted right after."
+          }
+        }
+      }
+    },
+    "Entrou na conta": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Signed in"
           }
         }
       }
@@ -3593,6 +3879,16 @@
         }
       }
     },
+    "Escolha abaixo o que %@ pode ver. Está tudo desligado; você pode mudar quando quiser em Você → Ajustes → Conta e privacidade.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose below what %@ can see. Everything is off; you can change it any time in You → Settings → Account and privacy."
+          }
+        }
+      }
+    },
     "Escolha um treino para amanhã": {
       "localizations": {
         "en": {
@@ -3693,12 +3989,12 @@
         }
       }
     },
-    "Essa pessoa deixa de ver e editar seus treinos.": {
+    "Essa pessoa deixa de prescrever treinos para você. Os que ela já passou ficam no seu calendário.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "This person will no longer see or edit your workouts."
+            "value": "This person stops prescribing workouts for you. The ones already prescribed stay in your calendar."
           }
         }
       }
@@ -3739,6 +4035,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "This watch doesn't support average-pace alerts; the app uses current pace."
+          }
+        }
+      }
+    },
+    "Este treino foi prescrito por %@. Você pode ajustar; ele(a) é avisado(a) e lê o motivo, junto com o que tinha prescrito.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This workout was prescribed by %@. You can adjust it; they are notified and read the reason, along with what they had prescribed."
           }
         }
       }
@@ -3915,6 +4221,16 @@
         }
       }
     },
+    "Ex.: dormi mal, vou fazer 10 km em vez de 12": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "E.g. slept badly, I will run 10 km instead of 12"
+          }
+        }
+      }
+    },
     "Exercícios, séries, cargas…": {
       "localizations": {
         "en": {
@@ -4081,12 +4397,12 @@
         }
       }
     },
-    "Fica registrado por 1 ano: logins, mudanças de privacidade, conexões e cada vez que um professor ou o Claude vê seu calendário, perfil ou dados de saúde.": {
+    "Fica registrado por 1 ano: logins, mudanças de privacidade, conexões e cada vez que um professor, uma organização ou o Claude vê seu calendário, perfil ou dados de saúde.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kept for 1 year: sign-ins, privacy changes, connections and every time a coach or Claude views your calendar, profile or health data."
+            "value": "Kept for 1 year: sign-ins, privacy changes, connections and every time a coach, an organization or Claude sees your calendar, profile or health data."
           }
         }
       }
@@ -4372,6 +4688,16 @@
         }
       }
     },
+    "Há outro treino neste dia. Vou fazer este": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "There is another workout on this day. I will do this one"
+          }
+        }
+      }
+    },
     "Há um bloco sem etapas: adicione uma etapa ou remova o bloco.": {
       "localizations": {
         "en": {
@@ -4428,6 +4754,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Import from %@ discarded."
+          }
+        }
+      }
+    },
+    "Inclui as ferramentas que seus professores usam, como o Claude deles.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Includes the tools your coaches use, such as their Claude."
           }
         }
       }
@@ -4534,6 +4870,36 @@
         }
       }
     },
+    "Já existe uma conta com este e-mail. Confirme que ela é sua.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "An account with this e-mail already exists. Confirm it is yours."
+          }
+        }
+      }
+    },
+    "Já existe uma conta com o e-mail %@.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "An account with the e-mail %@ already exists."
+          }
+        }
+      }
+    },
+    "Já tenho conta": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I already have an account"
+          }
+        }
+      }
+    },
     "Lembrete": {
       "localizations": {
         "en": {
@@ -4580,6 +4946,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Injuries, pain and restrictions"
+          }
+        }
+      }
+    },
+    "Lesões, restrições e medidas": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Injuries, restrictions and measurements"
           }
         }
       }
@@ -4954,6 +5330,16 @@
         }
       }
     },
+    "Mandar um código para o e-mail": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Send a code to the e-mail"
+          }
+        }
+      }
+    },
     "Mande o convite para a pessoa. Vale 7 dias e só uma vez.": {
       "localizations": {
         "en": {
@@ -5114,6 +5500,26 @@
         }
       }
     },
+    "Medidas do corpo incluídas no perfil": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Body measurements added to the profile"
+          }
+        }
+      }
+    },
+    "Medidas do corpo retiradas do perfil": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Body measurements removed from the profile"
+          }
+        }
+      }
+    },
     "Meia maratona": {
       "localizations": {
         "en": {
@@ -5230,6 +5636,16 @@
         }
       }
     },
+    "Minhas organizações": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "My organizations"
+          }
+        }
+      }
+    },
     "Minuto": {
       "localizations": {
         "en": {
@@ -5276,6 +5692,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Build and change the workouts in your calendar (they go to your watch on their own) and see your athlete profile."
+          }
+        }
+      }
+    },
+    "Montar e mudar os treinos que ela prescrever no seu calendário (eles vão sozinhos para o relógio) e ver o seu perfil de atleta, sem os dados de saúde.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Create and change the workouts it prescribes in your calendar (they go to the watch on their own) and see your athlete profile, without the health data."
           }
         }
       }
@@ -5340,6 +5766,26 @@
         }
       }
     },
+    "Motivo do ajuste (obrigatório)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reason for the adjustment (required)"
+          }
+        }
+      }
+    },
+    "Motivo: “%@”": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reason: “%@”"
+          }
+        }
+      }
+    },
     "Mover": {
       "localizations": {
         "en": {
@@ -5356,6 +5802,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Move to…"
+          }
+        }
+      }
+    },
+    "Mudou a privacidade": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Changed privacy"
           }
         }
       }
@@ -5640,16 +6096,6 @@
         }
       }
     },
-    "No computador, abra %@/painel e digite:": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "On your computer, open %@/painel and type:"
-          }
-        }
-      }
-    },
     "No grupo": {
       "localizations": {
         "en": {
@@ -5660,12 +6106,12 @@
         }
       }
     },
-    "No plano gratuito do Claude dá para ter um conector personalizado. Você pode revogar o acesso no painel web (Conta → Conexões do Claude).": {
+    "No plano gratuito do Claude dá para ter um conector personalizado. Quem usava o conector do servidor antigo precisa conectar de novo, uma vez, com este endereço.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Claude's free plan allows one custom connector. You can revoke access in the web panel (Account → Claude connections)."
+            "value": "The free Claude plan allows one custom connector. If you used the connector of the old server, connect again, once, with this address."
           }
         }
       }
@@ -5676,6 +6122,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "On watch"
+          }
+        }
+      }
+    },
+    "No site você entra com esta mesma conta.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On the website you sign in with this same account."
           }
         }
       }
@@ -5746,6 +6202,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Notifications"
+          }
+        }
+      }
+    },
+    "Nova conexão": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New connection"
           }
         }
       }
@@ -5860,6 +6326,16 @@
         }
       }
     },
+    "Não consegui entrar com a Apple. Tente de novo.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not sign in with Apple. Try again."
+          }
+        }
+      }
+    },
     "Não consegui entrar com a Apple: %@": {
       "localizations": {
         "en": {
@@ -5876,6 +6352,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Couldn't sign in: %@"
+          }
+        }
+      }
+    },
+    "Não consegui falar com o servidor. Tente de novo.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not reach the server. Try again."
           }
         }
       }
@@ -6116,6 +6602,16 @@
         }
       }
     },
+    "O Claude é um serviço da Anthropic, fora do Brasil.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude is a service by Anthropic, outside Brazil."
+          }
+        }
+      }
+    },
     "O Treino no Watch executa o plano de treino; não substitui a avaliação de um profissional de educação física ou de saúde. Pare e procure ajuda se sentir dor, tontura ou falta de ar.": {
       "localizations": {
         "en": {
@@ -6326,6 +6822,16 @@
         }
       }
     },
+    "O que cada uma pode ver": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What each one can see"
+          }
+        }
+      }
+    },
     "O que sai do calendário também sai do relógio, e os novos são enviados no lugar.": {
       "localizations": {
         "en": {
@@ -6503,16 +7009,6 @@
         }
       }
     },
-    "Os dados do app Saúde que estão no servidor são apagados. Seus professores e o Claude deixam de ver o que você fez.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The Health app data on the server is deleted. Your coaches and Claude will no longer see what you did."
-          }
-        }
-      }
-    },
     "Os marcos não acabam: depois de cada um, aparece o próximo.": {
       "localizations": {
         "en": {
@@ -6533,12 +7029,12 @@
         }
       }
     },
-    "Os treinos que %@ montar aparecem no seu calendário e vão sozinhos para o relógio.": {
+    "Os treinos que %@ montar aparecem no seu calendário, com o nome de quem prescreveu, e vão sozinhos para o relógio.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The workouts %@ builds show up in your calendar and go to your watch on their own."
+            "value": "The workouts %@ creates appear in your calendar, with the name of who prescribed them, and go to the watch on their own."
           }
         }
       }
@@ -7043,6 +7539,32 @@
         }
       }
     },
+    "Prescrito por %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prescribed by %@"
+          }
+        }
+      }
+    },
+    "Prescrito: %@ · %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prescribed: %1$@ · %2$@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Prescrito: %1$@ · %2$@"
+          }
+        }
+      }
+    },
     "Privacidade": {
       "localizations": {
         "en": {
@@ -7119,26 +7641,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Coaches"
-          }
-        }
-      }
-    },
-    "Professores e Claude": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Coaches and Claude"
-          }
-        }
-      }
-    },
-    "Professores: inclui as ferramentas que eles usam, como o Claude deles. O Claude é um serviço da Anthropic, fora do Brasil. Sem nenhuma das duas opções, os dados do app Saúde não saem do iPhone e as lesões não aparecem para ninguém; se você desligar depois, os dados do Saúde são apagados do servidor na hora. Calendário e o restante do perfil continuam visíveis para seus professores. O app funciona igual sem compartilhar.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Coaches includes the tools they use, such as their Claude. Claude is a service by Anthropic, outside Brazil. With neither option on, Health app data never leaves your iPhone and injuries aren't shown to anyone; if you turn sharing off later, Health data is deleted from the server immediately. Your calendar and the rest of your profile stay visible to your coaches. The app works the same without sharing."
           }
         }
       }
@@ -7309,6 +7811,16 @@
         }
       }
     },
+    "Qual o motivo da mudança?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What is the reason for the change?"
+          }
+        }
+      }
+    },
     "Quase tudo em ritmo leve": {
       "localizations": {
         "en": {
@@ -7319,12 +7831,32 @@
         }
       }
     },
-    "Quem tem o app abre o link e aceita. Quem não tem pode digitar o código em Equipe → Tenho um código, ou aceitar pelo painel web.": {
+    "Quem recebe os treinos realizados recebe os dados de tudo o que você treinar, inclusive treinos de outros treinadores. Cada um vê só o plano que prescreveu.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "People with the app open the link and accept. Others can type the code in Team → I have a code, or accept on the web dashboard."
+            "value": "Whoever receives performed workouts receives the data of everything you train, including workouts from other coaches. Each one sees only the plan they prescribed."
+          }
+        }
+      }
+    },
+    "Quem tem o app abre o link e aceita. Quem não tem o app vê na página do convite como instalar e depois digita o código em Equipe → Tenho um código.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "People with the app open the link and accept. People without it see on the invite page how to install it and then type the code in Team → I have a code."
+          }
+        }
+      }
+    },
+    "Quem você desligou deixa de ver esses dados. O que não tiver mais nenhum destino é apagado do servidor.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Whoever you turned off stops seeing this data. What no longer has any destination is deleted from the server."
           }
         }
       }
@@ -7415,6 +7947,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Receives workouts"
+          }
+        }
+      }
+    },
+    "Receber treinos": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Receive workouts"
           }
         }
       }
@@ -7671,6 +8213,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Repeat %lld×"
+          }
+        }
+      }
+    },
+    "Resposta inesperada do servidor.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unexpected response from the server."
           }
         }
       }
@@ -7965,6 +8517,16 @@
         }
       }
     },
+    "Se você liberar, a %@ recebe os dados de tudo o que você treinar, inclusive treinos de outros treinadores. Ela não vê o que os outros prescreveram.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "If you allow it, %@ receives the data of everything you train, including workouts from other coaches. It does not see what the others prescribed."
+          }
+        }
+      }
+    },
     "Segundos": {
       "localizations": {
         "en": {
@@ -8071,6 +8633,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "No goal: you end the step on the watch."
+          }
+        }
+      }
+    },
+    "Sem nenhuma opção ligada, os dados do app Saúde não saem do iPhone e as lesões não aparecem para ninguém; se você desligar depois, o que não tiver mais nenhum destino é apagado do servidor na hora. O plano de treino e o restante do perfil continuam visíveis para quem prescreve. O app funciona igual sem compartilhar.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "With every option off, Health app data does not leave the iPhone and injuries are shown to no one; if you turn them off later, what no longer has any destination is deleted from the server right away. The training plan and the rest of the profile remain visible to whoever prescribes. The app works the same without sharing."
           }
         }
       }
@@ -8269,6 +8841,36 @@
         }
       }
     },
+    "Senha": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Password"
+          }
+        }
+      }
+    },
+    "Senha (8 caracteres ou mais)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Password (8 characters or more)"
+          }
+        }
+      }
+    },
+    "Senha dessa conta": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Password of that account"
+          }
+        }
+      }
+    },
     "Sensor de FC ligado": {
       "localizations": {
         "en": {
@@ -8299,12 +8901,32 @@
         }
       }
     },
+    "Seu Claude": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your Claude"
+          }
+        }
+      }
+    },
     "Seu calendário fica salvo na nuvem e sincroniza sozinho.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Your calendar is saved in the cloud and syncs automatically."
+          }
+        }
+      }
+    },
+    "Seu nome": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your name"
           }
         }
       }
@@ -8325,6 +8947,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Your coach builds and adjusts your workouts right in your calendar, and they go to your watch on their own. With friends, you swap workouts. Your calendar is saved in the cloud."
+          }
+        }
+      }
+    },
+    "Seu treinador": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your coach"
           }
         }
       }
@@ -8415,6 +9047,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Automatic sync is off."
+          }
+        }
+      }
+    },
+    "Sistema": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "System"
           }
         }
       }
@@ -8810,12 +9452,12 @@
         }
       }
     },
-    "Toque em Conectar e entre com esta mesma conta (Google ou código do app). Depois, o conector aparece também no Claude do celular.": {
+    "Toque em Conectar e entre com esta mesma conta (Apple, Google ou e-mail e senha). Confira na tela de permissão que o destino é o Claude e toque em Permitir. Depois, o conector aparece também no Claude do celular.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tap Connect and sign in with this same account (Google or the app's code). After that, the connector also shows up in Claude on your phone."
+            "value": "Tap Connect and sign in with this same account (Apple, Google or e-mail and password). Check on the permission screen that the destination is Claude and tap Allow. After that, the connector also appears in Claude on your phone."
           }
         }
       }
@@ -9070,6 +9712,16 @@
         }
       }
     },
+    "Treinos realizados": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Performed workouts"
+          }
+        }
+      }
+    },
     "Treinos recentes": {
       "localizations": {
         "en": {
@@ -9246,16 +9898,6 @@
         }
       }
     },
-    "Vale 10 minutos, uma vez.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Valid for 10 minutes, once."
-          }
-        }
-      }
-    },
     "Veja meu perfil e meu histórico e monte as próximas 4 semanas para minha prova. Mostre o plano antes de enviar.": {
       "localizations": {
         "en": {
@@ -9356,6 +9998,56 @@
         }
       }
     },
+    "Viu o calendário": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Viewed the calendar"
+          }
+        }
+      }
+    },
+    "Viu o calendário com o que foi feito": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Viewed the calendar with what was done"
+          }
+        }
+      }
+    },
+    "Viu o perfil de atleta": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Viewed the athlete profile"
+          }
+        }
+      }
+    },
+    "Viu o perfil de atleta com os dados de saúde": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Viewed the athlete profile with the health data"
+          }
+        }
+      }
+    },
+    "Viu os treinos realizados": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Viewed the performed workouts"
+          }
+        }
+      }
+    },
     "Você": {
       "localizations": {
         "en": {
@@ -9372,6 +10064,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "You're not connected to anyone yet. Invite people from the Team tab."
+          }
+        }
+      }
+    },
+    "Você ajustou em %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You adjusted it on %@"
           }
         }
       }
@@ -9396,12 +10098,12 @@
         }
       }
     },
-    "Você deixa de ver e editar os treinos dessa pessoa.": {
+    "Você deixa de ver e editar os treinos que prescreveu para essa pessoa.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "You will no longer see or edit this person's workouts."
+            "value": "You stop seeing and editing the workouts you prescribed for this person."
           }
         }
       }
@@ -9412,6 +10114,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "You stop seeing the group's feed and its people stop seeing yours (unless they're your friends)."
+          }
+        }
+      }
+    },
+    "Você mudou “%@”, prescrito por %@. A mudança só é enviada com o motivo, e %@ é avisado(a) e lê o que você escrever.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You changed “%1$@”, prescribed by %2$@. The change is only sent with the reason, and %3$@ is notified and reads what you write."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Você mudou “%1$@”, prescrito por %2$@. A mudança só é enviada com o motivo, e %3$@ é avisado(a) e lê o que você escrever."
           }
         }
       }
@@ -9452,6 +10170,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "You see and edit your students' calendars. Changes reach their watch on the next sync."
+          }
+        }
+      }
+    },
+    "Você é aluno(a) aqui. Receba os treinos pelo app.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You are a student here. Receive the workouts through the app."
           }
         }
       }
@@ -9596,6 +10324,26 @@
         }
       }
     },
+    "Vê o plano que prescreveu e: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sees the plan it prescribed and: %@"
+          }
+        }
+      }
+    },
+    "Vê só o plano que prescreveu": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sees only the plan it prescribed"
+          }
+        }
+      }
+    },
     "Vêm do app Saúde do aluno, que escolheu incluí-las no perfil.": {
       "localizations": {
         "en": {
@@ -9633,16 +10381,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "speed up"
-          }
-        }
-      }
-    },
-    "aluno": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "student"
           }
         }
       }
@@ -9817,6 +10555,16 @@
         }
       }
     },
+    "lesões e medidas": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "injuries and measurements"
+          }
+        }
+      }
+    },
     "link compartilhado": {
       "localizations": {
         "en": {
@@ -9968,12 +10716,32 @@
         }
       }
     },
-    "professor": {
+    "pelo Claude": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "coach"
+            "value": "through Claude"
+          }
+        }
+      }
+    },
+    "pelo app": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "through the app"
+          }
+        }
+      }
+    },
+    "pelo site": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "through the website"
           }
         }
       }
@@ -10115,12 +10883,42 @@
         }
       }
     },
+    "seu treinador": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "your coach"
+          }
+        }
+      }
+    },
     "tempo": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "time"
+          }
+        }
+      }
+    },
+    "treinos realizados": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "performed workouts"
+          }
+        }
+      }
+    },
+    "É este que conta como feito hoje": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This is the one that counts as done today"
           }
         }
       }
@@ -10141,6 +10939,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Last 12 weeks"
+          }
+        }
+      }
+    },
+    "Último uso: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last used: %@"
           }
         }
       }

@@ -524,5 +524,56 @@ do {
     confere(WorkoutOverlap.kept([relogio, curto]) == [0, 1], "sobrepostos: encostar no fim não é o mesmo treino")
 }
 
+// MARK: - Formato do servidor (SportOS): ida e volta entre o aparelho e o contrato novo
+do {
+    // Os treinos da planilha acima vão para o servidor e voltam iguais.
+    let wire = resultado.workouts.map { WireWorkout(spec: $0) }
+    let bytes = try! JSONEncoder().encode(wire)
+    let back = try! JSONDecoder().decode([WireWorkout].self, from: bytes)
+    let again = WireWorkout.workouts(from: back)
+    confere(again.issues.isEmpty, "contrato novo: volta sem problemas (\(again.issues.map(\.message)))")
+    confere(PlanExporter.csv(for: again.workouts) == PlanExporter.csv(for: resultado.workouts), "contrato novo: ida e volta não muda o treino")
+
+    let tiros = wire[0]
+    confere(tiros.activity == "RUN" && tiros.date == "2026-11-10" && tiros.time == "06:00", "contrato novo: atividade, data e hora")
+    confere(tiros.steps?.map(\.kind) == ["WARMUP", "WORK", "RECOVERY", "COOLDOWN"], "contrato novo: tipos de etapa em inglês")
+    confere(tiros.steps?[0].goal == WireWorkout.Goal(type: "DISTANCE", value: 2000), "contrato novo: meta em metros, como estrutura")
+    confere(tiros.steps?[1].paceFast == "4:30" && tiros.steps?[1].paceSlow == "4:50", "contrato novo: faixa de ritmo")
+    confere(tiros.steps?[1].repeats == 8 && tiros.steps?[2].repeats == nil, "contrato novo: repetições só na primeira etapa do bloco")
+    confere(tiros.steps?[3].goal == WireWorkout.Goal(type: "DISTANCE", value: 1500), "contrato novo: 1,5 km = 1500 m")
+    confere(wire[1].activity == "STRENGTH", "contrato novo: musculação = STRENGTH")
+    let texto = String(data: bytes, encoding: .utf8) ?? ""
+    confere(!texto.contains("\"nome\"") && !texto.contains("etapas") && !texto.contains("ritmo_"), "contrato novo: nenhum campo em português no JSON")
+
+    // Tempo, etapa aberta e esteira.
+    var esteira = WorkoutSpec(name: "Esteira", date: DateComponents(year: 2026, month: 11, day: 20), activity: .running)
+    esteira.indoor = true
+    esteira.warmup = StepSpec(kind: .warmup, goal: .time(seconds: 600), repetitions: 1, sourceRow: 0)
+    esteira.blocks = [BlockSpec(steps: [StepSpec(kind: .work, goal: .open, repetitions: 1, sourceRow: 0)], iterations: 1)]
+    let w = WireWorkout(spec: esteira)
+    confere(w.location == "TREADMILL" && w.time == nil, "contrato novo: esteira = TREADMILL, sem hora quando não há")
+    confere(w.steps?[0].goal == WireWorkout.Goal(type: "TIME", value: 600) && w.steps?[1].goal == nil, "contrato novo: tempo em segundos; etapa aberta sem meta")
+    let id = UUID()
+    let voltou = w.spec(id: id)
+    confere(voltou?.id == id && voltou?.isIndoor == true && voltou?.warmup?.goal == .time(seconds: 600), "contrato novo: volta mantém o id, a esteira e o tempo")
+    if case .open? = voltou?.blocks.first?.steps.first?.goal { confere(true, "contrato novo: etapa aberta volta aberta") } else { confere(false, "contrato novo: etapa aberta volta aberta") }
+
+    // O que o servidor manda (ex.: treino escrito pelo Claude ou por um treinador no site).
+    let json = #"{"name":"Tiros","date":"2026-11-20","time":"06:30","activity":"RUN","location":"TREADMILL","steps":[{"kind":"WARMUP","goal":{"type":"TIME","value":600}},{"kind":"WORK","goal":{"type":"DISTANCE","value":400},"paceFast":"4:00","paceSlow":"4:15","block":"A","repeats":10},{"kind":"RECOVERY","goal":{"type":"DISTANCE","value":200},"block":"A"},{"kind":"COOLDOWN"}]}"#
+    let doServidor = try! JSONDecoder().decode(WireWorkout.self, from: Data(json.utf8)).spec(id: UUID())
+    confere(doServidor?.blocks.first?.iterations == 10 && doServidor?.blocks.first?.steps.count == 2, "contrato novo: bloco de tiros do servidor")
+    confere(doServidor?.date?.hour == 6 && doServidor?.date?.minute == 30 && doServidor?.isIndoor == true, "contrato novo: hora e esteira do servidor")
+    confere(doServidor?.cooldown != nil && doServidor?.warmup?.goal == .time(seconds: 600), "contrato novo: aquecimento e desaquecimento do servidor")
+
+    // Situações: o que está gravado no aparelho (português) ↔ o valor do servidor.
+    let pares = ["Feito": "DONE", "Não registrado": "NOT_RECORDED", "No relógio": "ON_WATCH", "Enviando…": "SENDING",
+                 "Fora do relógio": "NOT_SYNCED", "Sem data": "NO_DATE"]
+    confere(pares.allSatisfy { WireCodes.status(local: $0.key) == $0.value && WireCodes.localStatus(wire: $0.value) == $0.key }, "situações: ida e volta")
+    confere(WireCodes.status(local: "Vai para o relógio em 3/12") == "SCHEDULED", "situação com data vira SCHEDULED (a data não sobe)")
+    confere(WireCodes.status(local: "qualquer coisa") == nil && WireCodes.localStatus(wire: "OUTRO") == nil, "situação desconhecida não é inventada")
+    confere(WireCodes.isHealthStatus("DONE") && WireCodes.isHealthStatus("NOT_RECORDED") && !WireCodes.isHealthStatus("ON_WATCH"), "só Feito e Não registrado são dado de saúde")
+    confere(WireCodes.wireStep(sheet: "Recuperação") == "RECOVERY" && WireCodes.sheetStep("COOLDOWN") == "desaquecimento", "tipos de etapa: planilha ↔ servidor")
+}
+
 print("\n\(total - falhas) de \(total) verificações passaram.")
 exit(falhas == 0 ? 0 : 1)

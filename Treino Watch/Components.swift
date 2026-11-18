@@ -276,6 +276,7 @@ struct WorkoutFullCard: View {
                     }
                     .font(.subheadline.weight(featured ? .semibold : .regular))
                     .foregroundStyle(.secondary)
+                    WorkoutOriginInfo(spec: spec)
                 }
                 Spacer()
                 Menu {

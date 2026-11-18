@@ -77,6 +77,7 @@ struct WorkoutDetailView: View {
             }
 
             Section {
+                WorkoutOriginInfo(spec: spec)
                 LabeledContent("Atividade", value: spec.activity.label)
                 if spec.activity == .running {
                     LabeledContent("Local", value: spec.isIndoor ? String(localized: "Esteira") : String(localized: "Ao ar livre"))
@@ -192,7 +193,7 @@ struct WorkoutDetailView: View {
         isCreatingLink = true
         defer { isCreatingLink = false }
         do {
-            linkURL = try await ServerClient.share([TreinoDTO(spec: spec)], title: spec.name)
+            linkURL = try await ServerClient.share([WireWorkout(spec: spec)], title: spec.name)
             linkError = nil
         } catch {
             linkError = error.localizedDescription

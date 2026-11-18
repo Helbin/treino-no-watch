@@ -158,35 +158,35 @@ struct StudentWeekSummary: View {
     let overview: StudentOverview
 
     var body: some View {
-        let s = overview.semana
+        let s = overview.week
         VStack(alignment: .leading, spacing: 3) {
             Text(weekLine(s))
                 .font(.caption)
                 .foregroundStyle(.secondary)
-            Text("Próxima semana: \(overview.proximaSemana) treino(s)")
+            Text("Próxima semana: \(overview.nextWeek) treino(s)")
                 .font(.caption)
                 .foregroundStyle(.secondary)
-            if !overview.atencao.isEmpty {
-                FlowChips(texts: overview.atencao.map(Self.text))
+            if !overview.attention.isEmpty {
+                FlowChips(texts: overview.attention.map(Self.text))
             }
         }
     }
 
     private func weekLine(_ s: StudentOverview.Week) -> String {
-        let planned = String(localized: "Semana: \(s.planejados) treino(s) · \(Fmt.km(s.kmPlanejado * 1000)) planejados")
-        guard overview.saudeCompartilhada, let feitos = s.feitos else {
+        let planned = String(localized: "Semana: \(s.planned) treino(s) · \(Fmt.km(s.plannedKm * 1000)) planejados")
+        guard overview.healthShared, let feitos = s.done else {
             return planned + " · " + String(localized: "sem dados do Saúde")
         }
-        return planned + " · " + String(localized: "\(feitos) de \(s.ateHoje) feitos · \(Fmt.km((s.kmFeito ?? 0) * 1000)) corridos")
+        return planned + " · " + String(localized: "\(feitos) de \(s.dueByToday) feitos · \(Fmt.km((s.kmDone ?? 0) * 1000)) corridos")
     }
 
     static func text(_ a: StudentOverview.Attention) -> String {
-        switch a.codigo {
-        case "sem_treinos_semana": return String(localized: "Sem treinos nesta semana")
-        case "sem_plano_proxima_semana": return String(localized: "Sem plano para a próxima semana")
-        case "nao_registrados": return String(localized: "\(a.n ?? 0) não registrado(s)")
-        case "salto_volume": return String(localized: "+\(a.pct ?? 0)% de volume planejado")
-        default: return a.codigo
+        switch a.code {
+        case "NO_WORKOUTS_THIS_WEEK": return String(localized: "Sem treinos nesta semana")
+        case "NO_PLAN_NEXT_WEEK": return String(localized: "Sem plano para a próxima semana")
+        case "NOT_RECORDED": return String(localized: "\(a.n ?? 0) não registrado(s)")
+        case "VOLUME_JUMP": return String(localized: "+\(a.pct ?? 0)% de volume planejado")
+        default: return a.code
         }
     }
 }

@@ -35,6 +35,8 @@ struct TodayView: View {
                         }
                         // Avisos de mudança no plano vêm antes: explicam o treino que aparece logo abaixo.
                         NoticesCard()
+                        // Mudança em treino de treinador esperando o motivo.
+                        ReasonNeededCard()
                         DayWorkouts(day: selectedDay, editor: $editor, moving: $moving)
                         if isToday {
                             TodayDashboard()

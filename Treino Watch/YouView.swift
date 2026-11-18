@@ -83,7 +83,7 @@ struct YouView: View {
 
     private var header: some View {
         let level = Journey.level(health.entries)
-        let name = account.user?.nome.split(separator: " ").first.map(String.init)
+        let name = account.user?.name.split(separator: " ").first.map(String.init)
         return HStack(spacing: 14) {
             Group {
                 // Sem conta (ou sem nome), um corredor no lugar da inicial.
@@ -131,7 +131,7 @@ struct YouView: View {
             calendar: .mondayFirst)
         ThisWeekSection(progress: progress, healthOn: health.allowed)
         if let p = profile,
-           let race = RaceCountdown(name: p.prova, isoDate: p.dataProva, distanceKm: p.distanciaProvaKm,
+           let race = RaceCountdown(name: p.race, isoDate: p.raceDate, distanceKm: p.raceDistanceKm,
                                     plan: store.workouts, calendar: .mondayFirst) {
             RaceSection(race: race)
         }
@@ -223,6 +223,6 @@ struct YouView: View {
 
     private func loadProfile() async {
         guard ServerSettings.isSignedIn else { profile = nil; return }
-        if let p = try? await ServerClient.profile(of: "eu").perfil { profile = p }
+        if let p = try? await ServerClient.profile(of: "eu").profile { profile = p }
     }
 }

@@ -8,10 +8,10 @@ struct TurmaSummaryCard: View {
 
     var body: some View {
         let known = students.compactMap { overview[$0.id] }
-        let onTrack = known.filter { $0.atencao.isEmpty }.count
-        let attention = known.filter { !$0.atencao.isEmpty }.count
+        let onTrack = known.filter { $0.attention.isEmpty }.count
+        let attention = known.filter { !$0.attention.isEmpty }.count
         let missing = known.filter { o in
-            o.atencao.contains { $0.codigo == "sem_treinos_semana" || $0.codigo == "nao_registrados" }
+            o.attention.contains { $0.code == "NO_WORKOUTS_THIS_WEEK" || $0.code == "NOT_RECORDED" }
         }.count
         HStack(spacing: 8) {
             tile(onTrack, String(localized: "em dia"), Brand.successText)
@@ -97,11 +97,11 @@ struct BrandEditorSection: View {
         } header: {
             Text("Marca da assessoria")
         } footer: {
-            Text("Aparece no cartão que seus alunos compartilham nas redes e no painel web deles. Prefira uma logo quadrada; ela é reduzida para caber.")
+            Text("Aparece no cartão que seus alunos compartilham nas redes e na página do seu convite. Prefira uma logo quadrada; ela é reduzida para caber.")
         }
         .task {
-            name = account.myBrand?.nome ?? ""
-            if let saved = Color(hex: account.myBrand?.cor) {
+            name = account.myBrand?.name ?? ""
+            if let saved = Color(hex: account.myBrand?.color) {
                 color = saved
                 useColor = true
             }

@@ -92,12 +92,12 @@ struct ShareCardStats {
 
     /// Marcas que a pessoa pode pôr no cartão: os professores (assessorias) aos quais está ligada.
     static func brands(_ account: AccountStore) -> [ShareBrand] {
-        var list = (account.people?.professores ?? []).map {
-            ShareBrand(name: $0.marca?.nome ?? $0.nome, logo: account.brandLogos[$0.id], colorHex: $0.marca?.cor)
+        var list = (account.people?.coaches ?? []).map {
+            ShareBrand(name: $0.brand?.name ?? $0.name, logo: account.brandLogos[$0.id], colorHex: $0.brand?.color)
         }
         // O professor também assina os próprios treinos com a marca dele.
         if let me = account.user, let mine = account.myBrand {
-            list.insert(ShareBrand(name: mine.nome ?? me.nome, logo: account.brandLogos[me.id], colorHex: mine.cor), at: 0)
+            list.insert(ShareBrand(name: mine.name ?? me.name, logo: account.brandLogos[me.id], colorHex: mine.color), at: 0)
         }
         return list
     }
