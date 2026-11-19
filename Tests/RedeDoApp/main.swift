@@ -183,6 +183,39 @@ do {
         activities: [ActivityUpload(id: atividade, date: "2026-12-02", activity: "RUN", km: 10.02, durationS: 3400, paceS: 339, avgHr: 152,
                                     splits: [340, 338], zones: [60, 600, 2000, 700, 40])]))
     confere(resposta.rejected.isEmpty, "situações e histórico aceitos")
+
+    // ---- Detalhe do treino (etapas, parciais, série): categoria própria, calculado no aparelho
+    var entrada = WorkoutDetailMath.Input(elapsed: 1800)
+    entrada.distance = (0..<720).map { .init(start: Double($0) * 2.5, end: Double($0) * 2.5 + 2.5, value: 7) }
+    entrada.heart = (0..<360).map { .init(start: Double($0) * 5, end: Double($0) * 5, value: 140 + Double($0) / 20) }
+    entrada.markers = [[0...600, 600...1500, 1500...1800]]
+    entrada.plan = [.init(kind: "WARMUP", goal: .time(600)), .init(kind: "WORK", goal: .time(900), paceFast: 350, paceSlow: 365),
+                    .init(kind: "COOLDOWN", goal: .open)]
+    let conta = WorkoutDetailMath.compute(entrada)
+    var detalheTreino = ActivityDetailWire(date: "2026-12-02", activity: "RUN", calcVersion: WorkoutDetailMath.version)
+    detalheTreino.startedAt = "2026-12-02T06:55"
+    detalheTreino.signature = "v1|teste"
+    detalheTreino.workoutId = prescrito.id.uuidString.lowercased()
+    detalheTreino.stepsSource = conta.stepsSource
+    detalheTreino.summary = conta.summary
+    detalheTreino.zones = conta.zones
+    detalheTreino.splits = conta.splits
+    detalheTreino.adherence = conta.adherence
+    detalheTreino.steps = conta.steps
+    detalheTreino.signals = conta.signals.isEmpty ? nil : conta.signals
+    detalheTreino.series = conta.series
+    confere(conta.steps?.count == 3 && conta.steps?[1].verdict == "IN" && conta.series?.t.count == 180, "detalheTreino calculado: 3 etapas e série de 30 min")
+    let semCategoria = await codigo { try await ServerClient.putDetail(detalheTreino, activityID: atividade) }
+    confere(semCategoria == "DETAIL_CONSENT_REQUIRED", "sem a categoria “Detalhes dos treinos” o servidor não guarda o detalheTreino (\(semCategoria))")
+    _ = try await ServerClient.setGrants([Grant(granteeType: Grant.coaches, category: Grant.trainingDetail, granted: true)])
+    try await ServerClient.putDetail(detalheTreino, activityID: atividade)
+    var indice = try await ServerClient.detailIndex()
+    confere(indice[atividade] == "v1|teste", "o servidor devolve de que o detalheTreino foi calculado")
+    let desconhecida = await codigo { try await ServerClient.putDetail(detalheTreino, activityID: UUID().uuidString) }
+    confere(desconhecida == "ACTIVITY_NOT_FOUND", "detalheTreino de atividade que o servidor não tem é recusado (\(desconhecida))")
+    _ = try await ServerClient.setGrants([Grant(granteeType: Grant.coaches, category: Grant.trainingDetail, granted: false)])
+    indice = try await ServerClient.detailIndex()
+    confere(indice.isEmpty, "desligar a categoria apaga os detalhes do servidor")
     try await ServerClient.patchOwnProfile(summary: "Atualizado pelo teste. 3 corridas/semana.", weeklyKm: 30, longestKm: 12)
     var perfil = AthleteProfile()
     perfil.goal = "Meia maratona"

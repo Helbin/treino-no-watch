@@ -972,5 +972,73 @@ final class PlanStore {
         await syncCloud()
         await syncWatch()
         syncCalendar()
+        // Depois do resto: lê bastante do app Saúde e não deve atrasar o relógio nem o calendário.
+        Task { await self.uploadDetails() }
+        #if DEBUG
+        // `-exportarDetalhes YES` ao abrir: grava em Documentos a estrutura e o detalhe calculado dos treinos recentes.
+        if UserDefaults.standard.bool(forKey: "exportarDetalhes") {
+            _ = health.exportWorkoutStructure()
+            _ = await exportWorkoutDetails()
+        }
+        #endif
     }
+
+    @ObservationIgnored private var isUploadingDetails = false
+
+    /// O treino do calendário que cada atividade do app Saúde cumpriu (a mesma regra do "Feito").
+    private func plannedWorkouts(health: HealthStore) -> [UUID: WorkoutSpec] {
+        var result: [UUID: WorkoutSpec] = [:]
+        for spec in workouts {
+            if let entry = completion(for: spec, health: health), result[entry.id] == nil { result[entry.id] = spec }
+        }
+        return result
+    }
+
+    /// Calcula e envia o detalhe (etapas, parciais, sinais e série) dos treinos dos últimos 60 dias que o servidor
+    /// ainda não tem, ou que foram calculados de um plano ou de uma versão da conta que mudou. Só com a categoria
+    /// "Detalhes dos treinos" ligada para alguém; treino apagado do app Saúde sai do servidor na sincronização.
+    func uploadDetails() async {
+        guard let health, ServerSettings.isSignedIn, ServerSettings.workoutDetailSharingAllowed, !isUploadingDetails else { return }
+        isUploadingDetails = true
+        defer { isUploadingDetails = false }
+        guard let known = try? await ServerClient.detailIndex() else { return }
+        let since = Date().addingTimeInterval(-60 * 86_400)
+        let planned = plannedWorkouts(health: health)
+        for entry in health.entries where entry.activity != nil && entry.start >= since {
+            let spec = planned[entry.id]
+            let signature = "v\(WorkoutDetailMath.version)|\(WorkoutDetailLoader.planSignature(spec))|\(Int(entry.duration))|\(Int(entry.meters ?? 0))"
+            let id = entry.id.uuidString
+            guard known[id] != signature,
+                  let detail = await health.detailWire(for: entry, spec: spec, signature: signature) else { continue }
+            do {
+                try await ServerClient.putDetail(detail, activityID: id)
+            } catch ServerError.unauthorized {
+                return
+            } catch {
+                // Atividade que o servidor ainda não tem, ou falha de rede: tenta de novo na próxima abertura.
+                continue
+            }
+        }
+    }
+
+    #if DEBUG
+    /// O detalhe calculado dos treinos dos últimos `days` dias, em JSON na pasta Documentos, para comparar com outra
+    /// fonte no Mac. Fica só no aparelho de desenvolvimento.
+    func exportWorkoutDetails(days: Int = 14) async -> URL? {
+        guard let health else { return nil }
+        let since = Date().addingTimeInterval(-Double(days) * 86_400)
+        let planned = plannedWorkouts(health: health)
+        var list: [ActivityDetailWire] = []
+        for entry in health.entries where entry.activity != nil && entry.start >= since {
+            if let detail = await health.detailWire(for: entry, spec: planned[entry.id], signature: "debug") { list.append(detail) }
+        }
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
+        guard let data = try? encoder.encode(list),
+              let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first else { return nil }
+        let url = docs.appendingPathComponent("detalhes-treinos.json")
+        try? data.write(to: url)
+        return url
+    }
+    #endif
 }

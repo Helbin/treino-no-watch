@@ -3117,12 +3117,12 @@
         }
       }
     },
-    "Dados de saúde são: o que o app lê no app Saúde (se cada treino foi feito, distância, tempo, ritmo, frequência cardíaca média e o histórico das últimas semanas) e as lesões, restrições e medidas do seu perfil de atleta. Você decide quem pode ver, e o quê.": {
+    "Dados de saúde são: o que o app lê no app Saúde (se cada treino foi feito, distância, tempo, ritmo, frequência cardíaca média e o histórico das últimas semanas) e as lesões, restrições e medidas do seu perfil de atleta. Os detalhes dos treinos são cada etapa comparada com o planejado (ritmo, frequência cardíaca, potência e subida) e a evolução ao longo do treino; o percurso no mapa nunca sai do iPhone. Você decide quem pode ver, e o quê.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Health data means: what the app reads from the Health app (whether each workout was done, distance, time, pace, average heart rate and the history of recent weeks) and the injuries, restrictions and body measurements in your athlete profile. You decide who can see it, and what."
+            "value": "Health data means: what the app reads from the Health app (whether each workout was done, distance, time, pace, average heart rate and the history of recent weeks) and the injuries, restrictions and body measurements in your athlete profile. Workout details are each step compared with the plan (pace, heart rate, power and climb) and how it went along the workout; the route on the map never leaves the iPhone. You decide who can see it, and what."
           }
         }
       }
@@ -3324,6 +3324,16 @@
       }
     },
     "Detalhes do treino": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Workout details"
+          }
+        }
+      }
+    },
+    "Detalhes dos treinos": {
       "localizations": {
         "en": {
           "stringUnit": {

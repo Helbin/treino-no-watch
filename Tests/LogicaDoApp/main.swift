@@ -575,5 +575,159 @@ do {
     confere(WireCodes.wireStep(sheet: "Recuperação") == "RECOVERY" && WireCodes.sheetStep("COOLDOWN") == "desaquecimento", "tipos de etapa: planilha ↔ servidor")
 }
 
+// MARK: - Detalhe do treino feito (planejado × realizado por etapa)
+
+/// Um trecho de treino sintético: duração, velocidade (m/s), FC no começo e no fim, potência e inclinação (%).
+struct Trecho {
+    var s: Double
+    var v: Double
+    var fc: (Double, Double) = (150, 150)
+    var w: Double? = nil
+    var inclinacao: Double = 0
+    /// O relógio gravou uma divisão no fim deste trecho.
+    var marca = true
+}
+
+/// Monta as amostras como o relógio grava: distância e potência a cada 2,5 s, FC a cada 5 s, percurso a cada 1 s.
+func treinoSintetico(_ trechos: [Trecho], plano: [WorkoutDetailMath.PlanStep], comMarcas: Bool = true) -> WorkoutDetailMath.Input {
+    var input = WorkoutDetailMath.Input(elapsed: trechos.reduce(0) { $0 + $1.s })
+    input.plan = plano
+    var t = 0.0, altitude = 800.0, proximaFC = 0.0
+    var marcas: [ClosedRange<Double>] = []
+    var inicio = 0.0
+    for trecho in trechos {
+        var dentro = 0.0
+        while dentro < trecho.s {
+            let passo = min(2.5, trecho.s - dentro)
+            input.distance.append(.init(start: t, end: t + passo, value: trecho.v * passo))
+            input.steps.append(.init(start: t, end: t + passo, value: trecho.v > 0.5 ? 2.8 * passo : 0))
+            if let w = trecho.w { input.power.append(.init(start: t, end: t + passo, value: w)) }
+            if t >= proximaFC {
+                proximaFC = t + 5
+                let fc = trecho.fc.0 + (trecho.fc.1 - trecho.fc.0) * dentro / trecho.s
+                input.heart.append(.init(start: t, end: t, value: fc))
+            }
+            altitude += trecho.v * passo * trecho.inclinacao / 100
+            input.route.append(.init(t: t, altitude: altitude, speed: trecho.v))
+            t += passo
+            dentro += passo
+        }
+        if trecho.marca {
+            marcas.append(inicio...t)
+            inicio = t
+        }
+    }
+    if comMarcas { input.markers = [marcas] }
+    return input
+}
+
+do {
+    typealias P = WorkoutDetailMath.PlanStep
+    // Subidas 8 × 60 s (12/11): a caminhada de 30 s depois da 8ª repetição foi avançada aos 21 s e sobrou um trecho de 12 s.
+    var plano: [P] = [P(kind: "WARMUP", goal: .distance(1500), paceSlow: 375), P(kind: "RECOVERY", goal: .open)]
+    for rep in 1...8 {
+        plano += [P(kind: "WORK", goal: .time(60), rep: rep, reps: 8), P(kind: "RECOVERY", goal: .time(30), rep: rep, reps: 8),
+                  P(kind: "RECOVERY", goal: .open, rep: rep, reps: 8)]
+    }
+    plano.append(P(kind: "COOLDOWN", goal: .distance(1500), paceSlow: 375))
+    var trechos = [Trecho(s: 1500 / (1000.0 / 387), v: 1000.0 / 387, fc: (130, 151)), Trecho(s: 125, v: 2.5, fc: (140, 136))]
+    for rep in 1...8 {
+        trechos.append(Trecho(s: 60, v: 220.0 / 60, fc: (140, 161), w: 380 + Double(rep) * 3, inclinacao: 4.7))
+        if rep == 8 {
+            trechos += [Trecho(s: 21, v: 1.2, fc: (174, 165)), Trecho(s: 12, v: 1.2, fc: (165, 160))]
+        } else {
+            trechos.append(Trecho(s: 30, v: 1.2, fc: (161, 150)))
+        }
+        trechos.append(Trecho(s: 100, v: 2.2, fc: (150, 132), inclinacao: -3.4))
+    }
+    trechos.append(Trecho(s: 1500 / (1000.0 / 417), v: 1000.0 / 417, fc: (150, 158)))
+    let subidas = WorkoutDetailMath.compute(treinoSintetico(trechos, plano: plano))
+    let etapas = subidas.steps ?? []
+    confere(etapas.count == 28 && subidas.stepsSource == "WATCH", "subidas: 27 etapas do plano + 1 sem par, pelas divisões do relógio")
+    confere(etapas[0].verdict == "SLOW" && etapas[0].deltaS == 12 && abs((etapas[0].meters ?? 0) - 1500) < 15, "subidas: aquecimento 1,5 km a 6:27 = lento +12 s")
+    confere(etapas[2].kind == "WORK" && etapas[2].rep == 1 && abs((etapas[2].meters ?? 0) - 220) <= 3 && etapas[2].movingS == 60, "subidas: 1ª repetição com 220 m em 60 s")
+    confere(etapas[2].powerW == 383 && abs((etapas[2].gradePct ?? 0) - 4.7) < 0.8 && (etapas[2].ascentM ?? 0) >= 8, "subidas: potência, inclinação e subida da repetição")
+    confere(etapas[3].kind == "RECOVERY" && etapas[3].paceS == nil && abs((etapas[3].hrStart ?? 0) - 161) <= 2 && abs((etapas[3].hrEnd ?? 0) - 150) <= 3, "subidas: recuperação mostra a FC do começo e do fim, sem ritmo")
+    confere(etapas[24].flags == ["ADVANCED_EARLY"] && etapas[24].movingS == 21, "subidas: etapa 25 avançada antes da meta (21 s de 30 s)")
+    confere(etapas[25].flags == ["EXTRA"] && etapas[25].planned == nil && etapas[25].movingS == 12, "subidas: etapa 26 é o resto, sem par no plano")
+    confere(etapas[27].kind == "COOLDOWN" && etapas[27].verdict == "SLOW", "subidas: o desaquecimento continua casado depois da etapa a mais")
+    confere(subidas.signals.contains { $0.code == "ADVANCED_EARLY" && $0.step == 25 && $0.value == 21 && $0.goal == 30 }, "subidas: sinal da etapa avançada com o realizado e a meta")
+    confere(subidas.signals.contains { $0.code == "STEPS_EXTRA" && $0.count == 1 }, "subidas: sinal de etapa a mais")
+    confere(subidas.adherence?.withRange == 2 && subidas.adherence?.inside == 0, "subidas: aderência conta só as etapas com faixa")
+    let serie = subidas.series
+    confere(serie != nil && serie!.t.count == serie!.dist.count && serie!.t.count == serie!.step.count && serie!.intervalS == 10, "subidas: série a cada 10 s, colunas do mesmo tamanho")
+    confere(serie?.step.first == .some(1) && serie?.step.last == .some(28), "subidas: cada ponto da série diz a etapa")
+
+    // Leve 10 km interrompido aos 7,13 km (11/11), com o alerta pelo ritmo médio: foi ao relógio em trechos de 1 km.
+    let leve = [P(kind: "WORK", goal: .distance(10000), paceFast: 420, paceSlow: 460, pieceMeters: Array(repeating: 1000, count: 10))]
+    var km: [Trecho] = (1...7).map { _ in Trecho(s: 451, v: 1000.0 / 451, fc: (140, 146)) }
+    km[6] = Trecho(s: 451, v: 1000.0 / 451, fc: (146, 148), marca: false)
+    let parado = Trecho(s: 300, v: 0, fc: (148, 110), marca: true)
+    km.insert(parado, at: 7)
+    km.append(Trecho(s: 59, v: 130.0 / 59, fc: (120, 140)))
+    let interrompido = WorkoutDetailMath.compute(treinoSintetico(km, plano: leve))
+    let unica = interrompido.steps?.first
+    confere(interrompido.steps?.count == 1 && unica?.flags == ["INTERRUPTED"], "interrompido: os trechos de 1 km voltam a ser uma etapa só, marcada como interrompida")
+    confere(abs((unica?.meters ?? 0) - 7130) < 20 && unica?.verdict == "IN", "interrompido: 7,13 km dentro da faixa")
+    confere(interrompido.summary.pauses == 1 && abs(interrompido.summary.pauseS - 300) <= 12, "interrompido: a parada de 5 min aparece nas pausas")
+    confere(abs((interrompido.summary.paceS ?? 0) - 451) <= 3 && (interrompido.summary.totalS ?? 0) - (interrompido.summary.movingS ?? 0) >= 285, "interrompido: o ritmo usa o tempo em movimento")
+    confere(interrompido.signals.contains { $0.code == "INTERRUPTED" && $0.step == 1 && $0.goal == 10000 }, "interrompido: sinal com planejado e realizado")
+    confere(interrompido.splits?.count == 8 && interrompido.splits?.last?.meters ?? 0 < 200 && interrompido.splits?[0].s == 451, "interrompido: 7 parciais de 1 km e a última parcial")
+
+    // Longão progressivo sem divisões gravadas: etapas reconstruídas pelas metas; a FC sobe com o ritmo igual.
+    let longo = [P(kind: "WORK", goal: .distance(10000), paceFast: 365, paceSlow: 385), P(kind: "WORK", goal: .distance(5000), paceFast: 355, paceSlow: 365)]
+    let blocos = [Trecho(s: 3750, v: 1000.0 / 375, fc: (148, 166), w: 240), Trecho(s: 1745, v: 1000.0 / 349, fc: (166, 175), w: 255)]
+    let estimado = WorkoutDetailMath.compute(treinoSintetico(blocos, plano: longo, comMarcas: false))
+    confere(estimado.stepsSource == "ESTIMATED" && estimado.steps?.count == 2 && estimado.signals.contains { $0.code == "STEPS_ESTIMATED" }, "sem divisões: etapas aproximadas, com o sinal")
+    confere(estimado.steps?[0].verdict == "IN" && (estimado.steps?[0].inRangePct ?? 0) >= 95, "sem divisões: bloco 1 dentro da faixa quase o tempo todo")
+    confere(estimado.steps?[1].verdict == "FAST" && estimado.steps?[1].deltaS == 6, "sem divisões: bloco 2 rápido +6 s")
+    confere((estimado.steps?[0].driftPct ?? 0) > 5 && estimado.driftBasis == "POWER" && estimado.signals.contains { $0.code == "DRIFT" && $0.step == 1 }, "deriva cardíaca acima de 5% no bloco de 62 min")
+    confere(estimado.zones?.count == 5 && estimado.zones!.reduce(0, +) > 5000, "zonas de FC somam o treino")
+
+    // Treino sem plano: resumo, parciais e série; nada de etapas. Pico de GPS e FC improvável são sinalizados.
+    var avulso = treinoSintetico([Trecho(s: 1800, v: 2.7, fc: (140, 150))], plano: [])
+    avulso.route[300].speed = 9.2
+    avulso.heart.append(.init(start: 601, end: 601, value: 95))
+    let solto = WorkoutDetailMath.compute(avulso)
+    confere(solto.steps == nil && solto.adherence == nil && solto.splits?.count == 5, "avulso: sem etapas, com parciais")
+    confere(solto.signals.contains { $0.code == "GPS_SPIKE" && $0.value == 33 } && solto.signals.contains { $0.code == "HR_JUMP" }, "avulso: pico de GPS (33 km/h) e salto de FC sinalizados")
+    confere(solto.driftPct != nil && solto.driftBasis == "SPEED", "avulso de 30 min: deriva no treino inteiro")
+
+    // A subida que o relógio mediu em cada etapa (barômetro) vale mais que a conta pela altitude do percurso.
+    var medido = treinoSintetico([Trecho(s: 600, v: 2.6, inclinacao: 1), Trecho(s: 600, v: 3.0, inclinacao: 2)],
+                                 plano: [P(kind: "WARMUP", goal: .time(600)), P(kind: "WORK", goal: .time(600))])
+    medido.markerAscent = [11, 31]
+    medido.ascentMeta = 31
+    let comBarometro = WorkoutDetailMath.compute(medido)
+    confere(comBarometro.steps?[0].ascentM == 11 && comBarometro.steps?[1].ascentM == 31 && comBarometro.summary.ascentM == 42,
+            "subida: por etapa a do relógio; no total a soma das etapas, não o total incompleto do treino")
+    medido.markerAscent = [11, nil]
+    let parcial = WorkoutDetailMath.compute(medido).summary.ascentM ?? 0
+    confere(parcial >= 11 + 30 && parcial <= 11 + 38, "subida: a etapa sem a medida do relógio entra pela altitude do percurso (\(parcial) m)")
+    var comSalto = avulso
+    comSalto.route[300].speed = 2.7
+    comSalto.gpsSpikes = [9.2, 12]
+    confere(WorkoutDetailMath.compute(comSalto).signals.contains { $0.code == "GPS_SPIKE" && $0.count == 2 && $0.value == 43 }, "pico de GPS achado no percurso bruto")
+
+    // Musculação: só o resumo.
+    var forca = WorkoutDetailMath.Input(elapsed: 3000, isRun: false)
+    forca.averageHeartRate = 112
+    forca.topHeartRate = 141
+    forca.kcal = 310
+    let musculacao = WorkoutDetailMath.compute(forca)
+    confere(musculacao.summary.avgHr == 112 && musculacao.summary.kcal == 310 && musculacao.steps == nil && musculacao.series == nil && musculacao.splits == nil, "musculação: só duração, FC e calorias")
+
+    // Formato do servidor: campos vazios não vão; treino de 2 h cabe em 1.000 pontos.
+    var wire = ActivityDetailWire(date: "2026-11-12", activity: "RUN", calcVersion: WorkoutDetailMath.version)
+    wire.steps = subidas.steps
+    wire.series = subidas.series
+    let json = String(data: (try? JSONEncoder().encode(wire)) ?? Data(), encoding: .utf8) ?? ""
+    confere(json.contains("\"planned\"") && !json.contains("\"verdict\":null") && !json.contains("\"workoutId\""), "formato do servidor: sem campos nulos nas etapas")
+    let duasHoras = WorkoutDetailMath.compute(treinoSintetico([Trecho(s: 7200, v: 2.8)], plano: []))
+    confere(duasHoras.series?.t.count == 720, "treino de 2 h: 720 pontos na série")
+    let seisHoras = WorkoutDetailMath.compute(treinoSintetico([Trecho(s: 21600, v: 2.0)], plano: []))
+    confere((seisHoras.series?.t.count ?? 2000) <= 1000 && seisHoras.series?.intervalS == 30, "treino de 6 h: o intervalo da série aumenta para caber em 1.000 pontos")
+}
+
 print("\n\(total - falhas) de \(total) verificações passaram.")
 exit(falhas == 0 ? 0 : 1)

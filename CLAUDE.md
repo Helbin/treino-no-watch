@@ -77,6 +77,18 @@ Treino | Data | Hora | Atividade | Etapa | Meta | Ritmo rápido | Ritmo lento | 
 - **Testes**: `scripts/testar-app.sh` (lógica, inclui a ida e volta do formato novo) e `scripts/testar-rede.sh` (o `ServerClient` de verdade contra um SportOS rodando; cria e apaga duas contas descartáveis). Mudou rota ou formato → rode os dois.
 - **Ainda não conferido em aparelho**: login com a Apple e com o Google contra o SportOS, sincronização pelo `PlanStore` e as telas novas só foram compiladas e exercitadas pelo teste de rede; falta a rodada em iPhone real.
 
+## Detalhe do treino feito (branch `feat/workout-detail`, 19/11)
+
+Planejado × realizado por etapa, parciais, sinais e série reduzida de cada treino feito. Alimenta a ferramenta `view_workout` do conector e a tela "Treino realizado" do hub do SportOS. Especificação revisada e conferência com treinos reais: `docs/specs/treino-no-watch-hub/ver-treino.md` no repositório do SportOS; contrato na seção 17 de `contracts/api.md`.
+
+- `WorkoutDetailMath.swift` — só contas (só Foundation, testado em `scripts/testar-app.sh`): linha do tempo de um valor por segundo, casamento do plano com as divisões do relógio (`align`), métricas por etapa, deriva cardíaca, parciais, sinais e a série. `ActivityDetailWire` é o formato do servidor. **Mudou a lógica: aumente `WorkoutDetailMath.version`**; o app recalcula e reenvia os últimos 60 dias.
+- `WorkoutDetailLoader.swift` — lê do app Saúde o que a conta precisa. O comentário do topo registra como o relógio grava um treino personalizado (cada etapa é uma `HKWorkoutActivity`; os eventos de segmento são parciais automáticas, não etapas; a subida vem por etapa).
+- `PlanStore.uploadDetails` — depois da sincronização, pergunta ao servidor o que ele tem (`detailIndex`) e manda o que falta. Só com a categoria `TRAINING_DETAIL` ligada para alguém (`ServerSettings.workoutDetailSharingAllowed`), que a pessoa liga por destino em Privacidade ("Detalhes dos treinos").
+- **As coordenadas do percurso nunca saem do iPhone**: do percurso vão só a altitude e a velocidade de cada ponto.
+- Fragmentos (`HealthStore.Entry.isFragment`: corrida com menos de 1 km ou de 5 min) ficam fora do volume da semana. Entre treinos repetidos de fora do app, fica o do Apple Watch e depois o que tem FC (`WorkoutOverlap`).
+- Para conferir num aparelho: abrir o build Debug com `-exportarDetalhes YES`. Grava em Documentos `estrutura-treinos.json` (como o relógio gravou cada treino, sem números de saúde) e `detalhes-treinos.json` (o detalhe calculado; é dado de saúde, apague depois de usar).
+- Pendente: conferir em aparelho o envio automático e a tela de privacidade com o interruptor novo; sono, FC de repouso e VFC ficam para a Fase 9 do plano do SportOS.
+
 ## Servidor antigo (`server/`)
 - Fonte: `src/worker.js` + `src/painel.html`; `node build.mjs` gera `dist/worker.js` (arquivo único, painel embutido). Banco **D1** (binding `DB`), tabelas criadas sozinhas.
 - Publicado em `https://treino-no-watch.helbert-kreitlow.workers.dev` (conta Cloudflare do usuário, plano gratuito). Painel: `/painel`. Página inicial `/` e política de privacidade `/privacidade` (exigidas pelo Google).

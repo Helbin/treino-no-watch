@@ -300,6 +300,7 @@ final class AccountStore {
         ServerSettings.clearSession()
         for key in [Self.userIDKey, Self.userNameKey, ServerSettings.shareCoachesKey, ServerSettings.shareClaudeKey,
                     ServerSettings.shareOrganizationsKey, ServerSettings.shareHealthProfileKey,
+                    ServerSettings.shareWorkoutDetailKey,
                     ServerSettings.consentChosenKey, PlanStore.historySignatureKey] {
             UserDefaults.standard.removeObject(forKey: key)
         }
@@ -330,6 +331,7 @@ final class AccountStore {
         d.set(consents.assistant, forKey: ServerSettings.shareClaudeKey)
         d.set(any(Grant.trainingDone, [Grant.tenant]), forKey: ServerSettings.shareOrganizationsKey)
         d.set(any(Grant.healthProfile, [Grant.coaches, Grant.tenant, Grant.assistant]), forKey: ServerSettings.shareHealthProfileKey)
+        d.set(any(Grant.trainingDetail, [Grant.coaches, Grant.tenant, Grant.assistant]), forKey: ServerSettings.shareWorkoutDetailKey)
         d.set(consents.feed, forKey: AccountStore.muralKey)
     }
 

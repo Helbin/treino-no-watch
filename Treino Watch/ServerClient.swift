@@ -69,12 +69,18 @@ enum ServerSettings {
     static let shareClaudeKey = "compartilharSaudeClaude"
     static let shareOrganizationsKey = "compartilharSaudeOrganizacoes"
     static let shareHealthProfileKey = "compartilharPerfilSaude"
+    static let shareWorkoutDetailKey = "compartilharDetalhesTreino"
     static let consentChosenKey = "consentimentoSaudeEscolhido"
     /// Só manda ao servidor o que vem do app Saúde se o atleta autorizou ao menos um destino (professores, uma
     /// organização ou o Claude). O mural sozinho não conta.
     static var healthSharingAllowed: Bool {
         let d = UserDefaults.standard
         return d.bool(forKey: shareCoachesKey) || d.bool(forKey: shareClaudeKey) || d.bool(forKey: shareOrganizationsKey)
+    }
+    /// O detalhe de cada treino (etapas, FC, potência, altitude) só sai do iPhone com a categoria própria ligada para
+    /// alguém, além dos treinos realizados.
+    static var workoutDetailSharingAllowed: Bool {
+        healthSharingAllowed && UserDefaults.standard.bool(forKey: shareWorkoutDetailKey)
     }
     /// O retrato do app Saúde e as medidas do corpo no perfil precisam da categoria "perfil de saúde".
     static var healthProfileSharingAllowed: Bool {
@@ -177,7 +183,7 @@ struct AccountUser: Codable, Identifiable, Hashable {
 /// Uma concessão: para quem (`granteeType`, e a organização em `granteeId`) e o quê (`category`).
 struct Grant: Codable, Hashable {
     static let coaches = "COACHES", tenant = "TENANT", assistant = "ASSISTANT", feed = "FEED"
-    static let trainingDone = "TRAINING_DONE", healthProfile = "HEALTH_PROFILE"
+    static let trainingDone = "TRAINING_DONE", healthProfile = "HEALTH_PROFILE", trainingDetail = "TRAINING_DETAIL"
 
     var granteeType: String
     var granteeId: String? = nil
@@ -1011,6 +1017,19 @@ enum ServerClient {
 
     static func sync(_ body: SyncRequest) async throws -> SyncResponse {
         try await post(SyncResponse.self, "/me/training/sync", body)
+    }
+
+    /// O que o servidor já tem de detalhe dos treinos feitos: id da atividade → de que foi calculado.
+    static func detailIndex() async throws -> [String: String] {
+        struct Entry: Decodable { let id: String; let signature: String }
+        struct Index: Decodable { let details: [Entry] }
+        let index = try await get(Index.self, "/me/training/activities/details")
+        return Dictionary(index.details.map { ($0.id.uppercased(), $0.signature) }, uniquingKeysWith: { first, _ in first })
+    }
+
+    /// Envia o detalhe de um treino feito (etapas, parciais, sinais e série reduzida).
+    static func putDetail(_ detail: ActivityDetailWire, activityID: String) async throws {
+        try await call("/me/training/activities/\(activityID)/detail", method: "PUT", detail)
     }
 
     static func calendar(of userID: String, from: String, to: String) async throws -> UserCalendar {

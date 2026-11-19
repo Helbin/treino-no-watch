@@ -24,6 +24,15 @@ final class HealthStore {
         /// Gravado por este app (pelo iPhone): só esses o app pode apagar do app Saúde.
         var isOwn = false
 
+        /// Gravado por um Apple Watch.
+        var isWatch = false
+
+        /// Corrida curta demais para contar (menos de 1 km ou de 5 min): relógio iniciado sem querer ou treino partido.
+        /// Aparece na lista, mas fica fora do volume da semana e da contagem de corridas.
+        var isFragment: Bool {
+            activity == .running && !isWalking && ((meters.map { $0 < 1000 } ?? false) || duration < 300)
+        }
+
         /// Ritmo médio em segundos por km (corridas).
         var pace: Double? {
             guard let meters, meters > 100 else { return nil }
@@ -241,6 +250,71 @@ final class HealthStore {
     }
     #endif
 
+    /// Detalhe de um treino feito no formato do servidor: cada etapa contra o planejado (quando há treino do
+    /// calendário vinculado), parciais, sinais e série reduzida. Nil se o treino não está mais no app Saúde.
+    func detailWire(for entry: Entry, spec: WorkoutSpec?, signature: String) async -> ActivityDetailWire? {
+        guard let workout = workouts[entry.id], let activity = entry.activity else { return nil }
+        let input = await WorkoutDetailLoader.input(for: workout, spec: spec, store: store,
+                                                    maxHeartRate: observedMaxHeartRate ?? 190)
+        let result = WorkoutDetailMath.compute(input)
+        var wire = ActivityDetailWire(date: Fmt.fixed(entry.start, "yyyy-MM-dd"), activity: WireCodes.activity(activity),
+                                      calcVersion: WorkoutDetailMath.version)
+        wire.startedAt = Fmt.fixed(entry.start, "yyyy-MM-dd'T'HH:mm")
+        wire.signature = signature
+        wire.workoutId = spec?.id.uuidString.lowercased()
+        wire.stepsSource = result.stepsSource
+        wire.summary = result.summary
+        wire.zones = result.zones
+        wire.splits = result.splits
+        wire.driftPct = result.driftPct
+        wire.driftBasis = result.driftBasis
+        wire.adherence = result.adherence
+        wire.steps = result.steps
+        wire.signals = result.signals.isEmpty ? nil : result.signals
+        wire.series = result.series
+        return wire
+    }
+
+    #if DEBUG
+    /// Como o app Saúde gravou a estrutura dos treinos dos últimos `days` dias (atividades, eventos e seus
+    /// metadados), em JSON na pasta Documentos. Serve para conferir como as etapas de um treino personalizado ficam
+    /// gravadas. Sem números de saúde: só horários, tipos e quantidades.
+    func exportWorkoutStructure(days: Int = 14) -> URL? {
+        struct Mark: Encodable { let type: String; let start: Double; let end: Double; let metadata: [String: String] }
+        struct Item: Encodable {
+            let start: Date, seconds: Double, type: UInt, source: String, product: String?
+            let metadataKeys: [String]
+            let activities: [Mark], events: [Mark]
+        }
+        func text(_ metadata: [String: Any]?) -> [String: String] {
+            (metadata ?? [:]).mapValues { "\($0)" }
+        }
+        let since = Date().addingTimeInterval(-Double(days) * 86_400)
+        let items = workouts.values.filter { $0.startDate >= since }.sorted { $0.startDate < $1.startDate }.map { w in
+            Item(start: w.startDate, seconds: w.endDate.timeIntervalSince(w.startDate), type: w.workoutActivityType.rawValue,
+                 source: w.sourceRevision.source.name, product: w.sourceRevision.productType,
+                 metadataKeys: (w.metadata ?? [:]).keys.sorted(),
+                 activities: w.workoutActivities.map {
+                     Mark(type: "activity:\($0.workoutConfiguration.activityType.rawValue)",
+                          start: $0.startDate.timeIntervalSince(w.startDate),
+                          end: ($0.endDate ?? w.endDate).timeIntervalSince(w.startDate), metadata: text($0.metadata))
+                 },
+                 events: (w.workoutEvents ?? []).map {
+                     Mark(type: "event:\($0.type.rawValue)", start: $0.dateInterval.start.timeIntervalSince(w.startDate),
+                          end: $0.dateInterval.end.timeIntervalSince(w.startDate), metadata: text($0.metadata))
+                 })
+        }
+        let encoder = JSONEncoder()
+        encoder.dateEncodingStrategy = .iso8601
+        encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
+        guard let data = try? encoder.encode(items),
+              let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first else { return nil }
+        let url = docs.appendingPathComponent("estrutura-treinos.json")
+        try? data.write(to: url)
+        return url
+    }
+    #endif
+
     /// Parciais, zonas e linha do tempo de um treino feito.
     func analysis(for id: UUID) async -> WorkoutAnalysis? {
         if let cached = analysisCache[id], cached.splitMeters == UnitSystem.metersPerUnit { return cached }
@@ -342,14 +416,16 @@ final class HealthStore {
                     isIndoor: Self.isIndoor(w),
                     source: w.sourceRevision.source.name,
                     isWalking: w.workoutActivityType == .walking,
-                    isOwn: w.sourceRevision.source.bundleIdentifier == Bundle.main.bundleIdentifier
+                    isOwn: w.sourceRevision.source.bundleIdentifier == Bundle.main.bundleIdentifier,
+                    isWatch: w.sourceRevision.productType?.hasPrefix("Watch") ?? false
                 )
             }
             // O mesmo treino gravado no relógio e no iPhone ao mesmo tempo conta uma vez só (fica o do relógio).
             // O treino escondido continua em `workouts`, para a análise e a rota.
             let overlapItems = entries.map { e in
                 WorkoutOverlap.Item(start: e.start, duration: e.duration,
-                                    kind: "\(e.activity?.rawValue ?? e.typeName)|\(e.isWalking)", isOwn: e.isOwn)
+                                    kind: "\(e.activity?.rawValue ?? e.typeName)|\(e.isWalking)", isOwn: e.isOwn,
+                                    isWatch: e.isWatch, hasHeartRate: e.averageHeartRate != nil)
             }
             allEntries = entries
             entries = WorkoutOverlap.kept(overlapItems).map { entries[$0] }
@@ -425,7 +501,12 @@ final class HealthStore {
     func match(for spec: WorkoutSpec) -> Entry? {
         guard let date = spec.fullDate else { return nil }
         let cal = Calendar.current
-        return entries.first { $0.activity == spec.activity && cal.isDate($0.start, inSameDayAs: date) }
+        let sameDay = entries.filter { $0.activity == spec.activity && cal.isDate($0.start, inSameDayAs: date) }
+        // Com mais de um no dia: um fragmento só vale se não houver outro; depois, o mais perto do horário planejado.
+        let whole = sameDay.filter { !$0.isFragment }
+        return (whole.isEmpty ? sameDay : whole).min {
+            abs($0.start.timeIntervalSince(date)) < abs($1.start.timeIntervalSince(date))
+        }
     }
 
     /// Resumo por semana (segunda a domingo), da mais recente para a mais antiga.
@@ -436,7 +517,7 @@ final class HealthStore {
             guard let weekStart = cal.date(byAdding: .weekOfYear, value: -offset, to: thisWeek),
                   let weekEnd = cal.date(byAdding: .day, value: 7, to: weekStart) else { return nil }
             let inWeek = entries.filter { $0.start >= weekStart && $0.start < weekEnd }
-            let runs = inWeek.filter { $0.activity == .running }
+            let runs = inWeek.filter { $0.activity == .running && !$0.isFragment }
             let kms = runs.map { ($0.meters ?? 0) / 1000 }
             return WeekSummary(weekStart: weekStart,
                                runKm: kms.reduce(0, +),

@@ -11,6 +11,10 @@ enum WorkoutOverlap {
         var kind: String
         /// Gravado por este app (pelo iPhone). Entre os dois, fica o do outro aparelho (relógio, cinta…).
         var isOwn: Bool
+        /// Gravado por um Apple Watch.
+        var isWatch = false
+        /// Tem frequência cardíaca própria.
+        var hasHeartRate = false
 
         var end: Date { start.addingTimeInterval(duration) }
     }
@@ -27,8 +31,17 @@ enum WorkoutOverlap {
                 let overlap = min(a.end, b.end).timeIntervalSince(max(a.start, b.start))
                 let shorter = min(a.duration, b.duration)
                 guard shorter > 0, overlap >= shorter * minShare else { continue }
-                // Fica o do outro aparelho; se os dois forem do mesmo tipo, o mais longo.
-                let dropFirst = a.isOwn != b.isOwn ? a.isOwn : a.duration < b.duration
+                // Fica o do outro aparelho; entre dois de fora, o do Apple Watch; depois o que tem FC; por fim o mais longo.
+                let dropFirst: Bool
+                if a.isOwn != b.isOwn {
+                    dropFirst = a.isOwn
+                } else if a.isWatch != b.isWatch {
+                    dropFirst = b.isWatch
+                } else if a.hasHeartRate != b.hasHeartRate {
+                    dropFirst = b.hasHeartRate
+                } else {
+                    dropFirst = a.duration < b.duration
+                }
                 hidden.insert(dropFirst ? i : j)
                 if dropFirst { break }
             }

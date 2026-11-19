@@ -40,7 +40,7 @@ struct PrivacySettingsView: View {
         return list
     }
 
-    private static let categories = [Grant.trainingDone, Grant.healthProfile]
+    private static let categories = [Grant.trainingDone, Grant.trainingDetail, Grant.healthProfile]
 
     private func key(_ d: Destination, _ category: String) -> String { d.id + "|" + category }
 
@@ -52,7 +52,8 @@ struct PrivacySettingsView: View {
     private var changes: [Grant] {
         destinations.flatMap { d in
             Self.categories.compactMap { category -> Grant? in
-                let wanted = choices[key(d, category)] ?? false
+                var wanted = choices[key(d, category)] ?? false
+                if category == Grant.trainingDetail { wanted = wanted && (choices[key(d, Grant.trainingDone)] ?? false) }
                 let current = account.isGranted(d.type, category, granteeID: d.organizationID)
                 guard wanted != current || onboarding else { return nil }
                 return Grant(granteeType: d.type, granteeId: d.organizationID, category: category, granted: wanted)
@@ -68,7 +69,7 @@ struct PrivacySettingsView: View {
                         Text("Compartilhar seus dados de saúde?")
                             .font(.headline)
                     }
-                    Text("Dados de saúde são: o que o app lê no app Saúde (se cada treino foi feito, distância, tempo, ritmo, frequência cardíaca média e o histórico das últimas semanas) e as lesões, restrições e medidas do seu perfil de atleta. Você decide quem pode ver, e o quê.")
+                    Text("Dados de saúde são: o que o app lê no app Saúde (se cada treino foi feito, distância, tempo, ritmo, frequência cardíaca média e o histórico das últimas semanas) e as lesões, restrições e medidas do seu perfil de atleta. Os detalhes dos treinos são cada etapa comparada com o planejado (ritmo, frequência cardíaca, potência e subida) e a evolução ao longo do treino; o percurso no mapa nunca sai do iPhone. Você decide quem pode ver, e o quê.")
                         .font(.subheadline)
                 }
                 .padding(.vertical, 4)
@@ -76,6 +77,9 @@ struct PrivacySettingsView: View {
             ForEach(destinations) { d in
                 Section {
                     Toggle("Treinos realizados", isOn: binding(d, Grant.trainingDone))
+                    // O detalhe só faz sentido para quem já recebe os treinos realizados.
+                    Toggle("Detalhes dos treinos", isOn: binding(d, Grant.trainingDetail))
+                        .disabled(!(choices[key(d, Grant.trainingDone)] ?? false))
                     Toggle("Lesões, restrições e medidas", isOn: binding(d, Grant.healthProfile))
                 } header: {
                     Text(d.title)

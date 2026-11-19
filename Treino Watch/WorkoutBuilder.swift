@@ -131,6 +131,13 @@ enum WorkoutBuilder {
         return result
     }
 
+    /// Em quantos trechos (metros de cada um) esta etapa vai ao relógio quando o alerta é pelo ritmo médio.
+    /// Vazio quando ela vai inteira.
+    static func kmPieces(_ s: StepSpec) -> [Double] {
+        guard supportsAveragePace, let parts = kmSplit(s) else { return [] }
+        return Array(repeating: 1000, count: parts.wholeKm) + (parts.restMeters > 0 ? [parts.restMeters] : [])
+    }
+
     private struct KmSplit {
         let wholeKm: Int
         let restMeters: Double
