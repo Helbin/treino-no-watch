@@ -1,4 +1,6 @@
-# Treino no Watch — contexto do projeto
+# SportOS Training — contexto do projeto
+
+> **Nome (19/11/2026):** o app se chama **SportOS Training** (antes, Treino no Watch). O que a pessoa lê usa o nome novo. Continuam com o nome antigo, de propósito, e **não devem ser trocados sem combinar**: bundle ids (`com.treinonowatch.app`, `com.helbertkreitlow.treinonowatch`), esquema de link `treinowatch://` (links, QR codes e eventos de calendário já criados), serviço do Keychain e chaves do `UserDefaults` (trocar derruba a sessão e as preferências), id da tarefa em segundo plano, alvo, esquema e pasta do Xcode (`Treino Watch`), o repositório `Helbin/treino-no-watch` e o servidor antigo (`server/`). O nome na loja e no TestFlight é trocado no App Store Connect (conta do Fábio).
 
 App iOS pessoal (SwiftUI, iOS 18+, só iPhone) que mantém um **calendário de treinos** (corrida e musculação) e o **sincroniza com o app Exercício do Apple Watch** via WorkoutKit. Lê o histórico no app Saúde (HealthKit, só leitura). Tem **contas** (Sign in with Apple; Google opcional) num servidor Cloudflare (pasta `server/`): calendário na nuvem, professor ↔ aluno, amigos, conector MCP do Claude por usuário, links públicos e painel web. Usuário: o próprio dono (conta Apple Developer paga). Interface em português do Brasil.
 
@@ -63,7 +65,7 @@ Treino | Data | Hora | Atividade | Etapa | Meta | Ritmo rápido | Ritmo lento | 
 
 ## Servidor novo: SportOS (branch `feat/sportos-api`, 18/11)
 
-**O app deixou de falar com o servidor da Cloudflare (`server/`) e passou a usar a API do SportOS.** O que está acima sobre rotas `/api/...`, painel web, código do painel e `/api/config` descreve o servidor antigo, que só sai do ar no fim da migração. O contrato da API nova é `docs/specs/treino-no-watch-hub/contracts/api.md`, no repositório `webyorke/sportos-saas` (se o código de lá e o documento divergirem, o código vale).
+**O app deixou de falar com o servidor da Cloudflare (`server/`) e passou a usar a API do SportOS.** O que está acima sobre rotas `/api/...`, painel web, código do painel e `/api/config` descreve o servidor antigo, que só sai do ar no fim da migração. O contrato da API nova é `docs/specs/sportos-training/contracts/api.md`, no repositório `webyorke/sportos-saas` (se o código de lá e o documento divergirem, o código vale).
 
 - **Endereços** (`ServerSettings`): API em `https://api.sportos.com.br` (as rotas ficam em `/api`), site em `https://sportos.com.br` (`siteURL`: política de privacidade, guia do Claude, páginas de convite `/c/<código>` e de treino `/t/<id>`), conector do Claude em `<API>/mcp`. Em Debug, o endereço alternativo é a chave `servidorURLv3` (ex.: `http://localhost:3350`; o site local é `http://localhost:5191`).
 - **Formato da rede em inglês** (`ServerClient.swift`): campos em `camelCase`, valores fixos em MAIÚSCULAS, resposta dentro de `{"success", "data"}`, erro com `code` estável. **Decida pelo `code` (`ServerError.code`), nunca pelo texto.** Todo pedido leva `X-Client: APP`.
@@ -79,7 +81,7 @@ Treino | Data | Hora | Atividade | Etapa | Meta | Ritmo rápido | Ritmo lento | 
 
 ## Detalhe do treino feito (branch `feat/workout-detail`, 19/11)
 
-Planejado × realizado por etapa, parciais, sinais e série reduzida de cada treino feito. Alimenta a ferramenta `view_workout` do conector e a tela "Treino realizado" do hub do SportOS. Especificação revisada e conferência com treinos reais: `docs/specs/treino-no-watch-hub/ver-treino.md` no repositório do SportOS; contrato na seção 17 de `contracts/api.md`.
+Planejado × realizado por etapa, parciais, sinais e série reduzida de cada treino feito. Alimenta a ferramenta `view_workout` do conector e a tela "Treino realizado" do hub do SportOS. Especificação revisada e conferência com treinos reais: `docs/specs/sportos-training/ver-treino.md` no repositório do SportOS; contrato na seção 17 de `contracts/api.md`.
 
 - `WorkoutDetailMath.swift` — só contas (só Foundation, testado em `scripts/testar-app.sh`): linha do tempo de um valor por segundo, casamento do plano com as divisões do relógio (`align`), métricas por etapa, deriva cardíaca, parciais, sinais e a série. `ActivityDetailWire` é o formato do servidor. **Mudou a lógica: aumente `WorkoutDetailMath.version`**; o app recalcula e reenvia os últimos 60 dias.
 - `WorkoutDetailLoader.swift` — lê do app Saúde o que a conta precisa. O comentário do topo registra como o relógio grava um treino personalizado (cada etapa é uma `HKWorkoutActivity`; os eventos de segmento são parciais automáticas, não etapas; a subida vem por etapa).

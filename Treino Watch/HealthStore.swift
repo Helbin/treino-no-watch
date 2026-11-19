@@ -438,7 +438,7 @@ final class HealthStore {
                 entries[i].averageHeartRate = await WorkoutMetrics.periodHeartRate(w, store: store)?.average
             }
             message = entries.isEmpty
-                ? String(localized: "Nenhum treino encontrado. Se você negou o acesso, libere em Ajustes > Saúde > Acesso a Dados > Treino no Watch.")
+                ? String(localized: "Nenhum treino encontrado. Se você negou o acesso, libere em Ajustes > Saúde > Acesso a Dados > SportOS Training.")
                 : nil
             lastLoad = Date()
             await loadVO2Max()

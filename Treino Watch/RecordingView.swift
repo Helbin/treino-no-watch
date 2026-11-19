@@ -167,7 +167,7 @@ struct RecordingView: View {
             }
             Spacer(minLength: 12)
             if recorder.locationDenied {
-                Text("Para gravar o percurso, libere a localização para o Treino no Watch nos Ajustes do iPhone.")
+                Text("Para gravar o percurso, libere a localização para o SportOS Training nos Ajustes do iPhone.")
                     .font(.footnote.weight(.semibold))
                     .foregroundStyle(Brand.peach)
                     .multilineTextAlignment(.center)

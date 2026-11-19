@@ -1,6 +1,6 @@
 # Dados cadastrais
 
-Todo o lado burocrático do Treino no Watch aponta para a **SportOS**: política de privacidade, rodapé do site, App Store Connect e contratos.
+Todo o lado burocrático do SportOS Training aponta para a **SportOS**: política de privacidade, rodapé do site, App Store Connect e contratos.
 
 | Campo | Valor |
 |---|---|
@@ -17,7 +17,7 @@ Todo o lado burocrático do Treino no Watch aponta para a **SportOS**: política
 - **App Store**: a conta de desenvolvedor hoje é **Individual** (Fábio), então a loja mostra "Fabio Vasconcelos" como vendedor. Para aparecer "SportOS", é preciso migrar a conta para **Organization**, o que exige o número D-U-N-S da SportOS (solicitado gratuitamente pela Apple). No cadastro do app, use "© 2026 SportOS" no campo Copyright.
 
 ## App Store Connect (criado em 10/11/2026)
-- App **Treino no Watch**, Apple ID `6833029517`, SKU `treinonowatch`, bundle `com.treinonowatch.app`, idioma principal Português (Brasil), também com en-US.
+- App **SportOS Training**, Apple ID `6833029517`, SKU `treinonowatch`, bundle `com.treinonowatch.app`, idioma principal Português (Brasil), também com en-US.
 - Categoria: Saúde e Fitness (secundária: Esportes). Copyright: "2026 SportOS". Política: `/privacidade` do servidor. Declaração de conteúdo: não usa conteúdo de terceiros.
 - TestFlight: grupo interno **Equipe SportOS** (Fábio e Helbert, todos os builds); informações de teste em pt-BR e en-US, com o site da SportOS.
 - **Loja (preenchido em 10/11/2026):**

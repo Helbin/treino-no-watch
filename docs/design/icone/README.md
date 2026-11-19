@@ -1,5 +1,19 @@
 # Ícone do app
 
+## Ícone atual: SportOS Training (19/11/2026)
+
+Com a troca de nome, o ícone passou a usar a marca da SportOS. Arquivos em `sportos-training/`:
+
+- `marca-sportos.png`: a marca reduzida da SportOS ("OS" em ciano e "S" em branco), a mesma do portal (`packages/web/public/logo-reduced-light.png` no repositório do SportOS).
+- `gerar-icone.swift`: monta o ícone. Fundo escuro da marca com um degradê leve, a marca em cima e, embaixo, três barras subindo em verde-limão (`#C0F43F`), inclinadas como as letras. As barras vêm do ícone anterior e dizem "treino"; o verde-limão é a cor de destaque do app.
+- `icone-1024.png`: o resultado.
+
+Para gerar de novo: `swiftc -O -o /tmp/icone docs/design/icone/sportos-training/gerar-icone.swift && /tmp/icone docs/design/icone/sportos-training/marca-sportos.png saida.png` (acrescente `gray` no fim para a versão monocromática).
+
+Instalado em `Treino Watch/Assets.xcassets/AppIcon.appiconset`, com os mesmos nomes de arquivo: `AppIcon-1024.png` (claro) e `AppIcon-1024 1.png` (escuro) são a mesma imagem, porque o fundo já é escuro; `AppIcon-1024 2.png` (tinted) é a versão em tons de cinza. Sem transparência, sem cantos arredondados e sem réplica de produto da Apple, que era a ressalva do ícone anterior.
+
+O que vem abaixo é o histórico do ícone anterior (o relógio com as barras).
+
 ## Referência
 - `referencia/treinowatch_ico.jpeg`: 1024×1024. Visualmente igual ao ícone que está hoje no app (`Treino Watch/Assets.xcassets/AppIcon.appiconset`). Mostra um relógio com 3 barras verde-limão subindo, sobre um degradê de azul-marinho para azul-petróleo.
 

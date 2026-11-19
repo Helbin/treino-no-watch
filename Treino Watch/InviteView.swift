@@ -90,7 +90,7 @@ struct InviteView: View {
             .frame(width: 88, height: 88)
             .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
             .accessibilityHidden(true)
-            Text(info?.brand?.name.flatMap { $0.isEmpty ? nil : $0 } ?? info?.organization?.name ?? info?.group ?? "Treino no Watch")
+            Text(info?.brand?.name.flatMap { $0.isEmpty ? nil : $0 } ?? info?.organization?.name ?? info?.group ?? "SportOS Training")
                 .font(.title2.weight(.black))
                 .foregroundStyle(headerInk)
                 .multilineTextAlignment(.center)
@@ -104,10 +104,10 @@ struct InviteView: View {
 
     private var title: String {
         switch info?.kind {
-        case "ATHLETE": return String(localized: "\(inviter) quer ser seu professor no Treino no Watch")
-        case "COACH": return String(localized: "\(inviter) quer você como professor(a) no Treino no Watch")
+        case "ATHLETE": return String(localized: "\(inviter) quer ser seu professor no SportOS Training")
+        case "COACH": return String(localized: "\(inviter) quer você como professor(a) no SportOS Training")
         case "GROUP": return String(localized: "\(inviter) chamou você para o grupo “\(info?.group ?? "")”")
-        case "ORGANIZATION": return String(localized: "\(organization) quer passar seus treinos pelo Treino no Watch")
+        case "ORGANIZATION": return String(localized: "\(organization) quer passar seus treinos pelo SportOS Training")
         default: return String(localized: "\(inviter) quer trocar treinos com você")
         }
     }

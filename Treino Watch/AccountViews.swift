@@ -3,7 +3,7 @@ import SwiftUI
 /// Aviso fixo: o app executa o plano, não substitui um profissional.
 struct DisclaimerText: View {
     var body: some View {
-        Text("O Treino no Watch executa o plano de treino; não substitui a avaliação de um profissional de educação física ou de saúde. Pare e procure ajuda se sentir dor, tontura ou falta de ar.")
+        Text("O SportOS Training executa o plano de treino; não substitui a avaliação de um profissional de educação física ou de saúde. Pare e procure ajuda se sentir dor, tontura ou falta de ar.")
             .font(.caption)
             .foregroundStyle(.secondary)
     }
@@ -131,7 +131,7 @@ struct PrivacySettingsView: View {
             }
             Section {
                 Link("Política de privacidade",
-                     destination: ServerSettings.siteURL.appendingPathComponent("privacidade/treino-no-watch"))
+                     destination: ServerSettings.siteURL.appendingPathComponent("privacidade/sportos-training"))
                     .font(.footnote)
             }
         }
@@ -470,7 +470,7 @@ struct ConnectClaudeView: View {
 
     private let examples = [
         String(localized: "Veja meu perfil e meu histórico e monte as próximas 4 semanas para minha prova. Mostre o plano antes de enviar."),
-        String(localized: "O treino de hoje foi pesado. Ajuste o resto da semana no Treino no Watch."),
+        String(localized: "O treino de hoje foi pesado. Ajuste o resto da semana no SportOS Training."),
         String(localized: "Monte a musculação de pernas de quinta, às 18h, e mande para o relógio."),
         String(localized: "Como foi a semana da minha aluna Maria? Monte a próxima, mais leve."),
     ]
@@ -479,7 +479,7 @@ struct ConnectClaudeView: View {
         List {
             Section {
                 step(1, String(localized: "No Claude (site ou app no computador), abra Configurações → Conectores → Adicionar conector personalizado."))
-                step(2, String(localized: "Nome: Treino no Watch. Endereço:"))
+                step(2, String(localized: "Nome: SportOS Training. Endereço:"))
                 HStack {
                     Text(connectorURL)
                         .font(.footnote.monospaced())
@@ -535,7 +535,7 @@ struct ConnectClaudeView: View {
             } footer: {
                 VStack(alignment: .leading, spacing: 6) {
                     Text("O Claude consulta seu perfil de atleta, o calendário e, se você autorizou, o histórico do app Saúde. Ele mostra o plano e pede confirmação antes de enviar. Quando chega, o app pergunta se pode substituir treinos do mesmo dia.")
-                    Text("O conector orienta o Claude a agir como um treinador cauteloso: ele avisa quando um objetivo parece arriscado para o seu momento e pede confirmação antes de mudar o plano. As sugestões são do Claude; o Treino no Watch executa o plano e não substitui um profissional.")
+                    Text("O conector orienta o Claude a agir como um treinador cauteloso: ele avisa quando um objetivo parece arriscado para o seu momento e pede confirmação antes de mudar o plano. As sugestões são do Claude; o SportOS Training executa o plano e não substitui um profissional.")
                 }
             }
 
@@ -552,7 +552,7 @@ struct ConnectClaudeView: View {
             } header: {
                 Text("Sem conector")
             } footer: {
-                Text("Use o texto modelo em qualquer IA: ela devolve uma planilha CSV. Abra o arquivo no iPhone e escolha Treino no Watch.")
+                Text("Use o texto modelo em qualquer IA: ela devolve uma planilha CSV. Abra o arquivo no iPhone e escolha SportOS Training.")
             }
 
             Section {

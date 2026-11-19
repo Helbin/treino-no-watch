@@ -297,22 +297,22 @@
         }
       }
     },
-    "%@ quer passar seus treinos pelo Treino no Watch": {
+    "%@ quer passar seus treinos pelo SportOS Training": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ wants to send your workouts through Treino no Watch"
+            "value": "%@ wants to send your workouts through SportOS Training"
           }
         }
       }
     },
-    "%@ quer ser seu professor no Treino no Watch": {
+    "%@ quer ser seu professor no SportOS Training": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ wants to be your coach on Treino no Watch"
+            "value": "%@ wants to be your coach on SportOS Training"
           }
         }
       }
@@ -327,12 +327,12 @@
         }
       }
     },
-    "%@ quer você como professor(a) no Treino no Watch": {
+    "%@ quer você como professor(a) no SportOS Training": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ wants you as their coach on Treino no Watch"
+            "value": "%@ wants you as their coach on SportOS Training"
           }
         }
       }
@@ -1292,12 +1292,12 @@
         }
       }
     },
-    "A planilha vai por WhatsApp, e-mail ou AirDrop. O link abre uma página com o treino; quem tem o Treino no Watch importa com um toque. Com conta, você também manda direto para as pessoas conectadas.": {
+    "A planilha vai por WhatsApp, e-mail ou AirDrop. O link abre uma página com o treino; quem tem o SportOS Training importa com um toque. Com conta, você também manda direto para as pessoas conectadas.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The spreadsheet goes by WhatsApp, email or AirDrop. The link opens a page with the workout; anyone with Treino no Watch imports it with one tap. With an account, you can also send it straight to your connected people."
+            "value": "The spreadsheet goes by WhatsApp, email or AirDrop. The link opens a page with the workout; anyone with SportOS Training imports it with one tap. With an account, you can also send it straight to your connected people."
           }
         }
       }
@@ -5986,12 +5986,12 @@
         }
       }
     },
-    "Nenhum treino encontrado. Se você negou o acesso, libere em Ajustes > Saúde > Acesso a Dados > Treino no Watch.": {
+    "Nenhum treino encontrado. Se você negou o acesso, libere em Ajustes > Saúde > Acesso a Dados > SportOS Training.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "No workouts found. If you denied access, allow it in Settings > Health > Data Access > Treino no Watch."
+            "value": "No workouts found. If you denied access, allow it in Settings > Health > Data Access > SportOS Training."
           }
         }
       }
@@ -6196,12 +6196,12 @@
         }
       }
     },
-    "Nome: Treino no Watch. Endereço:": {
+    "Nome: SportOS Training. Endereço:": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Name: Treino no Watch. Address:"
+            "value": "Name: SportOS Training. Address:"
           }
         }
       }
@@ -6622,22 +6622,22 @@
         }
       }
     },
-    "O Treino no Watch executa o plano de treino; não substitui a avaliação de um profissional de educação física ou de saúde. Pare e procure ajuda se sentir dor, tontura ou falta de ar.": {
+    "O SportOS Training executa o plano de treino; não substitui a avaliação de um profissional de educação física ou de saúde. Pare e procure ajuda se sentir dor, tontura ou falta de ar.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Treino no Watch runs your training plan; it doesn't replace assessment by a fitness or health professional. Stop and seek help if you feel pain, dizziness or shortness of breath."
+            "value": "SportOS Training runs your training plan; it doesn't replace assessment by a fitness or health professional. Stop and seek help if you feel pain, dizziness or shortness of breath."
           }
         }
       }
     },
-    "O Treino no Watch pode ler no app Saúde os treinos que você fez (corridas e musculação): distância, tempo, ritmo, frequência cardíaca, calorias, cadência, potência, VO2 máx e a rota do GPS. Também lê quanto você dormiu, para comparar com o seu normal, e as medidas do corpo (idade, altura, peso e composição), que só saem do iPhone se você escolher incluí-las no perfil de atleta.": {
+    "O SportOS Training pode ler no app Saúde os treinos que você fez (corridas e musculação): distância, tempo, ritmo, frequência cardíaca, calorias, cadência, potência, VO2 máx e a rota do GPS. Também lê quanto você dormiu, para comparar com o seu normal, e as medidas do corpo (idade, altura, peso e composição), que só saem do iPhone se você escolher incluí-las no perfil de atleta.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Treino no Watch can read from the Health app the workouts you did (runs and strength): distance, time, pace, heart rate, calories, cadence, power, VO2 max and the GPS route. It also reads how long you slept, to compare with your usual, and your body measurements (age, height, weight and composition), which only leave the iPhone if you choose to include them in your athlete profile."
+            "value": "SportOS Training can read from the Health app the workouts you did (runs and strength): distance, time, pace, heart rate, calories, cadence, power, VO2 max and the GPS route. It also reads how long you slept, to compare with your usual, and your body measurements (age, height, weight and composition), which only leave the iPhone if you choose to include them in your athlete profile."
           }
         }
       }
@@ -6742,12 +6742,12 @@
         }
       }
     },
-    "O conector orienta o Claude a agir como um treinador cauteloso: ele avisa quando um objetivo parece arriscado para o seu momento e pede confirmação antes de mudar o plano. As sugestões são do Claude; o Treino no Watch executa o plano e não substitui um profissional.": {
+    "O conector orienta o Claude a agir como um treinador cauteloso: ele avisa quando um objetivo parece arriscado para o seu momento e pede confirmação antes de mudar o plano. As sugestões são do Claude; o SportOS Training executa o plano e não substitui um profissional.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The connector guides Claude to act as a cautious coach: it warns you when a goal looks risky for where you are now and asks for confirmation before changing the plan. The suggestions are Claude's; Treino no Watch runs the plan and doesn't replace a professional."
+            "value": "The connector guides Claude to act as a cautious coach: it warns you when a goal looks risky for where you are now and asks for confirmation before changing the plan. The suggestions are Claude's; SportOS Training runs the plan and doesn't replace a professional."
           }
         }
       }
@@ -6922,12 +6922,12 @@
         }
       }
     },
-    "O treino de hoje foi pesado. Ajuste o resto da semana no Treino no Watch.": {
+    "O treino de hoje foi pesado. Ajuste o resto da semana no SportOS Training.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Today's workout was hard. Adjust the rest of the week in Treino no Watch."
+            "value": "Today's workout was hard. Adjust the rest of the week in SportOS Training."
           }
         }
       }
@@ -7109,12 +7109,12 @@
         }
       }
     },
-    "Para gravar o percurso, libere a localização para o Treino no Watch nos Ajustes do iPhone.": {
+    "Para gravar o percurso, libere a localização para o SportOS Training nos Ajustes do iPhone.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "To record the route, allow location access for Treino no Watch in iPhone Settings."
+            "value": "To record the route, allow location access for SportOS Training in iPhone Settings."
           }
         }
       }
@@ -8547,12 +8547,12 @@
         }
       }
     },
-    "Sem acesso ao Calendário. Libere em Ajustes do iPhone → Apps → Treino no Watch → Calendários → Acesso Total.": {
+    "Sem acesso ao Calendário. Libere em Ajustes do iPhone → Apps → SportOS Training → Calendários → Acesso Total.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "No access to Calendar. Allow it in iPhone Settings → Apps → Treino no Watch → Calendars → Full Access."
+            "value": "No access to Calendar. Allow it in iPhone Settings → Apps → SportOS Training → Calendars → Full Access."
           }
         }
       }
@@ -8657,12 +8657,12 @@
         }
       }
     },
-    "Sem permissão para agendar treinos. Libere nos Ajustes do iPhone, na seção do Treino no Watch.": {
+    "Sem permissão para agendar treinos. Libere nos Ajustes do iPhone, na seção do SportOS Training.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "No permission to schedule workouts. Allow it in iPhone Settings, under Treino no Watch."
+            "value": "No permission to schedule workouts. Allow it in iPhone Settings, under SportOS Training."
           }
         }
       }
@@ -9632,12 +9632,12 @@
         }
       }
     },
-    "Treino no Watch: mude o treino no app e este evento acompanha.": {
+    "SportOS Training: mude o treino no app e este evento acompanha.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Treino no Watch: change the workout in the app and this event follows."
+            "value": "SportOS Training: change the workout in the app and this event follows."
           }
         }
       }
@@ -9842,12 +9842,12 @@
         }
       }
     },
-    "Use o texto modelo em qualquer IA: ela devolve uma planilha CSV. Abra o arquivo no iPhone e escolha Treino no Watch.": {
+    "Use o texto modelo em qualquer IA: ela devolve uma planilha CSV. Abra o arquivo no iPhone e escolha SportOS Training.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Use the template prompt with any AI: it returns a CSV spreadsheet. Open the file on the iPhone and choose Treino no Watch."
+            "value": "Use the template prompt with any AI: it returns a CSV spreadsheet. Open the file on the iPhone and choose SportOS Training."
           }
         }
       }
@@ -10545,12 +10545,12 @@
         }
       }
     },
-    "feito com Treino no Watch": {
+    "feito com SportOS Training": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "made with Treino no Watch"
+            "value": "made with SportOS Training"
           }
         }
       }

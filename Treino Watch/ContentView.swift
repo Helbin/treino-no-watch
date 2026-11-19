@@ -135,7 +135,7 @@ struct ContentView: View {
         .onChange(of: health.lastLoad) { old, new in
             if old == nil, new != nil { Task { await store.refreshAll(health: health) } }
         }
-        // Planilha aberta de outro app (Compartilhar → Treino no Watch) ou link treinowatch://importar?url=…
+        // Planilha aberta de outro app (Compartilhar → SportOS Training) ou link treinowatch://importar?url=…
         .onOpenURL { url in
             handle(url)
         }

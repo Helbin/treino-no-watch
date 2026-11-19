@@ -61,7 +61,7 @@ struct ShareCardOptions: Equatable {
     var showRoute = true
     /// Corta ~200 m do começo e do fim, para não mostrar onde a pessoa mora.
     var hideEnds = true
-    /// Nome que assina o cartão: a assessoria (professor) ou, vazio, o próprio Treino no Watch.
+    /// Nome que assina o cartão: a assessoria (professor) ou, vazio, o próprio SportOS Training.
     var brand: String? = nil
 }
 
@@ -378,7 +378,7 @@ struct ShareCardView: View {
     }
 
     private var footer: some View {
-        Text(options.brand == nil ? "Treino no Watch" : String(localized: "feito com Treino no Watch"))
+        Text(options.brand == nil ? "SportOS Training" : String(localized: "feito com SportOS Training"))
             .font(.system(size: 10, weight: .semibold))
             .opacity(0.8)
             .padding(.top, 4)
@@ -531,7 +531,7 @@ struct ShareCardSheet: View {
                     if !brands.isEmpty {
                         Picker("Marca no cartão", selection: $options.brand) {
                             ForEach(brands) { Text($0.name).tag(String?.some($0.name)) }
-                            Text(verbatim: "Treino no Watch").tag(String?.none)
+                            Text(verbatim: "SportOS Training").tag(String?.none)
                         }
                     }
                 } footer: {

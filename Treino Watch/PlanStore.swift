@@ -590,7 +590,7 @@ final class PlanStore {
         }
         guard await Self.isAuthorized(requestIfNeeded: hasUpcoming) else {
             if hasUpcoming {
-                syncMessage = String(localized: "Sem permissão para agendar treinos. Libere nos Ajustes do iPhone, na seção do Treino no Watch.")
+                syncMessage = String(localized: "Sem permissão para agendar treinos. Libere nos Ajustes do iPhone, na seção do SportOS Training.")
             } else {
                 scheduledIDs = []
                 scheduledCount = 0

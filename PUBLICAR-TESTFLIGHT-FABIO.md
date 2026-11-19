@@ -1,4 +1,4 @@
-# Treino no Watch no TestFlight — configuração única (Fábio)
+# SportOS Training no TestFlight — configuração única (Fábio)
 
 A sua conta é **Individual**, então só você consegue assinar e publicar. Para não precisar enviar cada versão à mão, a ideia é ligar o **Xcode Cloud** uma vez. Depois disso, cada `git push` do Helbert na `main` gera a versão e manda para o TestFlight sozinho.
 
@@ -7,7 +7,7 @@ O Xcode Cloud vem com 25 horas de build por mês grátis na sua conta de desenvo
 ## 1. App no App Store Connect (uma vez)
 
 Apps → **+** → Novo app:
-- Plataforma iOS · Nome **Treino no Watch** (se estiver ocupado, "Treino no Watch Corrida") · Idioma Português (Brasil).
+- Plataforma iOS · Nome **SportOS Training** (se estiver ocupado, "SportOS Training Corrida") · Idioma Português (Brasil).
 - Bundle ID: `com.treinonowatch.app` (já registrado na conta do Fábio, com HealthKit). O `com.helbertkreitlow.treinonowatch` ficou preso ao time pessoal do Helbert.
 - SKU: `treinonowatch` · Acesso: completo.
 

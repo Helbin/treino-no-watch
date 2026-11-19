@@ -1,4 +1,4 @@
-# Treino no Watch
+# SportOS Training
 
 App de iPhone que envia treinos (planilha, calendário, Claude) ao app Exercício do Apple Watch via WorkoutKit, com alertas de ritmo. Servidor em Cloudflare Workers + D1 (contas, professor/aluno, painel web, conector MCP do Claude).
 

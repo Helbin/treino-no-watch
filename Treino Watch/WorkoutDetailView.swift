@@ -144,7 +144,7 @@ struct WorkoutDetailView: View {
             } header: {
                 Text("Compartilhar")
             } footer: {
-                Text("A planilha vai por WhatsApp, e-mail ou AirDrop. O link abre uma página com o treino; quem tem o Treino no Watch importa com um toque. Com conta, você também manda direto para as pessoas conectadas.")
+                Text("A planilha vai por WhatsApp, e-mail ou AirDrop. O link abre uma página com o treino; quem tem o SportOS Training importa com um toque. Com conta, você também manda direto para as pessoas conectadas.")
             }
 
             Section {

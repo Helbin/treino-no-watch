@@ -8,7 +8,7 @@
         "pt-BR": {
           "stringUnit": {
             "state": "new",
-            "value": "Treino no Watch"
+            "value": "SportOS Training"
           }
         }
       }
@@ -31,13 +31,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Treino no Watch adds your workouts to the Calendar app and keeps the events up to date when the plan changes (day, time or workout)."
+            "value": "SportOS Training adds your workouts to the Calendar app and keeps the events up to date when the plan changes (day, time or workout)."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "O Treino no Watch coloca seus treinos no app Calendário e mantém os eventos atualizados quando o plano muda (dia, hora ou treino)."
+            "value": "O SportOS Training coloca seus treinos no app Calendário e mantém os eventos atualizados quando o plano muda (dia, hora ou treino)."
           }
         }
       }
@@ -48,13 +48,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Treino no Watch reads your workouts (runs and strength), with heart rate, cadence, power and route, your sleep and body measurements (age, height, weight and composition), to mark what was done, show your analysis, compare the night with your usual and fit the plan to you."
+            "value": "SportOS Training reads your workouts (runs and strength), with heart rate, cadence, power and route, your sleep and body measurements (age, height, weight and composition), to mark what was done, show your analysis, compare the night with your usual and fit the plan to you."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "O Treino no Watch lê seus treinos (corridas e musculação), com frequência cardíaca, cadência, potência e rota, o seu sono e as medidas do corpo (idade, altura, peso e composição), para marcar o que foi feito, mostrar sua análise, comparar a noite com o seu normal e ajustar o plano a você."
+            "value": "O SportOS Training lê seus treinos (corridas e musculação), com frequência cardíaca, cadência, potência e rota, o seu sono e as medidas do corpo (idade, altura, peso e composição), para marcar o que foi feito, mostrar sua análise, comparar a noite com o seu normal e ajustar o plano a você."
           }
         }
       }
@@ -65,13 +65,13 @@
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "O Treino no Watch grava no app Saúde as corridas que você grava pelo iPhone (distância, tempo e percurso). Os treinos feitos no Apple Watch continuam sendo gravados pelo app Exercício."
+            "value": "O SportOS Training grava no app Saúde as corridas que você grava pelo iPhone (distância, tempo e percurso). Os treinos feitos no Apple Watch continuam sendo gravados pelo app Exercício."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Treino no Watch saves to the Health app the runs you record with the iPhone (distance, time and route). Workouts done on the Apple Watch are still saved by the Workout app."
+            "value": "SportOS Training saves to the Health app the runs you record with the iPhone (distance, time and route). Workouts done on the Apple Watch are still saved by the Workout app."
           }
         }
       }
@@ -82,13 +82,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Treino no Watch uses your location to record the distance, pace and route of the runs you record with the iPhone, including with the screen locked."
+            "value": "SportOS Training uses your location to record the distance, pace and route of the runs you record with the iPhone, including with the screen locked."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "O Treino no Watch usa a localização para gravar a distância, o ritmo e o percurso das corridas que você grava pelo iPhone, inclusive com a tela bloqueada."
+            "value": "O SportOS Training usa a localização para gravar a distância, o ritmo e o percurso das corridas que você grava pelo iPhone, inclusive com a tela bloqueada."
           }
         }
       }
@@ -99,13 +99,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Treino no Watch uses Bluetooth to read heart rate from a chest strap or watch while recording with the iPhone."
+            "value": "SportOS Training uses Bluetooth to read heart rate from a chest strap or watch while recording with the iPhone."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "O Treino no Watch usa o Bluetooth para ler a frequência cardíaca de uma cinta ou relógio durante a gravação pelo iPhone."
+            "value": "O SportOS Training usa o Bluetooth para ler a frequência cardíaca de uma cinta ou relógio durante a gravação pelo iPhone."
           }
         }
       }
@@ -116,13 +116,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Treino no Watch uses the motion sensor to show your cadence (steps per minute) while recording with the iPhone."
+            "value": "SportOS Training uses the motion sensor to show your cadence (steps per minute) while recording with the iPhone."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "O Treino no Watch usa o sensor de movimento para mostrar sua cadência (passos por minuto) durante a gravação pelo iPhone."
+            "value": "O SportOS Training usa o sensor de movimento para mostrar sua cadência (passos por minuto) durante a gravação pelo iPhone."
           }
         }
       }
@@ -133,13 +133,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Treino no Watch uses the camera only when you choose to take a photo for the workout share card. The photo stays on your iPhone."
+            "value": "SportOS Training uses the camera only when you choose to take a photo for the workout share card. The photo stays on your iPhone."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "O Treino no Watch usa a câmera só quando você escolhe tirar uma foto para o cartão de compartilhar o treino. A foto fica no seu iPhone."
+            "value": "O SportOS Training usa a câmera só quando você escolhe tirar uma foto para o cartão de compartilhar o treino. A foto fica no seu iPhone."
           }
         }
       }

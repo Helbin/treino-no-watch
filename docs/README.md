@@ -1,4 +1,4 @@
-# Documentos e referências do Treino no Watch
+# Documentos e referências do SportOS Training
 
 Materiais do app organizados por assunto. Cada pasta tem um README explicando o que tem dentro.
 
