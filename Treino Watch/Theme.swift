@@ -1,24 +1,36 @@
 import SwiftUI
 
-/// Cores e formas da identidade do app (as do ícone: azul-marinho e verde-limão).
+/// Cores e formas da identidade do app: as da marca SportOS, como estão no portal (`packages/web` do SportOS).
+/// Ciano da marca sobre superfícies azul-escuras, neutros da escala "slate", cantos de 16 pt nos cartões.
+/// O verde-limão e o azul-marinho do app antigo saíram daqui; o limão ficou só nas barras do ícone.
 enum Brand {
-    static let navy = Color(red: 0.106, green: 0.145, blue: 0.337)
-    static let navySoft = Color(red: 0.137, green: 0.184, blue: 0.420)
-    static let navyTrack = Color(red: 0.200, green: 0.251, blue: 0.478)
-    static let navyMuted = Color(red: 0.788, green: 0.824, blue: 0.949)
-    static let lime = Color(red: 0.753, green: 0.957, blue: 0.247)
-    static let teal = Color(red: 0.059, green: 0.310, blue: 0.400)
-    static let orange = Color(red: 0.949, green: 0.416, blue: 0.106)
-    static let peach = Color(red: 1.0, green: 0.914, blue: 0.859)
-    static let peachText = Color(red: 0.361, green: 0.149, blue: 0.020)
-    static let amber = Color(red: 1.0, green: 0.957, blue: 0.839)
-    static let amberText = Color(red: 0.290, green: 0.180, blue: 0.0)
-    static let mint = Color(red: 0.867, green: 0.961, blue: 0.902)
-    static let mintText = Color(red: 0.055, green: 0.353, blue: 0.204)
+    /// Ciano da marca (`#00CFFA`): botão principal, destaques e progresso. O texto sobre ele é escuro (`onPrimary`).
+    static let primary = Color(BrandPalette.hex(0x00CFFA))
+    static let primaryPressed = Color(BrandPalette.hex(0x00B8E0))
+    static let onPrimary = Color(BrandPalette.hex(0x060B12))
+    /// Superfície escura da marca (cabeçalhos, cartões de destaque, tela de gravação), nos dois modos.
+    static let ink = Color(BrandPalette.hex(0x0F1923))
+    static let inkSoft = Color(BrandPalette.hex(0x1A2A3A))
+    static let inkTrack = Color(BrandPalette.hex(0x24384D))
+    /// Texto secundário sobre `ink`.
+    static let inkMuted = Color(BrandPalette.hex(0xCBD5E1))
+    /// Fundo da tela e dos cartões (mudam com o modo claro/escuro).
+    static let background = Color(BrandPalette.background)
+    static let surface = Color(BrandPalette.surface)
+    static let hairline = Color(BrandPalette.hairline)
+    /// Preenchimento discreto de etiquetas e campos, sobre o cartão.
+    static let fill = Color(BrandPalette.fill)
+    static let orange = Color(BrandPalette.hex(0xF97316))
+    static let peach = Color(BrandPalette.hex(0xFFEDD5))
+    static let peachText = Color(BrandPalette.hex(0x7C2D12))
+    static let amber = Color(BrandPalette.hex(0xFEF3C7))
+    static let amberText = Color(BrandPalette.hex(0x78350F))
+    static let mint = Color(BrandPalette.hex(0xD1FAE5))
+    static let mintText = Color(BrandPalette.hex(0x047857))
     // Medalhas e desafios: cores vivas, que aparecem no fundo claro e no escuro.
-    static let sky = Color(red: 0.357, green: 0.549, blue: 1.0)
-    static let cyan = Color(red: 0.180, green: 0.769, blue: 0.839)
-    static let flame = Color(red: 1.0, green: 0.478, blue: 0.184)
+    static let sky = Color(BrandPalette.hex(0x38BDF8))
+    static let aqua = Color(BrandPalette.hex(0x22D3EE))
+    static let flame = Color(BrandPalette.hex(0xFB923C))
     static let bronze = Color(red: 0.816, green: 0.541, blue: 0.306)
     static let silver = Color(red: 0.780, green: 0.804, blue: 0.839)
     static let gold = Color(red: 0.961, green: 0.773, blue: 0.259)
@@ -35,11 +47,12 @@ enum Brand {
     static let accentSoft = Color(BrandPalette.accentSoft)
     static let onAccentSoft = Color(BrandPalette.onAccentSoft)
     static let dangerSoft = Color(BrandPalette.dangerSoft)
-    /// Texto sobre a cor de destaque (`Color.accentColor`): branco no claro (fundo azul-marinho), azul-marinho no
-    /// escuro (fundo verde-limão).
+    /// Texto sobre a cor de destaque (`Color.accentColor`): branco no claro (ciano escuro), quase preto no escuro
+    /// (ciano da marca).
     static let onAccent = Color(BrandPalette.onAccent)
 
-    static let corner: CGFloat = 22
+    static let corner: CGFloat = 16
+    static let buttonCorner: CGFloat = 14
 }
 
 extension View {
@@ -49,13 +62,15 @@ extension View {
     func brandList() -> some View {
         self
             .listStyle(.insetGrouped)
+            .scrollContentBackground(.hidden)
+            .background(Brand.background)
             .headerProminence(.increased)
             .listSectionSpacing(18)
             .environment(\.defaultMinListRowHeight, 50)
     }
 
     /// Cartão arredondado da nova interface.
-    func brandCard(_ background: Color = Color(.secondarySystemGroupedBackground), padding: CGFloat = 16) -> some View {
+    func brandCard(_ background: Color = Brand.surface, padding: CGFloat = 16) -> some View {
         self
             .padding(padding)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -63,27 +78,30 @@ extension View {
     }
 }
 
-/// Botão principal: verde-limão com texto azul-marinho.
-struct LimeButtonStyle: ButtonStyle {
+/// Botão principal: ciano da marca com texto escuro.
+struct PrimaryButtonStyle: ButtonStyle {
+    @Environment(\.isEnabled) private var isEnabled
+
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.headline.weight(.heavy))
-            .foregroundStyle(Brand.navy)
+            .font(.headline.weight(.bold))
+            .foregroundStyle(Brand.onPrimary)
             .frame(maxWidth: .infinity, minHeight: 52)
-            .background(Brand.lime.opacity(configuration.isPressed ? 0.75 : 1),
-                        in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .background(configuration.isPressed ? Brand.primaryPressed : Brand.primary,
+                        in: RoundedRectangle(cornerRadius: Brand.buttonCorner, style: .continuous))
+            .opacity(isEnabled ? 1 : 0.45)
     }
 }
 
-/// Botão secundário: azul-marinho com texto branco.
-struct NavyButtonStyle: ButtonStyle {
+/// Botão secundário: superfície escura da marca com texto branco.
+struct InkButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.subheadline.weight(.heavy))
+            .font(.subheadline.weight(.bold))
             .foregroundStyle(.white)
             .frame(maxWidth: .infinity, minHeight: 46)
-            .background(Brand.navy.opacity(configuration.isPressed ? 0.8 : 1),
-                        in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .background(configuration.isPressed ? Brand.inkSoft : Brand.ink,
+                        in: RoundedRectangle(cornerRadius: Brand.buttonCorner, style: .continuous))
     }
 }
 
@@ -109,7 +127,32 @@ struct ErrorNote: View {
     }
 }
 
+extension UIColor {
+    /// Cor do UIKit que muda com o modo claro/escuro.
+    convenience init(_ pair: BrandPalette.Pair) {
+        self.init { traits in
+            let c = traits.userInterfaceStyle == .dark ? pair.dark : pair.light
+            return UIColor(red: c.r, green: c.g, blue: c.b, alpha: 1)
+        }
+    }
+}
+
+enum BrandAppearance {
+    /// Fundo das listas e formulários do sistema (Ajustes, Privacidade, Perfil…): o da marca no lugar do cinza do
+    /// iOS. As linhas continuam com o cartão padrão do sistema. Chamado uma vez, ao abrir o app.
+    static func apply() {
+        let background = UIColor(BrandPalette.background)
+        UITableView.appearance().backgroundColor = background
+        UICollectionView.appearance().backgroundColor = background
+    }
+}
+
 extension Color {
+    /// Cor fixa a partir dos valores da paleta.
+    init(_ c: BrandPalette.RGB) {
+        self.init(red: c.r, green: c.g, blue: c.b)
+    }
+
     /// Cor que muda com o modo claro/escuro.
     init(_ pair: BrandPalette.Pair) {
         self.init(uiColor: UIColor { traits in

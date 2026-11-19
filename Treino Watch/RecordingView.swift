@@ -23,10 +23,10 @@ struct RecordingView: View {
                 } else if recorder.tracker.planFinished {
                     Label("Treino do plano concluído", systemImage: "checkmark.seal.fill")
                         .font(.headline.weight(.heavy))
-                        .foregroundStyle(Brand.navy)
+                        .foregroundStyle(Brand.ink)
                         .frame(maxWidth: .infinity)
                         .padding(14)
-                        .background(Brand.lime, in: RoundedRectangle(cornerRadius: Brand.corner, style: .continuous))
+                        .background(Brand.primary, in: RoundedRectangle(cornerRadius: Brand.corner, style: .continuous))
                 } else {
                     splits
                 }
@@ -48,14 +48,14 @@ struct RecordingView: View {
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         .padding(20)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Brand.navy.ignoresSafeArea())
+        .background(Brand.ink.ignoresSafeArea())
         .overlay {
             if let countdown {
                 Text(verbatim: "\(countdown)")
                     .font(.system(size: 180, weight: .black, design: .rounded))
-                    .foregroundStyle(Brand.lime)
+                    .foregroundStyle(Brand.primary)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .background(Brand.navy.ignoresSafeArea())
+                    .background(Brand.ink.ignoresSafeArea())
                     .contentTransition(.numericText())
                     .accessibilityLabel(String(localized: "Começa em \(countdown)"))
             }
@@ -95,7 +95,7 @@ struct RecordingView: View {
                 Image(systemName: recorder.voiceEnabled ? "speaker.wave.2.fill" : "speaker.slash.fill")
                     .font(.headline)
                     .frame(width: 44, height: 44)
-                    .background(Brand.navySoft, in: Circle())
+                    .background(Brand.inkSoft, in: Circle())
             }
             .accessibilityLabel(recorder.voiceEnabled ? String(localized: "Desligar avisos por voz") : String(localized: "Ligar avisos por voz"))
             Button {
@@ -104,7 +104,7 @@ struct RecordingView: View {
                 Image(systemName: recorder.isActive ? "chevron.down" : "xmark")
                     .font(.headline)
                     .frame(width: 44, height: 44)
-                    .background(Brand.navySoft, in: Circle())
+                    .background(Brand.inkSoft, in: Circle())
             }
             .accessibilityLabel(recorder.isActive ? String(localized: "Esconder a gravação") : String(localized: "Fechar"))
         }
@@ -113,9 +113,9 @@ struct RecordingView: View {
     private var signal: some View {
         let (text, color): (String, Color) = {
             if recorder.locationDenied { return (String(localized: "Sem acesso à localização"), Brand.orange) }
-            guard let accuracy = recorder.accuracy else { return (String(localized: "Procurando o GPS…"), Brand.navyMuted) }
-            if accuracy <= 12 { return (String(localized: "GPS forte"), Brand.lime) }
-            if accuracy <= RunTracker.maxAccuracy { return (String(localized: "GPS bom"), Brand.lime) }
+            guard let accuracy = recorder.accuracy else { return (String(localized: "Procurando o GPS…"), Brand.inkMuted) }
+            if accuracy <= 12 { return (String(localized: "GPS forte"), Brand.primary) }
+            if accuracy <= RunTracker.maxAccuracy { return (String(localized: "GPS bom"), Brand.primary) }
             return (String(localized: "GPS fraco"), Brand.orange)
         }()
         return Label(text, systemImage: "location.fill")
@@ -141,7 +141,7 @@ struct RecordingView: View {
             Spacer(minLength: 12)
             Image(systemName: recorder.walking ? "figure.walk" : "figure.run")
                 .font(.system(size: 64, weight: .black))
-                .foregroundStyle(Brand.lime)
+                .foregroundStyle(Brand.primary)
             if recorder.spec == nil {
                 Picker("Atividade", selection: Binding(get: { recorder.walking }, set: { recorder.walking = $0 })) {
                     Text("Corrida").tag(false)
@@ -153,16 +153,16 @@ struct RecordingView: View {
             if let spec = recorder.spec {
                 Text(Fmt.summary(spec))
                     .font(.headline.weight(.bold))
-                    .foregroundStyle(Brand.navyMuted)
+                    .foregroundStyle(Brand.inkMuted)
                     .multilineTextAlignment(.center)
                 Text("O iPhone avisa por voz cada etapa e quando o ritmo sair da faixa. Funciona com a tela bloqueada e com música.")
                     .font(.subheadline)
-                    .foregroundStyle(Brand.navyMuted)
+                    .foregroundStyle(Brand.inkMuted)
                     .multilineTextAlignment(.center)
             } else {
                 Text("O iPhone grava distância, tempo, ritmo e o percurso, e avisa por voz a cada \(UnitSystem.isImperial ? String(localized: "milha") : String(localized: "quilômetro")). Funciona com a tela bloqueada.")
                     .font(.subheadline)
-                    .foregroundStyle(Brand.navyMuted)
+                    .foregroundStyle(Brand.inkMuted)
                     .multilineTextAlignment(.center)
             }
             Spacer(minLength: 12)
@@ -174,12 +174,12 @@ struct RecordingView: View {
                 Button("Abrir os Ajustes") {
                     if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
                 }
-                .buttonStyle(LimeButtonStyle())
+                .buttonStyle(PrimaryButtonStyle())
             } else {
                 if !recorder.hasGoodSignal {
                     Text("Espere o sinal do GPS em local aberto para a distância sair certa. Dá para começar assim mesmo.")
                         .font(.footnote)
-                        .foregroundStyle(Brand.navyMuted)
+                        .foregroundStyle(Brand.inkMuted)
                         .multilineTextAlignment(.center)
                 }
                 VStack(spacing: 10) {
@@ -192,30 +192,30 @@ struct RecordingView: View {
                     if recorder.heart.enabled {
                         Text(heartStatus)
                             .font(.caption.weight(.semibold))
-                            .foregroundStyle(Brand.navyMuted)
+                            .foregroundStyle(Brand.inkMuted)
                             .frame(maxWidth: .infinity, alignment: .leading)
                     }
                 }
                 .font(.subheadline.weight(.bold))
-                .tint(Brand.lime)
+                .tint(Brand.primary)
                 .padding(14)
-                .background(Brand.navySoft, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                .background(Brand.inkSoft, in: RoundedRectangle(cornerRadius: Brand.corner, style: .continuous))
                 Button {
                     startWithCountdown()
                 } label: {
                     Label("Começar", systemImage: "play.fill")
                         .frame(maxWidth: .infinity)
                 }
-                .buttonStyle(LimeButtonStyle())
+                .buttonStyle(PrimaryButtonStyle())
                 .disabled(countdown != nil)
             }
             Text("A corrida é salva no app Saúde do iPhone.")
                 .font(.caption)
-                .foregroundStyle(Brand.navyMuted)
+                .foregroundStyle(Brand.inkMuted)
             if !(TrainingDevice.current?.usesPhone ?? false) {
                 Text("Gravando também no Apple Watch? O app conta a corrida uma vez só, com os números do relógio.")
                     .font(.caption)
-                    .foregroundStyle(Brand.navyMuted)
+                    .foregroundStyle(Brand.inkMuted)
                     .multilineTextAlignment(.center)
             }
         }
@@ -262,7 +262,7 @@ struct RecordingView: View {
                      ? (recorder.autoPaused ? String(localized: "pausa automática") : String(localized: "pausado"))
                      : String(localized: "tempo"))
                     .font(.caption.weight(.heavy))
-                    .foregroundStyle(recorder.phase == .paused ? Brand.orange : Brand.navyMuted)
+                    .foregroundStyle(recorder.phase == .paused ? Brand.orange : Brand.inkMuted)
             }
             HStack(spacing: 10) {
                 tile(Fmt.km(tracker.meters), String(localized: "distância"))
@@ -290,7 +290,7 @@ struct RecordingView: View {
         guard let pace, let limits = recorder.tracker.currentStep?.limits else { return .white }
         if let fast = limits.fastSecondsPerKm, pace < fast { return Brand.orange }
         if let slow = limits.slowSecondsPerKm, pace > slow { return Brand.orange }
-        return Brand.lime
+        return Brand.primary
     }
 
     /// Fora da faixa da etapa: a palavra, além da cor (para quem não distingue as cores e para ler de relance).
@@ -311,13 +311,13 @@ struct RecordingView: View {
                 .foregroundStyle(color)
             Text(label)
                 .font(.caption.weight(.heavy))
-                .foregroundStyle(Brand.navyMuted)
+                .foregroundStyle(Brand.inkMuted)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 12)
-        .background(Brand.navySoft, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .background(Brand.inkSoft, in: RoundedRectangle(cornerRadius: Brand.corner, style: .continuous))
     }
 
     private func stepCard(_ step: GuidedStep) -> some View {
@@ -326,7 +326,7 @@ struct RecordingView: View {
             HStack {
                 Text("Etapa \(tracker.stepIndex + 1) de \(tracker.steps.count)")
                     .font(.caption.weight(.heavy))
-                    .foregroundStyle(Brand.navyMuted)
+                    .foregroundStyle(Brand.inkMuted)
                 Spacer()
                 Button {
                     recorder.skipStep()
@@ -335,9 +335,9 @@ struct RecordingView: View {
                         .font(.subheadline.weight(.heavy))
                         .padding(.horizontal, 12)
                         .frame(minHeight: 44)
-                        .background(Brand.navyTrack, in: Capsule())
+                        .background(Brand.inkTrack, in: Capsule())
                 }
-                .tint(Brand.lime)
+                .tint(Brand.primary)
                 .disabled(recorder.phase != .running)
             }
             HStack(alignment: .firstTextBaseline) {
@@ -348,13 +348,13 @@ struct RecordingView: View {
                     Text(remaining == .open ? String(localized: "livre") : String(localized: "faltam \(Fmt.goal(remaining))"))
                         .font(.title3.weight(.heavy))
                         .monospacedDigit()
-                        .foregroundStyle(Brand.lime)
+                        .foregroundStyle(Brand.primary)
                 }
             }
             if let fraction = tracker.stepFraction(elapsed: recorder.elapsed) {
                 ProgressView(value: fraction)
-                    .tint(Brand.lime)
-                    .background(Brand.navyTrack, in: Capsule())
+                    .tint(Brand.primary)
+                    .background(Brand.inkTrack, in: Capsule())
             }
             if let target = paceText(step.target) {
                 Label(target, systemImage: "speedometer")
@@ -363,11 +363,11 @@ struct RecordingView: View {
             if let next = tracker.nextStep {
                 Text("Depois: \(next.kind.label) · \(Fmt.goal(next.goal))")
                     .font(.footnote.weight(.semibold))
-                    .foregroundStyle(Brand.navyMuted)
+                    .foregroundStyle(Brand.inkMuted)
             }
         }
         .padding(16)
-        .background(Brand.navySoft, in: RoundedRectangle(cornerRadius: Brand.corner, style: .continuous))
+        .background(Brand.inkSoft, in: RoundedRectangle(cornerRadius: Brand.corner, style: .continuous))
     }
 
     private func paceText(_ range: PaceRange?) -> String? {
@@ -385,11 +385,11 @@ struct RecordingView: View {
         return VStack(alignment: .leading, spacing: 8) {
             Text("Parciais")
                 .font(.caption.weight(.heavy))
-                .foregroundStyle(Brand.navyMuted)
+                .foregroundStyle(Brand.inkMuted)
             if all.isEmpty {
                 Text("A primeira parcial aparece ao fechar 1 \(UnitSystem.distanceSymbol).")
                     .font(.footnote)
-                    .foregroundStyle(Brand.navyMuted)
+                    .foregroundStyle(Brand.inkMuted)
             }
             ForEach(Array(all.enumerated()).suffix(4), id: \.offset) { index, seconds in
                 HStack {
@@ -404,7 +404,7 @@ struct RecordingView: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(16)
-        .background(Brand.navySoft, in: RoundedRectangle(cornerRadius: Brand.corner, style: .continuous))
+        .background(Brand.inkSoft, in: RoundedRectangle(cornerRadius: Brand.corner, style: .continuous))
     }
 
     @ViewBuilder
@@ -417,7 +417,7 @@ struct RecordingView: View {
                 Label("Pausar", systemImage: "pause.fill")
                     .frame(maxWidth: .infinity, minHeight: 64)
             }
-            .buttonStyle(LimeButtonStyle())
+            .buttonStyle(PrimaryButtonStyle())
         case .paused:
             HStack(spacing: 12) {
                 Button {
@@ -428,7 +428,7 @@ struct RecordingView: View {
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 16)
                         // Vermelho-tijolo: contraste de 5,99:1 com o texto branco (o laranja da marca dava 3,06:1).
-                        .background(Color(red: 0.710, green: 0.212, blue: 0.102), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                        .background(Color(red: 0.710, green: 0.212, blue: 0.102), in: RoundedRectangle(cornerRadius: Brand.corner, style: .continuous))
                 }
                 Button {
                     recorder.resume()
@@ -436,7 +436,7 @@ struct RecordingView: View {
                     Label("Retomar", systemImage: "play.fill")
                         .frame(maxWidth: .infinity)
                 }
-                .buttonStyle(LimeButtonStyle())
+                .buttonStyle(PrimaryButtonStyle())
             }
         case .saving:
             ProgressView("Salvando no app Saúde…")
@@ -463,10 +463,10 @@ struct RecordTabButton: View {
             }
             // O botão tem tamanho fixo (66 pt): o texto não pode crescer além disso.
             .dynamicTypeSize(...DynamicTypeSize.xLarge)
-            .foregroundStyle(recorder.isActive ? Color.white : Brand.navy)
+            .foregroundStyle(recorder.isActive ? Color.white : Brand.ink)
             .frame(width: 66, height: 66)
-            .background(recorder.isActive ? Color.red : Brand.lime, in: Circle())
-            .overlay(Circle().strokeBorder(Color(.systemBackground), lineWidth: 4))
+            .background(recorder.isActive ? Color.red : Brand.primary, in: Circle())
+            .overlay(Circle().strokeBorder(Brand.surface, lineWidth: 4))
             .shadow(color: .black.opacity(0.25), radius: 6, y: 2)
         }
         .buttonStyle(.plain)
@@ -511,7 +511,7 @@ struct RecordChooserSheet: View {
                         Image(systemName: "xmark")
                             .font(.subheadline.weight(.black))
                             .frame(width: 36, height: 36)
-                            .background(Color(.tertiarySystemFill), in: Circle())
+                            .background(Brand.fill, in: Circle())
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel(String(localized: "Fechar"))
@@ -532,23 +532,23 @@ struct RecordChooserSheet: View {
                                 .font(.subheadline.weight(.bold))
                             Label("Começar", systemImage: "play.fill")
                                 .font(.headline.weight(.black))
-                                .foregroundStyle(Brand.lime)
+                                .foregroundStyle(Brand.primary)
                                 .frame(maxWidth: .infinity, minHeight: 50)
-                                .background(Brand.navy, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                                .background(Brand.ink, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
                         }
-                        .foregroundStyle(Brand.navy)
+                        .foregroundStyle(Brand.ink)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(18)
-                        .background(Brand.lime, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+                        .background(Brand.primary, in: RoundedRectangle(cornerRadius: Brand.corner, style: .continuous))
                     }
                     .buttonStyle(.plain)
                 }
 
                 HStack(spacing: 10) {
                     choiceTile(title: String(localized: "Corrida livre"), detail: String(localized: "Sem plano, parciais por km"),
-                               icon: "figure.run", tint: Brand.lime) { onPick(.freeRun) }
+                               icon: "figure.run", tint: Brand.primary) { onPick(.freeRun) }
                     choiceTile(title: String(localized: "Caminhada"), detail: String(localized: "Conta para os desafios"),
-                               icon: "figure.walk", tint: Brand.cyan) { onPick(.walk) }
+                               icon: "figure.walk", tint: Brand.aqua) { onPick(.walk) }
                 }
 
                 if today != nil, (TrainingDevice(rawValue: trainingDevice) ?? .appleWatch) == .appleWatch {
@@ -566,7 +566,7 @@ struct RecordChooserSheet: View {
                     }
                     .padding(14)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                    .background(Brand.surface, in: RoundedRectangle(cornerRadius: Brand.corner, style: .continuous))
                 }
 
                 HStack(spacing: 8) {
@@ -578,7 +578,7 @@ struct RecordChooserSheet: View {
             }
             .padding(20)
         }
-        .background(Color(.systemGroupedBackground))
+        .background(Brand.background)
         .presentationDetents([.medium, .large])
         .presentationDragIndicator(.visible)
     }
@@ -597,7 +597,7 @@ struct RecordChooserSheet: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(16)
-            .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+            .background(Brand.surface, in: RoundedRectangle(cornerRadius: Brand.corner, style: .continuous))
         }
         .buttonStyle(.plain)
     }
@@ -608,6 +608,6 @@ struct RecordChooserSheet: View {
             .foregroundStyle(.secondary)
             .padding(.horizontal, 12)
             .padding(.vertical, 8)
-            .background(Color(.tertiarySystemFill), in: Capsule())
+            .background(Brand.fill, in: Capsule())
     }
 }

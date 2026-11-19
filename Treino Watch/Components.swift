@@ -62,7 +62,7 @@ struct WorkoutRow: View {
         }
         .padding(.vertical, 8)
         .padding(.horizontal, 10)
-        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 10))
+        .background(Brand.surface, in: RoundedRectangle(cornerRadius: 10))
         .contentShape(RoundedRectangle(cornerRadius: 10))
     }
 }
@@ -258,7 +258,7 @@ struct WorkoutFullCard: View {
                                 .map { String(localized: "TREINO DE HOJE · \(Fmt.time($0))") } ?? String(localized: "TREINO DE HOJE"))
                             .font(.caption.weight(.black))
                             .tracking(0.6)
-                            .foregroundStyle(Brand.lime)
+                            .foregroundStyle(Brand.primary)
                     }
                     HStack(alignment: .firstTextBaseline, spacing: 8) {
                         if !featured {
@@ -343,14 +343,14 @@ struct WorkoutFullCard: View {
                     } label: {
                         Label("Gravar com o iPhone", systemImage: "iphone.radiowaves.left.and.right")
                     }
-                    .buttonStyle(LimeButtonStyle())
+                    .buttonStyle(PrimaryButtonStyle())
                 } else if !usesPhone {
                     Button {
                         showPreview = true
                     } label: {
                         Label("Abrir no relógio", systemImage: "applewatch")
                     }
-                    .buttonStyle(LimeButtonStyle())
+                    .buttonStyle(PrimaryButtonStyle())
                     if featured, canRecord {
                         Text("Já está no app Exercício. Sem o relógio hoje? Toque em Gravar, no centro da barra.")
                             .font(.caption.weight(.semibold))
@@ -370,9 +370,9 @@ struct WorkoutFullCard: View {
                 .frame(minHeight: 44)
                 .contentShape(Rectangle())
             }
-            .tint(featured ? Brand.lime : .accentColor)
+            .tint(featured ? Brand.primary : .accentColor)
         }
-        .brandCard(featured ? Brand.navy : Color(.secondarySystemGroupedBackground), padding: 18)
+        .brandCard(featured ? Brand.ink : Brand.surface, padding: 18)
         .environment(\.colorScheme, featured ? .dark : colorScheme)
         .workoutPreview(WorkoutBuilder.plan(for: spec), isPresented: $showPreview)
         .sheet(isPresented: $sendTo) {

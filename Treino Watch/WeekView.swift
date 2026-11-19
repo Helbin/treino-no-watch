@@ -105,7 +105,7 @@ struct WeekView: View {
                     withAnimation { proxy.scrollTo(Week.start(of: Date()), anchor: .top) }
                 }
             }
-            .background(Color(.systemGroupedBackground))
+            .background(Brand.background)
             .navigationTitle("Plano")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -202,10 +202,10 @@ struct WeekView: View {
                 if Week.contains(Date(), weekStart: start) {
                     Text("Esta semana")
                         .font(.caption.weight(.heavy))
-                        .foregroundStyle(Brand.navy)
+                        .foregroundStyle(Brand.ink)
                         .padding(.horizontal, 8)
                         .padding(.vertical, 3)
-                        .background(Brand.lime, in: Capsule())
+                        .background(Brand.primary, in: Capsule())
                 }
             }
             Text(parts.joined(separator: " · "))
@@ -312,7 +312,7 @@ private struct WeekDayRow: View {
         .frame(minHeight: 54)
         .background(
             RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .fill(isTargeted ? Color.accentColor.opacity(0.12) : Color(.secondarySystemGroupedBackground))
+                .fill(isTargeted ? Color.accentColor.opacity(0.12) : Brand.surface)
         )
         .overlay(
             RoundedRectangle(cornerRadius: 16, style: .continuous)
@@ -444,6 +444,6 @@ struct IssuesBox: View {
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 8)
-        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 12))
+        .background(Brand.surface, in: RoundedRectangle(cornerRadius: 12))
     }
 }

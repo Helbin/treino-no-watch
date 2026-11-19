@@ -21,11 +21,11 @@ struct InviteView: View {
     @State private var isAccepting = false
     @State private var accepted = false
 
-    private var tint: Color { Color(hex: info?.brand?.color) ?? Brand.navy }
+    private var tint: Color { Color(hex: info?.brand?.color) ?? Brand.ink }
     /// Texto do cabeçalho: escuro quando a cor da assessoria é clara.
     private var headerInk: Color {
         guard let hex = info?.brand?.color, hex.count == 7, let value = Int(hex.dropFirst(), radix: 16) else { return .white }
-        return BrandPalette.contrast(BrandPalette.hex(value), BrandPalette.hex(0xFFFFFF)) >= 3 ? .white : Brand.navy
+        return BrandPalette.contrast(BrandPalette.hex(value), BrandPalette.hex(0xFFFFFF)) >= 3 ? .white : Brand.ink
     }
     private var inviter: String { info?.from.name.flatMap { $0.isEmpty ? nil : $0 } ?? String(localized: "Alguém") }
     private var organization: String { info?.organization?.name ?? "" }
@@ -54,13 +54,13 @@ struct InviteView: View {
                             .font(.headline)
                             .foregroundStyle(Brand.warningText)
                         Button("Fechar") { onClose(false) }
-                            .buttonStyle(NavyButtonStyle())
+                            .buttonStyle(InkButtonStyle())
                     }
                 }
                 .padding(20)
             }
         }
-        .background(Color(.systemGroupedBackground))
+        .background(Brand.background)
         .ignoresSafeArea(edges: .top)
         .task { await load() }
         // Entrou nesta tela: aceita sozinho. Convite de organização espera a pessoa escolher o que compartilha.
@@ -88,7 +88,7 @@ struct InviteView: View {
                 }
             }
             .frame(width: 88, height: 88)
-            .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+            .clipShape(RoundedRectangle(cornerRadius: Brand.corner, style: .continuous))
             .accessibilityHidden(true)
             Text(info?.brand?.name.flatMap { $0.isEmpty ? nil : $0 } ?? info?.organization?.name ?? info?.group ?? "SportOS Training")
                 .font(.title2.weight(.black))
@@ -150,7 +150,7 @@ struct InviteView: View {
         HStack(alignment: .top, spacing: 12) {
             Image(systemName: icon)
                 .font(.headline)
-                .foregroundStyle(tint == Brand.navy ? Color.accentColor : tint)
+                .foregroundStyle(tint == Brand.ink ? Color.accentColor : tint)
                 .frame(width: 26)
             VStack(alignment: .leading, spacing: 2) {
                 Text(title).font(.subheadline.weight(.heavy))
@@ -166,9 +166,9 @@ struct InviteView: View {
             Button {
                 Task { await accept() }
             } label: {
-                if isAccepting { ProgressView().tint(Brand.navy) } else { Text("Aceitar") }
+                if isAccepting { ProgressView().tint(Brand.ink) } else { Text("Aceitar") }
             }
-            .buttonStyle(LimeButtonStyle())
+            .buttonStyle(PrimaryButtonStyle())
             .disabled(isAccepting || (needsAge && !adult))
         } else {
             VStack(alignment: .leading, spacing: 8) {
@@ -204,7 +204,7 @@ struct InviteView: View {
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
             Button("Continuar") { onClose(true) }
-                .buttonStyle(LimeButtonStyle())
+                .buttonStyle(PrimaryButtonStyle())
         }
     }
 

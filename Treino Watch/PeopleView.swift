@@ -521,7 +521,7 @@ struct PeopleView: View {
                     } label: {
                         Label("Recado", systemImage: "text.bubble.fill")
                     }
-                    .tint(Brand.navy)
+                    .tint(Brand.ink)
                 }
                 .contextMenu {
                     Button { noteFor = s } label: { Label("Mandar recado", systemImage: "text.bubble") }
@@ -665,7 +665,7 @@ struct InviteSheet: View {
                 ShareLink(item: invite.text ?? invite.url) {
                     Label("Enviar convite", systemImage: "square.and.arrow.up")
                 }
-                .buttonStyle(LimeButtonStyle())
+                .buttonStyle(PrimaryButtonStyle())
                 Text("Quem tem o app abre o link e aceita. Quem não tem o app vê na página do convite como instalar e depois digita o código em Equipe → Tenho um código.")
                     .font(.footnote)
                     .foregroundStyle(.secondary)

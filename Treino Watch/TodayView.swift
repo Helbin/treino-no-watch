@@ -21,7 +21,7 @@ struct TodayView: View {
                 WeekStrip(selectedDay: $selectedDay)
                     .padding(.horizontal)
                     .padding(.bottom, 10)
-                    .background(Color(.secondarySystemGroupedBackground))
+                    .background(Brand.surface)
 
                 Divider()
 
@@ -47,7 +47,7 @@ struct TodayView: View {
                     }
                     .padding()
                 }
-                .background(Color(.systemGroupedBackground))
+                .background(Brand.background)
                 .refreshable {
                     await health.load()
                     await store.refreshAll(health: health)
@@ -107,7 +107,7 @@ private struct WeekStrip: View {
                             .font(.caption.weight(.heavy))
                             .padding(.horizontal, 12)
                             .padding(.vertical, 6)
-                            .background(Color(.tertiarySystemFill), in: Capsule())
+                            .background(Brand.fill, in: Capsule())
                             .frame(minHeight: 44)
                             .contentShape(Rectangle())
                     }

@@ -75,9 +75,9 @@ struct FeedRow: View {
         HStack(alignment: .top, spacing: 12) {
             Text(verbatim: String(post.author.name.prefix(1)).uppercased())
                 .font(.headline.weight(.black))
-                .foregroundStyle(Brand.navy)
+                .foregroundStyle(Brand.ink)
                 .frame(width: 40, height: 40)
-                .background(post.mine ? Brand.lime : Brand.cyan, in: Circle())
+                .background(post.mine ? Brand.primary : Brand.aqua, in: Circle())
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 3) {
                 Text(post.mine ? String(localized: "Você treinou") : String(localized: "\(firstName) treinou"))
@@ -102,8 +102,8 @@ struct FeedRow: View {
                             .font(.footnote.weight(.heavy))
                             .padding(.horizontal, 10)
                             .padding(.vertical, 6)
-                            .foregroundStyle(post.applauded ? Brand.navy : .primary)
-                            .background(post.applauded ? Brand.lime : Color(.tertiarySystemFill), in: Capsule())
+                            .foregroundStyle(post.applauded ? Brand.ink : .primary)
+                            .background(post.applauded ? Brand.primary : Brand.fill, in: Capsule())
                     }
                     .buttonStyle(.borderless)
                     .disabled(post.mine)

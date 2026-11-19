@@ -41,7 +41,7 @@ struct HealthIntroView: View {
                     } label: {
                         Text("Continuar")
                     }
-                    .buttonStyle(LimeButtonStyle())
+                    .buttonStyle(PrimaryButtonStyle())
                     Button("Agora não") {
                         health.dismissIntro()
                         dismiss()

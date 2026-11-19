@@ -32,7 +32,7 @@ struct TurmaSummaryCard: View {
         .padding(.horizontal, 12)
         .padding(.vertical, 10)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .background(Brand.surface, in: RoundedRectangle(cornerRadius: Brand.corner, style: .continuous))
         .accessibilityElement(children: .combine)
     }
 }
@@ -46,7 +46,7 @@ struct BrandEditorSection: View {
     @State private var newLogo: Data?
     @State private var removeLogo = false
     @State private var useColor = false
-    @State private var color = Brand.lime
+    @State private var color = Brand.primary
     @State private var isSaving = false
     @State private var status: String?
 
@@ -67,7 +67,7 @@ struct BrandEditorSection: View {
                     }
                 }
                 .frame(width: 52, height: 52)
-                .background(Color(.tertiarySystemFill), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                .background(Brand.fill, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                 .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
                 .accessibilityHidden(true)
                 TextField("Nome da assessoria", text: $name)

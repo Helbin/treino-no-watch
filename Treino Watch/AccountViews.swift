@@ -638,7 +638,7 @@ struct NoticesCard: View {
                     .font(.subheadline.weight(.semibold))
             }
             .padding()
-            .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 14))
+            .background(Brand.surface, in: RoundedRectangle(cornerRadius: 14))
         } else if !account.notices.isEmpty {
             VStack(alignment: .leading, spacing: 8) {
                 Label("Avisos e recados", systemImage: "bell.badge.fill")

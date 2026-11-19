@@ -94,10 +94,10 @@ struct YouView: View {
                 }
             }
                 .font(.title2.weight(.black))
-                .foregroundStyle(Brand.lime)
+                .foregroundStyle(Brand.primary)
                 .frame(width: 60, height: 60)
-                .background(Brand.navy, in: Circle())
-                .overlay(Circle().strokeBorder(Brand.lime, lineWidth: 3))
+                .background(Brand.ink, in: Circle())
+                .overlay(Circle().strokeBorder(Brand.primary, lineWidth: 3))
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text(name.flatMap { $0.isEmpty ? nil : $0 } ?? String(localized: "Você"))

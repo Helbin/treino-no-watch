@@ -17,9 +17,9 @@ struct SettingsView: View {
                     HStack(spacing: 12) {
                         Text(verbatim: String((account.user?.name ?? "").prefix(1)).uppercased())
                             .font(.title3.weight(.black))
-                            .foregroundStyle(Brand.lime)
+                            .foregroundStyle(Brand.primary)
                             .frame(width: 48, height: 48)
-                            .background(Brand.navy, in: Circle())
+                            .background(Brand.ink, in: Circle())
                             .accessibilityHidden(true)
                         VStack(alignment: .leading, spacing: 2) {
                             Text(account.user.map { $0.name.isEmpty ? String(localized: "Sua conta") : $0.name }

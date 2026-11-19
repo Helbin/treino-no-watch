@@ -232,7 +232,7 @@ struct ShareCardView: View {
     }
 
     private var plain: some View {
-        LinearGradient(colors: [accent.mix(with: Brand.navy, by: 0.75), Brand.navy, .black],
+        LinearGradient(colors: [accent.mix(with: Brand.ink, by: 0.75), Brand.ink, .black],
                        startPoint: .topLeading, endPoint: .bottomTrailing)
             .frame(width: size.width, height: size.height)
     }
@@ -248,7 +248,7 @@ struct ShareCardView: View {
             LinearGradient(colors: [.black.opacity(0.7), .black.opacity(0.4), .clear],
                            startPoint: layout.isLeading ? .leading : .trailing, endPoint: layout.isLeading ? .trailing : .leading)
         case .box:
-            RoundedRectangle(cornerRadius: 18, style: .continuous).fill(.black.opacity(0.5))
+            RoundedRectangle(cornerRadius: Brand.corner, style: .continuous).fill(.black.opacity(0.5))
         }
     }
 
@@ -370,10 +370,10 @@ struct ShareCardView: View {
             .font(.system(size: 10, weight: .heavy))
             .lineLimit(1)
             .minimumScaleFactor(0.7)
-            .foregroundStyle(Brand.navy)
+            .foregroundStyle(Brand.ink)
             .padding(.horizontal, 8)
             .padding(.vertical, 4)
-            .background(Brand.lime, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+            .background(Brand.primary, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
             .shadow(color: .clear, radius: 0)
     }
 
@@ -724,7 +724,7 @@ struct ShareCardSheet: View {
         } label: {
             VStack(spacing: 4) {
                 ZStack(alignment: .topLeading) {
-                    RoundedRectangle(cornerRadius: 6, style: .continuous).fill(Color(.tertiarySystemFill))
+                    RoundedRectangle(cornerRadius: 6, style: .continuous).fill(Brand.fill)
                     RoundedRectangle(cornerRadius: 2)
                         .fill(Color.primary.opacity(0.55))
                         .frame(width: metrics.width * k, height: metrics.height * k)
@@ -760,11 +760,11 @@ struct ShareCardSheet: View {
             Task { await share() }
         } label: {
             HStack(spacing: 8) {
-                if rendering { ProgressView().tint(Brand.navy) } else { Image(systemName: "square.and.arrow.up") }
+                if rendering { ProgressView().tint(Brand.ink) } else { Image(systemName: "square.and.arrow.up") }
                 Text("Compartilhar imagem")
             }
         }
-        .buttonStyle(LimeButtonStyle())
+        .buttonStyle(PrimaryButtonStyle())
         .disabled(rendering || (options.background == .map && hasRoute && map == nil))
         .padding(.horizontal, 20)
         .padding(.vertical, 8)

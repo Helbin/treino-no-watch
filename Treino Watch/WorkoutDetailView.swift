@@ -45,7 +45,7 @@ struct WorkoutDetailView: View {
                             } label: {
                                 Label("Abrir no relógio", systemImage: "applewatch")
                             }
-                            .buttonStyle(LimeButtonStyle())
+                            .buttonStyle(PrimaryButtonStyle())
                         }
                         if canRecord {
                             if showWatch {
@@ -63,7 +63,7 @@ struct WorkoutDetailView: View {
                                 } label: {
                                     Label("Gravar com o iPhone", systemImage: "iphone.radiowaves.left.and.right")
                                 }
-                                .buttonStyle(LimeButtonStyle())
+                                .buttonStyle(PrimaryButtonStyle())
                             }
                         }
                     }

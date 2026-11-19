@@ -22,10 +22,10 @@ struct TodayDashboard: View {
                          icon: "flame.fill", foreground: Brand.onAccentSoft, background: Brand.accentSoft)
                         .accessibilityLabel(String(localized: "\(streak) semanas seguidas com treino"))
                 }
-                chip(goalText(goal), icon: "target", foreground: .primary, background: Color(.secondarySystemGroupedBackground))
+                chip(goalText(goal), icon: "target", foreground: .primary, background: Brand.surface)
                     .accessibilityLabel(String(localized: "Meta da semana: \(goal.done) de \(goal.planned) treinos"))
                 if let night = sleep.lastNight {
-                    chip(sleepText(night), icon: "bed.double.fill", foreground: .primary, background: Color(.secondarySystemGroupedBackground))
+                    chip(sleepText(night), icon: "bed.double.fill", foreground: .primary, background: Brand.surface)
                 }
             }
 
@@ -119,7 +119,7 @@ struct TodayDashboard: View {
                         }
                         dismissedSuggestion = "\(weekKey)|\(insight.id)"
                     }
-                    .buttonStyle(NavyButtonStyle())
+                    .buttonStyle(InkButtonStyle())
                 }
                 Button("Agora não") {
                     withAnimation { dismissedSuggestion = "\(weekKey)|\(insight.id)" }
