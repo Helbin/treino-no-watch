@@ -478,17 +478,32 @@ struct ConnectClaudeView: View {
     var body: some View {
         List {
             Section {
-                step(1, String(localized: "No Claude (site ou app no computador), abra Configurações → Conectores → Adicionar conector personalizado."))
-                step(2, String(localized: "Nome: SportOS Training. Endereço:"))
-                HStack {
-                    Text(connectorURL)
-                        .font(.footnote.monospaced())
-                        .textSelection(.enabled)
-                    Spacer()
-                    copyButton(connectorURL, id: "url")
+                Link(destination: ServerSettings.claudeInstallURL) {
+                    Label("Conectar ao Claude", systemImage: "link")
+                        .font(.headline)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 6)
                 }
-                step(3, String(localized: "Toque em Conectar e entre com esta mesma conta (Apple, Google ou e-mail e senha). Confira na tela de permissão que o destino é o Claude e toque em Permitir. Depois, o conector aparece também no Claude do celular."))
-                Link("Abrir os conectores do Claude", destination: URL(string: "https://claude.ai/settings/connectors")!)
+                .buttonStyle(.borderedProminent)
+                .listRowBackground(Color.clear)
+                .listRowInsets(EdgeInsets())
+                step(1, String(localized: "Toque em Conectar ao Claude: ele abre com o nome e o endereço do conector já preenchidos. Se pedir, entre na sua conta do Claude."))
+                step(2, String(localized: "Confira os dados e confirme para adicionar o conector."))
+                step(3, String(localized: "Toque em Conectar e entre com esta mesma conta do SportOS. Confira na tela de permissão que o destino é o Claude e toque em Permitir."))
+                DisclosureGroup("O botão não funcionou? Adicione pelo endereço") {
+                    step(1, String(localized: "No Claude (site ou app no computador), abra Configurações → Conectores → Adicionar conector personalizado."))
+                    step(2, String(localized: "Nome: SportOS Training. Endereço:"))
+                    HStack {
+                        Text(connectorURL)
+                            .font(.footnote.monospaced())
+                            .textSelection(.enabled)
+                        Spacer()
+                        copyButton(connectorURL, id: "url")
+                    }
+                    step(3, String(localized: "Toque em Conectar e entre com esta mesma conta (Apple, Google ou e-mail e senha). Confira na tela de permissão que o destino é o Claude e toque em Permitir. Depois, o conector aparece também no Claude do celular."))
+                    Link("Abrir os conectores do Claude", destination: URL(string: "https://claude.ai/settings/connectors")!)
+                }
+                .font(.subheadline)
             } header: {
                 Text("Conectar (uma vez)")
             } footer: {

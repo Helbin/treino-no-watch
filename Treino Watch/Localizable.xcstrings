@@ -2616,6 +2616,16 @@
         }
       }
     },
+    "Conectar ao Claude": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connect to Claude"
+          }
+        }
+      }
+    },
     "Conecte seu relógio": {
       "localizations": {
         "en": {
@@ -2652,6 +2662,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Claude connections"
+          }
+        }
+      }
+    },
+    "Confira os dados e confirme para adicionar o conector.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check the details and confirm to add the connector."
           }
         }
       }
@@ -6732,6 +6752,16 @@
         }
       }
     },
+    "O botão não funcionou? Adicione pelo endereço": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Did the button not work? Add it by address"
+          }
+        }
+      }
+    },
     "O calendário continua no iPhone e na nuvem. Para voltar, é só entrar de novo.": {
       "localizations": {
         "en": {
@@ -9091,6 +9121,16 @@
         }
       }
     },
+    "SportOS Training: mude o treino no app e este evento acompanha.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SportOS Training: change the workout in the app and this event follows."
+          }
+        }
+      }
+    },
     "Stories": {},
     "Sua conta": {
       "localizations": {
@@ -9462,12 +9502,32 @@
         }
       }
     },
+    "Toque em Conectar ao Claude: ele abre com o nome e o endereço do conector já preenchidos. Se pedir, entre na sua conta do Claude.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap Connect to Claude: it opens with the connector name and address already filled in. If asked, sign in to your Claude account."
+          }
+        }
+      }
+    },
     "Toque em Conectar e entre com esta mesma conta (Apple, Google ou e-mail e senha). Confira na tela de permissão que o destino é o Claude e toque em Permitir. Depois, o conector aparece também no Claude do celular.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Tap Connect and sign in with this same account (Apple, Google or e-mail and password). Check on the permission screen that the destination is Claude and tap Allow. After that, the connector also appears in Claude on your phone."
+          }
+        }
+      }
+    },
+    "Toque em Conectar e entre com esta mesma conta do SportOS. Confira na tela de permissão que o destino é o Claude e toque em Permitir.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap Connect and sign in with this same SportOS account. On the permission screen, check that the destination is Claude and tap Allow."
           }
         }
       }
@@ -9628,16 +9688,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Workout started."
-          }
-        }
-      }
-    },
-    "SportOS Training: mude o treino no app e este evento acompanha.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "SportOS Training: change the workout in the app and this event follows."
           }
         }
       }

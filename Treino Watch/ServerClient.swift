@@ -47,6 +47,23 @@ enum ServerSettings {
     /// Endereço que a pessoa cola no Claude para ligar o conector.
     static var connectorURL: String { baseURL.absoluteString + "/mcp" }
 
+    /// Abre no Claude a janela "Adicionar conector personalizado" com o nome e o endereço já preenchidos. A pessoa só
+    /// confere e confirma lá; depois o Claude chama a tela de permissão do SportOS.
+    static var claudeInstallURL: URL {
+        var parts = URLComponents(string: "https://claude.ai/customize/connectors")!
+        parts.queryItems = [
+            URLQueryItem(name: "modal", value: "add-custom-connector"),
+            URLQueryItem(name: "connectorName", value: "SportOS Training"),
+            URLQueryItem(name: "connectorUrl", value: connectorURL),
+        ]
+        // O Claude espera o endereço com ":" e "/" codificados.
+        parts.percentEncodedQuery = parts.queryItems?.map { item in
+            let value = (item.value ?? "").addingPercentEncoding(withAllowedCharacters: .alphanumerics.union(CharacterSet(charactersIn: "-._~"))) ?? ""
+            return "\(item.name)=\(value)"
+        }.joined(separator: "&")
+        return parts.url!
+    }
+
     static var token: String? { Keychain.get(accessKey) }
     static var isSignedIn: Bool { Keychain.get(refreshKey) != nil }
     static let userIDKey = "contaUsuarioID"
