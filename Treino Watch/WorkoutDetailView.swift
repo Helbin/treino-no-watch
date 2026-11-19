@@ -35,7 +35,7 @@ struct WorkoutDetailView: View {
         // O iPhone grava e guia por voz corrida ao ar livre (esteira não tem GPS).
         let canRecord = spec.activity == .running && !spec.isIndoor && done == nil
         let showWatch = !usesPhone
-        List {
+        List { Group {
             if showWatch || canRecord {
                 Section {
                     VStack(spacing: 10) {
@@ -155,6 +155,11 @@ struct WorkoutDetailView: View {
                 }
             }
         }
+        // Linhas com o cartão da marca, no lugar do cinza do sistema.
+        .listRowBackground(Brand.surface)
+        }
+        .scrollContentBackground(.hidden)
+        .background(Brand.background)
         .brandList()
         .navigationTitle(spec.name)
         .navigationBarTitleDisplayMode(.inline)

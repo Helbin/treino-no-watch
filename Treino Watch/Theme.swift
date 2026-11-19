@@ -62,8 +62,6 @@ extension View {
     func brandList() -> some View {
         self
             .listStyle(.insetGrouped)
-            .scrollContentBackground(.hidden)
-            .background(Brand.background)
             .headerProminence(.increased)
             .listSectionSpacing(18)
             .environment(\.defaultMinListRowHeight, 50)
@@ -77,6 +75,9 @@ extension View {
             .background(background, in: RoundedRectangle(cornerRadius: Brand.corner, style: .continuous))
     }
 }
+
+/// O tema, para os arquivos que têm um tipo próprio chamado `Brand` (a marca do relógio, em `WatchConnectView`).
+typealias AppBrand = Brand
 
 /// Botão principal: ciano da marca com texto escuro.
 struct PrimaryButtonStyle: ButtonStyle {
@@ -93,6 +94,18 @@ struct PrimaryButtonStyle: ButtonStyle {
     }
 }
 
+/// Botão principal pequeno, para dentro de uma linha (Enviar, Aplicar): cápsula ciano, do tamanho do texto.
+struct CompactPrimaryButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.subheadline.weight(.bold))
+            .foregroundStyle(Brand.onPrimary)
+            .padding(.horizontal, 16)
+            .frame(minHeight: 36)
+            .background(configuration.isPressed ? Brand.primaryPressed : Brand.primary, in: Capsule())
+    }
+}
+
 /// Botão secundário: superfície escura da marca com texto branco.
 struct InkButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
@@ -102,6 +115,18 @@ struct InkButtonStyle: ButtonStyle {
             .frame(maxWidth: .infinity, minHeight: 46)
             .background(configuration.isPressed ? Brand.inkSoft : Brand.ink,
                         in: RoundedRectangle(cornerRadius: Brand.buttonCorner, style: .continuous))
+    }
+}
+
+/// Campo de texto fora de formulário (entrar na conta, código de convite): preenchimento discreto e canto da marca,
+/// no lugar da caixa do sistema, que fica preta no modo escuro.
+struct BrandFieldStyle: TextFieldStyle {
+    func _body(configuration: TextField<Self._Label>) -> some View {
+        configuration
+            .padding(.horizontal, 14)
+            .frame(minHeight: 48)
+            .background(Brand.fill, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(Brand.hairline))
     }
 }
 
@@ -134,16 +159,6 @@ extension UIColor {
             let c = traits.userInterfaceStyle == .dark ? pair.dark : pair.light
             return UIColor(red: c.r, green: c.g, blue: c.b, alpha: 1)
         }
-    }
-}
-
-enum BrandAppearance {
-    /// Fundo das listas e formulários do sistema (Ajustes, Privacidade, Perfil…): o da marca no lugar do cinza do
-    /// iOS. As linhas continuam com o cartão padrão do sistema. Chamado uma vez, ao abrir o app.
-    static func apply() {
-        let background = UIColor(BrandPalette.background)
-        UITableView.appearance().backgroundColor = background
-        UICollectionView.appearance().backgroundColor = background
     }
 }
 

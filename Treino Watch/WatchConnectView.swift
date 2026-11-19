@@ -70,7 +70,7 @@ struct WatchConnectView: View {
     ]
 
     var body: some View {
-        Form {
+        Form { Group {
             Section {
                 Text("O app lê os treinos feitos com qualquer relógio que grave no app Saúde do iPhone. O envio do treino do plano para o relógio, hoje, só existe no Apple Watch; nas outras marcas o iPhone guia por voz.")
                     .font(.subheadline)
@@ -103,6 +103,11 @@ struct WatchConnectView: View {
             .font(.footnote)
             .foregroundStyle(.secondary)
         }
+        // Linhas com o cartão da marca, no lugar do cinza do sistema.
+        .listRowBackground(AppBrand.surface)
+        }
+        .scrollContentBackground(.hidden)
+        .background(AppBrand.background)
         .navigationTitle("Conecte seu relógio")
         .navigationBarTitleDisplayMode(.inline)
     }

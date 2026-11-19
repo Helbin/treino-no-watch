@@ -152,9 +152,14 @@ struct BrandEditorSection: View {
 /// Equipe → Meus alunos → Minha assessoria: a marca que aparece no cartão e no painel dos alunos.
 struct AssessoriaView: View {
     var body: some View {
-        Form {
+        Form { Group {
             BrandEditorSection()
         }
+        // Linhas com o cartão da marca, no lugar do cinza do sistema.
+        .listRowBackground(Brand.surface)
+        }
+        .scrollContentBackground(.hidden)
+        .background(Brand.background)
         .navigationTitle("Minha assessoria")
         .navigationBarTitleDisplayMode(.inline)
     }

@@ -62,7 +62,7 @@ struct PrivacySettingsView: View {
     }
 
     var body: some View {
-        Form {
+        Form { Group {
             Section {
                 VStack(alignment: .leading, spacing: 8) {
                     if onboarding {
@@ -135,6 +135,11 @@ struct PrivacySettingsView: View {
                     .font(.footnote)
             }
         }
+        // Linhas com o cartão da marca, no lugar do cinza do sistema.
+        .listRowBackground(Brand.surface)
+        }
+        .scrollContentBackground(.hidden)
+        .background(Brand.background)
         .navigationTitle("Privacidade")
         .navigationBarTitleDisplayMode(.inline)
         .interactiveDismissDisabled(onboarding)
@@ -191,7 +196,7 @@ struct AthleteProfileView: View {
     }
 
     var body: some View {
-        Form {
+        Form { Group {
             Section {
                 TextField("Ex.: 10 km abaixo de 55 min", text: $form.objetivo, axis: .vertical)
             } header: {
@@ -323,6 +328,11 @@ struct AthleteProfileView: View {
                 }
             }
         }
+        // Linhas com o cartão da marca, no lugar do cinza do sistema.
+        .listRowBackground(Brand.surface)
+        }
+        .scrollContentBackground(.hidden)
+        .background(Brand.background)
         .scrollDismissesKeyboard(.interactively)
         .toolbar {
             ToolbarItemGroup(placement: .keyboard) {
@@ -476,7 +486,7 @@ struct ConnectClaudeView: View {
     ]
 
     var body: some View {
-        List {
+        List { Group {
             Section {
                 Link(destination: ServerSettings.claudeInstallURL) {
                     Label("Conectar ao Claude", systemImage: "link")
@@ -484,7 +494,7 @@ struct ConnectClaudeView: View {
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 6)
                 }
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(PrimaryButtonStyle())
                 .listRowBackground(Color.clear)
                 .listRowInsets(EdgeInsets())
                 step(1, String(localized: "Toque em Conectar ao Claude: ele abre com o nome e o endereço do conector já preenchidos. Se pedir, entre na sua conta do Claude."))
@@ -574,6 +584,11 @@ struct ConnectClaudeView: View {
                 DisclaimerText()
             }
         }
+        // Linhas com o cartão da marca, no lugar do cinza do sistema.
+        .listRowBackground(Brand.surface)
+        }
+        .scrollContentBackground(.hidden)
+        .background(Brand.background)
         .navigationTitle("Usar com o Claude")
         .navigationBarTitleDisplayMode(.inline)
     }

@@ -23,8 +23,10 @@ existir um guia formal, ele vale mais que este documento: ajuste aqui e em `Them
 
 - `BrandPalette.swift`: os valores, sem SwiftUI, com o teste de contraste (`scripts/testar-app.sh`).
 - `Theme.swift`: `Brand.primary`, `Brand.ink…`, `Brand.background`, `Brand.surface`, `Brand.fill`, os botões
-  (`PrimaryButtonStyle`, `InkButtonStyle`) e `BrandAppearance.apply()`, que troca o fundo cinza das listas do
-  sistema pelo fundo da marca.
+  (`PrimaryButtonStyle`, `CompactPrimaryButtonStyle`, `InkButtonStyle`) e o campo de texto (`BrandFieldStyle`).
+- Listas e formulários: cada `List`/`Form` leva `.listRowBackground(Brand.surface)` no conteúdo e
+  `.scrollContentBackground(.hidden)` com `.background(Brand.background)`. Sem isso o iOS desenha o cinza do
+  sistema, que destoa no modo escuro. **Lista nova: copie o padrão de uma existente.**
 - `Assets.xcassets`: `AccentColor` (ciano escurecido no claro, ciano da marca no escuro), `SportOSMark` (muda
   com o modo) e `SportOSMarkOnDark` (sempre a versão para fundo escuro).
 
@@ -40,3 +42,18 @@ do ícone do app, que é o que o diferencia do ícone do SportOS na tela de iní
 - Texto sobre o ciano da marca é sempre `Brand.onPrimary`.
 - Laranja e âmbar são só para atenção (ritmo fora da faixa, GPS fraco, pausa). Não são cores da marca.
 - As cores das medalhas (céu, água, chama, bronze, prata, ouro) ficam restritas a medalhas e desafios.
+
+## Tipografia
+
+A fonte é a do sistema (San Francisco), sem o desenho arredondado que o app usava antes: é a mais próxima da
+fonte do portal. Títulos em negrito; o itálico fica só no "Training" ao lado da marca.
+
+## Como revisar as telas
+
+No Simulador, com o build Debug: `-abaInicial N` abre uma aba e `-telaCaptura
+ajustes|privacidade|claude|gravar|boasvindas|treino|relogio` abre uma tela interna por cima (ver
+`docs/app/README.md` para os outros argumentos). Revisadas em 19/11/2026, nos modos claro e escuro: Hoje, Plano,
+Equipe (sem conta), Você (Evolução, Medalhas, Recordes), Ajustes, Privacidade, Usar com o Claude, escolha do que
+gravar, boas-vindas, detalhe do treino e conexão do relógio. **Não revisadas:** gravação em andamento, resumo
+do treino feito, cartão de compartilhar, editor de treino, análise do treino e as telas de quem tem conta
+(equipe, alunos, convites).

@@ -14,7 +14,7 @@ struct YouView: View {
 
     var body: some View {
         NavigationStack {
-            List {
+            List { Group {
                 header
 
                 Section {
@@ -54,6 +54,11 @@ struct YouView: View {
                     }
                 }
             }
+            // Linhas com o cartão da marca, no lugar do cinza do sistema.
+            .listRowBackground(Brand.surface)
+            }
+            .scrollContentBackground(.hidden)
+            .background(Brand.background)
             .brandList()
             .navigationTitle("Você")
             .toolbar {

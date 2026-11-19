@@ -61,7 +61,6 @@ struct RecordingView: View {
             }
         }
         .foregroundStyle(.white)
-        .fontDesign(.rounded)
         .confirmationDialog("Terminar a corrida?", isPresented: $confirmFinish, titleVisibility: .visible) {
             Button("Terminar e salvar") {
                 Task { _ = await recorder.finish(health: health) }
@@ -455,16 +454,11 @@ struct RecordTabButton: View {
 
     var body: some View {
         Button(action: action) {
-            VStack(spacing: 1) {
-                Image(systemName: recorder.isActive ? "record.circle.fill" : "record.circle")
-                    .font(.system(size: 26, weight: .bold))
-                Text(recorder.isActive ? "Gravando" : "Gravar")
-                    .font(.caption2.weight(.black))
-            }
-            // O botão tem tamanho fixo (66 pt): o texto não pode crescer além disso.
-            .dynamicTypeSize(...DynamicTypeSize.xLarge)
-            .foregroundStyle(recorder.isActive ? Color.white : Brand.ink)
-            .frame(width: 66, height: 66)
+            // Só o ícone: o nome ("Gravar") já está na barra, logo abaixo.
+            Image(systemName: recorder.isActive ? "record.circle.fill" : "record.circle")
+                .font(.system(size: 30, weight: .bold))
+                .foregroundStyle(recorder.isActive ? Color.white : Brand.onPrimary)
+                .frame(width: 60, height: 60)
             .background(recorder.isActive ? Color.red : Brand.primary, in: Circle())
             .overlay(Circle().strokeBorder(Brand.surface, lineWidth: 4))
             .shadow(color: .black.opacity(0.25), radius: 6, y: 2)

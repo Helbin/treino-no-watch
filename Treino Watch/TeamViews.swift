@@ -203,7 +203,7 @@ struct GroupDetailView: View {
     @State private var errorText: String?
 
     var body: some View {
-        List {
+        List { Group {
             Section {
                 Button {
                     Task { await makeInvite() }
@@ -233,6 +233,11 @@ struct GroupDetailView: View {
                 Button("Sair do grupo", role: .destructive) { confirmLeave = true }
             }
         }
+        // Linhas com o cartão da marca, no lugar do cinza do sistema.
+        .listRowBackground(Brand.surface)
+        }
+        .scrollContentBackground(.hidden)
+        .background(Brand.background)
         .brandList()
         .navigationTitle(group.name)
         .navigationBarTitleDisplayMode(.inline)
@@ -286,7 +291,7 @@ struct ShareToTeamSheet: View {
 
     var body: some View {
         NavigationStack {
-            Form {
+            Form { Group {
                 if !account.isSignedIn {
                     Section {
                         Text("Entre na sua conta (aba Equipe) para usar o mural.")
@@ -318,6 +323,11 @@ struct ShareToTeamSheet: View {
                     }
                 }
             }
+            // Linhas com o cartão da marca, no lugar do cinza do sistema.
+            .listRowBackground(Brand.surface)
+            }
+            .scrollContentBackground(.hidden)
+            .background(Brand.background)
             .navigationTitle("Mostrar no mural")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

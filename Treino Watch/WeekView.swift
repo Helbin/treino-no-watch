@@ -361,7 +361,7 @@ private struct UndatedSheet: View {
 
     var body: some View {
         NavigationStack {
-            List {
+            List { Group {
                 ForEach(store.undatedWorkouts) { spec in
                     NavigationLink {
                         WorkoutDetailView(id: spec.id)
@@ -379,6 +379,11 @@ private struct UndatedSheet: View {
                     ids.forEach { store.delete($0) }
                 }
             }
+            // Linhas com o cartão da marca, no lugar do cinza do sistema.
+            .listRowBackground(Brand.surface)
+            }
+            .scrollContentBackground(.hidden)
+            .background(Brand.background)
             .navigationTitle("Sem data")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -399,10 +404,15 @@ struct MoveSheet: View {
 
     var body: some View {
         NavigationStack {
-            Form {
+            Form { Group {
                 DatePicker("Dia e hora", selection: $date)
                     .datePickerStyle(.graphical)
             }
+            // Linhas com o cartão da marca, no lugar do cinza do sistema.
+            .listRowBackground(Brand.surface)
+            }
+            .scrollContentBackground(.hidden)
+            .background(Brand.background)
             .navigationTitle(spec.name)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

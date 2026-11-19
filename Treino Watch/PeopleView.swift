@@ -118,7 +118,7 @@ private struct EmailSignInForm: View {
                 Text(creating ? "Criar conta" : "Entrar")
                     .frame(maxWidth: .infinity, minHeight: 34)
             }
-            .buttonStyle(.borderedProminent)
+            .buttonStyle(PrimaryButtonStyle())
             .disabled(!canSend || account.isWorking)
             Button(creating ? String(localized: "Já tenho conta") : String(localized: "Criar conta com e-mail")) {
                 creating.toggle()
@@ -126,7 +126,7 @@ private struct EmailSignInForm: View {
             .font(.footnote)
             .frame(minHeight: 44)
         }
-        .textFieldStyle(.roundedBorder)
+        .textFieldStyle(BrandFieldStyle())
     }
 }
 
@@ -152,7 +152,7 @@ private struct LinkAccountForm: View {
                 Button("Confirmar com a senha") {
                     Task { await account.confirmLink(password: password, code: nil) }
                 }
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(PrimaryButtonStyle())
                 .disabled(password.isEmpty || account.isWorking)
             }
             if link.methods.contains("EMAIL_CODE") {
@@ -163,7 +163,7 @@ private struct LinkAccountForm: View {
                     Button("Confirmar com o código") {
                         Task { await account.confirmLink(password: nil, code: code) }
                     }
-                    .buttonStyle(.borderedProminent)
+                    .buttonStyle(PrimaryButtonStyle())
                     .disabled(code.isEmpty || account.isWorking)
                 } else {
                     Button("Mandar um código para o e-mail") {
@@ -179,7 +179,7 @@ private struct LinkAccountForm: View {
                 .font(.footnote)
                 .frame(minHeight: 44)
         }
-        .textFieldStyle(.roundedBorder)
+        .textFieldStyle(BrandFieldStyle())
     }
 }
 
@@ -307,7 +307,7 @@ struct PeopleView: View {
     }
 
     private var signedOut: some View {
-        List {
+        List { Group {
             Section {
                 VStack(alignment: .leading, spacing: 8) {
                     Text("Treine com a sua equipe")
@@ -324,11 +324,16 @@ struct PeopleView: View {
                     .listRowBackground(Color.clear)
             }
         }
+        // Linhas com o cartão da marca, no lugar do cinza do sistema.
+        .listRowBackground(Brand.surface)
+        }
+        .scrollContentBackground(.hidden)
+        .background(Brand.background)
         .brandList()
     }
 
     private var peopleList: some View {
-        List {
+        List { Group {
             if isCoach {
                 Section {
                     Picker("Parte", selection: $part) {
@@ -346,6 +351,11 @@ struct PeopleView: View {
                 teamSections
             }
         }
+        // Linhas com o cartão da marca, no lugar do cinza do sistema.
+        .listRowBackground(Brand.surface)
+        }
+        .scrollContentBackground(.hidden)
+        .background(Brand.background)
         .brandList()
         .refreshable {
             await account.refresh()
@@ -722,7 +732,7 @@ struct StudentCalendarView: View {
     }()
 
     var body: some View {
-        List {
+        List { Group {
             Section {
                 HStack {
                     Button {
@@ -809,6 +819,11 @@ struct StudentCalendarView: View {
                 }
             }
         }
+        // Linhas com o cartão da marca, no lugar do cinza do sistema.
+        .listRowBackground(Brand.surface)
+        }
+        .scrollContentBackground(.hidden)
+        .background(Brand.background)
         .brandList()
         .navigationTitle(student.name)
         .navigationBarTitleDisplayMode(.inline)
@@ -929,7 +944,7 @@ private struct NoteSheet: View {
 
     var body: some View {
         NavigationStack {
-            Form {
+            Form { Group {
                 Section {
                     TextField("Escreva o recado", text: $text, axis: .vertical)
                         .lineLimit(3...6)
@@ -950,6 +965,11 @@ private struct NoteSheet: View {
                     Section { ErrorNote(text: errorText).errorRow() }
                 }
             }
+            // Linhas com o cartão da marca, no lugar do cinza do sistema.
+            .listRowBackground(Brand.surface)
+            }
+            .scrollContentBackground(.hidden)
+            .background(Brand.background)
             .navigationTitle("Recado para \(student.name)")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -997,7 +1017,7 @@ struct SendToPersonSheet: View {
 
     var body: some View {
         NavigationStack {
-            List {
+            List { Group {
                 if !account.isSignedIn {
                     Section {
                         Text("Entre na sua conta (aba Equipe ou Você → Ajustes) para mandar treinos a alunos, professores e amigos.")
@@ -1023,6 +1043,11 @@ struct SendToPersonSheet: View {
                     }
                 }
             }
+            // Linhas com o cartão da marca, no lugar do cinza do sistema.
+            .listRowBackground(Brand.surface)
+            }
+            .scrollContentBackground(.hidden)
+            .background(Brand.background)
             .navigationTitle("Enviar “\(spec.name)”")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -1056,8 +1081,7 @@ struct SendToPersonSheet: View {
                         .buttonStyle(.bordered)
                 }
                 Button("Enviar") { Task { await run(contact, schedule: false) } }
-                    .buttonStyle(.borderedProminent)
-                    .foregroundStyle(Brand.onAccent)
+                    .buttonStyle(CompactPrimaryButtonStyle())
             }
         }
     }

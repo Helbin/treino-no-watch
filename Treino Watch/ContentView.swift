@@ -21,6 +21,8 @@ struct ContentView: View {
     @AppStorage(UnitSystem.key) private var units = UnitSystem.automatic.rawValue
     @State private var selectedDay = Calendar.current.startOfDay(for: Date())
     @State private var youSection: YouSection = .evolution
+    /// Tela aberta por cima para capturas no Simulador (`-telaCaptura`). Só em desenvolvimento.
+    @State private var captureScreen: String?
     @State private var choosingRecord = false
     @State private var pickedRecord: RecordChooserSheet.Choice?
     /// Tag do lugar do botão Gravar na barra (não é uma aba de verdade).
@@ -72,9 +74,7 @@ struct ContentView: View {
                 pickedRecord = choice
                 choosingRecord = false
             }
-            .fontDesign(.rounded)
         }
-        .fontDesign(.rounded)
         // Primeira abertura: três passos até o primeiro treino. Quem já tem treinos ou conta não vê.
         .fullScreenCover(isPresented: $showOnboarding) {
             OnboardingView { destination in
@@ -82,7 +82,6 @@ struct ContentView: View {
                 showOnboarding = false
                 if let destination { tab = destination }
             }
-            .fontDesign(.rounded)
         }
         // Treino recém-feito: resumo com recorde, planejado × feito e sequência.
         .fullScreenCover(isPresented: Binding(get: { recorder.isPresented }, set: { recorder.isPresented = $0 })) {
@@ -94,8 +93,26 @@ struct ContentView: View {
         }
         .sheet(item: $celebrating) { entry in
             WorkoutDoneView(entry: entry)
-                .fontDesign(.rounded)
+            }
+        #if DEBUG
+        .fullScreenCover(isPresented: Binding(get: { captureScreen != nil }, set: { if !$0 { captureScreen = nil } })) {
+            switch captureScreen {
+            case "boasvindas": OnboardingView { _ in captureScreen = nil }
+            case "gravar": RecordChooserSheet { _ in captureScreen = nil }
+            default:
+                NavigationStack {
+                    switch captureScreen {
+                    case "privacidade": PrivacySettingsView()
+                    case "claude": ConnectClaudeView()
+                    case "relogio": WatchConnectView()
+                    case "treino":
+                        if let first = store.workouts.first { WorkoutDetailView(id: first.id) }
+                    default: SettingsView()
+                    }
+                }
+            }
         }
+        #endif
         // Trocar a unidade redesenha as abas com distâncias e ritmos na unidade nova.
         .id(units)
         .sheet(item: Binding(
@@ -113,7 +130,6 @@ struct ContentView: View {
                 account.pendingInvite = nil
                 if accepted { tab = 2 }
             }
-            .fontDesign(.rounded)
         }
         // Depois do login, pergunta uma vez se o atleta compartilha os dados do app Saúde.
         .sheet(isPresented: Binding(
@@ -164,6 +180,8 @@ struct ContentView: View {
                     youSection = section
                 }
             }
+            // `-telaCaptura ajustes|privacidade|claude|gravar|boasvindas|treino|relogio` abre essa tela por cima.
+            captureScreen = UserDefaults.standard.string(forKey: "telaCaptura")
             #endif
             // Depois do login, o calendário do iPhone sobe para a conta na hora.
             account.onSignIn = { [store, health] in await store.refreshAll(health: health) }

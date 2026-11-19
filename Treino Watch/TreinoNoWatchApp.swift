@@ -10,7 +10,6 @@ struct TreinoNoWatchApp: App {
     @State private var runRecorder = RunRecorder()
 
     init() {
-        BrandAppearance.apply()
         // Com o app fechado, o app Saúde acorda o app quando um treino novo é gravado, e sai o aviso pós-treino.
         WorkoutNotifier.start()
     }

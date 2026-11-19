@@ -507,7 +507,7 @@ struct ShareCardSheet: View {
 
     var body: some View {
         NavigationStack {
-            Form {
+            Form { Group {
                 Section {
                     preview
                         .frame(maxWidth: .infinity)
@@ -540,6 +540,11 @@ struct ShareCardSheet: View {
                     }
                 }
             }
+            // Linhas com o cartão da marca, no lugar do cinza do sistema.
+            .listRowBackground(Brand.surface)
+            }
+            .scrollContentBackground(.hidden)
+            .background(Brand.background)
             .safeAreaInset(edge: .bottom) { shareButton }
             .navigationTitle("Compartilhar treino")
             .navigationBarTitleDisplayMode(.inline)

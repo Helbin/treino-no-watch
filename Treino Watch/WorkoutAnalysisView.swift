@@ -68,7 +68,7 @@ struct WorkoutAnalysisView: View {
     }
 
     private func content(_ analysis: WorkoutAnalysis) -> some View {
-        List {
+        List { Group {
             Section {
                 HStack(spacing: 14) {
                     if let m = entry.meters, m > 0 { Text(Fmt.km(m)) }
@@ -108,6 +108,11 @@ struct WorkoutAnalysisView: View {
                 zonesSection(analysis)
             }
         }
+        // Linhas com o cartão da marca, no lugar do cinza do sistema.
+        .listRowBackground(Brand.surface)
+        }
+        .scrollContentBackground(.hidden)
+        .background(Brand.background)
     }
 
     // MARK: - Planejado × feito
