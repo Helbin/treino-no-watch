@@ -36,7 +36,12 @@ struct WorkoutDetailView: View {
         let canRecord = spec.activity == .running && !spec.isIndoor && done == nil
         let showWatch = !usesPhone
         List { Group {
-            if showWatch || canRecord {
+            // Treino feito: o resultado e a análise abrem a tela, no lugar de "Abrir no relógio".
+            if let done {
+                Section {
+                    DoneSummary(entry: done, spec: spec)
+                }
+            } else if showWatch || canRecord {
                 Section {
                     VStack(spacing: 10) {
                         if showWatch {
@@ -96,12 +101,6 @@ struct WorkoutDetailView: View {
                 }
             } footer: {
                 Text("Mudou o dia ou a hora? O app reenvia ao relógio sozinho.")
-            }
-
-            if let done {
-                Section {
-                    DoneSummary(entry: done, spec: spec)
-                }
             }
 
             Section("Descrição") {

@@ -139,8 +139,12 @@ struct WorkoutDoneView: View {
                         .lineLimit(2)
                     Text("Treino feito!")
                         .font(.largeTitle.weight(.black))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
                 }
             }
+            // Espaço do botão de fechar, que fica por cima deste canto.
+            .padding(.trailing, 40)
             HStack(spacing: 10) {
                 if let meters = entry.meters, meters > 0 {
                     stat(Fmt.km(meters), String(localized: "distância"))
@@ -170,6 +174,8 @@ struct WorkoutDoneView: View {
             Text(label)
                 .font(.caption.weight(.bold))
                 .foregroundStyle(Brand.inkMuted)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 10)

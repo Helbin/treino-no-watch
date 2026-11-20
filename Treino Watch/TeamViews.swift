@@ -10,6 +10,7 @@ import SwiftUI
 struct MuralSection: View {
     @Environment(AccountStore.self) private var account
     @State private var turningOn = false
+    @State private var confirmLeave = false
 
     var body: some View {
         Section {
@@ -58,10 +59,19 @@ struct MuralSection: View {
         } footer: {
             if account.consents.feed {
                 Button("Você aparece no mural. Parar de aparecer") {
-                    Task { await account.setMural(false) }
+                    confirmLeave = true
                 }
                 .font(.footnote)
+                .frame(minHeight: 44)
             }
+        }
+        .confirmationDialog("Parar de aparecer no mural?", isPresented: $confirmLeave, titleVisibility: .visible) {
+            Button("Parar e apagar minhas publicações", role: .destructive) {
+                Task { await account.setMural(false) }
+            }
+            Button("Continuar no mural", role: .cancel) {}
+        } message: {
+            Text("Suas publicações somem do mural na hora, para todo mundo. Você continua vendo as dos outros.")
         }
     }
 }

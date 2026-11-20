@@ -1775,12 +1775,38 @@
         }
       }
     },
+    "Apagar treino": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete workout"
+          }
+        }
+      }
+    },
     "Apagar treinos passados": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Delete past workouts"
+          }
+        }
+      }
+    },
+    "Apagar “%@” do calendário de %@?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete “%1$@” from %2$@’s calendar?"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apagar “%1$@” do calendário de %2$@?"
           }
         }
       }
@@ -2802,6 +2828,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Keep editing"
+          }
+        }
+      }
+    },
+    "Continuar no mural": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stay on the team feed"
           }
         }
       }
@@ -6998,6 +7034,16 @@
         }
       }
     },
+    "O treino sai do calendário e do relógio de %@ na próxima sincronização. Não dá para desfazer.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The workout leaves %@’s calendar and watch on the next sync. This can’t be undone."
+          }
+        }
+      }
+    },
     "OK": {},
     "Objetivo": {
       "localizations": {
@@ -7199,6 +7245,16 @@
         }
       }
     },
+    "Parar de aparecer no mural?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stop appearing on the team feed?"
+          }
+        }
+      }
+    },
     "Parar de compartilhar?": {
       "localizations": {
         "en": {
@@ -7225,6 +7281,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Stop and delete from server"
+          }
+        }
+      }
+    },
+    "Parar e apagar minhas publicações": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stop and delete my posts"
           }
         }
       }
@@ -9168,6 +9234,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Your session expired. Sign in again."
+          }
+        }
+      }
+    },
+    "Suas publicações somem do mural na hora, para todo mundo. Você continua vendo as dos outros.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your posts disappear from the team feed right away, for everyone. You still see other people’s posts."
           }
         }
       }

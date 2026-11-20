@@ -712,6 +712,7 @@ struct StudentCalendarView: View {
     @State private var copied: String?
     @State private var healthShared = true
     @State private var appliedInitialWeek = false
+    @State private var deleting: Entry?
 
     struct Entry: Identifiable {
         let id: String
@@ -791,13 +792,15 @@ struct StudentCalendarView: View {
                                 Label("Copiar para o meu calendário", systemImage: "square.and.arrow.down")
                             }
                             Button(role: .destructive) {
-                                Task { await delete(entry) }
+                                deleting = entry
                             } label: {
                                 Label("Apagar", systemImage: "trash")
                             }
                         }
+                        // Sem `role: .destructive` a linha não some antes de a pessoa confirmar.
                         .swipeActions {
-                            Button("Apagar", role: .destructive) { Task { await delete(entry) } }
+                            Button("Apagar") { deleting = entry }
+                                .tint(.red)
                         }
                     }
                 } header: {
@@ -844,6 +847,14 @@ struct StudentCalendarView: View {
             appliedInitialWeek = true
         }
         .task(id: weekStart) { await load() }
+        .confirmationDialog("Apagar “\(deleting?.spec.name ?? "")” do calendário de \(student.name)?",
+                            isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }),
+                            titleVisibility: .visible, presenting: deleting) { entry in
+            Button("Apagar treino", role: .destructive) { Task { await delete(entry) } }
+            Button("Cancelar", role: .cancel) {}
+        } message: { _ in
+            Text("O treino sai do calendário e do relógio de \(student.name) na próxima sincronização. Não dá para desfazer.")
+        }
         .sheet(item: $editor) { request in
             WorkoutEditorView(spec: request.spec, isNew: request.isNew,
                               context: String(localized: "Calendário de \(student.name)")) { spec in

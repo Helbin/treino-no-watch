@@ -174,6 +174,8 @@ private struct DayCell: View {
                 .foregroundStyle(isToday ? Color.accentColor : Color.secondary)
             Text(Fmt.format(day, "d"))
                 .font(.callout.weight(.bold).monospacedDigit())
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
                 .frame(width: 34, height: 34)
                 .background(Circle().fill(isSelected ? Color.accentColor : Color.clear))
                 .overlay(Circle().strokeBorder(isToday && !isSelected ? Color.accentColor : Color.clear, lineWidth: 1.5))
@@ -196,6 +198,9 @@ private struct DayCell: View {
             .frame(height: 8)
         }
         .frame(maxWidth: .infinity)
+        // Sete dias lado a lado: acima deste tamanho de letra o número não cabe no círculo (virava "…").
+        // O VoiceOver lê o dia inteiro, e o dia escolhido aparece por extenso logo abaixo da faixa.
+        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
         .accessibilityLabel("\(Fmt.dayTitle(day)), \(workouts.count) treino(s)")

@@ -244,6 +244,36 @@ struct WorkoutFullCard: View {
     @State private var confirmDelete = false
     @State private var sendTo = false
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    private var actionFirst: Bool { featured && dynamicTypeSize.isAccessibilitySize }
+
+    /// Uma ação principal: com Apple Watch, abrir no relógio; sem ele, gravar com o iPhone.
+    @ViewBuilder
+    private func primaryAction(done: HealthStore.Entry?, usesPhone: Bool, canRecord: Bool) -> some View {
+        if done == nil {
+            if usesPhone, canRecord {
+                Button {
+                    recorder.prepare(spec)
+                } label: {
+                    Label("Gravar com o iPhone", systemImage: "iphone.radiowaves.left.and.right")
+                }
+                .buttonStyle(PrimaryButtonStyle())
+            } else if !usesPhone {
+                Button {
+                    showPreview = true
+                } label: {
+                    Label("Abrir no relógio", systemImage: "applewatch")
+                }
+                .buttonStyle(PrimaryButtonStyle())
+                if featured, canRecord {
+                    Text("Já está no app Exercício. Sem o relógio hoje? Toque em Gravar, no centro da barra.")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(.secondary)
+                }
+            }
+        }
+    }
 
     var body: some View {
         let done = health.match(for: spec)
@@ -329,34 +359,19 @@ struct WorkoutFullCard: View {
                 DoneSummary(entry: done, spec: spec)
             }
 
+            // Com letra grande a lista de etapas ocupa a tela: a ação principal sobe para não ficar abaixo da dobra.
+            if actionFirst {
+                primaryAction(done: done, usesPhone: usesPhone, canRecord: canRecord)
+            }
+
             StepsDescription(spec: spec)
                 .padding(featured ? 12 : 0)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .background(featured ? Color.black.opacity(0.25) : Color.clear,
                             in: RoundedRectangle(cornerRadius: 14, style: .continuous))
 
-            // Uma ação principal: com Apple Watch, abrir no relógio; sem ele, gravar com o iPhone.
-            if done == nil {
-                if usesPhone, canRecord {
-                    Button {
-                        recorder.prepare(spec)
-                    } label: {
-                        Label("Gravar com o iPhone", systemImage: "iphone.radiowaves.left.and.right")
-                    }
-                    .buttonStyle(PrimaryButtonStyle())
-                } else if !usesPhone {
-                    Button {
-                        showPreview = true
-                    } label: {
-                        Label("Abrir no relógio", systemImage: "applewatch")
-                    }
-                    .buttonStyle(PrimaryButtonStyle())
-                    if featured, canRecord {
-                        Text("Já está no app Exercício. Sem o relógio hoje? Toque em Gravar, no centro da barra.")
-                            .font(.caption.weight(.semibold))
-                            .foregroundStyle(.secondary)
-                    }
-                }
+            if !actionFirst {
+                primaryAction(done: done, usesPhone: usesPhone, canRecord: canRecord)
             }
 
             NavigationLink {

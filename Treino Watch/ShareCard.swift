@@ -556,7 +556,8 @@ struct ShareCardSheet: View {
         }
         .onAppear {
             if options.brand == nil { options.brand = brands.first?.name }
-            if hasRoute { options.background = .map }
+            // Sem percurso (esteira, musculação) e sem foto, o cartão mostra a cor: o seletor diz isso, e não "Foto".
+            if hasRoute { options.background = .map } else if photo == nil { options.background = .plain }
         }
         // O percurso costuma chegar depois de a tela abrir: sem isso o cartão ficava preto, só com os números.
         .onChange(of: locations.count) { _, count in

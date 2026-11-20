@@ -108,13 +108,19 @@ struct CompactPrimaryButtonStyle: ButtonStyle {
 
 /// Botão secundário: superfície escura da marca com texto branco.
 struct InkButtonStyle: ButtonStyle {
+    @Environment(\.colorScheme) private var colorScheme
+
     func makeBody(configuration: Configuration) -> some View {
-        configuration.label
+        // No modo escuro o fundo da tela (`#060B12`) é quase a cor de `ink`: o botão sumia. Sobe um tom e ganha contorno.
+        let dark = colorScheme == .dark
+        let shape = RoundedRectangle(cornerRadius: Brand.buttonCorner, style: .continuous)
+        return configuration.label
             .font(.subheadline.weight(.bold))
             .foregroundStyle(.white)
             .frame(maxWidth: .infinity, minHeight: 46)
-            .background(configuration.isPressed ? Brand.inkSoft : Brand.ink,
-                        in: RoundedRectangle(cornerRadius: Brand.buttonCorner, style: .continuous))
+            .background(configuration.isPressed ? (dark ? Brand.inkTrack : Brand.inkSoft) : (dark ? Brand.inkSoft : Brand.ink),
+                        in: shape)
+            .overlay(shape.strokeBorder(dark ? Brand.inkTrack : Color.clear))
     }
 }
 

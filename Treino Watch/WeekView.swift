@@ -254,7 +254,11 @@ private struct WeekDayRow: View {
                         .font(.headline.monospacedDigit())
                         .foregroundStyle(isToday ? Color.accentColor : Color.primary)
                 }
-                .frame(width: 36)
+                // Com letra grande a coluna cresce em vez de quebrar "SEG" letra por letra.
+                .lineLimit(1)
+                .fixedSize(horizontal: true, vertical: false)
+                .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+                .frame(minWidth: 36)
                 .frame(minHeight: 44)
                 .contentShape(Rectangle())
             }
