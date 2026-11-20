@@ -99,13 +99,13 @@ struct ReasonNeededCard: View {
                 .fixedSize(horizontal: false, vertical: true)
             TextField("Ex.: dormi mal, vou fazer 10 km em vez de 12", text: text, axis: .vertical)
                 .lineLimit(1...3)
-                .textFieldStyle(.roundedBorder)
+                .textFieldStyle(BrandFieldStyle())
             HStack {
                 Button("Enviar") {
                     store.setAdjustmentReason(text.wrappedValue, for: spec.id)
                     reasons[spec.id] = nil
                 }
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(CompactPrimaryButtonStyle())
                 .disabled(text.wrappedValue.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                 Spacer()
                 Button("Desfazer a mudança") {

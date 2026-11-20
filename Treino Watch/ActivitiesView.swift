@@ -19,7 +19,7 @@ struct ActivitiesView: View {
     }
 
     var body: some View {
-        List {
+        List { Group {
             if let errorText {
                 Section { ErrorNote(text: errorText).errorRow() }
             }
@@ -50,6 +50,12 @@ struct ActivitiesView: View {
                 }
             }
         }
+        // Linhas com o cartão da marca, no lugar do cinza do sistema, e interruptores na cor da marca (não no verde).
+        .listRowBackground(Brand.surface)
+        .tint(Color.accentColor)
+        }
+        .scrollContentBackground(.hidden)
+        .background(Brand.background)
         .brandList()
         .navigationTitle("Atividades")
         .navigationBarTitleDisplayMode(.inline)

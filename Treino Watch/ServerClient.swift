@@ -47,6 +47,23 @@ enum ServerSettings {
     /// Endereço que a pessoa cola no Claude para ligar o conector.
     static var connectorURL: String { baseURL.absoluteString + "/mcp" }
 
+    /// Abre no Claude a janela "Adicionar conector personalizado" com o nome e o endereço já preenchidos. A pessoa só
+    /// confere e confirma lá; depois o Claude chama a tela de permissão do SportOS.
+    static var claudeInstallURL: URL {
+        var parts = URLComponents(string: "https://claude.ai/customize/connectors")!
+        parts.queryItems = [
+            URLQueryItem(name: "modal", value: "add-custom-connector"),
+            URLQueryItem(name: "connectorName", value: "SportOS Training"),
+            URLQueryItem(name: "connectorUrl", value: connectorURL),
+        ]
+        // O Claude espera o endereço com ":" e "/" codificados.
+        parts.percentEncodedQuery = parts.queryItems?.map { item in
+            let value = (item.value ?? "").addingPercentEncoding(withAllowedCharacters: .alphanumerics.union(CharacterSet(charactersIn: "-._~"))) ?? ""
+            return "\(item.name)=\(value)"
+        }.joined(separator: "&")
+        return parts.url!
+    }
+
     static var token: String? { Keychain.get(accessKey) }
     static var isSignedIn: Bool { Keychain.get(refreshKey) != nil }
     static let userIDKey = "contaUsuarioID"
@@ -69,12 +86,18 @@ enum ServerSettings {
     static let shareClaudeKey = "compartilharSaudeClaude"
     static let shareOrganizationsKey = "compartilharSaudeOrganizacoes"
     static let shareHealthProfileKey = "compartilharPerfilSaude"
+    static let shareWorkoutDetailKey = "compartilharDetalhesTreino"
     static let consentChosenKey = "consentimentoSaudeEscolhido"
     /// Só manda ao servidor o que vem do app Saúde se o atleta autorizou ao menos um destino (professores, uma
     /// organização ou o Claude). O mural sozinho não conta.
     static var healthSharingAllowed: Bool {
         let d = UserDefaults.standard
         return d.bool(forKey: shareCoachesKey) || d.bool(forKey: shareClaudeKey) || d.bool(forKey: shareOrganizationsKey)
+    }
+    /// O detalhe de cada treino (etapas, FC, potência, altitude) só sai do iPhone com a categoria própria ligada para
+    /// alguém, além dos treinos realizados.
+    static var workoutDetailSharingAllowed: Bool {
+        healthSharingAllowed && UserDefaults.standard.bool(forKey: shareWorkoutDetailKey)
     }
     /// O retrato do app Saúde e as medidas do corpo no perfil precisam da categoria "perfil de saúde".
     static var healthProfileSharingAllowed: Bool {
@@ -177,7 +200,7 @@ struct AccountUser: Codable, Identifiable, Hashable {
 /// Uma concessão: para quem (`granteeType`, e a organização em `granteeId`) e o quê (`category`).
 struct Grant: Codable, Hashable {
     static let coaches = "COACHES", tenant = "TENANT", assistant = "ASSISTANT", feed = "FEED"
-    static let trainingDone = "TRAINING_DONE", healthProfile = "HEALTH_PROFILE"
+    static let trainingDone = "TRAINING_DONE", healthProfile = "HEALTH_PROFILE", trainingDetail = "TRAINING_DETAIL"
 
     var granteeType: String
     var granteeId: String? = nil
@@ -560,6 +583,20 @@ struct RemoteWorkout: Codable, Identifiable {
     /// Quem está vendo é o atleta e o treino é de um treinador: pode ajustar dizendo o motivo.
     var adjustable: Bool? = nil
     var adjustment: WorkoutAdjustment? = nil
+    /// Presente enquanto `status` for SKIPPED: o atleta pulou o treino, e por quê.
+    var skip: RemoteSkip? = nil
+}
+
+struct RemoteSkip: Codable, Hashable {
+    let reasonCode: String
+    var note: String? = nil
+
+    /// "Dor ou lesão · “Panturrilha dolorida”"
+    var text: String {
+        let reason = SkipReason(wire: reasonCode).label
+        guard let note, !note.isEmpty else { return reason }
+        return "\(reason) · “\(note)”"
+    }
 }
 
 struct UserCalendar: Codable {
@@ -575,10 +612,16 @@ struct SyncRequest: Encodable {
         /// Obrigatório quando a mudança é num treino prescrito por um treinador.
         var adjustmentReason: String? = nil
     }
+    struct Skip: Encodable {
+        let reasonCode: String
+        let note: String?
+    }
     struct Status: Encodable {
         let id: String
         let status: String
         let completion: Completion?
+        /// Vai junto com SKIPPED.
+        var skip: Skip? = nil
     }
     let since: Double
     let changes: [Change]
@@ -1013,6 +1056,19 @@ enum ServerClient {
         try await post(SyncResponse.self, "/me/training/sync", body)
     }
 
+    /// O que o servidor já tem de detalhe dos treinos feitos: id da atividade → de que foi calculado.
+    static func detailIndex() async throws -> [String: String] {
+        struct Entry: Decodable { let id: String; let signature: String }
+        struct Index: Decodable { let details: [Entry] }
+        let index = try await get(Index.self, "/me/training/activities/details")
+        return Dictionary(index.details.map { ($0.id.uppercased(), $0.signature) }, uniquingKeysWith: { first, _ in first })
+    }
+
+    /// Envia o detalhe de um treino feito (etapas, parciais, sinais e série reduzida).
+    static func putDetail(_ detail: ActivityDetailWire, activityID: String) async throws {
+        try await call("/me/training/activities/\(activityID)/detail", method: "PUT", detail)
+    }
+
     static func calendar(of userID: String, from: String, to: String) async throws -> UserCalendar {
         try await get(UserCalendar.self, scope(userID) + "/workouts?from=\(from)&to=\(to)")
     }
@@ -1088,6 +1144,46 @@ extension ServerClient {
     /// Logo de um professor (o próprio ou um professor de quem a pessoa é aluna).
     static func brandLogo(of userID: String) async throws -> Data {
         try await send(try request("/me/coaches/\(userID)/brand/logo"))
+    }
+}
+
+// MARK: - Tênis
+
+extension ServerClient {
+    private struct ShoeBody: Encodable {
+        let name: String
+        let brand: String
+        let startedOn: String
+        let initialKm: Double
+        let limitKm: Double?
+        let usedKm: Double
+        let isDefault: Bool
+        let retired: Bool
+    }
+    private struct ShoeAssignmentsBody: Encodable {
+        let set: [RemoteShoeAssignment]
+        let remove: [String]
+    }
+
+    static func shoes() async throws -> RemoteShoes {
+        try await get(RemoteShoes.self, "/me/training/shoes")
+    }
+
+    static func putShoe(_ shoe: Shoe, usedKm: Double) async throws {
+        try await call("/me/training/shoes/\(shoe.id.uuidString.lowercased())", method: "PUT",
+                       ShoeBody(name: shoe.name, brand: shoe.brand, startedOn: shoe.startedOn ?? "", initialKm: shoe.initialKm,
+                                limitKm: shoe.limitKm, usedKm: usedKm, isDefault: shoe.isDefault, retired: shoe.retired))
+    }
+
+    static func deleteShoe(_ id: UUID) async throws {
+        try await call("/me/training/shoes/\(id.uuidString.lowercased())", method: "DELETE")
+    }
+
+    /// `set`: (id da atividade no app Saúde, par). Devolve como ficou na conta.
+    static func assignShoes(set: [(String, UUID)], remove: [String]) async throws -> RemoteShoes {
+        let body = ShoeAssignmentsBody(set: set.map { RemoteShoeAssignment(activityId: $0.0, shoeId: $0.1.uuidString.lowercased()) },
+                                       remove: remove)
+        return try decode(RemoteShoes.self, try await send(try request("/me/training/shoes/assignments", method: "PUT", body: try encode(body))))
     }
 }
 

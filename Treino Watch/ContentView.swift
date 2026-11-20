@@ -9,6 +9,7 @@ struct ContentView: View {
     @Environment(RecordsStore.self) private var records
     @Environment(SleepStore.self) private var sleep
     @Environment(RunRecorder.self) private var recorder
+    @Environment(ShoeStore.self) private var shoes
     @AppStorage(OnboardingView.doneKey) private var onboarded = false
     /// Primeira abertura: decidida uma vez, ao abrir o app, e só fecha quando a pessoa termina ou pula.
     /// Antes dependia de `account.isSignedIn` ao vivo: a sessão guardada no Keychain (que sobrevive a desinstalar)
@@ -21,6 +22,8 @@ struct ContentView: View {
     @AppStorage(UnitSystem.key) private var units = UnitSystem.automatic.rawValue
     @State private var selectedDay = Calendar.current.startOfDay(for: Date())
     @State private var youSection: YouSection = .evolution
+    /// Tela aberta por cima para capturas no Simulador (`-telaCaptura`). Só em desenvolvimento.
+    @State private var captureScreen: String?
     @State private var choosingRecord = false
     @State private var pickedRecord: RecordChooserSheet.Choice?
     /// Tag do lugar do botão Gravar na barra (não é uma aba de verdade).
@@ -72,9 +75,7 @@ struct ContentView: View {
                 pickedRecord = choice
                 choosingRecord = false
             }
-            .fontDesign(.rounded)
         }
-        .fontDesign(.rounded)
         // Primeira abertura: três passos até o primeiro treino. Quem já tem treinos ou conta não vê.
         .fullScreenCover(isPresented: $showOnboarding) {
             OnboardingView { destination in
@@ -82,7 +83,6 @@ struct ContentView: View {
                 showOnboarding = false
                 if let destination { tab = destination }
             }
-            .fontDesign(.rounded)
         }
         // Treino recém-feito: resumo com recorde, planejado × feito e sequência.
         .fullScreenCover(isPresented: Binding(get: { recorder.isPresented }, set: { recorder.isPresented = $0 })) {
@@ -94,8 +94,26 @@ struct ContentView: View {
         }
         .sheet(item: $celebrating) { entry in
             WorkoutDoneView(entry: entry)
-                .fontDesign(.rounded)
+            }
+        #if DEBUG
+        .fullScreenCover(isPresented: Binding(get: { captureScreen != nil }, set: { if !$0 { captureScreen = nil } })) {
+            switch captureScreen {
+            case "boasvindas": OnboardingView { _ in captureScreen = nil }
+            case "gravar": RecordChooserSheet { _ in captureScreen = nil }
+            default:
+                NavigationStack {
+                    switch captureScreen {
+                    case "privacidade": PrivacySettingsView()
+                    case "claude": ConnectClaudeView()
+                    case "relogio": WatchConnectView()
+                    case "treino":
+                        if let first = store.workouts.first { WorkoutDetailView(id: first.id) }
+                    default: SettingsView()
+                    }
+                }
+            }
         }
+        #endif
         // Trocar a unidade redesenha as abas com distâncias e ritmos na unidade nova.
         .id(units)
         .sheet(item: Binding(
@@ -113,7 +131,6 @@ struct ContentView: View {
                 account.pendingInvite = nil
                 if accepted { tab = 2 }
             }
-            .fontDesign(.rounded)
         }
         // Depois do login, pergunta uma vez se o atleta compartilha os dados do app Saúde.
         .sheet(isPresented: Binding(
@@ -135,7 +152,7 @@ struct ContentView: View {
         .onChange(of: health.lastLoad) { old, new in
             if old == nil, new != nil { Task { await store.refreshAll(health: health) } }
         }
-        // Planilha aberta de outro app (Compartilhar → Treino no Watch) ou link treinowatch://importar?url=…
+        // Planilha aberta de outro app (Compartilhar → SportOS Training) ou link treinowatch://importar?url=…
         .onOpenURL { url in
             handle(url)
         }
@@ -164,6 +181,8 @@ struct ContentView: View {
                     youSection = section
                 }
             }
+            // `-telaCaptura ajustes|privacidade|claude|gravar|boasvindas|treino|relogio` abre essa tela por cima.
+            captureScreen = UserDefaults.standard.string(forKey: "telaCaptura")
             #endif
             // Depois do login, o calendário do iPhone sobe para a conta na hora.
             account.onSignIn = { [store, health] in await store.refreshAll(health: health) }
@@ -207,6 +226,8 @@ struct ContentView: View {
         await store.refreshAll(health: health)
         await account.refresh()
         await records.update(health: health)
+        // Tênis: as corridas novas entram no par padrão e os pares sincronizam com a conta.
+        await shoes.refresh(runs: ShoeStore.runs(from: health))
         // Perfil de atleta: o momento atual (volume, ritmo leve, recordes) sobe sozinho para professor e Claude.
         await AutoProfile.sync(health: health, records: records)
         await AutoProfile.syncBody(health: health)

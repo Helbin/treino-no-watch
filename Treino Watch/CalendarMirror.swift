@@ -54,7 +54,7 @@ final class CalendarMirror {
         return granted
     }
 
-    private static let noAccessText = String(localized: "Sem acesso ao Calendário. Libere em Ajustes do iPhone → Apps → Treino no Watch → Calendários → Acesso Total.")
+    private static let noAccessText = String(localized: "Sem acesso ao Calendário. Libere em Ajustes do iPhone → Apps → SportOS Training → Calendários → Acesso Total.")
 
     // MARK: - Calendários
 
@@ -301,7 +301,7 @@ final class CalendarMirror {
             lines.append(text)
         }
         if !lines.isEmpty { lines.append("") }
-        lines.append(String(localized: "Treino no Watch: mude o treino no app e este evento acompanha."))
+        lines.append(String(localized: "SportOS Training: mude o treino no app e este evento acompanha."))
         return lines.joined(separator: "\n")
     }
 

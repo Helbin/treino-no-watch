@@ -183,6 +183,39 @@ do {
         activities: [ActivityUpload(id: atividade, date: "2026-12-02", activity: "RUN", km: 10.02, durationS: 3400, paceS: 339, avgHr: 152,
                                     splits: [340, 338], zones: [60, 600, 2000, 700, 40])]))
     confere(resposta.rejected.isEmpty, "situações e histórico aceitos")
+
+    // ---- Detalhe do treino (etapas, parciais, série): categoria própria, calculado no aparelho
+    var entrada = WorkoutDetailMath.Input(elapsed: 1800)
+    entrada.distance = (0..<720).map { .init(start: Double($0) * 2.5, end: Double($0) * 2.5 + 2.5, value: 7) }
+    entrada.heart = (0..<360).map { .init(start: Double($0) * 5, end: Double($0) * 5, value: 140 + Double($0) / 20) }
+    entrada.markers = [[0...600, 600...1500, 1500...1800]]
+    entrada.plan = [.init(kind: "WARMUP", goal: .time(600)), .init(kind: "WORK", goal: .time(900), paceFast: 350, paceSlow: 365),
+                    .init(kind: "COOLDOWN", goal: .open)]
+    let conta = WorkoutDetailMath.compute(entrada)
+    var detalheTreino = ActivityDetailWire(date: "2026-12-02", activity: "RUN", calcVersion: WorkoutDetailMath.version)
+    detalheTreino.startedAt = "2026-12-02T06:55"
+    detalheTreino.signature = "v1|teste"
+    detalheTreino.workoutId = prescrito.id.uuidString.lowercased()
+    detalheTreino.stepsSource = conta.stepsSource
+    detalheTreino.summary = conta.summary
+    detalheTreino.zones = conta.zones
+    detalheTreino.splits = conta.splits
+    detalheTreino.adherence = conta.adherence
+    detalheTreino.steps = conta.steps
+    detalheTreino.signals = conta.signals.isEmpty ? nil : conta.signals
+    detalheTreino.series = conta.series
+    confere(conta.steps?.count == 3 && conta.steps?[1].verdict == "IN" && conta.series?.t.count == 180, "detalheTreino calculado: 3 etapas e série de 30 min")
+    let semCategoria = await codigo { try await ServerClient.putDetail(detalheTreino, activityID: atividade) }
+    confere(semCategoria == "DETAIL_CONSENT_REQUIRED", "sem a categoria “Detalhes dos treinos” o servidor não guarda o detalheTreino (\(semCategoria))")
+    _ = try await ServerClient.setGrants([Grant(granteeType: Grant.coaches, category: Grant.trainingDetail, granted: true)])
+    try await ServerClient.putDetail(detalheTreino, activityID: atividade)
+    var indice = try await ServerClient.detailIndex()
+    confere(indice[atividade] == "v1|teste", "o servidor devolve de que o detalheTreino foi calculado")
+    let desconhecida = await codigo { try await ServerClient.putDetail(detalheTreino, activityID: UUID().uuidString) }
+    confere(desconhecida == "ACTIVITY_NOT_FOUND", "detalheTreino de atividade que o servidor não tem é recusado (\(desconhecida))")
+    _ = try await ServerClient.setGrants([Grant(granteeType: Grant.coaches, category: Grant.trainingDetail, granted: false)])
+    indice = try await ServerClient.detailIndex()
+    confere(indice.isEmpty, "desligar a categoria apaga os detalhes do servidor")
     try await ServerClient.patchOwnProfile(summary: "Atualizado pelo teste. 3 corridas/semana.", weeklyKm: 30, longestKm: 12)
     var perfil = AthleteProfile()
     perfil.goal = "Meia maratona"
@@ -259,6 +292,51 @@ do {
     confere(exportado.count > 200 && String(data: exportado, encoding: .utf8)?.contains("Meia maratona") == true, "baixar meus dados traz o perfil")
     let valor4 = try await ServerClient.connectors()
     confere(valor4.isEmpty, "conexões do Claude: nenhuma")
+
+    // ---- Pular treino: o atleta pula o treino prescrito com motivo; o professor lê e é avisado; desfazer limpa
+    agirComo("atleta")
+    let pulo = SyncRequest.Status(id: prescrito.id.uuidString, status: "SKIPPED", completion: nil,
+                                  skip: .init(reasonCode: SkipReason.pain.rawValue, note: "Panturrilha dolorida"))
+    resposta = try await ServerClient.sync(SyncRequest(since: 0, changes: [], deleted: [], statuses: [pulo], activities: nil))
+    item = resposta.workouts.first { $0.id.uppercased() == prescrito.id.uuidString }
+    confere(item?.status == "SKIPPED" && item?.skip?.reasonCode == "PAIN_OR_INJURY" && item?.skip?.note == "Panturrilha dolorida",
+            "pular: o treino volta como SKIPPED, com o motivo")
+    agirComo("professor")
+    calendario = try await ServerClient.calendar(of: atleta, from: "2026-12-01", to: "2026-12-07")
+    let pulado = calendario.workouts.first { $0.id.uppercased() == prescrito.id.uuidString }
+    confere(pulado?.status == "SKIPPED" && pulado?.skip?.text == "\(SkipReason.pain.label) · “Panturrilha dolorida”", "pular: o professor lê o motivo no calendário do aluno")
+    avisos = try await ServerClient.notices()
+    confere(avisos.contains { $0.kind == "ATHLETE_SKIPPED_WORKOUT" && $0.text.contains("Panturrilha dolorida") }, "pular: o professor é avisado, com o motivo")
+    try await ServerClient.markNoticesRead(avisos.map(\.id))
+    agirComo("atleta")
+    resposta = try await ServerClient.sync(SyncRequest(since: 0, changes: [], deleted: [],
+                                                       statuses: [.init(id: prescrito.id.uuidString, status: "ON_WATCH", completion: nil)], activities: nil))
+    item = resposta.workouts.first { $0.id.uppercased() == prescrito.id.uuidString }
+    confere(item?.status == "ON_WATCH" && item?.skip == nil, "pular: desfazer manda outra situação e o motivo some")
+
+    // ---- Tênis: os pares e as corridas ligadas ficam na conta do atleta, e só ele vê
+    var par = Shoe(name: "Novablast 5", brand: "Asics", startedOn: "2026-11-01", initialKm: 120.5, limitKm: 700, isDefault: true)
+    try await ServerClient.putShoe(par, usedKm: 310.2)
+    let reserva = Shoe(name: "Reserva", limitKm: nil, isDefault: true)
+    try await ServerClient.putShoe(reserva, usedKm: 0)
+    var tenis = try await ServerClient.assignShoes(set: [("CORRIDA-1", par.id), ("CORRIDA-2", par.id), ("CORRIDA-3", UUID())], remove: [])
+    let salvo = tenis.shoes.first { $0.id.uppercased() == par.id.uuidString }
+    confere(salvo?.name == "Novablast 5" && salvo?.brand == "Asics" && salvo?.startedOn == "2026-11-01" && salvo?.initialKm == 120.5
+            && salvo?.limitKm == 700 && salvo?.usedKm == 310.2, "tênis: o par volta como subiu")
+    confere(salvo?.isDefault == false && tenis.shoes.first { $0.id.uppercased() == reserva.id.uuidString }?.isDefault == true, "tênis: só um par é o padrão (o último marcado)")
+    confere(tenis.assignments.map(\.activityId).sorted() == ["CORRIDA-1", "CORRIDA-2"], "tênis: corridas ligadas ao par; par de outra pessoa é ignorado")
+    tenis = try await ServerClient.assignShoes(set: [("CORRIDA-1", reserva.id)], remove: ["CORRIDA-2"])
+    confere(tenis.assignments.count == 1 && tenis.assignments[0].shoeId.uppercased() == reserva.id.uuidString, "tênis: trocar o par de uma corrida e desligar outra")
+    par.retired = true
+    try await ServerClient.putShoe(par, usedKm: 310.2)
+    try await ServerClient.deleteShoe(reserva.id)
+    tenis = try await ServerClient.shoes()
+    confere(tenis.shoes.count == 1 && tenis.shoes[0].retiredAt != nil && tenis.assignments.isEmpty, "tênis: aposentar guarda o par; apagar leva as corridas dele")
+    agirComo("professor")
+    let doProfessor = try await ServerClient.shoes()
+    let tomar = await codigo { try await ServerClient.putShoe(par, usedKm: 0) }
+    confere(doProfessor.shoes.isEmpty && tomar == "SHOE_ID_TAKEN", "tênis: o professor não vê nem toma os pares do aluno (\(tomar))")
+    agirComo("atleta")
 
     // ---- Tirar um treino prescrito do calendário avisa o professor; desligar a concessão esconde o que foi feito
     try await ServerClient.deleteWorkout(prescrito.id.uuidString, for: "eu")

@@ -11,27 +11,27 @@ struct LevelSection: View {
                 HStack(spacing: 12) {
                     Text(verbatim: "\(level.number)")
                         .font(.title.weight(.black))
-                        .foregroundStyle(Brand.navy)
+                        .foregroundStyle(Brand.ink)
                         .frame(width: 52, height: 52)
-                        .background(Brand.lime, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                        .background(Brand.primary, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
                     VStack(alignment: .leading, spacing: 0) {
                         Text("Nível \(level.number)")
                             .font(.footnote.weight(.bold))
-                            .foregroundStyle(Brand.navyMuted)
+                            .foregroundStyle(Brand.inkMuted)
                         Text("\(Fmt.km(level.yearMeters)) neste ano")
                             .font(.title3.weight(.black))
                     }
                 }
                 ProgressView(value: level.fraction)
-                    .tint(Brand.lime)
-                    .background(Brand.navyTrack, in: Capsule())
+                    .tint(Brand.primary)
+                    .background(Brand.inkTrack, in: Capsule())
                 Text("Faltam \(Fmt.km(level.metersToNext)) para o nível \(level.number + 1)")
                     .font(.footnote.weight(.bold))
-                    .foregroundStyle(Brand.navyMuted)
+                    .foregroundStyle(Brand.inkMuted)
             }
             .foregroundStyle(.white)
             .padding(.vertical, 6)
-            .listRowBackground(Brand.navy)
+            .listRowBackground(Brand.ink)
         }
     }
 }
@@ -78,10 +78,10 @@ struct RecordsSection: View {
                 if record.isFresh {
                     Text("novo")
                         .font(.caption2.weight(.black))
-                        .foregroundStyle(Brand.navy)
+                        .foregroundStyle(Brand.ink)
                         .padding(.horizontal, 8)
                         .padding(.vertical, 2)
-                        .background(Brand.lime, in: Capsule())
+                        .background(Brand.primary, in: Capsule())
                 }
             }
             Text(value)
@@ -92,7 +92,7 @@ struct RecordsSection: View {
         }
         .padding(12)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(record.isFresh ? Brand.lime : Color.clear, lineWidth: 2))
+        .background(Brand.surface, in: RoundedRectangle(cornerRadius: Brand.corner, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: Brand.corner, style: .continuous).strokeBorder(record.isFresh ? Brand.primary : Color.clear, lineWidth: 2))
     }
 }

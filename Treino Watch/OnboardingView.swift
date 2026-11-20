@@ -45,10 +45,21 @@ struct OnboardingView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 22) {
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                Image("SportOSMarkOnDark")
+                    .resizable()
+                    .scaledToFit()
+                    .frame(height: 22)
+                Text(verbatim: "Training")
+                    .font(.headline.weight(.heavy).italic())
+                    .foregroundStyle(.white)
+            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(Text(verbatim: "SportOS Training"))
             HStack(spacing: 8) {
                 ForEach(0..<3, id: \.self) { index in
                     Capsule()
-                        .fill(index <= step ? Brand.lime : Brand.navyTrack)
+                        .fill(index <= step ? Brand.primary : Brand.inkTrack)
                         .frame(height: 6)
                 }
             }
@@ -68,10 +79,10 @@ struct OnboardingView: View {
 
             VStack(spacing: 12) {
                 Button(step == 2 ? String(localized: "Começar") : String(localized: "Continuar")) { advance() }
-                    .font(.title3.weight(.black))
-                    .foregroundStyle(Brand.navy)
+                    .font(.title3.weight(.bold))
+                    .foregroundStyle(Brand.onPrimary)
                     .frame(maxWidth: .infinity, minHeight: 56)
-                    .background(.white, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                    .background(Brand.primary, in: RoundedRectangle(cornerRadius: Brand.buttonCorner, style: .continuous))
                     .disabled(step == 0 && profile == nil)
                     .opacity(step == 0 && profile == nil ? 0.5 : 1)
                 Button(step == 0 ? String(localized: "Pular por agora") : String(localized: "Voltar")) {
@@ -82,7 +93,7 @@ struct OnboardingView: View {
                     }
                 }
                 .font(.subheadline.weight(.bold))
-                .foregroundStyle(Brand.navyMuted)
+                .foregroundStyle(Brand.inkMuted)
                 .frame(minHeight: 44)
             }
         }
@@ -91,7 +102,7 @@ struct OnboardingView: View {
         .padding(.bottom, 20)
         .foregroundStyle(.white)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Brand.navy.ignoresSafeArea())
+        .background(Brand.ink.ignoresSafeArea())
     }
 
     // MARK: - Passos
@@ -109,13 +120,13 @@ struct OnboardingView: View {
         VStack(alignment: .leading, spacing: 8) {
             Text(kicker)
                 .font(.subheadline.weight(.heavy))
-                .foregroundStyle(Brand.lime)
+                .foregroundStyle(Brand.primary)
             Text(title)
                 .font(.largeTitle.weight(.black))
                 .fixedSize(horizontal: false, vertical: true)
             Text(text)
                 .font(.body.weight(.medium))
-                .foregroundStyle(Brand.navyMuted)
+                .foregroundStyle(Brand.inkMuted)
                 .fixedSize(horizontal: false, vertical: true)
         }
     }
@@ -133,11 +144,11 @@ struct OnboardingView: View {
                 }
             }
             .multilineTextAlignment(.leading)
-            .foregroundStyle(selected ? Brand.navy : .white)
+            .foregroundStyle(selected ? Brand.ink : .white)
             .padding(.horizontal, 16)
             .padding(.vertical, 14)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(selected ? Brand.lime : Brand.navySoft, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+            .background(selected ? Brand.primary : Brand.inkSoft, in: RoundedRectangle(cornerRadius: Brand.corner, style: .continuous))
         }
         .accessibilityAddTraits(selected ? .isSelected : [])
     }
@@ -193,7 +204,7 @@ struct OnboardingView: View {
                 Label(String(localized: "Sem conta, tudo fica só no seu iPhone."), systemImage: "lock.fill")
             }
             .font(.subheadline.weight(.semibold))
-            .foregroundStyle(Brand.navyMuted)
+            .foregroundStyle(Brand.inkMuted)
         }
     }
 

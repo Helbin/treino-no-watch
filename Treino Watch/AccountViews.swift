@@ -3,7 +3,7 @@ import SwiftUI
 /// Aviso fixo: o app executa o plano, não substitui um profissional.
 struct DisclaimerText: View {
     var body: some View {
-        Text("O Treino no Watch executa o plano de treino; não substitui a avaliação de um profissional de educação física ou de saúde. Pare e procure ajuda se sentir dor, tontura ou falta de ar.")
+        Text("O SportOS Training executa o plano de treino; não substitui a avaliação de um profissional de educação física ou de saúde. Pare e procure ajuda se sentir dor, tontura ou falta de ar.")
             .font(.caption)
             .foregroundStyle(.secondary)
     }
@@ -40,7 +40,7 @@ struct PrivacySettingsView: View {
         return list
     }
 
-    private static let categories = [Grant.trainingDone, Grant.healthProfile]
+    private static let categories = [Grant.trainingDone, Grant.trainingDetail, Grant.healthProfile]
 
     private func key(_ d: Destination, _ category: String) -> String { d.id + "|" + category }
 
@@ -52,7 +52,8 @@ struct PrivacySettingsView: View {
     private var changes: [Grant] {
         destinations.flatMap { d in
             Self.categories.compactMap { category -> Grant? in
-                let wanted = choices[key(d, category)] ?? false
+                var wanted = choices[key(d, category)] ?? false
+                if category == Grant.trainingDetail { wanted = wanted && (choices[key(d, Grant.trainingDone)] ?? false) }
                 let current = account.isGranted(d.type, category, granteeID: d.organizationID)
                 guard wanted != current || onboarding else { return nil }
                 return Grant(granteeType: d.type, granteeId: d.organizationID, category: category, granted: wanted)
@@ -61,14 +62,14 @@ struct PrivacySettingsView: View {
     }
 
     var body: some View {
-        Form {
+        Form { Group {
             Section {
                 VStack(alignment: .leading, spacing: 8) {
                     if onboarding {
                         Text("Compartilhar seus dados de saúde?")
                             .font(.headline)
                     }
-                    Text("Dados de saúde são: o que o app lê no app Saúde (se cada treino foi feito, distância, tempo, ritmo, frequência cardíaca média e o histórico das últimas semanas) e as lesões, restrições e medidas do seu perfil de atleta. Você decide quem pode ver, e o quê.")
+                    Text("Dados de saúde são: o que o app lê no app Saúde (se cada treino foi feito, distância, tempo, ritmo, frequência cardíaca média e o histórico das últimas semanas) e as lesões, restrições e medidas do seu perfil de atleta. Os detalhes dos treinos são cada etapa comparada com o planejado (ritmo, frequência cardíaca, potência e subida) e a evolução ao longo do treino; o percurso no mapa nunca sai do iPhone. Você decide quem pode ver, e o quê.")
                         .font(.subheadline)
                 }
                 .padding(.vertical, 4)
@@ -76,6 +77,9 @@ struct PrivacySettingsView: View {
             ForEach(destinations) { d in
                 Section {
                     Toggle("Treinos realizados", isOn: binding(d, Grant.trainingDone))
+                    // O detalhe só faz sentido para quem já recebe os treinos realizados.
+                    Toggle("Detalhes dos treinos", isOn: binding(d, Grant.trainingDetail))
+                        .disabled(!(choices[key(d, Grant.trainingDone)] ?? false))
                     Toggle("Lesões, restrições e medidas", isOn: binding(d, Grant.healthProfile))
                 } header: {
                     Text(d.title)
@@ -127,10 +131,16 @@ struct PrivacySettingsView: View {
             }
             Section {
                 Link("Política de privacidade",
-                     destination: ServerSettings.siteURL.appendingPathComponent("privacidade/treino-no-watch"))
+                     destination: ServerSettings.siteURL.appendingPathComponent("privacidade/sportos-training"))
                     .font(.footnote)
             }
         }
+        // Linhas com o cartão da marca, no lugar do cinza do sistema, e interruptores na cor da marca (não no verde).
+        .listRowBackground(Brand.surface)
+        .tint(Color.accentColor)
+        }
+        .scrollContentBackground(.hidden)
+        .background(Brand.background)
         .navigationTitle("Privacidade")
         .navigationBarTitleDisplayMode(.inline)
         .interactiveDismissDisabled(onboarding)
@@ -187,7 +197,7 @@ struct AthleteProfileView: View {
     }
 
     var body: some View {
-        Form {
+        Form { Group {
             Section {
                 TextField("Ex.: 10 km abaixo de 55 min", text: $form.objetivo, axis: .vertical)
             } header: {
@@ -319,6 +329,12 @@ struct AthleteProfileView: View {
                 }
             }
         }
+        // Linhas com o cartão da marca, no lugar do cinza do sistema, e interruptores na cor da marca (não no verde).
+        .listRowBackground(Brand.surface)
+        .tint(Color.accentColor)
+        }
+        .scrollContentBackground(.hidden)
+        .background(Brand.background)
         .scrollDismissesKeyboard(.interactively)
         .toolbar {
             ToolbarItemGroup(placement: .keyboard) {
@@ -466,25 +482,40 @@ struct ConnectClaudeView: View {
 
     private let examples = [
         String(localized: "Veja meu perfil e meu histórico e monte as próximas 4 semanas para minha prova. Mostre o plano antes de enviar."),
-        String(localized: "O treino de hoje foi pesado. Ajuste o resto da semana no Treino no Watch."),
+        String(localized: "O treino de hoje foi pesado. Ajuste o resto da semana no SportOS Training."),
         String(localized: "Monte a musculação de pernas de quinta, às 18h, e mande para o relógio."),
         String(localized: "Como foi a semana da minha aluna Maria? Monte a próxima, mais leve."),
     ]
 
     var body: some View {
-        List {
+        List { Group {
             Section {
-                step(1, String(localized: "No Claude (site ou app no computador), abra Configurações → Conectores → Adicionar conector personalizado."))
-                step(2, String(localized: "Nome: Treino no Watch. Endereço:"))
-                HStack {
-                    Text(connectorURL)
-                        .font(.footnote.monospaced())
-                        .textSelection(.enabled)
-                    Spacer()
-                    copyButton(connectorURL, id: "url")
+                Link(destination: ServerSettings.claudeInstallURL) {
+                    Label("Conectar ao Claude", systemImage: "link")
+                        .font(.headline)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 6)
                 }
-                step(3, String(localized: "Toque em Conectar e entre com esta mesma conta (Apple, Google ou e-mail e senha). Confira na tela de permissão que o destino é o Claude e toque em Permitir. Depois, o conector aparece também no Claude do celular."))
-                Link("Abrir os conectores do Claude", destination: URL(string: "https://claude.ai/settings/connectors")!)
+                .buttonStyle(PrimaryButtonStyle())
+                .listRowBackground(Color.clear)
+                .listRowInsets(EdgeInsets())
+                step(1, String(localized: "Toque em Conectar ao Claude: ele abre com o nome e o endereço do conector já preenchidos. Se pedir, entre na sua conta do Claude."))
+                step(2, String(localized: "Confira os dados e confirme para adicionar o conector."))
+                step(3, String(localized: "Toque em Conectar e entre com esta mesma conta do SportOS. Confira na tela de permissão que o destino é o Claude e toque em Permitir."))
+                DisclosureGroup("O botão não funcionou? Adicione pelo endereço") {
+                    step(1, String(localized: "No Claude (site ou app no computador), abra Configurações → Conectores → Adicionar conector personalizado."))
+                    step(2, String(localized: "Nome: SportOS Training. Endereço:"))
+                    HStack {
+                        Text(connectorURL)
+                            .font(.footnote.monospaced())
+                            .textSelection(.enabled)
+                        Spacer()
+                        copyButton(connectorURL, id: "url")
+                    }
+                    step(3, String(localized: "Toque em Conectar e entre com esta mesma conta (Apple, Google ou e-mail e senha). Confira na tela de permissão que o destino é o Claude e toque em Permitir. Depois, o conector aparece também no Claude do celular."))
+                    Link("Abrir os conectores do Claude", destination: URL(string: "https://claude.ai/settings/connectors")!)
+                }
+                .font(.subheadline)
             } header: {
                 Text("Conectar (uma vez)")
             } footer: {
@@ -531,7 +562,7 @@ struct ConnectClaudeView: View {
             } footer: {
                 VStack(alignment: .leading, spacing: 6) {
                     Text("O Claude consulta seu perfil de atleta, o calendário e, se você autorizou, o histórico do app Saúde. Ele mostra o plano e pede confirmação antes de enviar. Quando chega, o app pergunta se pode substituir treinos do mesmo dia.")
-                    Text("O conector orienta o Claude a agir como um treinador cauteloso: ele avisa quando um objetivo parece arriscado para o seu momento e pede confirmação antes de mudar o plano. As sugestões são do Claude; o Treino no Watch executa o plano e não substitui um profissional.")
+                    Text("O conector orienta o Claude a agir como um treinador cauteloso: ele avisa quando um objetivo parece arriscado para o seu momento e pede confirmação antes de mudar o plano. As sugestões são do Claude; o SportOS Training executa o plano e não substitui um profissional.")
                 }
             }
 
@@ -548,13 +579,19 @@ struct ConnectClaudeView: View {
             } header: {
                 Text("Sem conector")
             } footer: {
-                Text("Use o texto modelo em qualquer IA: ela devolve uma planilha CSV. Abra o arquivo no iPhone e escolha Treino no Watch.")
+                Text("Use o texto modelo em qualquer IA: ela devolve uma planilha CSV. Abra o arquivo no iPhone e escolha SportOS Training.")
             }
 
             Section {
                 DisclaimerText()
             }
         }
+        // Linhas com o cartão da marca, no lugar do cinza do sistema, e interruptores na cor da marca (não no verde).
+        .listRowBackground(Brand.surface)
+        .tint(Color.accentColor)
+        }
+        .scrollContentBackground(.hidden)
+        .background(Brand.background)
         .navigationTitle("Usar com o Claude")
         .navigationBarTitleDisplayMode(.inline)
     }
@@ -619,7 +656,7 @@ struct NoticesCard: View {
                     .font(.subheadline.weight(.semibold))
             }
             .padding()
-            .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 14))
+            .background(Brand.surface, in: RoundedRectangle(cornerRadius: 14))
         } else if !account.notices.isEmpty {
             VStack(alignment: .leading, spacing: 8) {
                 Label("Avisos e recados", systemImage: "bell.badge.fill")
