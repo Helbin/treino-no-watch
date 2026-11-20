@@ -8,6 +8,7 @@ struct YouView: View {
     @Environment(HealthStore.self) private var health
     @Environment(PlanStore.self) private var store
     @Environment(AccountStore.self) private var account
+    @Environment(ShoeStore.self) private var shoes
     @State private var analyzing: HealthStore.Entry?
     /// Perfil de atleta (prova e data) para a contagem regressiva; só com conta.
     @State private var profile: AthleteProfile?
@@ -40,6 +41,22 @@ struct YouView: View {
                         ActivitiesView()
                     } label: {
                         Label("Todas as atividades", systemImage: "list.bullet.rectangle")
+                    }
+                    NavigationLink {
+                        ShoesView()
+                    } label: {
+                        Label {
+                            VStack(alignment: .leading, spacing: 1) {
+                                Text("Meus tênis")
+                                if let warning = shoes.warning {
+                                    Text(warning.wear == .over ? "\(warning.shoe.name): hora de trocar" : "\(warning.shoe.name): perto do limite")
+                                        .font(.caption.weight(.semibold))
+                                        .foregroundStyle(warning.wear == .over ? Brand.dangerText : Brand.warningText)
+                                }
+                            }
+                        } icon: {
+                            Image(systemName: "shoe.2")
+                        }
                     }
                     if account.isSignedIn {
                         NavigationLink {

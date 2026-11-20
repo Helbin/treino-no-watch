@@ -21,6 +21,7 @@ struct WorkoutDetailView: View {
     @State private var sendTo = false
     @Environment(RecordsStore.self) private var records
     @Environment(AccountStore.self) private var account
+    @Environment(ShoeStore.self) private var shoes
     @State private var route: [CLLocation] = []
     @State private var sharingDone = false
     @State private var skipping = false
@@ -46,6 +47,9 @@ struct WorkoutDetailView: View {
             if let done {
                 Section {
                     DoneSummary(entry: done, spec: spec)
+                    if done.activity == .running, !shoes.shoes.isEmpty {
+                        ShoePickerRow(entry: done)
+                    }
                 }
                 if route.count > 1 {
                     Section {

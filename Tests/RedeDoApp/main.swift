@@ -293,6 +293,51 @@ do {
     let valor4 = try await ServerClient.connectors()
     confere(valor4.isEmpty, "conexões do Claude: nenhuma")
 
+    // ---- Não vou fazer: o atleta pula o treino prescrito com motivo; o professor lê e é avisado; desfazer limpa
+    agirComo("atleta")
+    let pulo = SyncRequest.Status(id: prescrito.id.uuidString, status: "SKIPPED", completion: nil,
+                                  skip: .init(reasonCode: SkipReason.pain.rawValue, note: "Panturrilha dolorida"))
+    resposta = try await ServerClient.sync(SyncRequest(since: 0, changes: [], deleted: [], statuses: [pulo], activities: nil))
+    item = resposta.workouts.first { $0.id.uppercased() == prescrito.id.uuidString }
+    confere(item?.status == "SKIPPED" && item?.skip?.reasonCode == "PAIN_OR_INJURY" && item?.skip?.note == "Panturrilha dolorida",
+            "pular: o treino volta como SKIPPED, com o motivo")
+    agirComo("professor")
+    calendario = try await ServerClient.calendar(of: atleta, from: "2026-12-01", to: "2026-12-07")
+    let pulado = calendario.workouts.first { $0.id.uppercased() == prescrito.id.uuidString }
+    confere(pulado?.status == "SKIPPED" && pulado?.skip?.text == "\(SkipReason.pain.label) · “Panturrilha dolorida”", "pular: o professor lê o motivo no calendário do aluno")
+    avisos = try await ServerClient.notices()
+    confere(avisos.contains { $0.kind == "ATHLETE_SKIPPED_WORKOUT" && $0.text.contains("Panturrilha dolorida") }, "pular: o professor é avisado, com o motivo")
+    try await ServerClient.markNoticesRead(avisos.map(\.id))
+    agirComo("atleta")
+    resposta = try await ServerClient.sync(SyncRequest(since: 0, changes: [], deleted: [],
+                                                       statuses: [.init(id: prescrito.id.uuidString, status: "ON_WATCH", completion: nil)], activities: nil))
+    item = resposta.workouts.first { $0.id.uppercased() == prescrito.id.uuidString }
+    confere(item?.status == "ON_WATCH" && item?.skip == nil, "pular: desfazer manda outra situação e o motivo some")
+
+    // ---- Tênis: os pares e as corridas ligadas ficam na conta do atleta, e só ele vê
+    var par = Shoe(name: "Novablast 5", brand: "Asics", startedOn: "2026-11-01", initialKm: 120.5, limitKm: 700, isDefault: true)
+    try await ServerClient.putShoe(par, usedKm: 310.2)
+    let reserva = Shoe(name: "Reserva", limitKm: nil, isDefault: true)
+    try await ServerClient.putShoe(reserva, usedKm: 0)
+    var tenis = try await ServerClient.assignShoes(set: [("CORRIDA-1", par.id), ("CORRIDA-2", par.id), ("CORRIDA-3", UUID())], remove: [])
+    let salvo = tenis.shoes.first { $0.id.uppercased() == par.id.uuidString }
+    confere(salvo?.name == "Novablast 5" && salvo?.brand == "Asics" && salvo?.startedOn == "2026-11-01" && salvo?.initialKm == 120.5
+            && salvo?.limitKm == 700 && salvo?.usedKm == 310.2, "tênis: o par volta como subiu")
+    confere(salvo?.isDefault == false && tenis.shoes.first { $0.id.uppercased() == reserva.id.uuidString }?.isDefault == true, "tênis: só um par é o padrão (o último marcado)")
+    confere(tenis.assignments.map(\.activityId).sorted() == ["CORRIDA-1", "CORRIDA-2"], "tênis: corridas ligadas ao par; par de outra pessoa é ignorado")
+    tenis = try await ServerClient.assignShoes(set: [("CORRIDA-1", reserva.id)], remove: ["CORRIDA-2"])
+    confere(tenis.assignments.count == 1 && tenis.assignments[0].shoeId.uppercased() == reserva.id.uuidString, "tênis: trocar o par de uma corrida e desligar outra")
+    par.retired = true
+    try await ServerClient.putShoe(par, usedKm: 310.2)
+    try await ServerClient.deleteShoe(reserva.id)
+    tenis = try await ServerClient.shoes()
+    confere(tenis.shoes.count == 1 && tenis.shoes[0].retiredAt != nil && tenis.assignments.isEmpty, "tênis: aposentar guarda o par; apagar leva as corridas dele")
+    agirComo("professor")
+    let doProfessor = try await ServerClient.shoes()
+    let tomar = await codigo { try await ServerClient.putShoe(par, usedKm: 0) }
+    confere(doProfessor.shoes.isEmpty && tomar == "SHOE_ID_TAKEN", "tênis: o professor não vê nem toma os pares do aluno (\(tomar))")
+    agirComo("atleta")
+
     // ---- Tirar um treino prescrito do calendário avisa o professor; desligar a concessão esconde o que foi feito
     try await ServerClient.deleteWorkout(prescrito.id.uuidString, for: "eu")
     _ = try await ServerClient.setGrants([Grant(granteeType: Grant.coaches, category: Grant.trainingDone, granted: false)])

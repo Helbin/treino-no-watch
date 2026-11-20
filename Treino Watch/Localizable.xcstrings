@@ -509,6 +509,26 @@
         }
       }
     },
+    "%@: hora de trocar": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: time to replace"
+          }
+        }
+      }
+    },
+    "%@: perto do limite": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: close to the limit"
+          }
+        }
+      }
+    },
     "%lld": {},
     "%lld alterados": {
       "localizations": {
@@ -1141,6 +1161,16 @@
         }
       }
     },
+    "0": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "0"
+          }
+        }
+      }
+    },
     "1 alterado": {
       "localizations": {
         "en": {
@@ -1241,6 +1271,16 @@
         }
       }
     },
+    "700": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "700"
+          }
+        }
+      }
+    },
     ":": {},
     "A Apple não devolveu o token de login.": {
       "localizations": {
@@ -1288,6 +1328,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "The photo stays on your iPhone: it is not sent to the app's server."
+          }
+        }
+      }
+    },
+    "A maioria dos tênis de corrida dura de 500 a 800 km. O app avisa quando o par chega a 85% do limite.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Most running shoes last 500 to 800 km (300 to 500 mi). The app warns you when the pair reaches 85% of the limit."
           }
         }
       }
@@ -1791,12 +1841,32 @@
         }
       }
     },
+    "Apagar este tênis": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete these shoes"
+          }
+        }
+      }
+    },
     "Apagar sua conta?": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Delete your account?"
+          }
+        }
+      }
+    },
+    "Apagar tira o par e desliga as corridas dele. Para guardar o histórico, aposente em vez de apagar.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deleting removes the pair and unlinks its runs. To keep the history, retire it instead."
           }
         }
       }
@@ -1821,6 +1891,16 @@
         }
       }
     },
+    "Apagar tênis": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete shoes"
+          }
+        }
+      }
+    },
     "Apagar “%@” do calendário de %@?": {
       "localizations": {
         "en": {
@@ -1833,6 +1913,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Apagar “%1$@” do calendário de %2$@?"
+          }
+        }
+      }
+    },
+    "Apagar “%@”?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete “%@”?"
           }
         }
       }
@@ -1873,6 +1963,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Clap"
+          }
+        }
+      }
+    },
+    "Aposentado": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retired"
+          }
+        }
+      }
+    },
+    "Aposentados": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retired"
           }
         }
       }
@@ -1954,6 +2064,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Activities come from the Health app: whatever your watch, iPhone or other apps recorded."
+          }
+        }
+      }
+    },
+    "As corridas do app Saúde a partir do primeiro uso entram neste par quando ele é o padrão. Se o par já rodou antes disso, diga quanto em “Já tinha”.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Runs from the Health app since the first use go to this pair while it is the default. If the pair had already been used before that, say how much in “Already had”."
+          }
+        }
+      }
+    },
+    "As corridas ligadas a ele ficam sem tênis. Não dá para desfazer.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The runs linked to it are left without shoes. This can’t be undone."
+          }
+        }
+      }
+    },
+    "As corridas novas entram no par padrão. Para trocar o par de uma corrida, abra os detalhes do treino feito.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New runs go to the default pair. To change the pair of a run, open the details of the completed workout."
           }
         }
       }
@@ -2054,6 +2194,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Advanced"
+          }
+        }
+      }
+    },
+    "Avisar a hora de trocar": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Warn me when to replace"
           }
         }
       }
@@ -2184,6 +2334,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Each one sees only the plan it prescribed. What you trained is shown only to those you authorize."
+          }
+        }
+      }
+    },
+    "Cadastrar tênis": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add shoes"
+          }
+        }
+      }
+    },
+    "Cadastre o par que você usa. Cada corrida soma nele sozinha, e o app avisa quando estiver perto da hora de trocar.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add the pair you run in. Each run adds to it automatically, and the app warns you when it is close to time to replace it."
           }
         }
       }
@@ -2844,6 +3014,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Counts toward challenges"
+          }
+        }
+      }
+    },
+    "Contar a partir de uma data": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Count from a date"
           }
         }
       }
@@ -3675,6 +3855,16 @@
         }
       }
     },
+    "Editar tênis": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edit shoes"
+          }
+        }
+      }
+    },
     "Ela deixa de ver seus dados na hora. Os treinos que já prescreveu ficam no seu calendário.": {
       "localizations": {
         "en": {
@@ -3711,6 +3901,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "On each workout, tap \"Record with iPhone\": it records the route and announces each step."
+          }
+        }
+      }
+    },
+    "Em uso": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In use"
           }
         }
       }
@@ -5062,6 +5262,16 @@
         }
       }
     },
+    "Já tinha": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Already had"
+          }
+        }
+      }
+    },
     "Lembrete": {
       "localizations": {
         "en": {
@@ -5562,6 +5772,16 @@
         }
       }
     },
+    "Marca (opcional)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Brand (optional)"
+          }
+        }
+      }
+    },
     "Marca da assessoria": {
       "localizations": {
         "en": {
@@ -5754,6 +5974,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "My coaches"
+          }
+        }
+      }
+    },
+    "Meus tênis": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "My shoes"
           }
         }
       }
@@ -6298,6 +6528,16 @@
         }
       }
     },
+    "Nome (ex.: Novablast 5 azul)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Name (e.g. blue Novablast 5)"
+          }
+        }
+      }
+    },
     "Nome da assessoria": {
       "localizations": {
         "en": {
@@ -6394,6 +6634,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "New workout"
+          }
+        }
+      }
+    },
+    "Novo tênis": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New shoes"
           }
         }
       }
@@ -6604,6 +6854,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Couldn't save the calendar: %@"
+          }
+        }
+      }
+    },
+    "Não consegui sincronizar os tênis: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn’t sync your shoes: %@"
           }
         }
       }
@@ -7341,6 +7601,26 @@
         }
       }
     },
+    "Padrão": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Default"
+          }
+        }
+      }
+    },
+    "Par padrão das corridas novas": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Default pair for new runs"
+          }
+        }
+      }
+    },
     "Para gravar o percurso, libere a localização para o SportOS Training nos Ajustes do iPhone.": {
       "localizations": {
         "en": {
@@ -7837,6 +8117,16 @@
         }
       }
     },
+    "Primeiro uso": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "First use"
+          }
+        }
+      }
+    },
     "Privacidade": {
       "localizations": {
         "en": {
@@ -8089,6 +8379,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "What is the reason for the change?"
+          }
+        }
+      }
+    },
+    "Quantos quilômetros tem o seu tênis?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "How far have your shoes run?"
           }
         }
       }
@@ -10064,6 +10364,16 @@
         }
       }
     },
+    "Trocar com": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Replace at"
+          }
+        }
+      }
+    },
     "Trocar foto": {
       "localizations": {
         "en": {
@@ -10080,6 +10390,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Change logo"
+          }
+        }
+      }
+    },
+    "Tênis": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shoes"
           }
         }
       }
@@ -10837,6 +11157,16 @@
         }
       }
     },
+    "faltam %@ para o limite": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ to the limit"
+          }
+        }
+      }
+    },
     "faltam %lld": {
       "localizations": {
         "en": {
@@ -10893,6 +11223,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "injuries and measurements"
+          }
+        }
+      }
+    },
+    "limite de %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "limit of %@"
           }
         }
       }
@@ -11014,6 +11354,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "steps/min"
+          }
+        }
+      }
+    },
+    "passou do limite de %@: hora de trocar": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "past the %@ limit: time to replace"
           }
         }
       }

@@ -753,5 +753,43 @@ do {
             "pular: SKIPPED vai e volta do servidor e não é dado de saúde")
 }
 
+// MARK: - Tênis
+
+do {
+    var diario = Shoe(name: "Diário", startedOn: "2026-11-01", initialKm: 100, limitKm: 700, isDefault: true)
+    let prova = Shoe(name: "Prova", limitKm: nil)
+    let ligadas = ["A": diario.id, "B": diario.id, "C": prova.id]
+    confere(ShoeMath.usedKm(diario, assignments: ligadas, known: ["A": 10.004, "B": 8.2, "C": 21.1]) == 118.2, "tênis: km = o que já tinha + as corridas ligadas ao par")
+    confere(ShoeMath.usedKm(prova, assignments: ligadas, known: ["C": 21.1]) == 21.1, "tênis: cada par soma só as suas corridas")
+    // Falta o km de uma corrida (aparelho novo): vale o total que estava na conta, se for maior.
+    diario.serverUsedKm = 250
+    confere(ShoeMath.usedKm(diario, assignments: ligadas, known: ["A": 10]) == 250, "tênis: sem o km de uma corrida antiga, vale o total guardado na conta")
+    confere(ShoeMath.usedKm(diario, assignments: ligadas, known: ["A": 10, "B": 8]) == 118, "tênis: com todas as corridas conhecidas, vale a conta feita no aparelho")
+
+    confere(ShoeMath.wear(usedKm: 590, limitKm: 700) == .fine && ShoeMath.wear(usedKm: 595, limitKm: 700) == .near && ShoeMath.wear(usedKm: 700, limitKm: 700) == .over,
+            "tênis: aviso a partir de 85% do limite e de novo ao passar dele")
+    confere(ShoeMath.wear(usedKm: 5000, limitKm: nil) == .fine && ShoeMath.fraction(usedKm: 5000, limitKm: nil) == nil, "tênis: sem limite não há aviso")
+    confere(ShoeMath.fraction(usedKm: 350, limitKm: 700) == 0.5 && ShoeMath.fraction(usedKm: 900, limitKm: 700) == 1, "tênis: a barra vai de 0 a 1")
+
+    let corridas = [ShoeRun(id: "ANTIGA", day: "2026-10-20", km: 12), ShoeRun(id: "NOVA", day: "2026-11-05", km: 8),
+                    ShoeRun(id: "JA", day: "2026-11-06", km: 6), ShoeRun(id: "SEM", day: "2026-11-07", km: 5)]
+    let auto = ShoeMath.autoAssign(runs: corridas, assignments: ["JA": prova.id], none: ["SEM"], defaultShoe: diario, today: "2026-11-19")
+    confere(auto == ["NOVA": diario.id], "tênis: só a corrida sem par, a partir do primeiro uso e não marcada como “sem tênis” entra no par padrão")
+    var semData = diario
+    semData.startedOn = nil
+    confere(ShoeMath.autoAssign(runs: corridas, assignments: [:], none: [], defaultShoe: semData, today: "2026-11-06").keys.sorted() == ["JA", "SEM"],
+            "tênis: par sem data de primeiro uso pega só as corridas de hoje em diante")
+    var aposentado = diario
+    aposentado.retired = true
+    confere(ShoeMath.autoAssign(runs: corridas, assignments: [:], none: [], defaultShoe: aposentado, today: "2026-11-01").isEmpty
+            && ShoeMath.autoAssign(runs: corridas, assignments: [:], none: [], defaultShoe: nil, today: "2026-11-01").isEmpty,
+            "tênis: sem par padrão (ou com ele aposentado) nenhuma corrida entra sozinha")
+
+    var outro = Shoe(name: "Outro", isDefault: true)
+    outro.dirty = false
+    let normal = ShoeMath.normalized([diario, outro, aposentado], preferring: outro.id)
+    confere(normal.filter(\.isDefault).map(\.id) == [outro.id] && normal[0].dirty && !normal[2].isDefault, "tênis: só um par é o padrão, e aposentado nunca é")
+}
+
 print("\n\(total - falhas) de \(total) verificações passaram.")
 exit(falhas == 0 ? 0 : 1)

@@ -1147,6 +1147,46 @@ extension ServerClient {
     }
 }
 
+// MARK: - Tênis
+
+extension ServerClient {
+    private struct ShoeBody: Encodable {
+        let name: String
+        let brand: String
+        let startedOn: String
+        let initialKm: Double
+        let limitKm: Double?
+        let usedKm: Double
+        let isDefault: Bool
+        let retired: Bool
+    }
+    private struct ShoeAssignmentsBody: Encodable {
+        let set: [RemoteShoeAssignment]
+        let remove: [String]
+    }
+
+    static func shoes() async throws -> RemoteShoes {
+        try await get(RemoteShoes.self, "/me/training/shoes")
+    }
+
+    static func putShoe(_ shoe: Shoe, usedKm: Double) async throws {
+        try await call("/me/training/shoes/\(shoe.id.uuidString.lowercased())", method: "PUT",
+                       ShoeBody(name: shoe.name, brand: shoe.brand, startedOn: shoe.startedOn ?? "", initialKm: shoe.initialKm,
+                                limitKm: shoe.limitKm, usedKm: usedKm, isDefault: shoe.isDefault, retired: shoe.retired))
+    }
+
+    static func deleteShoe(_ id: UUID) async throws {
+        try await call("/me/training/shoes/\(id.uuidString.lowercased())", method: "DELETE")
+    }
+
+    /// `set`: (id da atividade no app Saúde, par). Devolve como ficou na conta.
+    static func assignShoes(set: [(String, UUID)], remove: [String]) async throws -> RemoteShoes {
+        let body = ShoeAssignmentsBody(set: set.map { RemoteShoeAssignment(activityId: $0.0, shoeId: $0.1.uuidString.lowercased()) },
+                                       remove: remove)
+        return try decode(RemoteShoes.self, try await send(try request("/me/training/shoes/assignments", method: "PUT", body: try encode(body))))
+    }
+}
+
 // MARK: - Perfil automático
 
 extension ServerClient {
