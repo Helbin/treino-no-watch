@@ -155,8 +155,9 @@ struct AssessoriaView: View {
         Form { Group {
             BrandEditorSection()
         }
-        // Linhas com o cartão da marca, no lugar do cinza do sistema.
+        // Linhas com o cartão da marca, no lugar do cinza do sistema, e interruptores na cor da marca (não no verde).
         .listRowBackground(Brand.surface)
+        .tint(Color.accentColor)
         }
         .scrollContentBackground(.hidden)
         .background(Brand.background)

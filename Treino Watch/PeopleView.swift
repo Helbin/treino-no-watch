@@ -324,8 +324,9 @@ struct PeopleView: View {
                     .listRowBackground(Color.clear)
             }
         }
-        // Linhas com o cartão da marca, no lugar do cinza do sistema.
+        // Linhas com o cartão da marca, no lugar do cinza do sistema, e interruptores na cor da marca (não no verde).
         .listRowBackground(Brand.surface)
+        .tint(Color.accentColor)
         }
         .scrollContentBackground(.hidden)
         .background(Brand.background)
@@ -351,8 +352,9 @@ struct PeopleView: View {
                 teamSections
             }
         }
-        // Linhas com o cartão da marca, no lugar do cinza do sistema.
+        // Linhas com o cartão da marca, no lugar do cinza do sistema, e interruptores na cor da marca (não no verde).
         .listRowBackground(Brand.surface)
+        .tint(Color.accentColor)
         }
         .scrollContentBackground(.hidden)
         .background(Brand.background)
@@ -712,6 +714,7 @@ struct StudentCalendarView: View {
     @State private var copied: String?
     @State private var healthShared = true
     @State private var appliedInitialWeek = false
+    @State private var deleting: Entry?
 
     struct Entry: Identifiable {
         let id: String
@@ -721,6 +724,8 @@ struct StudentCalendarView: View {
         let completion: Completion?
         /// O aluno ajustou este treino, dizendo o motivo.
         var adjustment: WorkoutAdjustment? = nil
+        /// O aluno pulou este treino.
+        var skip: RemoteSkip? = nil
     }
 
     private static let isoFormatter: DateFormatter = {
@@ -739,8 +744,12 @@ struct StudentCalendarView: View {
                         shift(-7)
                     } label: {
                         Image(systemName: "chevron.left")
+                            .font(.body.weight(.semibold))
+                            .frame(width: 44, height: 44)
+                            .contentShape(Rectangle())
                     }
                     .buttonStyle(.borderless)
+                    .accessibilityLabel("Semana anterior")
                     Spacer()
                     Text(Week.rangeText(from: weekStart))
                         .font(.subheadline.weight(.semibold))
@@ -752,8 +761,12 @@ struct StudentCalendarView: View {
                         shift(7)
                     } label: {
                         Image(systemName: "chevron.right")
+                            .font(.body.weight(.semibold))
+                            .frame(width: 44, height: 44)
+                            .contentShape(Rectangle())
                     }
                     .buttonStyle(.borderless)
+                    .accessibilityLabel("Próxima semana")
                 }
             }
 
@@ -791,13 +804,15 @@ struct StudentCalendarView: View {
                                 Label("Copiar para o meu calendário", systemImage: "square.and.arrow.down")
                             }
                             Button(role: .destructive) {
-                                Task { await delete(entry) }
+                                deleting = entry
                             } label: {
                                 Label("Apagar", systemImage: "trash")
                             }
                         }
+                        // Sem `role: .destructive` a linha não some antes de a pessoa confirmar.
                         .swipeActions {
-                            Button("Apagar", role: .destructive) { Task { await delete(entry) } }
+                            Button("Apagar") { deleting = entry }
+                                .tint(.red)
                         }
                     }
                 } header: {
@@ -811,16 +826,19 @@ struct StudentCalendarView: View {
                 }
             }
 
-            if let message = errorText ?? copied {
+            if let errorText {
+                Section { ErrorNote(text: errorText).errorRow() }
+            } else if let copied {
                 Section {
-                    Text(message)
-                        .font(.footnote)
-                        .foregroundStyle(errorText == nil ? Color.secondary : Brand.dangerText)
+                    Label(copied, systemImage: "checkmark.circle.fill")
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(Brand.successText)
                 }
             }
         }
-        // Linhas com o cartão da marca, no lugar do cinza do sistema.
+        // Linhas com o cartão da marca, no lugar do cinza do sistema, e interruptores na cor da marca (não no verde).
         .listRowBackground(Brand.surface)
+        .tint(Color.accentColor)
         }
         .scrollContentBackground(.hidden)
         .background(Brand.background)
@@ -844,6 +862,14 @@ struct StudentCalendarView: View {
             appliedInitialWeek = true
         }
         .task(id: weekStart) { await load() }
+        .confirmationDialog("Apagar “\(deleting?.spec.name ?? "")” do calendário de \(student.name)?",
+                            isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }),
+                            titleVisibility: .visible, presenting: deleting) { entry in
+            Button("Apagar treino", role: .destructive) { Task { await delete(entry) } }
+            Button("Cancelar", role: .cancel) {}
+        } message: { _ in
+            Text("O treino sai do calendário e do relógio de \(student.name) na próxima sincronização. Não dá para desfazer.")
+        }
         .sheet(item: $editor) { request in
             WorkoutEditorView(spec: request.spec, isNew: request.isNew,
                               context: String(localized: "Calendário de \(student.name)")) { spec in
@@ -851,13 +877,6 @@ struct StudentCalendarView: View {
                 await load()
             }
         }
-        .simultaneousGesture(
-            DragGesture(minimumDistance: 40)
-                .onEnded { value in
-                    if value.translation.width < -80 { shift(7) }
-                    if value.translation.width > 80 { shift(-7) }
-                }
-        )
     }
 
     private func entryRow(_ entry: Entry) -> some View {
@@ -876,7 +895,8 @@ struct StudentCalendarView: View {
                 if let status = entry.status {
                     Text(SyncStatus.label(forWire: status))
                         .font(.caption.weight(.semibold))
-                        .foregroundStyle(status == "DONE" ? Brand.successText : status == "NOT_RECORDED" ? Brand.dangerText : Color.secondary)
+                        .foregroundStyle(status == "DONE" ? Brand.successText : status == "NOT_RECORDED" ? Brand.dangerText
+                                         : status == "SKIPPED" ? Brand.warningText : Color.secondary)
                 }
                 if let completion = entry.completion, !completion.text.isEmpty {
                     Label(completion.text, systemImage: "heart.text.square.fill")
@@ -885,6 +905,11 @@ struct StudentCalendarView: View {
                 }
                 if let adjustment = entry.adjustment {
                     AdjustmentNote(adjustment: adjustment, byAthlete: student.name)
+                }
+                if let skip = entry.skip {
+                    Label(String(localized: "\(student.name) pulou este treino: \(skip.text)"), systemImage: "minus.circle.fill")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(Brand.warningText)
                 }
             }
             Spacer(minLength: 0)
@@ -910,7 +935,7 @@ struct StudentCalendarView: View {
                 guard !item.deleted, let uuid = UUID(uuidString: item.id.uppercased()),
                       let spec = item.workout.spec(id: uuid) else { return nil }
                 return Entry(id: item.id, spec: spec, status: item.status, completion: item.completion,
-                             adjustment: item.adjustment)
+                             adjustment: item.adjustment, skip: item.skip)
             }
             errorText = nil
         } catch {
@@ -965,8 +990,9 @@ private struct NoteSheet: View {
                     Section { ErrorNote(text: errorText).errorRow() }
                 }
             }
-            // Linhas com o cartão da marca, no lugar do cinza do sistema.
+            // Linhas com o cartão da marca, no lugar do cinza do sistema, e interruptores na cor da marca (não no verde).
             .listRowBackground(Brand.surface)
+            .tint(Color.accentColor)
             }
             .scrollContentBackground(.hidden)
             .background(Brand.background)
@@ -1043,8 +1069,9 @@ struct SendToPersonSheet: View {
                     }
                 }
             }
-            // Linhas com o cartão da marca, no lugar do cinza do sistema.
+            // Linhas com o cartão da marca, no lugar do cinza do sistema, e interruptores na cor da marca (não no verde).
             .listRowBackground(Brand.surface)
+            .tint(Color.accentColor)
             }
             .scrollContentBackground(.hidden)
             .background(Brand.background)

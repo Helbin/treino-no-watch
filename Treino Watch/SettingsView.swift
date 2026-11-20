@@ -71,8 +71,9 @@ struct SettingsView: View {
                 #endif
             }
         }
-        // Linhas com o cartão da marca, no lugar do cinza do sistema.
+        // Linhas com o cartão da marca, no lugar do cinza do sistema, e interruptores na cor da marca (não no verde).
         .listRowBackground(Brand.surface)
+        .tint(Color.accentColor)
         }
         .scrollContentBackground(.hidden)
         .background(Brand.background)
@@ -180,8 +181,9 @@ struct TrainingSettingsView: View {
                 Text("\(store.workouts.count) treino(s) no calendário.")
             }
         }
-        // Linhas com o cartão da marca, no lugar do cinza do sistema.
+        // Linhas com o cartão da marca, no lugar do cinza do sistema, e interruptores na cor da marca (não no verde).
         .listRowBackground(Brand.surface)
+        .tint(Color.accentColor)
         }
         .scrollContentBackground(.hidden)
         .background(Brand.background)
@@ -242,8 +244,9 @@ struct IntegrationsSettingsView: View {
                 }
             }
         }
-        // Linhas com o cartão da marca, no lugar do cinza do sistema.
+        // Linhas com o cartão da marca, no lugar do cinza do sistema, e interruptores na cor da marca (não no verde).
         .listRowBackground(Brand.surface)
+        .tint(Color.accentColor)
         }
         .scrollContentBackground(.hidden)
         .background(Brand.background)
@@ -328,8 +331,9 @@ struct AccountPrivacySettingsView: View {
                 }
             }
         }
-        // Linhas com o cartão da marca, no lugar do cinza do sistema.
+        // Linhas com o cartão da marca, no lugar do cinza do sistema, e interruptores na cor da marca (não no verde).
         .listRowBackground(Brand.surface)
+        .tint(Color.accentColor)
         }
         .scrollContentBackground(.hidden)
         .background(Brand.background)
@@ -403,8 +407,9 @@ struct AdvancedSettingsView: View {
                 Text(verbatim: "JSON com cada ponto do GPS (precisão, velocidade e erro da velocidade), para comparar com o relógio. Fica também em Documentos do app.")
             }
         }
-        // Linhas com o cartão da marca, no lugar do cinza do sistema.
+        // Linhas com o cartão da marca, no lugar do cinza do sistema, e interruptores na cor da marca (não no verde).
         .listRowBackground(Brand.surface)
+        .tint(Color.accentColor)
         }
         .scrollContentBackground(.hidden)
         .background(Brand.background)

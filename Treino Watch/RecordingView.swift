@@ -52,7 +52,7 @@ struct RecordingView: View {
         .overlay {
             if let countdown {
                 Text(verbatim: "\(countdown)")
-                    .font(.system(size: 180, weight: .black, design: .rounded))
+                    .font(.system(size: 180, weight: .black))
                     .foregroundStyle(Brand.primary)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .background(Brand.ink.ignoresSafeArea())
@@ -252,7 +252,7 @@ struct RecordingView: View {
         return VStack(spacing: 14) {
             VStack(spacing: 0) {
                 Text(Fmt.duration(recorder.elapsed))
-                    .font(.system(size: 72, weight: .black, design: .rounded))
+                    .font(.system(size: 72, weight: .black))
                     .monospacedDigit()
                     .minimumScaleFactor(0.6)
                     .lineLimit(1)
@@ -264,7 +264,8 @@ struct RecordingView: View {
                     .foregroundStyle(recorder.phase == .paused ? Brand.orange : Brand.inkMuted)
             }
             HStack(spacing: 10) {
-                tile(Fmt.km(tracker.meters), String(localized: "distância"))
+                tile(Fmt.km(tracker.meters).replacingOccurrences(of: " " + UnitSystem.distanceSymbol, with: ""),
+                     String(localized: "distância · \(UnitSystem.distanceSymbol)"))
                 tile(pace.map(Fmt.paceNumber) ?? "–:––",
                      paceHint(pace).map { String(localized: "ritmo · \($0)") } ?? String(localized: "ritmo atual"),
                      color: paceColor(pace))
@@ -303,7 +304,7 @@ struct RecordingView: View {
     private func tile(_ value: String, _ label: String, color: Color = .white) -> some View {
         VStack(spacing: 2) {
             Text(value)
-                .font(.system(.largeTitle, design: .rounded).weight(.black))
+                .font(.largeTitle.weight(.black))
                 .monospacedDigit()
                 .minimumScaleFactor(0.6)
                 .lineLimit(1)

@@ -139,8 +139,12 @@ struct WorkoutDoneView: View {
                         .lineLimit(2)
                     Text("Treino feito!")
                         .font(.largeTitle.weight(.black))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
                 }
             }
+            // Espaço do botão de fechar, que fica por cima deste canto.
+            .padding(.trailing, 40)
             HStack(spacing: 10) {
                 if let meters = entry.meters, meters > 0 {
                     stat(Fmt.km(meters), String(localized: "distância"))
@@ -170,6 +174,8 @@ struct WorkoutDoneView: View {
             Text(label)
                 .font(.caption.weight(.bold))
                 .foregroundStyle(Brand.inkMuted)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 10)
@@ -257,7 +263,7 @@ struct WorkoutDoneView: View {
         switch verdict {
         case .onTarget: return Brand.successSoft
         case .tooFast: return Brand.accentSoft
-        case .tooSlow: return Color.blue.opacity(0.15)
+        case .tooSlow: return Brand.accentSoft
         case .noTarget: return Brand.fill
         }
     }
@@ -272,7 +278,7 @@ struct WorkoutDoneView: View {
 
     private var streakCard: some View {
         let streak = Journey.streakWeeks(health.entries)
-        let goal = Journey.weekGoal(health: health, plan: store.workouts)
+        let goal = Journey.weekGoal(health: health, plan: store.plannedWorkouts)
         let left = max(0, goal.planned - goal.done)
         return HStack(spacing: 12) {
             Image(systemName: "flame.fill")

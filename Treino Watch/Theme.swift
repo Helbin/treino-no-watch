@@ -86,11 +86,13 @@ struct PrimaryButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(.headline.weight(.bold))
-            .foregroundStyle(Brand.onPrimary)
+            // Desabilitado: cinza da marca com texto secundário. Antes era o ciano a 45%, e o texto quase sumia.
+            .foregroundStyle(isEnabled ? AnyShapeStyle(Brand.onPrimary) : AnyShapeStyle(.secondary))
             .frame(maxWidth: .infinity, minHeight: 52)
-            .background(configuration.isPressed ? Brand.primaryPressed : Brand.primary,
+            .background(!isEnabled ? Brand.fill : configuration.isPressed ? Brand.primaryPressed : Brand.primary,
                         in: RoundedRectangle(cornerRadius: Brand.buttonCorner, style: .continuous))
-            .opacity(isEnabled ? 1 : 0.45)
+            .overlay(RoundedRectangle(cornerRadius: Brand.buttonCorner, style: .continuous)
+                .strokeBorder(isEnabled ? Color.clear : Brand.hairline))
     }
 }
 
@@ -108,13 +110,19 @@ struct CompactPrimaryButtonStyle: ButtonStyle {
 
 /// Botão secundário: superfície escura da marca com texto branco.
 struct InkButtonStyle: ButtonStyle {
+    @Environment(\.colorScheme) private var colorScheme
+
     func makeBody(configuration: Configuration) -> some View {
-        configuration.label
+        // No modo escuro o fundo da tela (`#060B12`) é quase a cor de `ink`: o botão sumia. Sobe um tom e ganha contorno.
+        let dark = colorScheme == .dark
+        let shape = RoundedRectangle(cornerRadius: Brand.buttonCorner, style: .continuous)
+        return configuration.label
             .font(.subheadline.weight(.bold))
             .foregroundStyle(.white)
             .frame(maxWidth: .infinity, minHeight: 46)
-            .background(configuration.isPressed ? Brand.inkSoft : Brand.ink,
-                        in: RoundedRectangle(cornerRadius: Brand.buttonCorner, style: .continuous))
+            .background(configuration.isPressed ? (dark ? Brand.inkTrack : Brand.inkSoft) : (dark ? Brand.inkSoft : Brand.ink),
+                        in: shape)
+            .overlay(shape.strokeBorder(dark ? Brand.inkTrack : Color.clear))
     }
 }
 

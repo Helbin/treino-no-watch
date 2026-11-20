@@ -176,8 +176,8 @@ struct ShareCardView: View {
     var path: [CGPoint] = []
     /// Logo da assessoria, quando a marca escolhida tem uma.
     var logo: UIImage? = nil
-    /// Cor do traçado: a da assessoria, quando há uma; senão, laranja.
-    var accent: Color = .orange
+    /// Cor do traçado: a da assessoria, quando há uma; senão, o ciano da marca.
+    var accent: Color = Brand.primary
 
     private var size: CGSize { options.format.size }
     private var hasBackground: Bool { options.background != .transparent }
@@ -482,7 +482,7 @@ struct ShareCardSheet: View {
     private var size: CGSize { options.format.size }
     private var hasRoute: Bool { locations.count > 1 }
     private var brand: ShareBrand? { brands.first { $0.name == options.brand } }
-    private var accent: Color { Color(hex: brand?.colorHex) ?? .orange }
+    private var accent: Color { Color(hex: brand?.colorHex) ?? Brand.primary }
     private var route: [CLLocation] {
         RouteLoader.simplified(options.hideEnds ? RouteLoader.trimmed(locations, meters: 200) : locations)
     }
@@ -540,8 +540,9 @@ struct ShareCardSheet: View {
                     }
                 }
             }
-            // Linhas com o cartão da marca, no lugar do cinza do sistema.
+            // Linhas com o cartão da marca, no lugar do cinza do sistema, e interruptores na cor da marca (não no verde).
             .listRowBackground(Brand.surface)
+            .tint(Color.accentColor)
             }
             .scrollContentBackground(.hidden)
             .background(Brand.background)
@@ -556,7 +557,8 @@ struct ShareCardSheet: View {
         }
         .onAppear {
             if options.brand == nil { options.brand = brands.first?.name }
-            if hasRoute { options.background = .map }
+            // Sem percurso (esteira, musculação) e sem foto, o cartão mostra a cor: o seletor diz isso, e não "Foto".
+            if hasRoute { options.background = .map } else if photo == nil { options.background = .plain }
         }
         // O percurso costuma chegar depois de a tela abrir: sem isso o cartão ficava preto, só com os números.
         .onChange(of: locations.count) { _, count in

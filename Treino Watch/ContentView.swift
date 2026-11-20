@@ -9,6 +9,7 @@ struct ContentView: View {
     @Environment(RecordsStore.self) private var records
     @Environment(SleepStore.self) private var sleep
     @Environment(RunRecorder.self) private var recorder
+    @Environment(ShoeStore.self) private var shoes
     @AppStorage(OnboardingView.doneKey) private var onboarded = false
     /// Primeira abertura: decidida uma vez, ao abrir o app, e só fecha quando a pessoa termina ou pula.
     /// Antes dependia de `account.isSignedIn` ao vivo: a sessão guardada no Keychain (que sobrevive a desinstalar)
@@ -225,6 +226,8 @@ struct ContentView: View {
         await store.refreshAll(health: health)
         await account.refresh()
         await records.update(health: health)
+        // Tênis: as corridas novas entram no par padrão e os pares sincronizam com a conta.
+        await shoes.refresh(runs: ShoeStore.runs(from: health))
         // Perfil de atleta: o momento atual (volume, ritmo leve, recordes) sobe sozinho para professor e Claude.
         await AutoProfile.sync(health: health, records: records)
         await AutoProfile.syncBody(health: health)

@@ -1,3 +1,4 @@
+import CoreLocation
 import SwiftUI
 import WorkoutKit
 
@@ -18,6 +19,12 @@ struct WorkoutDetailView: View {
     @State private var confirmDelete = false
     @State private var editor: EditorRequest?
     @State private var sendTo = false
+    @Environment(RecordsStore.self) private var records
+    @Environment(AccountStore.self) private var account
+    @Environment(ShoeStore.self) private var shoes
+    @State private var route: [CLLocation] = []
+    @State private var sharingDone = false
+    @State private var skipping = false
 
     var body: some View {
         if let spec = store.workout(id: id) {
@@ -36,7 +43,51 @@ struct WorkoutDetailView: View {
         let canRecord = spec.activity == .running && !spec.isIndoor && done == nil
         let showWatch = !usesPhone
         List { Group {
-            if showWatch || canRecord {
+            // Treino feito: o resultado e a análise abrem a tela, no lugar de "Abrir no relógio".
+            if let done {
+                Section {
+                    DoneSummary(entry: done, spec: spec)
+                    if done.activity == .running, !shoes.shoes.isEmpty {
+                        ShoePickerRow(entry: done)
+                    }
+                }
+                if route.count > 1 {
+                    Section {
+                        RouteMapView(locations: route)
+                            .frame(height: 240)
+                            .listRowInsets(EdgeInsets())
+                    } footer: {
+                        Text("Cores pelo ritmo: azul nos trechos mais lentos, vermelho nos mais rápidos.")
+                    }
+                }
+                Section {
+                    Button {
+                        sharingDone = true
+                    } label: {
+                        Label("Compartilhar o treino feito", systemImage: "square.and.arrow.up")
+                    }
+                    .buttonStyle(PrimaryButtonStyle())
+                    .listRowInsets(EdgeInsets())
+                    .listRowBackground(Color.clear)
+                }
+                .task(id: done.id) {
+                    if !done.isIndoor { route = await health.route(for: done.id) }
+                }
+                .sheet(isPresented: $sharingDone) {
+                    let record = records.records(setBy: done.id).first.map(WorkoutDoneView.recordText)
+                    ShareCardSheet(stats: ShareCardStats(title: spec.name,
+                                                         date: Fmt.format(done.start, "EEEE, d/M"),
+                                                         distance: done.meters.flatMap { $0 > 0 ? Fmt.km($0) : nil },
+                                                         duration: Fmt.duration(done.duration),
+                                                         pace: done.pace.map { Fmt.paceUnit($0) },
+                                                         record: record),
+                                   locations: route, brands: ShareCardStats.brands(account))
+                }
+            } else if let skip = store.skip(for: spec) {
+                Section {
+                    SkipNote(skip: skip) { store.undoSkip(spec.id) }
+                }
+            } else if showWatch || canRecord {
                 Section {
                     VStack(spacing: 10) {
                         if showWatch {
@@ -98,12 +149,6 @@ struct WorkoutDetailView: View {
                 Text("Mudou o dia ou a hora? O app reenvia ao relógio sozinho.")
             }
 
-            if let done {
-                Section {
-                    DoneSummary(entry: done, spec: spec)
-                }
-            }
-
             Section("Descrição") {
                 StepsDescription(spec: spec)
                     .padding(.vertical, 4)
@@ -155,8 +200,9 @@ struct WorkoutDetailView: View {
                 }
             }
         }
-        // Linhas com o cartão da marca, no lugar do cinza do sistema.
+        // Linhas com o cartão da marca, no lugar do cinza do sistema, e interruptores na cor da marca (não no verde).
         .listRowBackground(Brand.surface)
+        .tint(Color.accentColor)
         }
         .scrollContentBackground(.hidden)
         .background(Brand.background)
@@ -174,6 +220,18 @@ struct WorkoutDetailView: View {
                     Label("Duplicar", systemImage: "plus.square.on.square")
                 }
             }
+            if done == nil, spec.fullDate != nil, store.skip(for: spec) == nil {
+                ToolbarItem(placement: .secondaryAction) {
+                    Button {
+                        skipping = true
+                    } label: {
+                        Label("Pular treino…", systemImage: "minus.circle")
+                    }
+                }
+            }
+        }
+        .sheet(isPresented: $skipping) {
+            SkipSheet(spec: spec)
         }
         .sheet(item: $editor) { request in
             WorkoutEditorView(spec: request.spec, isNew: request.isNew)
