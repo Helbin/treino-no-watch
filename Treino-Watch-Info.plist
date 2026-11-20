@@ -47,15 +47,15 @@
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>NSCameraUsageDescription</key>
-	<string>O Treino no Watch usa a câmera só quando você escolhe tirar uma foto para o cartão de compartilhar o treino. A foto fica no seu iPhone.</string>
+	<string>O SportOS Training usa a câmera só quando você escolhe tirar uma foto para o cartão de compartilhar o treino. A foto fica no seu iPhone.</string>
 	<key>NSCalendarsFullAccessUsageDescription</key>
-	<string>O Treino no Watch coloca seus treinos no app Calendário e mantém os eventos atualizados quando o plano muda (dia, hora ou treino).</string>
+	<string>O SportOS Training coloca seus treinos no app Calendário e mantém os eventos atualizados quando o plano muda (dia, hora ou treino).</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>O Treino no Watch usa a localização para gravar a distância, o ritmo e o percurso das corridas que você grava pelo iPhone, inclusive com a tela bloqueada.</string>
+	<string>O SportOS Training usa a localização para gravar a distância, o ritmo e o percurso das corridas que você grava pelo iPhone, inclusive com a tela bloqueada.</string>
 	<key>NSBluetoothAlwaysUsageDescription</key>
-	<string>O Treino no Watch usa o Bluetooth para ler a frequência cardíaca de uma cinta ou relógio durante a gravação pelo iPhone.</string>
+	<string>O SportOS Training usa o Bluetooth para ler a frequência cardíaca de uma cinta ou relógio durante a gravação pelo iPhone.</string>
 	<key>NSMotionUsageDescription</key>
-	<string>O Treino no Watch usa o sensor de movimento para mostrar sua cadência (passos por minuto) durante a gravação pelo iPhone.</string>
+	<string>O SportOS Training usa o sensor de movimento para mostrar sua cadência (passos por minuto) durante a gravação pelo iPhone.</string>
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>fetch</string>

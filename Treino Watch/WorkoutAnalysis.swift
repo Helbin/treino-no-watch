@@ -164,7 +164,7 @@ struct WorkoutAnalysis {
         return values
     }
 
-    private static func pauseIntervals(of workout: HKWorkout) -> [DateInterval] {
+    static func pauseIntervals(of workout: HKWorkout) -> [DateInterval] {
         var result: [DateInterval] = []
         var pausedAt: Date?
         for event in (workout.workoutEvents ?? []).sorted(by: { $0.dateInterval.start < $1.dateInterval.start }) {

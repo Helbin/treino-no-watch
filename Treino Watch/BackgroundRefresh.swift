@@ -70,13 +70,13 @@ enum BackgroundRefresh {
 
         if let first = notices.first {
             let extra = notices.count > 1 ? String(localized: " (e mais \(notices.count - 1) mudança(s))") : ""
-            await post(title: String(localized: "Seu plano de treino mudou"), body: first.texto + extra)
+            await post(title: String(localized: "Seu plano de treino mudou"), body: first.text + extra)
         } else if let changes, changes.total > 0 {
             await post(title: String(localized: "Treinos atualizados"), body: changes.summary)
         }
         if !inbox.isEmpty {
-            let count = inbox.reduce(0) { $0 + $1.treinos.count }
-            let from = inbox.first?.de ?? "Claude"
+            let count = inbox.reduce(0) { $0 + $1.workouts.count }
+            let from = inbox.first?.from ?? "Claude"
             await post(title: String(localized: "Treinos para revisar"),
                        body: String(localized: "\(from) enviou \(count) treino(s). Abra o app para conferir antes de irem para o relógio."))
         }

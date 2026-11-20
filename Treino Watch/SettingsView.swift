@@ -9,20 +9,27 @@ struct SettingsView: View {
     @AppStorage(TrainingDevice.key) private var trainingDevice = ""
 
     var body: some View {
-        List {
+        List { Group {
             Section {
                 NavigationLink {
                     AccountPrivacySettingsView()
                 } label: {
                     HStack(spacing: 12) {
-                        Text(verbatim: String((account.user?.nome ?? "").prefix(1)).uppercased())
-                            .font(.title3.weight(.black))
-                            .foregroundStyle(Brand.lime)
-                            .frame(width: 48, height: 48)
-                            .background(Brand.navy, in: Circle())
-                            .accessibilityHidden(true)
+                        Group {
+                            // Sem conta ainda não há inicial: mostra uma pessoa.
+                            if let initial = account.user?.name.first {
+                                Text(verbatim: String(initial).uppercased())
+                            } else {
+                                Image(systemName: "person.fill")
+                            }
+                        }
+                        .font(.title3.weight(.bold))
+                        .foregroundStyle(Brand.onPrimary)
+                        .frame(width: 48, height: 48)
+                        .background(Brand.primary, in: Circle())
+                        .accessibilityHidden(true)
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(account.user.map { $0.nome.isEmpty ? String(localized: "Sua conta") : $0.nome }
+                            Text(account.user.map { $0.name.isEmpty ? String(localized: "Sua conta") : $0.name }
                                  ?? String(localized: "Entrar ou criar conta"))
                                 .font(.headline)
                             Text(account.isSignedIn ? String(localized: "Conta e privacidade")
@@ -46,7 +53,7 @@ struct SettingsView: View {
                     IntegrationsSettingsView()
                 } label: {
                     row("Integrações", icon: "square.stack.3d.up.fill", tint: Brand.sky,
-                        detail: String(localized: "Calendário do iPhone, Claude, painel web"))
+                        detail: String(localized: "Calendário do iPhone, Claude, site"))
                 }
                 NavigationLink {
                     AccountPrivacySettingsView()
@@ -64,6 +71,12 @@ struct SettingsView: View {
                 #endif
             }
         }
+        // Linhas com o cartão da marca, no lugar do cinza do sistema, e interruptores na cor da marca (não no verde).
+        .listRowBackground(Brand.surface)
+        .tint(Color.accentColor)
+        }
+        .scrollContentBackground(.hidden)
+        .background(Brand.background)
         .navigationTitle("Ajustes")
     }
 
@@ -95,7 +108,7 @@ struct TrainingSettingsView: View {
     @State private var calendarURL: URL?
 
     var body: some View {
-        Form {
+        Form { Group {
             TrainingDeviceSection()
 
             PaceAlertSection()
@@ -168,6 +181,12 @@ struct TrainingSettingsView: View {
                 Text("\(store.workouts.count) treino(s) no calendário.")
             }
         }
+        // Linhas com o cartão da marca, no lugar do cinza do sistema, e interruptores na cor da marca (não no verde).
+        .listRowBackground(Brand.surface)
+        .tint(Color.accentColor)
+        }
+        .scrollContentBackground(.hidden)
+        .background(Brand.background)
         .navigationTitle("Treino")
         .onChange(of: autoSync) { store.scheduleSync() }
         .onChange(of: windowDays) { store.scheduleSync() }
@@ -191,15 +210,12 @@ struct TrainingSettingsView: View {
     }
 }
 
-/// Ajustes → Integrações: Calendário do iPhone, Claude e painel web.
+/// Ajustes → Integrações: Calendário do iPhone e Claude.
 struct IntegrationsSettingsView: View {
     @Environment(AccountStore.self) private var account
-    @Environment(\.openURL) private var openURL
-    @State private var webCode: WebCode?
-    @State private var webCodeError: String?
 
     var body: some View {
-        Form {
+        Form { Group {
             PhoneCalendarSection()
 
             Section {
@@ -209,51 +225,32 @@ struct IntegrationsSettingsView: View {
                     } label: {
                         Label("Usar com o Claude", systemImage: "sparkles")
                     }
-                    Button {
-                        Task { await openWebPanel() }
-                    } label: {
-                        Label("Entrar no painel web", systemImage: "safari")
-                    }
-                    if let webCode {
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text("No computador, abra \(ServerSettings.baseURL.host() ?? "")/painel e digite:")
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
-                            Text(webCode.codigo)
-                                .font(.system(.title2, design: .monospaced).weight(.bold))
-                                .textSelection(.enabled)
-                            Text("Vale 10 minutos, uma vez.")
-                                .font(.caption2)
-                                .foregroundStyle(.secondary)
-                        }
-                    }
-                    if let webCodeError {
-                        ErrorNote(text: webCodeError).errorRow()
+                    Link(destination: ServerSettings.siteURL) {
+                        Label("Abrir o SportOS no navegador", systemImage: "safari")
                     }
                 } else {
                     NavigationLink {
                         AccountPrivacySettingsView()
                     } label: {
-                        Text("Entre na sua conta para usar o Claude e o painel web.")
+                        Text("Entre na sua conta para usar o Claude.")
                             .foregroundStyle(.secondary)
                     }
                 }
             } header: {
-                Text("Claude e painel web")
+                Text("Claude e site")
+            } footer: {
+                if account.isSignedIn {
+                    Text("No site você entra com esta mesma conta.")
+                }
             }
         }
-        .navigationTitle("Integrações")
-    }
-
-    private func openWebPanel() async {
-        do {
-            let code = try await account.webCode()
-            webCode = code
-            webCodeError = nil
-            if let url = URL(string: code.url) { openURL(url) }
-        } catch {
-            webCodeError = error.localizedDescription
+        // Linhas com o cartão da marca, no lugar do cinza do sistema, e interruptores na cor da marca (não no verde).
+        .listRowBackground(Brand.surface)
+        .tint(Color.accentColor)
         }
+        .scrollContentBackground(.hidden)
+        .background(Brand.background)
+        .navigationTitle("Integrações")
     }
 }
 
@@ -266,10 +263,10 @@ struct AccountPrivacySettingsView: View {
     @State private var confirmDeleteAccount = false
 
     var body: some View {
-        Form {
+        Form { Group {
             Section {
                 if let user = account.user {
-                    LabeledContent("Conectado como", value: user.nome.isEmpty ? "—" : user.nome)
+                    LabeledContent("Conectado como", value: user.name.isEmpty ? "—" : user.name)
                     if let message = store.cloudMessage {
                         Text(message).font(.caption).foregroundStyle(Brand.warningText)
                     } else if let last = store.lastCloudSync {
@@ -334,6 +331,12 @@ struct AccountPrivacySettingsView: View {
                 }
             }
         }
+        // Linhas com o cartão da marca, no lugar do cinza do sistema, e interruptores na cor da marca (não no verde).
+        .listRowBackground(Brand.surface)
+        .tint(Color.accentColor)
+        }
+        .scrollContentBackground(.hidden)
+        .background(Brand.background)
         .navigationTitle("Conta e privacidade")
         .confirmationDialog("Sair da conta neste iPhone?", isPresented: $confirmSignOut, titleVisibility: .visible) {
             Button("Sair", role: .destructive) { Task { await account.signOut() } }
@@ -348,12 +351,12 @@ struct AccountPrivacySettingsView: View {
     }
 
     private var privacySummary: String {
-        switch (account.consents.professores, account.consents.claude) {
-        case (true, true): return String(localized: "Professores e Claude")
-        case (true, false): return String(localized: "Professores")
-        case (false, true): return "Claude"
-        default: return String(localized: "Não compartilha")
-        }
+        var parts: [String] = []
+        if account.consents.coaches { parts.append(String(localized: "Professores")) }
+        let organizations = Set(account.grants.filter { $0.granted && $0.granteeType == Grant.tenant }.compactMap(\.granteeId)).count
+        if organizations > 0 { parts.append(String(localized: "\(organizations) organização(ões)")) }
+        if account.consents.assistant { parts.append("Claude") }
+        return parts.isEmpty ? String(localized: "Não compartilha") : parts.joined(separator: ", ")
     }
 }
 
@@ -366,7 +369,7 @@ struct AdvancedSettingsView: View {
     @State private var exportingRoute = false
 
     var body: some View {
-        Form {
+        Form { Group {
             Section {
                 TextField(ServerSettings.defaultURL.absoluteString, text: $serverURL)
                     .keyboardType(.URL)
@@ -404,6 +407,12 @@ struct AdvancedSettingsView: View {
                 Text(verbatim: "JSON com cada ponto do GPS (precisão, velocidade e erro da velocidade), para comparar com o relógio. Fica também em Documentos do app.")
             }
         }
+        // Linhas com o cartão da marca, no lugar do cinza do sistema, e interruptores na cor da marca (não no verde).
+        .listRowBackground(Brand.surface)
+        .tint(Color.accentColor)
+        }
+        .scrollContentBackground(.hidden)
+        .background(Brand.background)
         .navigationTitle("Avançado")
     }
 }

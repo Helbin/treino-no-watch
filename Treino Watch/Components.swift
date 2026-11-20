@@ -7,7 +7,7 @@ extension SyncStatus {
         case .done: return Brand.successText
         case .onWatch: return Brand.infoText
         case .pending: return Brand.warningText
-        case .later, .noDate, .notSynced: return .secondary
+        case .later, .noDate, .notSynced, .skipped: return .secondary
         case .missed: return Brand.dangerText
         }
     }
@@ -62,9 +62,14 @@ struct WorkoutRow: View {
         }
         .padding(.vertical, 8)
         .padding(.horizontal, 10)
-        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 10))
+        .background(Brand.surface, in: RoundedRectangle(cornerRadius: 10))
         .contentShape(RoundedRectangle(cornerRadius: 10))
     }
+}
+
+extension EnvironmentValues {
+    /// Resumo (cartão do treino de hoje): a etapa mostra só o alvo; a faixa de alerta fica nos detalhes do treino.
+    @Entry var hidesStepAlert = false
 }
 
 /// Uma etapa com meta e alerta.
@@ -74,13 +79,15 @@ struct StepLine: View {
     @AppStorage(AlertSettings.onlyFastKey) private var onlyFast = true
     @AppStorage(AlertSettings.metricKey) private var metric = "atual"
     @AppStorage(AlertSettings.marginKey) private var margin = 10
+    @Environment(\.hidesStepAlert) private var hidesAlert
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
             Text("\(step.kind.label) · \(Fmt.goal(step.goal))")
             if let target = Fmt.paceRange(step.pace) {
                 let alert = Fmt.alertRange(step)
-                Text(alert == nil ? String(localized: "Alvo: \(target) · sem alerta")
+                Text(hidesAlert ? String(localized: "Alvo: \(target)")
+                     : alert == nil ? String(localized: "Alvo: \(target) · sem alerta")
                      : alert == target ? String(localized: "Alvo: \(target)")
                      : String(localized: "Alvo: \(target) · alerta: \(alert ?? "")"))
                     .font(.caption)
@@ -145,11 +152,31 @@ struct StepsDescription: View {
 struct DoneSummary: View {
     let entry: HealthStore.Entry
     var spec: WorkoutSpec? = nil
+    /// Aba Hoje: só a linha com distância, tempo e ritmo. O resto fica nos detalhes do treino.
+    var compact = false
     @Environment(HealthStore.self) private var health
     @State private var metrics: WorkoutMetrics?
     @State private var showAnalysis = false
 
     var body: some View {
+        if compact {
+            mainNumbers
+        } else {
+            full
+        }
+    }
+
+    private var mainNumbers: some View {
+        HStack(spacing: 14) {
+            if let m = entry.meters, m > 0 { Text(Fmt.km(m)) }
+            Text(Fmt.duration(entry.duration))
+            if let p = entry.pace { Text(Fmt.paceUnit(p)) }
+            if let hr = entry.averageHeartRate { Text("FC \(Int(hr.rounded()))") }
+        }
+        .font(.subheadline.monospacedDigit())
+    }
+
+    private var full: some View {
         VStack(alignment: .leading, spacing: 4) {
             Label("Registrado no app Saúde", systemImage: "heart.text.square.fill")
                 .font(.subheadline.weight(.semibold))
@@ -159,13 +186,7 @@ struct DoneSummary: View {
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
-            HStack(spacing: 14) {
-                if let m = entry.meters, m > 0 { Text(Fmt.km(m)) }
-                Text(Fmt.duration(entry.duration))
-                if let p = entry.pace { Text(Fmt.paceUnit(p)) }
-                if let hr = entry.averageHeartRate { Text("FC \(Int(hr.rounded()))") }
-            }
-            .font(.subheadline.monospacedDigit())
+            mainNumbers
 
             if let items = metrics?.items, !items.isEmpty {
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 104), alignment: .leading)],
@@ -243,7 +264,43 @@ struct WorkoutFullCard: View {
     @State private var showPreview = false
     @State private var confirmDelete = false
     @State private var sendTo = false
+    @State private var skipping = false
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    private var actionFirst: Bool { featured && dynamicTypeSize.isAccessibilitySize }
+
+    /// Uma ação principal: com Apple Watch, abrir no relógio; sem ele, gravar com o iPhone.
+    @ViewBuilder
+    private func primaryAction(done: HealthStore.Entry?, usesPhone: Bool, canRecord: Bool) -> some View {
+        if done == nil {
+            if usesPhone, canRecord {
+                Button {
+                    recorder.prepare(spec)
+                } label: {
+                    Label("Gravar com o iPhone", systemImage: "iphone.radiowaves.left.and.right")
+                }
+                .buttonStyle(PrimaryButtonStyle())
+            } else if !usesPhone {
+                Button {
+                    showPreview = true
+                } label: {
+                    Label("Abrir no relógio", systemImage: "applewatch")
+                }
+                .buttonStyle(PrimaryButtonStyle())
+                if featured, canRecord {
+                    Text("Já está no app Exercício. Sem o relógio hoje? Toque em Gravar, no centro da barra.")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(.secondary)
+                }
+            }
+        }
+    }
+
+    /// Dá para pular: treino com data, ainda não feito e não marcado.
+    private func canSkip(done: HealthStore.Entry?) -> Bool {
+        done == nil && spec.fullDate != nil && store.skip(for: spec) == nil
+    }
 
     var body: some View {
         let done = health.match(for: spec)
@@ -258,7 +315,7 @@ struct WorkoutFullCard: View {
                                 .map { String(localized: "TREINO DE HOJE · \(Fmt.time($0))") } ?? String(localized: "TREINO DE HOJE"))
                             .font(.caption.weight(.black))
                             .tracking(0.6)
-                            .foregroundStyle(Brand.lime)
+                            .foregroundStyle(Brand.primary)
                     }
                     HStack(alignment: .firstTextBaseline, spacing: 8) {
                         if !featured {
@@ -276,6 +333,7 @@ struct WorkoutFullCard: View {
                     }
                     .font(.subheadline.weight(featured ? .semibold : .regular))
                     .foregroundStyle(.secondary)
+                    WorkoutOriginInfo(spec: spec)
                 }
                 Spacer()
                 Menu {
@@ -306,6 +364,13 @@ struct WorkoutFullCard: View {
                             Label("Gravar com o iPhone", systemImage: "iphone.radiowaves.left.and.right")
                         }
                     }
+                    if canSkip(done: done) {
+                        Button {
+                            skipping = true
+                        } label: {
+                            Label("Pular treino…", systemImage: "minus.circle")
+                        }
+                    }
                     Button(role: .destructive) {
                         confirmDelete = true
                     } label: {
@@ -320,42 +385,47 @@ struct WorkoutFullCard: View {
                 .accessibilityLabel("Mais opções do treino")
             }
 
-            if !featured {
+            let skip = done == nil ? store.skip(for: spec) : nil
+            if let skip {
+                SkipNote(skip: skip) { store.undoSkip(spec.id) }
+            } else if !featured {
                 StatusBadge(status: store.status(for: spec, health: health))
             }
 
+            // Treino feito: só a confirmação e os números principais. Etapas, métricas, mapa e compartilhar
+            // ficam em "Detalhes do treino".
             if let done {
-                DoneSummary(entry: done, spec: spec)
+                DoneSummary(entry: done, spec: spec, compact: true)
             }
 
-            StepsDescription(spec: spec)
-                .padding(featured ? 12 : 0)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .background(featured ? Color.black.opacity(0.25) : Color.clear,
-                            in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            // Com letra grande a lista de etapas ocupa a tela: a ação principal sobe para não ficar abaixo da dobra.
+            if actionFirst, skip == nil {
+                primaryAction(done: done, usesPhone: usesPhone, canRecord: canRecord)
+            }
 
-            // Uma ação principal: com Apple Watch, abrir no relógio; sem ele, gravar com o iPhone.
-            if done == nil {
-                if usesPhone, canRecord {
-                    Button {
-                        recorder.prepare(spec)
-                    } label: {
-                        Label("Gravar com o iPhone", systemImage: "iphone.radiowaves.left.and.right")
-                    }
-                    .buttonStyle(LimeButtonStyle())
-                } else if !usesPhone {
-                    Button {
-                        showPreview = true
-                    } label: {
-                        Label("Abrir no relógio", systemImage: "applewatch")
-                    }
-                    .buttonStyle(LimeButtonStyle())
-                    if featured, canRecord {
-                        Text("Já está no app Exercício. Sem o relógio hoje? Toque em Gravar, no centro da barra.")
-                            .font(.caption.weight(.semibold))
-                            .foregroundStyle(.secondary)
-                    }
+            if done == nil, skip == nil {
+                StepsDescription(spec: spec)
+                    .environment(\.hidesStepAlert, featured)
+                    .padding(featured ? 12 : 0)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(featured ? Color.black.opacity(0.25) : Color.clear,
+                                in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            }
+
+            if !actionFirst, skip == nil {
+                primaryAction(done: done, usesPhone: usesPhone, canRecord: canRecord)
+            }
+            if featured, canSkip(done: done) {
+                Button {
+                    skipping = true
+                } label: {
+                    Text("Pular treino")
+                        .font(.footnote.weight(.bold))
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                        .contentShape(Rectangle())
                 }
+                .buttonStyle(.plain)
+                .foregroundStyle(Brand.inkMuted)
             }
 
             NavigationLink {
@@ -369,13 +439,16 @@ struct WorkoutFullCard: View {
                 .frame(minHeight: 44)
                 .contentShape(Rectangle())
             }
-            .tint(featured ? Brand.lime : .accentColor)
+            .tint(featured ? Brand.primary : .accentColor)
         }
-        .brandCard(featured ? Brand.navy : Color(.secondarySystemGroupedBackground), padding: 18)
+        .brandCard(featured ? Brand.ink : Brand.surface, padding: 18)
         .environment(\.colorScheme, featured ? .dark : colorScheme)
         .workoutPreview(WorkoutBuilder.plan(for: spec), isPresented: $showPreview)
         .sheet(isPresented: $sendTo) {
             SendToPersonSheet(spec: spec)
+        }
+        .sheet(isPresented: $skipping) {
+            SkipSheet(spec: spec)
         }
         .confirmationDialog("Apagar “\(spec.name)”? Ele também sai do relógio.",
                             isPresented: $confirmDelete, titleVisibility: .visible) {

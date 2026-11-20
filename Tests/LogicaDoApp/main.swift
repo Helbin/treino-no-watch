@@ -524,5 +524,272 @@ do {
     confere(WorkoutOverlap.kept([relogio, curto]) == [0, 1], "sobrepostos: encostar no fim não é o mesmo treino")
 }
 
+// MARK: - Formato do servidor (SportOS): ida e volta entre o aparelho e o contrato novo
+do {
+    // Os treinos da planilha acima vão para o servidor e voltam iguais.
+    let wire = resultado.workouts.map { WireWorkout(spec: $0) }
+    let bytes = try! JSONEncoder().encode(wire)
+    let back = try! JSONDecoder().decode([WireWorkout].self, from: bytes)
+    let again = WireWorkout.workouts(from: back)
+    confere(again.issues.isEmpty, "contrato novo: volta sem problemas (\(again.issues.map(\.message)))")
+    confere(PlanExporter.csv(for: again.workouts) == PlanExporter.csv(for: resultado.workouts), "contrato novo: ida e volta não muda o treino")
+
+    let tiros = wire[0]
+    confere(tiros.activity == "RUN" && tiros.date == "2026-11-10" && tiros.time == "06:00", "contrato novo: atividade, data e hora")
+    confere(tiros.steps?.map(\.kind) == ["WARMUP", "WORK", "RECOVERY", "COOLDOWN"], "contrato novo: tipos de etapa em inglês")
+    confere(tiros.steps?[0].goal == WireWorkout.Goal(type: "DISTANCE", value: 2000), "contrato novo: meta em metros, como estrutura")
+    confere(tiros.steps?[1].paceFast == "4:30" && tiros.steps?[1].paceSlow == "4:50", "contrato novo: faixa de ritmo")
+    confere(tiros.steps?[1].repeats == 8 && tiros.steps?[2].repeats == nil, "contrato novo: repetições só na primeira etapa do bloco")
+    confere(tiros.steps?[3].goal == WireWorkout.Goal(type: "DISTANCE", value: 1500), "contrato novo: 1,5 km = 1500 m")
+    confere(wire[1].activity == "STRENGTH", "contrato novo: musculação = STRENGTH")
+    let texto = String(data: bytes, encoding: .utf8) ?? ""
+    confere(!texto.contains("\"nome\"") && !texto.contains("etapas") && !texto.contains("ritmo_"), "contrato novo: nenhum campo em português no JSON")
+
+    // Tempo, etapa aberta e esteira.
+    var esteira = WorkoutSpec(name: "Esteira", date: DateComponents(year: 2026, month: 11, day: 20), activity: .running)
+    esteira.indoor = true
+    esteira.warmup = StepSpec(kind: .warmup, goal: .time(seconds: 600), repetitions: 1, sourceRow: 0)
+    esteira.blocks = [BlockSpec(steps: [StepSpec(kind: .work, goal: .open, repetitions: 1, sourceRow: 0)], iterations: 1)]
+    let w = WireWorkout(spec: esteira)
+    confere(w.location == "TREADMILL" && w.time == nil, "contrato novo: esteira = TREADMILL, sem hora quando não há")
+    confere(w.steps?[0].goal == WireWorkout.Goal(type: "TIME", value: 600) && w.steps?[1].goal == nil, "contrato novo: tempo em segundos; etapa aberta sem meta")
+    let id = UUID()
+    let voltou = w.spec(id: id)
+    confere(voltou?.id == id && voltou?.isIndoor == true && voltou?.warmup?.goal == .time(seconds: 600), "contrato novo: volta mantém o id, a esteira e o tempo")
+    if case .open? = voltou?.blocks.first?.steps.first?.goal { confere(true, "contrato novo: etapa aberta volta aberta") } else { confere(false, "contrato novo: etapa aberta volta aberta") }
+
+    // O que o servidor manda (ex.: treino escrito pelo Claude ou por um treinador no site).
+    let json = #"{"name":"Tiros","date":"2026-11-20","time":"06:30","activity":"RUN","location":"TREADMILL","steps":[{"kind":"WARMUP","goal":{"type":"TIME","value":600}},{"kind":"WORK","goal":{"type":"DISTANCE","value":400},"paceFast":"4:00","paceSlow":"4:15","block":"A","repeats":10},{"kind":"RECOVERY","goal":{"type":"DISTANCE","value":200},"block":"A"},{"kind":"COOLDOWN"}]}"#
+    let doServidor = try! JSONDecoder().decode(WireWorkout.self, from: Data(json.utf8)).spec(id: UUID())
+    confere(doServidor?.blocks.first?.iterations == 10 && doServidor?.blocks.first?.steps.count == 2, "contrato novo: bloco de tiros do servidor")
+    confere(doServidor?.date?.hour == 6 && doServidor?.date?.minute == 30 && doServidor?.isIndoor == true, "contrato novo: hora e esteira do servidor")
+    confere(doServidor?.cooldown != nil && doServidor?.warmup?.goal == .time(seconds: 600), "contrato novo: aquecimento e desaquecimento do servidor")
+
+    // Situações: o que está gravado no aparelho (português) ↔ o valor do servidor.
+    let pares = ["Feito": "DONE", "Não registrado": "NOT_RECORDED", "No relógio": "ON_WATCH", "Enviando…": "SENDING",
+                 "Fora do relógio": "NOT_SYNCED", "Sem data": "NO_DATE"]
+    confere(pares.allSatisfy { WireCodes.status(local: $0.key) == $0.value && WireCodes.localStatus(wire: $0.value) == $0.key }, "situações: ida e volta")
+    confere(WireCodes.status(local: "Vai para o relógio em 3/12") == "SCHEDULED", "situação com data vira SCHEDULED (a data não sobe)")
+    confere(WireCodes.status(local: "qualquer coisa") == nil && WireCodes.localStatus(wire: "OUTRO") == nil, "situação desconhecida não é inventada")
+    confere(WireCodes.isHealthStatus("DONE") && WireCodes.isHealthStatus("NOT_RECORDED") && !WireCodes.isHealthStatus("ON_WATCH"), "só Feito e Não registrado são dado de saúde")
+    confere(WireCodes.wireStep(sheet: "Recuperação") == "RECOVERY" && WireCodes.sheetStep("COOLDOWN") == "desaquecimento", "tipos de etapa: planilha ↔ servidor")
+}
+
+// MARK: - Detalhe do treino feito (planejado × realizado por etapa)
+
+/// Um trecho de treino sintético: duração, velocidade (m/s), FC no começo e no fim, potência e inclinação (%).
+struct Trecho {
+    var s: Double
+    var v: Double
+    var fc: (Double, Double) = (150, 150)
+    var w: Double? = nil
+    var inclinacao: Double = 0
+    /// O relógio gravou uma divisão no fim deste trecho.
+    var marca = true
+}
+
+/// Monta as amostras como o relógio grava: distância e potência a cada 2,5 s, FC a cada 5 s, percurso a cada 1 s.
+func treinoSintetico(_ trechos: [Trecho], plano: [WorkoutDetailMath.PlanStep], comMarcas: Bool = true) -> WorkoutDetailMath.Input {
+    var input = WorkoutDetailMath.Input(elapsed: trechos.reduce(0) { $0 + $1.s })
+    input.plan = plano
+    var t = 0.0, altitude = 800.0, proximaFC = 0.0
+    var marcas: [ClosedRange<Double>] = []
+    var inicio = 0.0
+    for trecho in trechos {
+        var dentro = 0.0
+        while dentro < trecho.s {
+            let passo = min(2.5, trecho.s - dentro)
+            input.distance.append(.init(start: t, end: t + passo, value: trecho.v * passo))
+            input.steps.append(.init(start: t, end: t + passo, value: trecho.v > 0.5 ? 2.8 * passo : 0))
+            if let w = trecho.w { input.power.append(.init(start: t, end: t + passo, value: w)) }
+            if t >= proximaFC {
+                proximaFC = t + 5
+                let fc = trecho.fc.0 + (trecho.fc.1 - trecho.fc.0) * dentro / trecho.s
+                input.heart.append(.init(start: t, end: t, value: fc))
+            }
+            altitude += trecho.v * passo * trecho.inclinacao / 100
+            input.route.append(.init(t: t, altitude: altitude, speed: trecho.v))
+            t += passo
+            dentro += passo
+        }
+        if trecho.marca {
+            marcas.append(inicio...t)
+            inicio = t
+        }
+    }
+    if comMarcas { input.markers = [marcas] }
+    return input
+}
+
+do {
+    typealias P = WorkoutDetailMath.PlanStep
+    // Subidas 8 × 60 s (12/11): a caminhada de 30 s depois da 8ª repetição foi avançada aos 21 s e sobrou um trecho de 12 s.
+    var plano: [P] = [P(kind: "WARMUP", goal: .distance(1500), paceSlow: 375), P(kind: "RECOVERY", goal: .open)]
+    for rep in 1...8 {
+        plano += [P(kind: "WORK", goal: .time(60), rep: rep, reps: 8), P(kind: "RECOVERY", goal: .time(30), rep: rep, reps: 8),
+                  P(kind: "RECOVERY", goal: .open, rep: rep, reps: 8)]
+    }
+    plano.append(P(kind: "COOLDOWN", goal: .distance(1500), paceSlow: 375))
+    var trechos = [Trecho(s: 1500 / (1000.0 / 387), v: 1000.0 / 387, fc: (130, 151)), Trecho(s: 125, v: 2.5, fc: (140, 136))]
+    for rep in 1...8 {
+        trechos.append(Trecho(s: 60, v: 220.0 / 60, fc: (140, 161), w: 380 + Double(rep) * 3, inclinacao: 4.7))
+        if rep == 8 {
+            trechos += [Trecho(s: 21, v: 1.2, fc: (174, 165)), Trecho(s: 12, v: 1.2, fc: (165, 160))]
+        } else {
+            trechos.append(Trecho(s: 30, v: 1.2, fc: (161, 150)))
+        }
+        trechos.append(Trecho(s: 100, v: 2.2, fc: (150, 132), inclinacao: -3.4))
+    }
+    trechos.append(Trecho(s: 1500 / (1000.0 / 417), v: 1000.0 / 417, fc: (150, 158)))
+    let subidas = WorkoutDetailMath.compute(treinoSintetico(trechos, plano: plano))
+    let etapas = subidas.steps ?? []
+    confere(etapas.count == 28 && subidas.stepsSource == "WATCH", "subidas: 27 etapas do plano + 1 sem par, pelas divisões do relógio")
+    confere(etapas[0].verdict == "SLOW" && etapas[0].deltaS == 12 && abs((etapas[0].meters ?? 0) - 1500) < 15, "subidas: aquecimento 1,5 km a 6:27 = lento +12 s")
+    confere(etapas[2].kind == "WORK" && etapas[2].rep == 1 && abs((etapas[2].meters ?? 0) - 220) <= 3 && etapas[2].movingS == 60, "subidas: 1ª repetição com 220 m em 60 s")
+    confere(etapas[2].powerW == 383 && abs((etapas[2].gradePct ?? 0) - 4.7) < 0.8 && (etapas[2].ascentM ?? 0) >= 8, "subidas: potência, inclinação e subida da repetição")
+    confere(etapas[3].kind == "RECOVERY" && etapas[3].paceS == nil && abs((etapas[3].hrStart ?? 0) - 161) <= 2 && abs((etapas[3].hrEnd ?? 0) - 150) <= 3, "subidas: recuperação mostra a FC do começo e do fim, sem ritmo")
+    confere(etapas[24].flags == ["ADVANCED_EARLY"] && etapas[24].movingS == 21, "subidas: etapa 25 avançada antes da meta (21 s de 30 s)")
+    confere(etapas[25].flags == ["EXTRA"] && etapas[25].planned == nil && etapas[25].movingS == 12, "subidas: etapa 26 é o resto, sem par no plano")
+    confere(etapas[27].kind == "COOLDOWN" && etapas[27].verdict == "SLOW", "subidas: o desaquecimento continua casado depois da etapa a mais")
+    confere(subidas.signals.contains { $0.code == "ADVANCED_EARLY" && $0.step == 25 && $0.value == 21 && $0.goal == 30 }, "subidas: sinal da etapa avançada com o realizado e a meta")
+    confere(subidas.signals.contains { $0.code == "STEPS_EXTRA" && $0.count == 1 }, "subidas: sinal de etapa a mais")
+    confere(subidas.adherence?.withRange == 2 && subidas.adherence?.inside == 0, "subidas: aderência conta só as etapas com faixa")
+    let serie = subidas.series
+    confere(serie != nil && serie!.t.count == serie!.dist.count && serie!.t.count == serie!.step.count && serie!.intervalS == 10, "subidas: série a cada 10 s, colunas do mesmo tamanho")
+    confere(serie?.step.first == .some(1) && serie?.step.last == .some(28), "subidas: cada ponto da série diz a etapa")
+
+    // Leve 10 km interrompido aos 7,13 km (11/11), com o alerta pelo ritmo médio: foi ao relógio em trechos de 1 km.
+    let leve = [P(kind: "WORK", goal: .distance(10000), paceFast: 420, paceSlow: 460, pieceMeters: Array(repeating: 1000, count: 10))]
+    var km: [Trecho] = (1...7).map { _ in Trecho(s: 451, v: 1000.0 / 451, fc: (140, 146)) }
+    km[6] = Trecho(s: 451, v: 1000.0 / 451, fc: (146, 148), marca: false)
+    let parado = Trecho(s: 300, v: 0, fc: (148, 110), marca: true)
+    km.insert(parado, at: 7)
+    km.append(Trecho(s: 59, v: 130.0 / 59, fc: (120, 140)))
+    let interrompido = WorkoutDetailMath.compute(treinoSintetico(km, plano: leve))
+    let unica = interrompido.steps?.first
+    confere(interrompido.steps?.count == 1 && unica?.flags == ["INTERRUPTED"], "interrompido: os trechos de 1 km voltam a ser uma etapa só, marcada como interrompida")
+    confere(abs((unica?.meters ?? 0) - 7130) < 20 && unica?.verdict == "IN", "interrompido: 7,13 km dentro da faixa")
+    confere(interrompido.summary.pauses == 1 && abs(interrompido.summary.pauseS - 300) <= 12, "interrompido: a parada de 5 min aparece nas pausas")
+    confere(abs((interrompido.summary.paceS ?? 0) - 451) <= 3 && (interrompido.summary.totalS ?? 0) - (interrompido.summary.movingS ?? 0) >= 285, "interrompido: o ritmo usa o tempo em movimento")
+    confere(interrompido.signals.contains { $0.code == "INTERRUPTED" && $0.step == 1 && $0.goal == 10000 }, "interrompido: sinal com planejado e realizado")
+    confere(interrompido.splits?.count == 8 && interrompido.splits?.last?.meters ?? 0 < 200 && interrompido.splits?[0].s == 451, "interrompido: 7 parciais de 1 km e a última parcial")
+
+    // Longão progressivo sem divisões gravadas: etapas reconstruídas pelas metas; a FC sobe com o ritmo igual.
+    let longo = [P(kind: "WORK", goal: .distance(10000), paceFast: 365, paceSlow: 385), P(kind: "WORK", goal: .distance(5000), paceFast: 355, paceSlow: 365)]
+    let blocos = [Trecho(s: 3750, v: 1000.0 / 375, fc: (148, 166), w: 240), Trecho(s: 1745, v: 1000.0 / 349, fc: (166, 175), w: 255)]
+    let estimado = WorkoutDetailMath.compute(treinoSintetico(blocos, plano: longo, comMarcas: false))
+    confere(estimado.stepsSource == "ESTIMATED" && estimado.steps?.count == 2 && estimado.signals.contains { $0.code == "STEPS_ESTIMATED" }, "sem divisões: etapas aproximadas, com o sinal")
+    confere(estimado.steps?[0].verdict == "IN" && (estimado.steps?[0].inRangePct ?? 0) >= 95, "sem divisões: bloco 1 dentro da faixa quase o tempo todo")
+    confere(estimado.steps?[1].verdict == "FAST" && estimado.steps?[1].deltaS == 6, "sem divisões: bloco 2 rápido +6 s")
+    confere((estimado.steps?[0].driftPct ?? 0) > 5 && estimado.driftBasis == "POWER" && estimado.signals.contains { $0.code == "DRIFT" && $0.step == 1 }, "deriva cardíaca acima de 5% no bloco de 62 min")
+    confere(estimado.zones?.count == 5 && estimado.zones!.reduce(0, +) > 5000, "zonas de FC somam o treino")
+
+    // Treino sem plano: resumo, parciais e série; nada de etapas. Pico de GPS e FC improvável são sinalizados.
+    var avulso = treinoSintetico([Trecho(s: 1800, v: 2.7, fc: (140, 150))], plano: [])
+    avulso.route[300].speed = 9.2
+    avulso.heart.append(.init(start: 601, end: 601, value: 95))
+    let solto = WorkoutDetailMath.compute(avulso)
+    confere(solto.steps == nil && solto.adherence == nil && solto.splits?.count == 5, "avulso: sem etapas, com parciais")
+    confere(solto.signals.contains { $0.code == "GPS_SPIKE" && $0.value == 33 } && solto.signals.contains { $0.code == "HR_JUMP" }, "avulso: pico de GPS (33 km/h) e salto de FC sinalizados")
+    confere(solto.driftPct != nil && solto.driftBasis == "SPEED", "avulso de 30 min: deriva no treino inteiro")
+
+    // A subida que o relógio mediu em cada etapa (barômetro) vale mais que a conta pela altitude do percurso.
+    var medido = treinoSintetico([Trecho(s: 600, v: 2.6, inclinacao: 1), Trecho(s: 600, v: 3.0, inclinacao: 2)],
+                                 plano: [P(kind: "WARMUP", goal: .time(600)), P(kind: "WORK", goal: .time(600))])
+    medido.markerAscent = [11, 31]
+    medido.ascentMeta = 31
+    let comBarometro = WorkoutDetailMath.compute(medido)
+    confere(comBarometro.steps?[0].ascentM == 11 && comBarometro.steps?[1].ascentM == 31 && comBarometro.summary.ascentM == 42,
+            "subida: por etapa a do relógio; no total a soma das etapas, não o total incompleto do treino")
+    medido.markerAscent = [11, nil]
+    let parcial = WorkoutDetailMath.compute(medido).summary.ascentM ?? 0
+    confere(parcial >= 11 + 30 && parcial <= 11 + 38, "subida: a etapa sem a medida do relógio entra pela altitude do percurso (\(parcial) m)")
+    var comSalto = avulso
+    comSalto.route[300].speed = 2.7
+    comSalto.gpsSpikes = [9.2, 12]
+    confere(WorkoutDetailMath.compute(comSalto).signals.contains { $0.code == "GPS_SPIKE" && $0.count == 2 && $0.value == 43 }, "pico de GPS achado no percurso bruto")
+
+    // Musculação: só o resumo.
+    var forca = WorkoutDetailMath.Input(elapsed: 3000, isRun: false)
+    forca.averageHeartRate = 112
+    forca.topHeartRate = 141
+    forca.kcal = 310
+    let musculacao = WorkoutDetailMath.compute(forca)
+    confere(musculacao.summary.avgHr == 112 && musculacao.summary.kcal == 310 && musculacao.steps == nil && musculacao.series == nil && musculacao.splits == nil, "musculação: só duração, FC e calorias")
+
+    // Formato do servidor: campos vazios não vão; treino de 2 h cabe em 1.000 pontos.
+    var wire = ActivityDetailWire(date: "2026-11-12", activity: "RUN", calcVersion: WorkoutDetailMath.version)
+    wire.steps = subidas.steps
+    wire.series = subidas.series
+    let json = String(data: (try? JSONEncoder().encode(wire)) ?? Data(), encoding: .utf8) ?? ""
+    confere(json.contains("\"planned\"") && !json.contains("\"verdict\":null") && !json.contains("\"workoutId\""), "formato do servidor: sem campos nulos nas etapas")
+    let duasHoras = WorkoutDetailMath.compute(treinoSintetico([Trecho(s: 7200, v: 2.8)], plano: []))
+    confere(duasHoras.series?.t.count == 720, "treino de 2 h: 720 pontos na série")
+    let seisHoras = WorkoutDetailMath.compute(treinoSintetico([Trecho(s: 21600, v: 2.0)], plano: []))
+    confere((seisHoras.series?.t.count ?? 2000) <= 1000 && seisHoras.series?.intervalS == 30, "treino de 6 h: o intervalo da série aumenta para caber em 1.000 pontos")
+}
+
+// MARK: - Pular treino
+
+do {
+    let dia = SkipRules.day(DateComponents(year: 2026, month: 11, day: 5))
+    confere(dia == "2026-11-05" && SkipRules.day(nil) == nil && SkipRules.day(DateComponents(year: 2026)) == nil, "pular: o dia do treino vira AAAA-MM-DD; sem data, nada")
+    let pulado = WorkoutSkip(reason: .pain, note: "Panturrilha", day: "2026-11-05", at: Date())
+    confere(SkipRules.isActive(pulado, workoutDay: "2026-11-05"), "pular: vale enquanto o treino está no mesmo dia")
+    confere(!SkipRules.isActive(pulado, workoutDay: "2026-11-06") && !SkipRules.isActive(pulado, workoutDay: nil) && !SkipRules.isActive(nil, workoutDay: "2026-11-05"),
+            "pular: treino que mudou de dia (ou ficou sem data) volta a valer")
+    confere(SkipRules.cleanNote("  dormi \n mal  ") == "dormi mal" && SkipRules.cleanNote(String(repeating: "a", count: 400)).count == 280, "pular: o motivo escrito é limpo e cortado em 280")
+    confere(SkipReason(wire: "pain_or_injury") == .pain && SkipReason(wire: "NOVO_NO_SERVIDOR") == .other, "pular: código desconhecido do servidor vira outro motivo")
+    confere(Set(SkipReason.allCases.map(\.rawValue)) == ["TIRED", "PAIN_OR_INJURY", "SICK", "NO_TIME", "WEATHER", "TRAVEL", "OTHER"], "pular: os códigos são os do servidor")
+    // O aparelho manda: o do servidor só entra em treino que acabou de chegar.
+    let agora = Date()
+    let doServidor = SkipRules.merged(local: nil, serverReason: "SICK", serverNote: " gripe ", workoutDay: "2026-11-05", isNewHere: true, now: agora)
+    confere(doServidor?.reason == .sick && doServidor?.note == "gripe" && doServidor?.synced == true, "pular: aparelho novo recebe o que estava no servidor")
+    confere(SkipRules.merged(local: nil, serverReason: "SICK", serverNote: nil, workoutDay: "2026-11-05", isNewHere: false, now: agora) == nil,
+            "pular: treino que já estava no aparelho não é pulado pelo servidor (a pessoa pode ter acabado de desfazer)")
+    confere(SkipRules.merged(local: pulado, serverReason: "SICK", serverNote: nil, workoutDay: "2026-11-05", isNewHere: true, now: agora) == pulado,
+            "pular: o que está marcado no aparelho ganha do servidor")
+    confere(WireCodes.status(local: "Pulado") == "SKIPPED" && WireCodes.status(local: "Não vou fazer") == "SKIPPED" && WireCodes.localStatus(wire: "SKIPPED") == "Pulado" && !WireCodes.isHealthStatus("SKIPPED"),
+            "pular: SKIPPED vai e volta do servidor e não é dado de saúde")
+}
+
+// MARK: - Tênis
+
+do {
+    var diario = Shoe(name: "Diário", startedOn: "2026-11-01", initialKm: 100, limitKm: 700, isDefault: true)
+    let prova = Shoe(name: "Prova", limitKm: nil)
+    let ligadas = ["A": diario.id, "B": diario.id, "C": prova.id]
+    confere(ShoeMath.usedKm(diario, assignments: ligadas, known: ["A": 10.004, "B": 8.2, "C": 21.1]) == 118.2, "tênis: km = o que já tinha + as corridas ligadas ao par")
+    confere(ShoeMath.usedKm(prova, assignments: ligadas, known: ["C": 21.1]) == 21.1, "tênis: cada par soma só as suas corridas")
+    // Falta o km de uma corrida (aparelho novo): vale o total que estava na conta, se for maior.
+    diario.serverUsedKm = 250
+    confere(ShoeMath.usedKm(diario, assignments: ligadas, known: ["A": 10]) == 250, "tênis: sem o km de uma corrida antiga, vale o total guardado na conta")
+    confere(ShoeMath.usedKm(diario, assignments: ligadas, known: ["A": 10, "B": 8]) == 118, "tênis: com todas as corridas conhecidas, vale a conta feita no aparelho")
+
+    confere(ShoeMath.wear(usedKm: 590, limitKm: 700) == .fine && ShoeMath.wear(usedKm: 595, limitKm: 700) == .near && ShoeMath.wear(usedKm: 700, limitKm: 700) == .over,
+            "tênis: aviso a partir de 85% do limite e de novo ao passar dele")
+    confere(ShoeMath.wear(usedKm: 5000, limitKm: nil) == .fine && ShoeMath.fraction(usedKm: 5000, limitKm: nil) == nil, "tênis: sem limite não há aviso")
+    confere(ShoeMath.fraction(usedKm: 350, limitKm: 700) == 0.5 && ShoeMath.fraction(usedKm: 900, limitKm: 700) == 1, "tênis: a barra vai de 0 a 1")
+
+    let corridas = [ShoeRun(id: "ANTIGA", day: "2026-10-20", km: 12), ShoeRun(id: "NOVA", day: "2026-11-05", km: 8),
+                    ShoeRun(id: "JA", day: "2026-11-06", km: 6), ShoeRun(id: "SEM", day: "2026-11-07", km: 5)]
+    let auto = ShoeMath.autoAssign(runs: corridas, assignments: ["JA": prova.id], none: ["SEM"], defaultShoe: diario, today: "2026-11-19")
+    confere(auto == ["NOVA": diario.id], "tênis: só a corrida sem par, a partir do primeiro uso e não marcada como “sem tênis” entra no par padrão")
+    var semData = diario
+    semData.startedOn = nil
+    confere(ShoeMath.autoAssign(runs: corridas, assignments: [:], none: [], defaultShoe: semData, today: "2026-11-06").keys.sorted() == ["JA", "SEM"],
+            "tênis: par sem data de primeiro uso pega só as corridas de hoje em diante")
+    var aposentado = diario
+    aposentado.retired = true
+    confere(ShoeMath.autoAssign(runs: corridas, assignments: [:], none: [], defaultShoe: aposentado, today: "2026-11-01").isEmpty
+            && ShoeMath.autoAssign(runs: corridas, assignments: [:], none: [], defaultShoe: nil, today: "2026-11-01").isEmpty,
+            "tênis: sem par padrão (ou com ele aposentado) nenhuma corrida entra sozinha")
+
+    var outro = Shoe(name: "Outro", isDefault: true)
+    outro.dirty = false
+    let normal = ShoeMath.normalized([diario, outro, aposentado], preferring: outro.id)
+    confere(normal.filter(\.isDefault).map(\.id) == [outro.id] && normal[0].dirty && !normal[2].isDefault, "tênis: só um par é o padrão, e aposentado nunca é")
+}
+
 print("\n\(total - falhas) de \(total) verificações passaram.")
 exit(falhas == 0 ? 0 : 1)

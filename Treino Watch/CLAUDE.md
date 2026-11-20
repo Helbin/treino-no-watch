@@ -1,4 +1,4 @@
-# Treino no Watch — contexto do projeto
+# SportOS Training — contexto do projeto
 
 App iOS pessoal (SwiftUI, iOS 18+, só iPhone) que mantém um **calendário de treinos** (corrida e musculação) e o **sincroniza com o app Exercício do Apple Watch** via WorkoutKit. Lê o histórico no app Saúde (HealthKit, só leitura). Tem **contas** (Sign in with Apple; Google opcional) num servidor Cloudflare (pasta `server/`): calendário na nuvem, professor ↔ aluno, amigos, conector MCP do Claude por usuário, links públicos e painel web. Usuário: o próprio dono (conta Apple Developer paga). Interface em português do Brasil.
 

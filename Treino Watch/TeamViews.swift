@@ -10,10 +10,11 @@ import SwiftUI
 struct MuralSection: View {
     @Environment(AccountStore.self) private var account
     @State private var turningOn = false
+    @State private var confirmLeave = false
 
     var body: some View {
         Section {
-            if !account.consents.mural {
+            if !account.consents.feed {
                 VStack(alignment: .leading, spacing: 8) {
                     Label("Aparecer no mural", systemImage: "megaphone.fill")
                         .font(.headline.weight(.heavy))
@@ -34,11 +35,11 @@ struct MuralSection: View {
                 }
                 .padding(.vertical, 6)
             }
-            if let posts = account.team?.mural, !posts.isEmpty {
+            if let posts = account.team?.feed, !posts.isEmpty {
                 ForEach(posts) { post in
                     FeedRow(post: post)
                         .swipeActions {
-                            if post.meu {
+                            if post.mine {
                                 Button("Apagar", role: .destructive) {
                                     Task {
                                         try? await ServerClient.deletePost(post.id)
@@ -56,12 +57,21 @@ struct MuralSection: View {
         } header: {
             Text("Mural")
         } footer: {
-            if account.consents.mural {
+            if account.consents.feed {
                 Button("Você aparece no mural. Parar de aparecer") {
-                    Task { await account.setMural(false) }
+                    confirmLeave = true
                 }
                 .font(.footnote)
+                .frame(minHeight: 44)
             }
+        }
+        .confirmationDialog("Parar de aparecer no mural?", isPresented: $confirmLeave, titleVisibility: .visible) {
+            Button("Parar e apagar minhas publicações", role: .destructive) {
+                Task { await account.setMural(false) }
+            }
+            Button("Continuar no mural", role: .cancel) {}
+        } message: {
+            Text("Suas publicações somem do mural na hora, para todo mundo. Você continua vendo as dos outros.")
         }
     }
 }
@@ -73,43 +83,43 @@ struct FeedRow: View {
 
     var body: some View {
         HStack(alignment: .top, spacing: 12) {
-            Text(verbatim: String(post.autor.nome.prefix(1)).uppercased())
+            Text(verbatim: String(post.author.name.prefix(1)).uppercased())
                 .font(.headline.weight(.black))
-                .foregroundStyle(Brand.navy)
+                .foregroundStyle(Brand.ink)
                 .frame(width: 40, height: 40)
-                .background(post.meu ? Brand.lime : Brand.cyan, in: Circle())
+                .background(post.mine ? Brand.primary : Brand.aqua, in: Circle())
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 3) {
-                Text(post.meu ? String(localized: "Você treinou") : String(localized: "\(firstName) treinou"))
+                Text(post.mine ? String(localized: "Você treinou") : String(localized: "\(firstName) treinou"))
                     .font(.subheadline.weight(.heavy))
-                Text(post.titulo)
+                Text(post.title)
                     .font(.subheadline)
-                if let detail = post.detalhe {
+                if let detail = post.detail {
                     Text(detail)
                         .font(.footnote.weight(.semibold))
                         .foregroundStyle(.secondary)
                 }
                 HStack(spacing: 10) {
-                    Text(Date(timeIntervalSince1970: post.criadoEm / 1000), format: .relative(presentation: .named))
+                    Text(post.date ?? Date(), format: .relative(presentation: .named))
                         .font(.caption)
                         .foregroundStyle(.secondary)
                     Spacer()
                     Button {
                         Task { await toggle() }
                     } label: {
-                        Label(post.aplausos > 0 ? "\(post.aplausos)" : String(localized: "Aplaudir"),
-                              systemImage: post.aplaudi ? "hands.clap.fill" : "hands.clap")
+                        Label(post.applause > 0 ? "\(post.applause)" : String(localized: "Aplaudir"),
+                              systemImage: post.applauded ? "hands.clap.fill" : "hands.clap")
                             .font(.footnote.weight(.heavy))
                             .padding(.horizontal, 10)
                             .padding(.vertical, 6)
-                            .foregroundStyle(post.aplaudi ? Brand.navy : .primary)
-                            .background(post.aplaudi ? Brand.lime : Color(.tertiarySystemFill), in: Capsule())
+                            .foregroundStyle(post.applauded ? Brand.ink : .primary)
+                            .background(post.applauded ? Brand.primary : Brand.fill, in: Capsule())
                     }
                     .buttonStyle(.borderless)
-                    .disabled(post.meu)
-                    .accessibilityLabel(post.aplaudi ? String(localized: "Tirar aplauso") : String(localized: "Aplaudir"))
-                    .sensoryFeedback(.success, trigger: post.aplaudi)
-                    .accessibilityValue(String(localized: "\(post.aplausos) aplausos"))
+                    .disabled(post.mine)
+                    .accessibilityLabel(post.applauded ? String(localized: "Tirar aplauso") : String(localized: "Aplaudir"))
+                    .sensoryFeedback(.success, trigger: post.applauded)
+                    .accessibilityValue(String(localized: "\(post.applause) aplausos"))
                 }
                 .padding(.top, 2)
             }
@@ -118,17 +128,17 @@ struct FeedRow: View {
     }
 
     private var firstName: String {
-        post.autor.nome.split(separator: " ").first.map(String.init) ?? post.autor.nome
+        post.author.name.split(separator: " ").first.map(String.init) ?? post.author.name
     }
 
     private func toggle() async {
         // Muda na hora e confirma com o servidor.
         let before = post
-        post.aplaudi.toggle()
-        post.aplausos += post.aplaudi ? 1 : -1
+        post.applauded.toggle()
+        post.applause += post.applauded ? 1 : -1
         do {
             let now = try await ServerClient.applaud(post.id)
-            if now != post.aplaudi { post = before }
+            if now != post.applauded { post = before }
         } catch {
             post = before
         }
@@ -144,13 +154,13 @@ struct GroupsSection: View {
 
     var body: some View {
         Section {
-            ForEach(account.team?.grupos ?? []) { group in
+            ForEach(account.team?.groups ?? []) { group in
                 NavigationLink {
                     GroupDetailView(group: group)
                 } label: {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(group.nome).font(.body.weight(.semibold))
-                        Text(group.membros == 1 ? String(localized: "Só você, por enquanto") : String(localized: "\(group.membros) pessoas"))
+                        Text(group.name).font(.body.weight(.semibold))
+                        Text(group.members == 1 ? String(localized: "Só você, por enquanto") : String(localized: "\(group.members) pessoas"))
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
@@ -168,7 +178,7 @@ struct GroupsSection: View {
         } header: {
             Text("Grupos")
         } footer: {
-            if (account.team?.grupos ?? []).isEmpty {
+            if (account.team?.groups ?? []).isEmpty {
                 Text("Um grupo junta várias pessoas no mesmo mural: a turma do treino de domingo, os colegas da prova. Crie e mande o convite.")
             }
         }
@@ -203,7 +213,7 @@ struct GroupDetailView: View {
     @State private var errorText: String?
 
     var body: some View {
-        List {
+        List { Group {
             Section {
                 Button {
                     Task { await makeInvite() }
@@ -214,11 +224,11 @@ struct GroupDetailView: View {
                 Text("O convite vale 7 dias e serve para quantas pessoas você mandar.")
             }
             Section {
-                ForEach(detail?.membros ?? []) { member in
+                ForEach(detail?.members ?? []) { member in
                     HStack {
-                        Text(member.nome)
+                        Text(member.name)
                         Spacer()
-                        if member.papel == "dono" {
+                        if member.isOwner {
                             Text("criou o grupo").font(.caption).foregroundStyle(.secondary)
                         }
                     }
@@ -233,13 +243,19 @@ struct GroupDetailView: View {
                 Button("Sair do grupo", role: .destructive) { confirmLeave = true }
             }
         }
+        // Linhas com o cartão da marca, no lugar do cinza do sistema, e interruptores na cor da marca (não no verde).
+        .listRowBackground(Brand.surface)
+        .tint(Color.accentColor)
+        }
+        .scrollContentBackground(.hidden)
+        .background(Brand.background)
         .brandList()
-        .navigationTitle(group.nome)
+        .navigationTitle(group.name)
         .navigationBarTitleDisplayMode(.inline)
         .task { detail = try? await ServerClient.group(group.id) }
         .refreshable { detail = try? await ServerClient.group(group.id) }
         .sheet(item: $invite) { InviteSheet(invite: $0) }
-        .confirmationDialog("Sair de “\(group.nome)”?", isPresented: $confirmLeave, titleVisibility: .visible) {
+        .confirmationDialog("Sair de “\(group.name)”?", isPresented: $confirmLeave, titleVisibility: .visible) {
             Button("Sair", role: .destructive) { Task { await leave() } }
         } message: {
             Text("Você deixa de ver o mural do grupo e as pessoas dele deixam de ver o seu (a menos que sejam seus amigos).")
@@ -286,7 +302,7 @@ struct ShareToTeamSheet: View {
 
     var body: some View {
         NavigationStack {
-            Form {
+            Form { Group {
                 if !account.isSignedIn {
                     Section {
                         Text("Entre na sua conta (aba Equipe) para usar o mural.")
@@ -309,7 +325,7 @@ struct ShareToTeamSheet: View {
                         if numbers != nil { Toggle("Distância e tempo", isOn: $includeNumbers) }
                         if record != nil { Toggle("Recorde", isOn: $includeRecord) }
                     } footer: {
-                        Text(account.consents.mural
+                        Text(account.consents.feed
                              ? String(localized: "Seus amigos e as pessoas dos seus grupos veem. Frequência cardíaca e percurso nunca vão ao mural.")
                              : String(localized: "Publicar liga “Aparecer no mural”: seus amigos e as pessoas dos seus grupos passam a ver quando você treina, com o nome do treino. Desligue quando quiser na aba Equipe."))
                     }
@@ -318,6 +334,12 @@ struct ShareToTeamSheet: View {
                     }
                 }
             }
+            // Linhas com o cartão da marca, no lugar do cinza do sistema, e interruptores na cor da marca (não no verde).
+            .listRowBackground(Brand.surface)
+            .tint(Color.accentColor)
+            }
+            .scrollContentBackground(.hidden)
+            .background(Brand.background)
             .navigationTitle("Mostrar no mural")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -340,9 +362,9 @@ struct ShareToTeamSheet: View {
     private func publish() async {
         sending = true
         defer { sending = false }
-        if !account.consents.mural { await account.setMural(true) }
+        if !account.consents.feed { await account.setMural(true) }
         do {
-            try await ServerClient.postToMural(kind: "compartilhado", ref: ref, title: title, detail: detail)
+            try await ServerClient.postToFeed(kind: "SHARED", ref: ref, title: title, detail: detail)
             MuralSync.markPosted(ref)
             await account.refreshTeam()
             dismiss()
@@ -364,7 +386,7 @@ enum MuralSync {
     }
 
     static func publishRecent(health: HealthStore, store: PlanStore, account: AccountStore) async {
-        guard account.isSignedIn, account.consents.mural else { return }
+        guard account.isSignedIn, account.consents.feed else { return }
         let posted = Set(UserDefaults.standard.stringArray(forKey: postedKey) ?? [])
         let since = Date().addingTimeInterval(-36 * 3600)
         let recent = health.entries.filter { $0.activity != nil && $0.start > since && !posted.contains($0.id.uuidString) }
@@ -372,7 +394,7 @@ enum MuralSync {
         for entry in recent {
             let spec = store.workouts.first { health.match(for: $0)?.id == entry.id }
             do {
-                try await ServerClient.postToMural(kind: "treinou", ref: entry.id.uuidString,
+                try await ServerClient.postToFeed(kind: "TRAINED", ref: entry.id.uuidString,
                                                    title: spec?.name ?? entry.typeName, detail: nil)
                 markPosted(entry.id.uuidString)
             } catch {

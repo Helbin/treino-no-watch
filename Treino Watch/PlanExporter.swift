@@ -1,7 +1,7 @@
 import Foundation
 
 /// Gera um .csv no mesmo formato que o app importa, para compartilhar treinos
-/// (WhatsApp, e-mail, AirDrop). Quem tem o Treino no Watch abre o arquivo e importa direto.
+/// (WhatsApp, e-mail, AirDrop). Quem tem o SportOS Training abre o arquivo e importa direto.
 enum PlanExporter {
     static func csv(for specs: [WorkoutSpec]) -> String {
         let rows = TreinoDTO.rows(specs.map { TreinoDTO(spec: $0) }, brazilianDates: true)
@@ -21,7 +21,7 @@ enum PlanExporter {
 
     /// Calendário inteiro, para exportar em Você → Ajustes. Nil se não der para gravar.
     static func calendarFileURL(_ specs: [WorkoutSpec]) -> URL? {
-        try? fileURL(for: specs, name: "Calendario Treino no Watch")
+        try? fileURL(for: specs, name: "Calendario SportOS Training")
     }
 
     private static func escape(_ value: String) -> String {

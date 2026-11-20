@@ -1,4 +1,4 @@
-# Backlog do Treino no Watch
+# Backlog do SportOS Training
 
 Ideias aprovadas em princípio, mas fora do roteiro atual. Cada item diz por que ficou para depois e o que
 precisa acontecer antes. As etapas em andamento ficam no [ROTEIRO.md](ROTEIRO.md).

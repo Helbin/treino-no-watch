@@ -9,6 +9,7 @@ struct WorkoutEditorView: View {
     var onSave: ((WorkoutSpec) async throws -> Void)? = nil
     /// Texto acima do formulário (ex.: "Calendário de Maria").
     var context: String? = nil
+    @State private var reason = ""
     @Environment(PlanStore.self) private var store
     @Environment(\.dismiss) private var dismiss
 
@@ -61,15 +62,19 @@ struct WorkoutEditorView: View {
         return nil
     }
 
+    /// Treino de um treinador no calendário da própria pessoa: salvar pede o motivo, que o treinador lê.
+    private var needsReason: Bool { onSave == nil && !isNew && store.needsReason(draft.id) }
+
     private var isValid: Bool {
         guard !draft.name.trimmingCharacters(in: .whitespaces).isEmpty else { return false }
+        if needsReason && reason.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { return false }
         if draft.activity == .strength { return true }
         return !draft.blocks.isEmpty && draft.blocks.allSatisfy { !$0.steps.isEmpty }
     }
 
     var body: some View {
         NavigationStack {
-            Form {
+            Form { Group {
                 Section {
                     TextField("Nome do treino", text: $draft.name)
                     Picker("Atividade", selection: $draft.activity) {
@@ -128,6 +133,17 @@ struct WorkoutEditorView: View {
                     }
                 }
 
+                if needsReason {
+                    Section {
+                        TextField("Ex.: dormi mal, vou fazer 10 km em vez de 12", text: $reason, axis: .vertical)
+                            .lineLimit(1...3)
+                    } header: {
+                        Text("Motivo do ajuste (obrigatório)")
+                    } footer: {
+                        Text("Este treino foi prescrito por \(store.origin(of: draft.id)?.author.label ?? String(localized: "seu treinador")). Você pode ajustar; ele(a) é avisado(a) e lê o motivo, junto com o que tinha prescrito.")
+                    }
+                }
+
                 if let missing {
                     Section {
                         Label(missing, systemImage: "exclamationmark.circle")
@@ -135,6 +151,12 @@ struct WorkoutEditorView: View {
                     }
                 }
             }
+            // Linhas com o cartão da marca, no lugar do cinza do sistema, e interruptores na cor da marca (não no verde).
+            .listRowBackground(Brand.surface)
+            .tint(Color.accentColor)
+            }
+            .scrollContentBackground(.hidden)
+            .background(Brand.background)
             .scrollDismissesKeyboard(.interactively)
             .navigationTitle(isNew ? "Novo treino" : "Editar treino")
             .navigationBarTitleDisplayMode(.inline)
@@ -308,6 +330,7 @@ struct WorkoutEditorView: View {
                 isSaving = false
             }
         } else {
+            if needsReason { store.setAdjustmentReason(reason, for: spec.id) }
             store.upsert(spec)
             saved = true
             dismiss()

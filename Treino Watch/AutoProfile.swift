@@ -78,12 +78,12 @@ enum AutoProfile {
 
     /// Manda o retrato ao servidor quando ele mudou. Só com conta, com o Saúde compartilhado e com a opção ligada.
     static func sync(health: HealthStore, records: RecordsStore) async {
-        guard enabled, ServerSettings.isSignedIn, ServerSettings.healthSharingAllowed,
+        guard enabled, ServerSettings.isSignedIn, ServerSettings.healthProfileSharingAllowed,
               let snapshot = snapshot(health: health, records: records) else { return }
         guard UserDefaults.standard.string(forKey: sentKey) != snapshot.summary else { return }
         let text = "Atualizado em \(Fmt.fixed(Date(), "dd/MM/yyyy")) pelo app. " + snapshot.summary
         do {
-            try await ServerClient.patchOwnProfile(momento: text,
+            try await ServerClient.patchOwnProfile(summary: text,
                                                    weeklyKm: (snapshot.weeklyKm * 10).rounded() / 10,
                                                    longestKm: (snapshot.longestKm * 10).rounded() / 10)
             UserDefaults.standard.set(snapshot.summary, forKey: sentKey)
@@ -96,12 +96,12 @@ enum AutoProfile {
     static func syncBody(health: HealthStore) async {
         let defaults = UserDefaults.standard
         guard ServerSettings.isSignedIn else { return }
-        let wanted = defaults.bool(forKey: bodyEnabledKey) && ServerSettings.healthSharingAllowed
+        let wanted = defaults.bool(forKey: bodyEnabledKey) && ServerSettings.healthProfileSharingAllowed
         let sent = defaults.string(forKey: bodySentKey)
         if !wanted {
             // Só apaga o que este aparelho mandou (sem o Saúde compartilhado, o servidor já apagou).
             guard sent != nil else { return }
-            var cleared = !ServerSettings.healthSharingAllowed
+            var cleared = !ServerSettings.healthProfileSharingAllowed
             if !cleared { cleared = (try? await ServerClient.patchOwnBody(nil)) != nil }
             if cleared { defaults.removeObject(forKey: bodySentKey) }
             return
