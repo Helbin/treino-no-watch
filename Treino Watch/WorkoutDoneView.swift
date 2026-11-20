@@ -41,7 +41,7 @@ struct WorkoutDoneView: View {
                     } label: {
                         Label("Compartilhar", systemImage: "square.and.arrow.up")
                     }
-                    .buttonStyle(NavyButtonStyle())
+                    .buttonStyle(InkButtonStyle())
                     if account.isSignedIn {
                         Button {
                             sharingToTeam = true
@@ -50,20 +50,20 @@ struct WorkoutDoneView: View {
                         }
                         .font(.headline.weight(.heavy))
                         .frame(maxWidth: .infinity, minHeight: 48)
-                        .background(Color(.tertiarySystemFill), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                        .background(Brand.fill, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
                     }
                     if entry.activity == .running {
                         Button("Ver análise completa") { analyzing = true }
                             .font(.headline.weight(.heavy))
                             .frame(maxWidth: .infinity, minHeight: 48)
-                            .background(Color(.tertiarySystemFill), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                            .background(Brand.fill, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
                     }
                 }
                 .padding(.horizontal, 20)
                 .padding(.bottom, 24)
             }
         }
-        .background(Color(.systemGroupedBackground))
+        .background(Brand.background)
         .ignoresSafeArea(edges: .top)
         .overlay(alignment: .topTrailing) {
             Button {
@@ -73,7 +73,7 @@ struct WorkoutDoneView: View {
                     .font(.headline.weight(.bold))
                     .foregroundStyle(.white)
                     .frame(width: 44, height: 44)
-                    .background(Brand.navySoft, in: Circle())
+                    .background(Brand.inkSoft, in: Circle())
             }
             .accessibilityLabel("Fechar")
             .padding(.trailing, 16)
@@ -129,18 +129,22 @@ struct WorkoutDoneView: View {
             HStack(spacing: 14) {
                 Image(systemName: "checkmark")
                     .font(.title.weight(.black))
-                    .foregroundStyle(Brand.navy)
+                    .foregroundStyle(Brand.ink)
                     .frame(width: 64, height: 64)
-                    .background(Brand.lime, in: Circle())
+                    .background(Brand.primary, in: Circle())
                 VStack(alignment: .leading, spacing: 2) {
                     Text("\(spec?.name ?? entry.typeName) · \(Fmt.format(entry.start, "EEE d/M, HH:mm"))")
                         .font(.footnote.weight(.heavy))
-                        .foregroundStyle(Brand.lime)
+                        .foregroundStyle(Brand.primary)
                         .lineLimit(2)
                     Text("Treino feito!")
                         .font(.largeTitle.weight(.black))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
                 }
             }
+            // Espaço do botão de fechar, que fica por cima deste canto.
+            .padding(.trailing, 40)
             HStack(spacing: 10) {
                 if let meters = entry.meters, meters > 0 {
                     stat(Fmt.km(meters), String(localized: "distância"))
@@ -158,7 +162,7 @@ struct WorkoutDoneView: View {
         .padding(.top, 72)
         .padding(.bottom, 26)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Brand.navy, in: UnevenRoundedRectangle(bottomLeadingRadius: 32, bottomTrailingRadius: 32, style: .continuous))
+        .background(Brand.ink, in: UnevenRoundedRectangle(bottomLeadingRadius: 32, bottomTrailingRadius: 32, style: .continuous))
     }
 
     private func stat(_ value: String, _ label: String) -> some View {
@@ -169,12 +173,14 @@ struct WorkoutDoneView: View {
                 .lineLimit(1)
             Text(label)
                 .font(.caption.weight(.bold))
-                .foregroundStyle(Brand.navyMuted)
+                .foregroundStyle(Brand.inkMuted)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 10)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Brand.navySoft, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .background(Brand.inkSoft, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
     }
 
     private func recordCard(_ record: RecordsStore.Record) -> some View {
@@ -195,8 +201,8 @@ struct WorkoutDoneView: View {
             }
             Spacer(minLength: 0)
         }
-        .foregroundStyle(Brand.navy)
-        .brandCard(Brand.lime)
+        .foregroundStyle(Brand.ink)
+        .brandCard(Brand.primary)
     }
 
     private func planCard(_ results: [WorkoutAnalysis.StepResult]) -> some View {
@@ -257,8 +263,8 @@ struct WorkoutDoneView: View {
         switch verdict {
         case .onTarget: return Brand.successSoft
         case .tooFast: return Brand.accentSoft
-        case .tooSlow: return Color.blue.opacity(0.15)
-        case .noTarget: return Color(.tertiarySystemFill)
+        case .tooSlow: return Brand.accentSoft
+        case .noTarget: return Brand.fill
         }
     }
 
@@ -272,7 +278,7 @@ struct WorkoutDoneView: View {
 
     private var streakCard: some View {
         let streak = Journey.streakWeeks(health.entries)
-        let goal = Journey.weekGoal(health: health, plan: store.workouts)
+        let goal = Journey.weekGoal(health: health, plan: store.plannedWorkouts)
         let left = max(0, goal.planned - goal.done)
         return HStack(spacing: 12) {
             Image(systemName: "flame.fill")

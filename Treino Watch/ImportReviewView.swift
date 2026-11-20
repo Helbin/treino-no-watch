@@ -15,7 +15,7 @@ struct ImportReviewView: View {
 
     var body: some View {
         NavigationStack {
-            List {
+            List { Group {
                 Section {
                     Text(intro)
                         .font(.subheadline)
@@ -122,6 +122,12 @@ struct ImportReviewView: View {
                     }
                 }
             }
+            // Linhas com o cartão da marca, no lugar do cinza do sistema, e interruptores na cor da marca (não no verde).
+            .listRowBackground(Brand.surface)
+            .tint(Color.accentColor)
+            }
+            .scrollContentBackground(.hidden)
+            .background(Brand.background)
             .navigationTitle(hasReplacements ? "Substituir treinos?" : "Revisar importação")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

@@ -105,7 +105,7 @@ struct WeekView: View {
                     withAnimation { proxy.scrollTo(Week.start(of: Date()), anchor: .top) }
                 }
             }
-            .background(Color(.systemGroupedBackground))
+            .background(Brand.background)
             .navigationTitle("Plano")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -202,10 +202,10 @@ struct WeekView: View {
                 if Week.contains(Date(), weekStart: start) {
                     Text("Esta semana")
                         .font(.caption.weight(.heavy))
-                        .foregroundStyle(Brand.navy)
+                        .foregroundStyle(Brand.ink)
                         .padding(.horizontal, 8)
                         .padding(.vertical, 3)
-                        .background(Brand.lime, in: Capsule())
+                        .background(Brand.primary, in: Capsule())
                 }
             }
             Text(parts.joined(separator: " · "))
@@ -254,7 +254,11 @@ private struct WeekDayRow: View {
                         .font(.headline.monospacedDigit())
                         .foregroundStyle(isToday ? Color.accentColor : Color.primary)
                 }
-                .frame(width: 36)
+                // Com letra grande a coluna cresce em vez de quebrar "SEG" letra por letra.
+                .lineLimit(1)
+                .fixedSize(horizontal: true, vertical: false)
+                .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+                .frame(minWidth: 36)
                 .frame(minHeight: 44)
                 .contentShape(Rectangle())
             }
@@ -312,7 +316,7 @@ private struct WeekDayRow: View {
         .frame(minHeight: 54)
         .background(
             RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .fill(isTargeted ? Color.accentColor.opacity(0.12) : Color(.secondarySystemGroupedBackground))
+                .fill(isTargeted ? Color.accentColor.opacity(0.12) : Brand.surface)
         )
         .overlay(
             RoundedRectangle(cornerRadius: 16, style: .continuous)
@@ -361,7 +365,7 @@ private struct UndatedSheet: View {
 
     var body: some View {
         NavigationStack {
-            List {
+            List { Group {
                 ForEach(store.undatedWorkouts) { spec in
                     NavigationLink {
                         WorkoutDetailView(id: spec.id)
@@ -379,6 +383,12 @@ private struct UndatedSheet: View {
                     ids.forEach { store.delete($0) }
                 }
             }
+            // Linhas com o cartão da marca, no lugar do cinza do sistema, e interruptores na cor da marca (não no verde).
+            .listRowBackground(Brand.surface)
+            .tint(Color.accentColor)
+            }
+            .scrollContentBackground(.hidden)
+            .background(Brand.background)
             .navigationTitle("Sem data")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -399,10 +409,16 @@ struct MoveSheet: View {
 
     var body: some View {
         NavigationStack {
-            Form {
+            Form { Group {
                 DatePicker("Dia e hora", selection: $date)
                     .datePickerStyle(.graphical)
             }
+            // Linhas com o cartão da marca, no lugar do cinza do sistema, e interruptores na cor da marca (não no verde).
+            .listRowBackground(Brand.surface)
+            .tint(Color.accentColor)
+            }
+            .scrollContentBackground(.hidden)
+            .background(Brand.background)
             .navigationTitle(spec.name)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -444,6 +460,6 @@ struct IssuesBox: View {
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 8)
-        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 12))
+        .background(Brand.surface, in: RoundedRectangle(cornerRadius: 12))
     }
 }

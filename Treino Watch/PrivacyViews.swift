@@ -41,7 +41,7 @@ struct HealthIntroView: View {
                     } label: {
                         Text("Continuar")
                     }
-                    .buttonStyle(LimeButtonStyle())
+                    .buttonStyle(PrimaryButtonStyle())
                     Button("Agora não") {
                         health.dismissIntro()
                         dismiss()
@@ -120,7 +120,7 @@ struct AccountActivityView: View {
     @State private var error: String?
 
     var body: some View {
-        List {
+        List { Group {
             Section {
                 if !loaded {
                     ProgressView()
@@ -147,6 +147,12 @@ struct AccountActivityView: View {
                 Text("Fica registrado por 1 ano: logins, mudanças de privacidade, conexões e cada vez que um professor, uma organização ou o Claude vê seu calendário, perfil ou dados de saúde.")
             }
         }
+        // Linhas com o cartão da marca, no lugar do cinza do sistema, e interruptores na cor da marca (não no verde).
+        .listRowBackground(Brand.surface)
+        .tint(Color.accentColor)
+        }
+        .scrollContentBackground(.hidden)
+        .background(Brand.background)
         .navigationTitle("Atividade da conta")
         .navigationBarTitleDisplayMode(.inline)
         .task { await load() }

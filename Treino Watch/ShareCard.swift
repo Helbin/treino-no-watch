@@ -176,8 +176,8 @@ struct ShareCardView: View {
     var path: [CGPoint] = []
     /// Logo da assessoria, quando a marca escolhida tem uma.
     var logo: UIImage? = nil
-    /// Cor do traçado: a da assessoria, quando há uma; senão, laranja.
-    var accent: Color = .orange
+    /// Cor do traçado: a da assessoria, quando há uma; senão, o ciano da marca.
+    var accent: Color = Brand.primary
 
     private var size: CGSize { options.format.size }
     private var hasBackground: Bool { options.background != .transparent }
@@ -232,7 +232,7 @@ struct ShareCardView: View {
     }
 
     private var plain: some View {
-        LinearGradient(colors: [accent.mix(with: Brand.navy, by: 0.75), Brand.navy, .black],
+        LinearGradient(colors: [accent.mix(with: Brand.ink, by: 0.75), Brand.ink, .black],
                        startPoint: .topLeading, endPoint: .bottomTrailing)
             .frame(width: size.width, height: size.height)
     }
@@ -248,7 +248,7 @@ struct ShareCardView: View {
             LinearGradient(colors: [.black.opacity(0.7), .black.opacity(0.4), .clear],
                            startPoint: layout.isLeading ? .leading : .trailing, endPoint: layout.isLeading ? .trailing : .leading)
         case .box:
-            RoundedRectangle(cornerRadius: 18, style: .continuous).fill(.black.opacity(0.5))
+            RoundedRectangle(cornerRadius: Brand.corner, style: .continuous).fill(.black.opacity(0.5))
         }
     }
 
@@ -370,10 +370,10 @@ struct ShareCardView: View {
             .font(.system(size: 10, weight: .heavy))
             .lineLimit(1)
             .minimumScaleFactor(0.7)
-            .foregroundStyle(Brand.navy)
+            .foregroundStyle(Brand.ink)
             .padding(.horizontal, 8)
             .padding(.vertical, 4)
-            .background(Brand.lime, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+            .background(Brand.primary, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
             .shadow(color: .clear, radius: 0)
     }
 
@@ -482,7 +482,7 @@ struct ShareCardSheet: View {
     private var size: CGSize { options.format.size }
     private var hasRoute: Bool { locations.count > 1 }
     private var brand: ShareBrand? { brands.first { $0.name == options.brand } }
-    private var accent: Color { Color(hex: brand?.colorHex) ?? .orange }
+    private var accent: Color { Color(hex: brand?.colorHex) ?? Brand.primary }
     private var route: [CLLocation] {
         RouteLoader.simplified(options.hideEnds ? RouteLoader.trimmed(locations, meters: 200) : locations)
     }
@@ -507,7 +507,7 @@ struct ShareCardSheet: View {
 
     var body: some View {
         NavigationStack {
-            Form {
+            Form { Group {
                 Section {
                     preview
                         .frame(maxWidth: .infinity)
@@ -540,6 +540,12 @@ struct ShareCardSheet: View {
                     }
                 }
             }
+            // Linhas com o cartão da marca, no lugar do cinza do sistema, e interruptores na cor da marca (não no verde).
+            .listRowBackground(Brand.surface)
+            .tint(Color.accentColor)
+            }
+            .scrollContentBackground(.hidden)
+            .background(Brand.background)
             .safeAreaInset(edge: .bottom) { shareButton }
             .navigationTitle("Compartilhar treino")
             .navigationBarTitleDisplayMode(.inline)
@@ -551,7 +557,8 @@ struct ShareCardSheet: View {
         }
         .onAppear {
             if options.brand == nil { options.brand = brands.first?.name }
-            if hasRoute { options.background = .map }
+            // Sem percurso (esteira, musculação) e sem foto, o cartão mostra a cor: o seletor diz isso, e não "Foto".
+            if hasRoute { options.background = .map } else if photo == nil { options.background = .plain }
         }
         // O percurso costuma chegar depois de a tela abrir: sem isso o cartão ficava preto, só com os números.
         .onChange(of: locations.count) { _, count in
@@ -724,7 +731,7 @@ struct ShareCardSheet: View {
         } label: {
             VStack(spacing: 4) {
                 ZStack(alignment: .topLeading) {
-                    RoundedRectangle(cornerRadius: 6, style: .continuous).fill(Color(.tertiarySystemFill))
+                    RoundedRectangle(cornerRadius: 6, style: .continuous).fill(Brand.fill)
                     RoundedRectangle(cornerRadius: 2)
                         .fill(Color.primary.opacity(0.55))
                         .frame(width: metrics.width * k, height: metrics.height * k)
@@ -760,11 +767,11 @@ struct ShareCardSheet: View {
             Task { await share() }
         } label: {
             HStack(spacing: 8) {
-                if rendering { ProgressView().tint(Brand.navy) } else { Image(systemName: "square.and.arrow.up") }
+                if rendering { ProgressView().tint(Brand.ink) } else { Image(systemName: "square.and.arrow.up") }
                 Text("Compartilhar imagem")
             }
         }
-        .buttonStyle(LimeButtonStyle())
+        .buttonStyle(PrimaryButtonStyle())
         .disabled(rendering || (options.background == .map && hasRoute && map == nil))
         .padding(.horizontal, 20)
         .padding(.vertical, 8)

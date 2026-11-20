@@ -68,7 +68,7 @@ struct WorkoutAnalysisView: View {
     }
 
     private func content(_ analysis: WorkoutAnalysis) -> some View {
-        List {
+        List { Group {
             Section {
                 HStack(spacing: 14) {
                     if let m = entry.meters, m > 0 { Text(Fmt.km(m)) }
@@ -108,6 +108,12 @@ struct WorkoutAnalysisView: View {
                 zonesSection(analysis)
             }
         }
+        // Linhas com o cartão da marca, no lugar do cinza do sistema, e interruptores na cor da marca (não no verde).
+        .listRowBackground(Brand.surface)
+        .tint(Color.accentColor)
+        }
+        .scrollContentBackground(.hidden)
+        .background(Brand.background)
     }
 
     // MARK: - Planejado × feito
@@ -186,12 +192,12 @@ struct WorkoutAnalysisView: View {
         let total = fast + slow + onTarget
         guard total > 0 else { return nil }
         if fast == 0 && slow == 0 {
-            return (String(localized: "Todas as \(total) etapas com alvo ficaram no ritmo."), "checkmark.circle.fill", .green)
+            return (String(localized: "Todas as \(total) etapas com alvo ficaram no ritmo."), "checkmark.circle.fill", Brand.successText)
         }
         if fast >= slow {
-            return (String(localized: "\(fast) de \(total) etapas mais rápidas que o alvo."), "hare.fill", .orange)
+            return (String(localized: "\(fast) de \(total) etapas mais rápidas que o alvo."), "hare.fill", Brand.warningText)
         }
-        return (String(localized: "\(slow) de \(total) etapas mais lentas que o alvo."), "tortoise.fill", .blue)
+        return (String(localized: "\(slow) de \(total) etapas mais lentas que o alvo."), "tortoise.fill", Brand.infoText)
     }
 
     // MARK: - Parciais
@@ -209,7 +215,7 @@ struct WorkoutAnalysisView: View {
                         .font(.subheadline.weight(.semibold).monospacedDigit())
                         .frame(width: 48, alignment: .leading)
                     ProgressView(value: min(1, fastest / split.pace))
-                        .tint(split.pace <= fastest + 0.5 ? .green : .accentColor)
+                        .tint(split.pace <= fastest + 0.5 ? Brand.successText : Color.accentColor)
                     if elevation.indices.contains(split.id - 1) {
                         Text(elevationText(elevation[split.id - 1]))
                             .font(.caption.monospacedDigit())
