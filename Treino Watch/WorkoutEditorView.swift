@@ -74,7 +74,7 @@ struct WorkoutEditorView: View {
 
     var body: some View {
         NavigationStack {
-            Form {
+            Form { Group {
                 Section {
                     TextField("Nome do treino", text: $draft.name)
                     Picker("Atividade", selection: $draft.activity) {
@@ -151,6 +151,12 @@ struct WorkoutEditorView: View {
                     }
                 }
             }
+            // Linhas com o cartão da marca, no lugar do cinza do sistema, e interruptores na cor da marca (não no verde).
+            .listRowBackground(Brand.surface)
+            .tint(Color.accentColor)
+            }
+            .scrollContentBackground(.hidden)
+            .background(Brand.background)
             .scrollDismissesKeyboard(.interactively)
             .navigationTitle(isNew ? "Novo treino" : "Editar treino")
             .navigationBarTitleDisplayMode(.inline)

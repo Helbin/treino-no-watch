@@ -9,18 +9,25 @@ struct SettingsView: View {
     @AppStorage(TrainingDevice.key) private var trainingDevice = ""
 
     var body: some View {
-        List {
+        List { Group {
             Section {
                 NavigationLink {
                     AccountPrivacySettingsView()
                 } label: {
                     HStack(spacing: 12) {
-                        Text(verbatim: String((account.user?.name ?? "").prefix(1)).uppercased())
-                            .font(.title3.weight(.black))
-                            .foregroundStyle(Brand.lime)
-                            .frame(width: 48, height: 48)
-                            .background(Brand.navy, in: Circle())
-                            .accessibilityHidden(true)
+                        Group {
+                            // Sem conta ainda não há inicial: mostra uma pessoa.
+                            if let initial = account.user?.name.first {
+                                Text(verbatim: String(initial).uppercased())
+                            } else {
+                                Image(systemName: "person.fill")
+                            }
+                        }
+                        .font(.title3.weight(.bold))
+                        .foregroundStyle(Brand.onPrimary)
+                        .frame(width: 48, height: 48)
+                        .background(Brand.primary, in: Circle())
+                        .accessibilityHidden(true)
                         VStack(alignment: .leading, spacing: 2) {
                             Text(account.user.map { $0.name.isEmpty ? String(localized: "Sua conta") : $0.name }
                                  ?? String(localized: "Entrar ou criar conta"))
@@ -64,6 +71,12 @@ struct SettingsView: View {
                 #endif
             }
         }
+        // Linhas com o cartão da marca, no lugar do cinza do sistema, e interruptores na cor da marca (não no verde).
+        .listRowBackground(Brand.surface)
+        .tint(Color.accentColor)
+        }
+        .scrollContentBackground(.hidden)
+        .background(Brand.background)
         .navigationTitle("Ajustes")
     }
 
@@ -95,7 +108,7 @@ struct TrainingSettingsView: View {
     @State private var calendarURL: URL?
 
     var body: some View {
-        Form {
+        Form { Group {
             TrainingDeviceSection()
 
             PaceAlertSection()
@@ -168,6 +181,12 @@ struct TrainingSettingsView: View {
                 Text("\(store.workouts.count) treino(s) no calendário.")
             }
         }
+        // Linhas com o cartão da marca, no lugar do cinza do sistema, e interruptores na cor da marca (não no verde).
+        .listRowBackground(Brand.surface)
+        .tint(Color.accentColor)
+        }
+        .scrollContentBackground(.hidden)
+        .background(Brand.background)
         .navigationTitle("Treino")
         .onChange(of: autoSync) { store.scheduleSync() }
         .onChange(of: windowDays) { store.scheduleSync() }
@@ -196,7 +215,7 @@ struct IntegrationsSettingsView: View {
     @Environment(AccountStore.self) private var account
 
     var body: some View {
-        Form {
+        Form { Group {
             PhoneCalendarSection()
 
             Section {
@@ -225,6 +244,12 @@ struct IntegrationsSettingsView: View {
                 }
             }
         }
+        // Linhas com o cartão da marca, no lugar do cinza do sistema, e interruptores na cor da marca (não no verde).
+        .listRowBackground(Brand.surface)
+        .tint(Color.accentColor)
+        }
+        .scrollContentBackground(.hidden)
+        .background(Brand.background)
         .navigationTitle("Integrações")
     }
 }
@@ -238,7 +263,7 @@ struct AccountPrivacySettingsView: View {
     @State private var confirmDeleteAccount = false
 
     var body: some View {
-        Form {
+        Form { Group {
             Section {
                 if let user = account.user {
                     LabeledContent("Conectado como", value: user.name.isEmpty ? "—" : user.name)
@@ -306,6 +331,12 @@ struct AccountPrivacySettingsView: View {
                 }
             }
         }
+        // Linhas com o cartão da marca, no lugar do cinza do sistema, e interruptores na cor da marca (não no verde).
+        .listRowBackground(Brand.surface)
+        .tint(Color.accentColor)
+        }
+        .scrollContentBackground(.hidden)
+        .background(Brand.background)
         .navigationTitle("Conta e privacidade")
         .confirmationDialog("Sair da conta neste iPhone?", isPresented: $confirmSignOut, titleVisibility: .visible) {
             Button("Sair", role: .destructive) { Task { await account.signOut() } }
@@ -338,7 +369,7 @@ struct AdvancedSettingsView: View {
     @State private var exportingRoute = false
 
     var body: some View {
-        Form {
+        Form { Group {
             Section {
                 TextField(ServerSettings.defaultURL.absoluteString, text: $serverURL)
                     .keyboardType(.URL)
@@ -376,6 +407,12 @@ struct AdvancedSettingsView: View {
                 Text(verbatim: "JSON com cada ponto do GPS (precisão, velocidade e erro da velocidade), para comparar com o relógio. Fica também em Documentos do app.")
             }
         }
+        // Linhas com o cartão da marca, no lugar do cinza do sistema, e interruptores na cor da marca (não no verde).
+        .listRowBackground(Brand.surface)
+        .tint(Color.accentColor)
+        }
+        .scrollContentBackground(.hidden)
+        .background(Brand.background)
         .navigationTitle("Avançado")
     }
 }

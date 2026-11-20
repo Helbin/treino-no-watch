@@ -10,6 +10,7 @@ import SwiftUI
 struct MuralSection: View {
     @Environment(AccountStore.self) private var account
     @State private var turningOn = false
+    @State private var confirmLeave = false
 
     var body: some View {
         Section {
@@ -58,10 +59,19 @@ struct MuralSection: View {
         } footer: {
             if account.consents.feed {
                 Button("Você aparece no mural. Parar de aparecer") {
-                    Task { await account.setMural(false) }
+                    confirmLeave = true
                 }
                 .font(.footnote)
+                .frame(minHeight: 44)
             }
+        }
+        .confirmationDialog("Parar de aparecer no mural?", isPresented: $confirmLeave, titleVisibility: .visible) {
+            Button("Parar e apagar minhas publicações", role: .destructive) {
+                Task { await account.setMural(false) }
+            }
+            Button("Continuar no mural", role: .cancel) {}
+        } message: {
+            Text("Suas publicações somem do mural na hora, para todo mundo. Você continua vendo as dos outros.")
         }
     }
 }
@@ -75,9 +85,9 @@ struct FeedRow: View {
         HStack(alignment: .top, spacing: 12) {
             Text(verbatim: String(post.author.name.prefix(1)).uppercased())
                 .font(.headline.weight(.black))
-                .foregroundStyle(Brand.navy)
+                .foregroundStyle(Brand.ink)
                 .frame(width: 40, height: 40)
-                .background(post.mine ? Brand.lime : Brand.cyan, in: Circle())
+                .background(post.mine ? Brand.primary : Brand.aqua, in: Circle())
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 3) {
                 Text(post.mine ? String(localized: "Você treinou") : String(localized: "\(firstName) treinou"))
@@ -102,8 +112,8 @@ struct FeedRow: View {
                             .font(.footnote.weight(.heavy))
                             .padding(.horizontal, 10)
                             .padding(.vertical, 6)
-                            .foregroundStyle(post.applauded ? Brand.navy : .primary)
-                            .background(post.applauded ? Brand.lime : Color(.tertiarySystemFill), in: Capsule())
+                            .foregroundStyle(post.applauded ? Brand.ink : .primary)
+                            .background(post.applauded ? Brand.primary : Brand.fill, in: Capsule())
                     }
                     .buttonStyle(.borderless)
                     .disabled(post.mine)
@@ -203,7 +213,7 @@ struct GroupDetailView: View {
     @State private var errorText: String?
 
     var body: some View {
-        List {
+        List { Group {
             Section {
                 Button {
                     Task { await makeInvite() }
@@ -233,6 +243,12 @@ struct GroupDetailView: View {
                 Button("Sair do grupo", role: .destructive) { confirmLeave = true }
             }
         }
+        // Linhas com o cartão da marca, no lugar do cinza do sistema, e interruptores na cor da marca (não no verde).
+        .listRowBackground(Brand.surface)
+        .tint(Color.accentColor)
+        }
+        .scrollContentBackground(.hidden)
+        .background(Brand.background)
         .brandList()
         .navigationTitle(group.name)
         .navigationBarTitleDisplayMode(.inline)
@@ -286,7 +302,7 @@ struct ShareToTeamSheet: View {
 
     var body: some View {
         NavigationStack {
-            Form {
+            Form { Group {
                 if !account.isSignedIn {
                     Section {
                         Text("Entre na sua conta (aba Equipe) para usar o mural.")
@@ -318,6 +334,12 @@ struct ShareToTeamSheet: View {
                     }
                 }
             }
+            // Linhas com o cartão da marca, no lugar do cinza do sistema, e interruptores na cor da marca (não no verde).
+            .listRowBackground(Brand.surface)
+            .tint(Color.accentColor)
+            }
+            .scrollContentBackground(.hidden)
+            .background(Brand.background)
             .navigationTitle("Mostrar no mural")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
