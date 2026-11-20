@@ -251,6 +251,22 @@
         }
       }
     },
+    "%@ não vai fazer: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ will skip it: %2$@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ não vai fazer: %2$@"
+          }
+        }
+      }
+    },
     "%@ planejados": {
       "localizations": {
         "en": {
@@ -411,6 +427,16 @@
           "stringUnit": {
             "state": "new",
             "value": "%1$@ às %2$@"
+          }
+        }
+      }
+    },
+    "%@ é avisado(a) e lê o motivo. O treino sai do relógio e continua no calendário; dá para desfazer.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ is notified and reads the reason. The workout leaves the watch and stays in the calendar; you can undo this."
           }
         }
       }
@@ -2282,6 +2308,16 @@
         }
       }
     },
+    "Cansaço": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tiredness"
+          }
+        }
+      }
+    },
     "Canto inferior direito": {
       "localizations": {
         "en": {
@@ -2368,6 +2404,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Claude and website"
+          }
+        }
+      }
+    },
+    "Clima": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weather"
           }
         }
       }
@@ -2708,6 +2754,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Check the details and confirm to add the connector."
+          }
+        }
+      }
+    },
+    "Confirmar": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirm"
           }
         }
       }
@@ -3525,6 +3581,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Total distance"
+          }
+        }
+      }
+    },
+    "Doença": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Illness"
+          }
+        }
+      }
+    },
+    "Dor ou lesão": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pain or injury"
           }
         }
       }
@@ -4413,6 +4489,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "1 workout to go to hit this week's goal"
+          }
+        }
+      }
+    },
+    "Falta de tempo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No time"
           }
         }
       }
@@ -6632,6 +6718,46 @@
         }
       }
     },
+    "Não vou fazer": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skipping"
+          }
+        }
+      }
+    },
+    "Não vou fazer hoje": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I won’t do it today"
+          }
+        }
+      }
+    },
+    "Não vou fazer · %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skipping · %@"
+          }
+        }
+      }
+    },
+    "Não vou fazer…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skip this workout…"
+          }
+        }
+      }
+    },
     "Nível %lld": {
       "localizations": {
         "en": {
@@ -7054,6 +7180,16 @@
         }
       }
     },
+    "O treino sai do relógio e continua no calendário, marcado como “não vou fazer”. Dá para desfazer.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The workout leaves the watch and stays in the calendar, marked as skipped. You can undo this."
+          }
+        }
+      }
+    },
     "OK": {},
     "Objetivo": {
       "localizations": {
@@ -7171,6 +7307,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Gold in %@!"
+          }
+        }
+      }
+    },
+    "Outro motivo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Another reason"
           }
         }
       }
@@ -7585,6 +7731,16 @@
         }
       }
     },
+    "Por quê?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Why?"
+          }
+        }
+      }
+    },
     "Por semana": {
       "localizations": {
         "en": {
@@ -7973,6 +8129,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Whoever you turned off stops seeing this data. What no longer has any destination is deleted from the server."
+          }
+        }
+      }
+    },
+    "Quer contar mais? (opcional)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Want to say more? (optional)"
           }
         }
       }
@@ -10144,6 +10310,16 @@
         }
       }
     },
+    "Viagem": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Travel"
+          }
+        }
+      }
+    },
     "Viu o calendário": {
       "localizations": {
         "en": {
@@ -11153,6 +11329,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "“%@” created."
+          }
+        }
+      }
+    },
+    "“%@” marcado como “não vou fazer”.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%@” marked as skipped."
           }
         }
       }

@@ -583,6 +583,20 @@ struct RemoteWorkout: Codable, Identifiable {
     /// Quem está vendo é o atleta e o treino é de um treinador: pode ajustar dizendo o motivo.
     var adjustable: Bool? = nil
     var adjustment: WorkoutAdjustment? = nil
+    /// Presente enquanto `status` for SKIPPED: o atleta disse que não vai fazer, e por quê.
+    var skip: RemoteSkip? = nil
+}
+
+struct RemoteSkip: Codable, Hashable {
+    let reasonCode: String
+    var note: String? = nil
+
+    /// "Dor ou lesão · “Panturrilha dolorida”"
+    var text: String {
+        let reason = SkipReason(wire: reasonCode).label
+        guard let note, !note.isEmpty else { return reason }
+        return "\(reason) · “\(note)”"
+    }
 }
 
 struct UserCalendar: Codable {
@@ -598,10 +612,16 @@ struct SyncRequest: Encodable {
         /// Obrigatório quando a mudança é num treino prescrito por um treinador.
         var adjustmentReason: String? = nil
     }
+    struct Skip: Encodable {
+        let reasonCode: String
+        let note: String?
+    }
     struct Status: Encodable {
         let id: String
         let status: String
         let completion: Completion?
+        /// Vai junto com SKIPPED.
+        var skip: Skip? = nil
     }
     let since: Double
     let changes: [Change]

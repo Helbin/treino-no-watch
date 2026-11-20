@@ -724,6 +724,8 @@ struct StudentCalendarView: View {
         let completion: Completion?
         /// O aluno ajustou este treino, dizendo o motivo.
         var adjustment: WorkoutAdjustment? = nil
+        /// O aluno disse que não vai fazer este treino.
+        var skip: RemoteSkip? = nil
     }
 
     private static let isoFormatter: DateFormatter = {
@@ -893,7 +895,8 @@ struct StudentCalendarView: View {
                 if let status = entry.status {
                     Text(SyncStatus.label(forWire: status))
                         .font(.caption.weight(.semibold))
-                        .foregroundStyle(status == "DONE" ? Brand.successText : status == "NOT_RECORDED" ? Brand.dangerText : Color.secondary)
+                        .foregroundStyle(status == "DONE" ? Brand.successText : status == "NOT_RECORDED" ? Brand.dangerText
+                                         : status == "SKIPPED" ? Brand.warningText : Color.secondary)
                 }
                 if let completion = entry.completion, !completion.text.isEmpty {
                     Label(completion.text, systemImage: "heart.text.square.fill")
@@ -902,6 +905,11 @@ struct StudentCalendarView: View {
                 }
                 if let adjustment = entry.adjustment {
                     AdjustmentNote(adjustment: adjustment, byAthlete: student.name)
+                }
+                if let skip = entry.skip {
+                    Label(String(localized: "\(student.name) não vai fazer: \(skip.text)"), systemImage: "minus.circle.fill")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(Brand.warningText)
                 }
             }
             Spacer(minLength: 0)
@@ -927,7 +935,7 @@ struct StudentCalendarView: View {
                 guard !item.deleted, let uuid = UUID(uuidString: item.id.uppercased()),
                       let spec = item.workout.spec(id: uuid) else { return nil }
                 return Entry(id: item.id, spec: spec, status: item.status, completion: item.completion,
-                             adjustment: item.adjustment)
+                             adjustment: item.adjustment, skip: item.skip)
             }
             errorText = nil
         } catch {

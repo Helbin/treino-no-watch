@@ -729,5 +729,29 @@ do {
     confere((seisHoras.series?.t.count ?? 2000) <= 1000 && seisHoras.series?.intervalS == 30, "treino de 6 h: o intervalo da série aumenta para caber em 1.000 pontos")
 }
 
+// MARK: - Não vou fazer
+
+do {
+    let dia = SkipRules.day(DateComponents(year: 2026, month: 11, day: 5))
+    confere(dia == "2026-11-05" && SkipRules.day(nil) == nil && SkipRules.day(DateComponents(year: 2026)) == nil, "pular: o dia do treino vira AAAA-MM-DD; sem data, nada")
+    let pulado = WorkoutSkip(reason: .pain, note: "Panturrilha", day: "2026-11-05", at: Date())
+    confere(SkipRules.isActive(pulado, workoutDay: "2026-11-05"), "pular: vale enquanto o treino está no mesmo dia")
+    confere(!SkipRules.isActive(pulado, workoutDay: "2026-11-06") && !SkipRules.isActive(pulado, workoutDay: nil) && !SkipRules.isActive(nil, workoutDay: "2026-11-05"),
+            "pular: treino que mudou de dia (ou ficou sem data) volta a valer")
+    confere(SkipRules.cleanNote("  dormi \n mal  ") == "dormi mal" && SkipRules.cleanNote(String(repeating: "a", count: 400)).count == 280, "pular: o motivo escrito é limpo e cortado em 280")
+    confere(SkipReason(wire: "pain_or_injury") == .pain && SkipReason(wire: "NOVO_NO_SERVIDOR") == .other, "pular: código desconhecido do servidor vira outro motivo")
+    confere(Set(SkipReason.allCases.map(\.rawValue)) == ["TIRED", "PAIN_OR_INJURY", "SICK", "NO_TIME", "WEATHER", "TRAVEL", "OTHER"], "pular: os códigos são os do servidor")
+    // O aparelho manda: o do servidor só entra em treino que acabou de chegar.
+    let agora = Date()
+    let doServidor = SkipRules.merged(local: nil, serverReason: "SICK", serverNote: " gripe ", workoutDay: "2026-11-05", isNewHere: true, now: agora)
+    confere(doServidor?.reason == .sick && doServidor?.note == "gripe" && doServidor?.synced == true, "pular: aparelho novo recebe o que estava no servidor")
+    confere(SkipRules.merged(local: nil, serverReason: "SICK", serverNote: nil, workoutDay: "2026-11-05", isNewHere: false, now: agora) == nil,
+            "pular: treino que já estava no aparelho não é pulado pelo servidor (a pessoa pode ter acabado de desfazer)")
+    confere(SkipRules.merged(local: pulado, serverReason: "SICK", serverNote: nil, workoutDay: "2026-11-05", isNewHere: true, now: agora) == pulado,
+            "pular: o que está marcado no aparelho ganha do servidor")
+    confere(WireCodes.status(local: "Não vou fazer") == "SKIPPED" && WireCodes.localStatus(wire: "SKIPPED") == "Não vou fazer" && !WireCodes.isHealthStatus("SKIPPED"),
+            "pular: SKIPPED vai e volta do servidor e não é dado de saúde")
+}
+
 print("\n\(total - falhas) de \(total) verificações passaram.")
 exit(falhas == 0 ? 0 : 1)

@@ -135,18 +135,18 @@ struct YouView: View {
 
         // Esta semana (planejado × feito) e rumo à prova, antes das observações.
         let progress = PlanProgress(
-            plan: store.workouts,
+            plan: store.plannedWorkouts,
             done: health.entries.map { DoneSession(start: $0.start, activity: $0.activity, meters: $0.meters) },
             isDone: { store.status(for: $0, health: health) == .done },
             calendar: .mondayFirst)
         ThisWeekSection(progress: progress, healthOn: health.allowed)
         if let p = profile,
            let race = RaceCountdown(name: p.race, isoDate: p.raceDate, distanceKm: p.raceDistanceKm,
-                                    plan: store.workouts, calendar: .mondayFirst) {
+                                    plan: store.plannedWorkouts, calendar: .mondayFirst) {
             RaceSection(race: race)
         }
 
-        let insights = Insights.make(health: health, plan: store.workouts)
+        let insights = Insights.make(health: health, plan: store.plannedWorkouts)
         if !insights.isEmpty {
             InsightsSection(insights: insights)
         }

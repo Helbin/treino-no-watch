@@ -23,6 +23,7 @@ struct WorkoutDetailView: View {
     @Environment(AccountStore.self) private var account
     @State private var route: [CLLocation] = []
     @State private var sharingDone = false
+    @State private var skipping = false
 
     var body: some View {
         if let spec = store.workout(id: id) {
@@ -77,6 +78,10 @@ struct WorkoutDetailView: View {
                                                          pace: done.pace.map { Fmt.paceUnit($0) },
                                                          record: record),
                                    locations: route, brands: ShareCardStats.brands(account))
+                }
+            } else if let skip = store.skip(for: spec) {
+                Section {
+                    SkipNote(skip: skip) { store.undoSkip(spec.id) }
                 }
             } else if showWatch || canRecord {
                 Section {
@@ -211,6 +216,18 @@ struct WorkoutDetailView: View {
                     Label("Duplicar", systemImage: "plus.square.on.square")
                 }
             }
+            if done == nil, spec.fullDate != nil, store.skip(for: spec) == nil {
+                ToolbarItem(placement: .secondaryAction) {
+                    Button {
+                        skipping = true
+                    } label: {
+                        Label("Não vou fazer…", systemImage: "minus.circle")
+                    }
+                }
+            }
+        }
+        .sheet(isPresented: $skipping) {
+            SkipSheet(spec: spec)
         }
         .sheet(item: $editor) { request in
             WorkoutEditorView(spec: request.spec, isNew: request.isNew)

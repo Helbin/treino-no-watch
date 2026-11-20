@@ -7,7 +7,7 @@ extension SyncStatus {
         case .done: return Brand.successText
         case .onWatch: return Brand.infoText
         case .pending: return Brand.warningText
-        case .later, .noDate, .notSynced: return .secondary
+        case .later, .noDate, .notSynced, .skipped: return .secondary
         case .missed: return Brand.dangerText
         }
     }
@@ -264,6 +264,7 @@ struct WorkoutFullCard: View {
     @State private var showPreview = false
     @State private var confirmDelete = false
     @State private var sendTo = false
+    @State private var skipping = false
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
@@ -294,6 +295,11 @@ struct WorkoutFullCard: View {
                 }
             }
         }
+    }
+
+    /// Dá para dizer "não vou fazer": treino com data, ainda não feito e não marcado.
+    private func canSkip(done: HealthStore.Entry?) -> Bool {
+        done == nil && spec.fullDate != nil && store.skip(for: spec) == nil
     }
 
     var body: some View {
@@ -358,6 +364,13 @@ struct WorkoutFullCard: View {
                             Label("Gravar com o iPhone", systemImage: "iphone.radiowaves.left.and.right")
                         }
                     }
+                    if canSkip(done: done) {
+                        Button {
+                            skipping = true
+                        } label: {
+                            Label("Não vou fazer…", systemImage: "minus.circle")
+                        }
+                    }
                     Button(role: .destructive) {
                         confirmDelete = true
                     } label: {
@@ -372,7 +385,10 @@ struct WorkoutFullCard: View {
                 .accessibilityLabel("Mais opções do treino")
             }
 
-            if !featured {
+            let skip = done == nil ? store.skip(for: spec) : nil
+            if let skip {
+                SkipNote(skip: skip) { store.undoSkip(spec.id) }
+            } else if !featured {
                 StatusBadge(status: store.status(for: spec, health: health))
             }
 
@@ -383,11 +399,11 @@ struct WorkoutFullCard: View {
             }
 
             // Com letra grande a lista de etapas ocupa a tela: a ação principal sobe para não ficar abaixo da dobra.
-            if actionFirst {
+            if actionFirst, skip == nil {
                 primaryAction(done: done, usesPhone: usesPhone, canRecord: canRecord)
             }
 
-            if done == nil {
+            if done == nil, skip == nil {
                 StepsDescription(spec: spec)
                     .environment(\.hidesStepAlert, featured)
                     .padding(featured ? 12 : 0)
@@ -396,8 +412,20 @@ struct WorkoutFullCard: View {
                                 in: RoundedRectangle(cornerRadius: 14, style: .continuous))
             }
 
-            if !actionFirst {
+            if !actionFirst, skip == nil {
                 primaryAction(done: done, usesPhone: usesPhone, canRecord: canRecord)
+            }
+            if featured, canSkip(done: done) {
+                Button {
+                    skipping = true
+                } label: {
+                    Text("Não vou fazer hoje")
+                        .font(.footnote.weight(.bold))
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .foregroundStyle(Brand.inkMuted)
             }
 
             NavigationLink {
@@ -418,6 +446,9 @@ struct WorkoutFullCard: View {
         .workoutPreview(WorkoutBuilder.plan(for: spec), isPresented: $showPreview)
         .sheet(isPresented: $sendTo) {
             SendToPersonSheet(spec: spec)
+        }
+        .sheet(isPresented: $skipping) {
+            SkipSheet(spec: spec)
         }
         .confirmationDialog("Apagar “\(spec.name)”? Ele também sai do relógio.",
                             isPresented: $confirmDelete, titleVisibility: .visible) {
