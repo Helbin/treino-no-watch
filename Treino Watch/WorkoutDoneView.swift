@@ -278,7 +278,7 @@ struct WorkoutDoneView: View {
 
     private var streakCard: some View {
         let streak = Journey.streakWeeks(health.entries)
-        let goal = Journey.weekGoal(health: health, plan: store.workouts)
+        let goal = Journey.weekGoal(health: health, plan: store.plannedWorkouts)
         let left = max(0, goal.planned - goal.done)
         return HStack(spacing: 12) {
             Image(systemName: "flame.fill")

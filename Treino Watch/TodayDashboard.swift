@@ -13,7 +13,7 @@ struct TodayDashboard: View {
     @State private var undoAction: (label: String, run: () -> Void)?
 
     var body: some View {
-        let goal = Journey.weekGoal(health: health, plan: store.workouts)
+        let goal = Journey.weekGoal(health: health, plan: store.plannedWorkouts)
         let streak = Journey.streakWeeks(health.entries)
         VStack(alignment: .leading, spacing: 12) {
             ChipFlow {
@@ -92,7 +92,7 @@ struct TodayDashboard: View {
 
     /// A primeira observação desta semana que vira ação (as que só informam ficam em Você → Evolução).
     private var suggestion: Insight? {
-        let all = Insights.make(health: health, plan: store.workouts, store: store).filter { $0.tone == .warning }
+        let all = Insights.make(health: health, plan: store.plannedWorkouts, store: store).filter { $0.tone == .warning }
         guard let pick = all.first(where: { $0.action != nil }) else { return nil }
         return dismissedSuggestion == "\(weekKey)|\(pick.id)" ? nil : pick
     }

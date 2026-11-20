@@ -11,6 +11,7 @@ enum SyncStatus: Equatable {
     case missed            // ficou para trás sem registro
     case notSynced         // sincronização desligada ou sem permissão
     case noDate
+    case skipped           // a pessoa pulou o treino (com motivo)
 
     var label: String {
         switch self {
@@ -21,6 +22,7 @@ enum SyncStatus: Equatable {
         case .missed: return String(localized: "Não registrado")
         case .notSynced: return String(localized: "Fora do relógio")
         case .noDate: return String(localized: "Sem data")
+        case .skipped: return String(localized: "Pulado")
         }
     }
 
@@ -34,6 +36,7 @@ enum SyncStatus: Equatable {
         case .missed: return "Não registrado"
         case .notSynced: return "Fora do relógio"
         case .noDate: return "Sem data"
+        case .skipped: return "Pulado"
         }
     }
 
@@ -54,6 +57,7 @@ enum SyncStatus: Equatable {
         case "Não registrado": return SyncStatus.missed.label
         case "Fora do relógio": return SyncStatus.notSynced.label
         case "Sem data": return SyncStatus.noDate.label
+        case "Pulado", "Não vou fazer": return SyncStatus.skipped.label   // o segundo é o nome antigo
         default:
             guard code.hasPrefix(laterPrefix) else { return code }
             return String(localized: "Vai para o relógio em \(String(code.dropFirst(laterPrefix.count)))")
@@ -69,6 +73,7 @@ enum SyncStatus: Equatable {
         case .missed: return "xmark.circle"
         case .notSynced: return "applewatch.slash"
         case .noDate: return "questionmark.circle"
+        case .skipped: return "minus.circle.fill"
         }
     }
 }
@@ -169,6 +174,7 @@ final class PlanStore {
 
     init() {
         load()
+        loadSkips()
     }
 
     // MARK: - Preferências
@@ -210,6 +216,61 @@ final class PlanStore {
 
     /// O treino foi prescrito por um treinador: a pessoa pode ajustar, mas precisa dizer o motivo.
     func needsReason(_ id: UUID) -> Bool { origins[id]?.adjustable == true }
+
+    // MARK: - Pular treino
+
+    private static let skipsKey = "treinosPulados"
+
+    /// Treinos que a pessoa pulou, com o motivo.
+    private(set) var skips: [UUID: WorkoutSkip] = [:]
+
+    private func loadSkips() {
+        guard let data = UserDefaults.standard.data(forKey: Self.skipsKey),
+              let saved = try? JSONDecoder().decode([String: WorkoutSkip].self, from: data) else { return }
+        skips = Dictionary(uniqueKeysWithValues: saved.compactMap { key, value in UUID(uuidString: key).map { ($0, value) } })
+    }
+
+    private func saveSkips() {
+        let plain = Dictionary(uniqueKeysWithValues: skips.map { ($0.key.uuidString, $0.value) })
+        UserDefaults.standard.set(try? JSONEncoder().encode(plain), forKey: Self.skipsKey)
+    }
+
+    /// O plano sem os treinos que a pessoa pulou: é o que conta para a meta e o progresso da semana.
+    var plannedWorkouts: [WorkoutSpec] { skips.isEmpty ? workouts : workouts.filter { skip(for: $0) == nil } }
+
+    /// O "pular treino" em vigor para o treino (nil se não há, ou se o treino mudou de dia desde então).
+    func skip(for spec: WorkoutSpec) -> WorkoutSkip? {
+        guard let skip = skips[spec.id], SkipRules.isActive(skip, workoutDay: SkipRules.day(spec.date)) else { return nil }
+        return skip
+    }
+
+    /// A pessoa pula o treino. Ele sai do relógio; quem prescreveu vê o motivo.
+    func skipWorkout(_ id: UUID, reason: SkipReason, note: String) {
+        guard let spec = workout(id: id), let day = SkipRules.day(spec.date) else { return }
+        skips[id] = WorkoutSkip(reason: reason, note: SkipRules.cleanNote(note), day: day, at: Date())
+        saveSkips()
+        statusMessage = String(localized: "Treino “\(spec.name)” pulado.")
+        scheduleSync()
+        scheduleCloudSync()
+    }
+
+    func undoSkip(_ id: UUID) {
+        guard skips[id] != nil else { return }
+        skips[id] = nil
+        saveSkips()
+        scheduleSync()
+        scheduleCloudSync()
+    }
+
+    /// Tira os treinos pulados que que saíram do calendário ou mudaram de dia.
+    private func pruneSkips() {
+        let days = Dictionary(workouts.map { ($0.id, SkipRules.day($0.date)) }, uniquingKeysWith: { a, _ in a })
+        let kept = skips.filter { id, skip in SkipRules.isActive(skip, workoutDay: days[id] ?? nil) }
+        if kept.count != skips.count {
+            skips = kept
+            saveSkips()
+        }
+    }
 
     private static let chosenKey = "treinosEscolhidos"
     private static let reasonsKey = "nuvemMotivos"
@@ -280,6 +341,8 @@ final class PlanStore {
 
     func status(for spec: WorkoutSpec, health: HealthStore) -> SyncStatus {
         if completedOnWatch.contains(spec.id) || completion(for: spec, health: health) != nil { return .done }
+        // Feito ganha de pulado: a pessoa pode ter mudado de ideia e treinado.
+        if skip(for: spec) != nil { return .skipped }
         guard let date = spec.fullDate else { return .noDate }
         let cal = Calendar.current
         let today = cal.startOfDay(for: Date())
@@ -612,7 +675,7 @@ final class PlanStore {
         let today = cal.startOfDay(for: Date())
         let horizon = cal.date(byAdding: .day, value: windowDays, to: today) ?? today
         let desired = sortedWorkouts.filter { spec in
-            guard let d = spec.fullDate else { return false }
+            guard let d = spec.fullDate, skip(for: spec) == nil else { return false }
             return d >= today && d < horizon
         }
         let desiredByID = Dictionary(uniqueKeysWithValues: desired.map { ($0.id, $0) })
@@ -768,9 +831,12 @@ final class PlanStore {
             defaults.set(account, forKey: Self.cloudUserKey)
             origins = [:]
             awaitingReason = []
+            for id in skips.keys { skips[id]?.synced = false }
         }
         var known = defaults.dictionary(forKey: Self.cloudKnownKey) as? [String: String] ?? [:]
         let cursor = defaults.double(forKey: Self.cloudCursorKey)
+        pruneSkips()
+        let skipsSent = skips
 
         let before = Dictionary(workouts.map { ($0.id.uuidString, cloudSignature($0)) }, uniquingKeysWith: { a, _ in a })
         let changes = workouts.filter { known[$0.id.uuidString] != before[$0.id.uuidString] }
@@ -803,6 +869,10 @@ final class PlanStore {
                 .compactMap { $0.id.flatMap { UUID(uuidString: $0) } }
             awaitingReason = missingReason.filter { id in workouts.contains { $0.id == id } }
             pendingReasons = reasons
+            // O que subiu nesta rodada e não mudou enquanto isso está no servidor.
+            for (id, sent) in skipsSent where skips[id] == sent && !sent.synced {
+                skips[id]?.synced = true
+            }
 
             var changedHere = false
             var originsChanged = false
@@ -860,6 +930,11 @@ final class PlanStore {
                         if let d = spec.fullDate { incoming.dates.append(d) }
                         workouts.append(spec)
                         changedHere = true
+                        // Aparelho novo ou reinstalado: o treino pulado guardado no servidor volta junto.
+                        if let merged = SkipRules.merged(local: skips[uuid], serverReason: row.skip?.reasonCode, serverNote: row.skip?.note,
+                                                         workoutDay: SkipRules.day(spec.date), isNewHere: true, now: Date()) {
+                            skips[uuid] = merged
+                        }
                     }
                     known[key] = signature
                 }
@@ -872,6 +947,8 @@ final class PlanStore {
             if let history = request.activities {
                 defaults.set(historySignature(history), forKey: Self.historySignatureKey)
             }
+            pruneSkips()
+            saveSkips()
             defaults.set(known, forKey: Self.cloudKnownKey)
             defaults.set(response.cursor, forKey: Self.cloudCursorKey)
             lastCloudSync = Date()
@@ -909,6 +986,11 @@ final class PlanStore {
             guard let date = spec.fullDate, date >= from else { return nil }
             let current = self.status(for: spec, health: health)
             let wire = WireCodes.status(local: current.code) ?? ""
+            if current == .skipped, let skip = self.skip(for: spec) {
+                // Não é dado do app Saúde: é o que a pessoa conta a quem prescreveu.
+                return SyncRequest.Status(id: spec.id.uuidString, status: wire, completion: nil,
+                                          skip: SyncRequest.Skip(reasonCode: skip.reason.rawValue, note: skip.note.isEmpty ? nil : skip.note))
+            }
             if !shareHealth {
                 return SyncRequest.Status(id: spec.id.uuidString, status: WireCodes.isHealthStatus(wire) ? "" : wire, completion: nil)
             }

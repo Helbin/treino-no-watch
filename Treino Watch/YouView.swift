@@ -8,6 +8,7 @@ struct YouView: View {
     @Environment(HealthStore.self) private var health
     @Environment(PlanStore.self) private var store
     @Environment(AccountStore.self) private var account
+    @Environment(ShoeStore.self) private var shoes
     @State private var analyzing: HealthStore.Entry?
     /// Perfil de atleta (prova e data) para a contagem regressiva; só com conta.
     @State private var profile: AthleteProfile?
@@ -40,6 +41,22 @@ struct YouView: View {
                         ActivitiesView()
                     } label: {
                         Label("Todas as atividades", systemImage: "list.bullet.rectangle")
+                    }
+                    NavigationLink {
+                        ShoesView()
+                    } label: {
+                        Label {
+                            VStack(alignment: .leading, spacing: 1) {
+                                Text("Meus tênis")
+                                if let warning = shoes.warning {
+                                    Text(warning.wear == .over ? "\(warning.shoe.name): hora de trocar" : "\(warning.shoe.name): perto do limite")
+                                        .font(.caption.weight(.semibold))
+                                        .foregroundStyle(warning.wear == .over ? Brand.dangerText : Brand.warningText)
+                                }
+                            }
+                        } icon: {
+                            Image(systemName: "shoe.2")
+                        }
                     }
                     if account.isSignedIn {
                         NavigationLink {
@@ -135,18 +152,18 @@ struct YouView: View {
 
         // Esta semana (planejado × feito) e rumo à prova, antes das observações.
         let progress = PlanProgress(
-            plan: store.workouts,
+            plan: store.plannedWorkouts,
             done: health.entries.map { DoneSession(start: $0.start, activity: $0.activity, meters: $0.meters) },
             isDone: { store.status(for: $0, health: health) == .done },
             calendar: .mondayFirst)
         ThisWeekSection(progress: progress, healthOn: health.allowed)
         if let p = profile,
            let race = RaceCountdown(name: p.race, isoDate: p.raceDate, distanceKm: p.raceDistanceKm,
-                                    plan: store.workouts, calendar: .mondayFirst) {
+                                    plan: store.plannedWorkouts, calendar: .mondayFirst) {
             RaceSection(race: race)
         }
 
-        let insights = Insights.make(health: health, plan: store.workouts)
+        let insights = Insights.make(health: health, plan: store.plannedWorkouts)
         if !insights.isEmpty {
             InsightsSection(insights: insights)
         }

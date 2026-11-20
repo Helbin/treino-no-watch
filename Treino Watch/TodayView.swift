@@ -208,7 +208,9 @@ private struct DayCell: View {
     }
 
     private func dotColor(_ spec: WorkoutSpec) -> Color {
-        if store.status(for: spec, health: health) == .done { return Brand.successText }
+        let status = store.status(for: spec, health: health)
+        if status == .done { return Brand.successText }
+        if status == .skipped { return Color.secondary.opacity(0.5) }
         return spec.activity == .strength ? Brand.strengthText : .accentColor
     }
 }
@@ -243,7 +245,8 @@ private struct DayWorkouts: View {
             } else {
                 ForEach(list) { spec in
                     WorkoutFullCard(spec: spec, editor: $editor, moving: $moving,
-                                    featured: Calendar.current.isDateInToday(day) && health.match(for: spec) == nil)
+                                    featured: Calendar.current.isDateInToday(day) && health.match(for: spec) == nil
+                                        && store.skip(for: spec) == nil)
                 }
                 NewWorkoutMenu(day: day, onPick: { editor = $0 }) {
                     Label("Adicionar outro treino neste dia", systemImage: "plus")
