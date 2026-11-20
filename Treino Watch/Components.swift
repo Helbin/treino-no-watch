@@ -67,6 +67,11 @@ struct WorkoutRow: View {
     }
 }
 
+extension EnvironmentValues {
+    /// Resumo (cartão do treino de hoje): a etapa mostra só o alvo; a faixa de alerta fica nos detalhes do treino.
+    @Entry var hidesStepAlert = false
+}
+
 /// Uma etapa com meta e alerta.
 struct StepLine: View {
     let step: StepSpec
@@ -74,13 +79,15 @@ struct StepLine: View {
     @AppStorage(AlertSettings.onlyFastKey) private var onlyFast = true
     @AppStorage(AlertSettings.metricKey) private var metric = "atual"
     @AppStorage(AlertSettings.marginKey) private var margin = 10
+    @Environment(\.hidesStepAlert) private var hidesAlert
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
             Text("\(step.kind.label) · \(Fmt.goal(step.goal))")
             if let target = Fmt.paceRange(step.pace) {
                 let alert = Fmt.alertRange(step)
-                Text(alert == nil ? String(localized: "Alvo: \(target) · sem alerta")
+                Text(hidesAlert ? String(localized: "Alvo: \(target)")
+                     : alert == nil ? String(localized: "Alvo: \(target) · sem alerta")
                      : alert == target ? String(localized: "Alvo: \(target)")
                      : String(localized: "Alvo: \(target) · alerta: \(alert ?? "")"))
                     .font(.caption)
@@ -365,6 +372,7 @@ struct WorkoutFullCard: View {
             }
 
             StepsDescription(spec: spec)
+                .environment(\.hidesStepAlert, featured)
                 .padding(featured ? 12 : 0)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .background(featured ? Color.black.opacity(0.25) : Color.clear,

@@ -78,9 +78,9 @@ struct WatchConnectView: View {
             ForEach(Self.brands) { brand in
                 Section {
                     HStack(spacing: 6) {
-                        tag(String(localized: "Lê os treinos feitos"), .green)
+                        tag(String(localized: "Lê os treinos feitos"), AppBrand.successSoft)
                         tag(brand.receives ? String(localized: "Recebe os treinos") : String(localized: "Treino guiado pelo iPhone"),
-                            brand.receives ? .green : .orange)
+                            brand.receives ? AppBrand.successSoft : AppBrand.warningSoft)
                     }
                     ForEach(Array(brand.steps.enumerated()), id: \.offset) { index, step in
                         Label {
@@ -117,7 +117,7 @@ struct WatchConnectView: View {
             .font(.caption.weight(.heavy))
             .padding(.horizontal, 8)
             .padding(.vertical, 4)
-            .background(color.opacity(0.16), in: Capsule())
+            .background(color, in: Capsule())
     }
 }
 

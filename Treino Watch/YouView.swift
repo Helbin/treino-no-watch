@@ -15,7 +15,8 @@ struct YouView: View {
     var body: some View {
         NavigationStack {
             List { Group {
-                header
+                // Sem nome (sem conta), o cabeçalho só repetia o título da tela.
+                if account.user?.name.isEmpty == false { header }
 
                 Section {
                     Picker("Parte", selection: $section) {
@@ -54,8 +55,9 @@ struct YouView: View {
                     }
                 }
             }
-            // Linhas com o cartão da marca, no lugar do cinza do sistema.
+            // Linhas com o cartão da marca, no lugar do cinza do sistema, e interruptores na cor da marca (não no verde).
             .listRowBackground(Brand.surface)
+            .tint(Color.accentColor)
             }
             .scrollContentBackground(.hidden)
             .background(Brand.background)
@@ -107,9 +109,12 @@ struct YouView: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(name.flatMap { $0.isEmpty ? nil : $0 } ?? String(localized: "Você"))
                     .font(.title2.weight(.black))
-                Text("Nível \(level.number) · \(Fmt.km(level.yearMeters)) neste ano")
-                    .font(.subheadline.weight(.bold))
-                    .foregroundStyle(.secondary)
+                // Em Evolução o cartão do nível vem logo abaixo, com os mesmos números.
+                if section != .evolution {
+                    Text("Nível \(level.number) · \(Fmt.km(level.yearMeters)) neste ano")
+                        .font(.subheadline.weight(.bold))
+                        .foregroundStyle(.secondary)
+                }
             }
         }
         .listRowBackground(Color.clear)

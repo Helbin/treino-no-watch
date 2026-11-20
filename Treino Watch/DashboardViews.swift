@@ -28,7 +28,7 @@ struct ThisWeekSection: View {
                         }
                         if progress.plannedMeters > 0 {
                             ProgressView(value: min(progress.doneMeters, progress.plannedMeters), total: progress.plannedMeters)
-                                .tint(progress.doneMeters >= progress.plannedMeters ? .green : .accentColor)
+                                .tint(progress.doneMeters >= progress.plannedMeters ? Brand.successText : Color.accentColor)
                         }
                         Text("\(progress.doneSessions) de \(progress.dueSessions) treino(s) cumpridos até agora · \(progress.plannedSessions) na semana")
                             .font(.subheadline)

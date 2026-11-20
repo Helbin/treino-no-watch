@@ -86,11 +86,13 @@ struct PrimaryButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(.headline.weight(.bold))
-            .foregroundStyle(Brand.onPrimary)
+            // Desabilitado: cinza da marca com texto secundário. Antes era o ciano a 45%, e o texto quase sumia.
+            .foregroundStyle(isEnabled ? AnyShapeStyle(Brand.onPrimary) : AnyShapeStyle(.secondary))
             .frame(maxWidth: .infinity, minHeight: 52)
-            .background(configuration.isPressed ? Brand.primaryPressed : Brand.primary,
+            .background(!isEnabled ? Brand.fill : configuration.isPressed ? Brand.primaryPressed : Brand.primary,
                         in: RoundedRectangle(cornerRadius: Brand.buttonCorner, style: .continuous))
-            .opacity(isEnabled ? 1 : 0.45)
+            .overlay(RoundedRectangle(cornerRadius: Brand.buttonCorner, style: .continuous)
+                .strokeBorder(isEnabled ? Color.clear : Brand.hairline))
     }
 }
 

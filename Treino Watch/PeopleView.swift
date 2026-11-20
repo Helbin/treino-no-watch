@@ -324,8 +324,9 @@ struct PeopleView: View {
                     .listRowBackground(Color.clear)
             }
         }
-        // Linhas com o cartão da marca, no lugar do cinza do sistema.
+        // Linhas com o cartão da marca, no lugar do cinza do sistema, e interruptores na cor da marca (não no verde).
         .listRowBackground(Brand.surface)
+        .tint(Color.accentColor)
         }
         .scrollContentBackground(.hidden)
         .background(Brand.background)
@@ -351,8 +352,9 @@ struct PeopleView: View {
                 teamSections
             }
         }
-        // Linhas com o cartão da marca, no lugar do cinza do sistema.
+        // Linhas com o cartão da marca, no lugar do cinza do sistema, e interruptores na cor da marca (não no verde).
         .listRowBackground(Brand.surface)
+        .tint(Color.accentColor)
         }
         .scrollContentBackground(.hidden)
         .background(Brand.background)
@@ -740,8 +742,12 @@ struct StudentCalendarView: View {
                         shift(-7)
                     } label: {
                         Image(systemName: "chevron.left")
+                            .font(.body.weight(.semibold))
+                            .frame(width: 44, height: 44)
+                            .contentShape(Rectangle())
                     }
                     .buttonStyle(.borderless)
+                    .accessibilityLabel("Semana anterior")
                     Spacer()
                     Text(Week.rangeText(from: weekStart))
                         .font(.subheadline.weight(.semibold))
@@ -753,8 +759,12 @@ struct StudentCalendarView: View {
                         shift(7)
                     } label: {
                         Image(systemName: "chevron.right")
+                            .font(.body.weight(.semibold))
+                            .frame(width: 44, height: 44)
+                            .contentShape(Rectangle())
                     }
                     .buttonStyle(.borderless)
+                    .accessibilityLabel("Próxima semana")
                 }
             }
 
@@ -814,16 +824,19 @@ struct StudentCalendarView: View {
                 }
             }
 
-            if let message = errorText ?? copied {
+            if let errorText {
+                Section { ErrorNote(text: errorText).errorRow() }
+            } else if let copied {
                 Section {
-                    Text(message)
-                        .font(.footnote)
-                        .foregroundStyle(errorText == nil ? Color.secondary : Brand.dangerText)
+                    Label(copied, systemImage: "checkmark.circle.fill")
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(Brand.successText)
                 }
             }
         }
-        // Linhas com o cartão da marca, no lugar do cinza do sistema.
+        // Linhas com o cartão da marca, no lugar do cinza do sistema, e interruptores na cor da marca (não no verde).
         .listRowBackground(Brand.surface)
+        .tint(Color.accentColor)
         }
         .scrollContentBackground(.hidden)
         .background(Brand.background)
@@ -862,13 +875,6 @@ struct StudentCalendarView: View {
                 await load()
             }
         }
-        .simultaneousGesture(
-            DragGesture(minimumDistance: 40)
-                .onEnded { value in
-                    if value.translation.width < -80 { shift(7) }
-                    if value.translation.width > 80 { shift(-7) }
-                }
-        )
     }
 
     private func entryRow(_ entry: Entry) -> some View {
@@ -976,8 +982,9 @@ private struct NoteSheet: View {
                     Section { ErrorNote(text: errorText).errorRow() }
                 }
             }
-            // Linhas com o cartão da marca, no lugar do cinza do sistema.
+            // Linhas com o cartão da marca, no lugar do cinza do sistema, e interruptores na cor da marca (não no verde).
             .listRowBackground(Brand.surface)
+            .tint(Color.accentColor)
             }
             .scrollContentBackground(.hidden)
             .background(Brand.background)
@@ -1054,8 +1061,9 @@ struct SendToPersonSheet: View {
                     }
                 }
             }
-            // Linhas com o cartão da marca, no lugar do cinza do sistema.
+            // Linhas com o cartão da marca, no lugar do cinza do sistema, e interruptores na cor da marca (não no verde).
             .listRowBackground(Brand.surface)
+            .tint(Color.accentColor)
             }
             .scrollContentBackground(.hidden)
             .background(Brand.background)

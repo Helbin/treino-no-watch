@@ -263,7 +263,7 @@ struct WorkoutDoneView: View {
         switch verdict {
         case .onTarget: return Brand.successSoft
         case .tooFast: return Brand.accentSoft
-        case .tooSlow: return Color.blue.opacity(0.15)
+        case .tooSlow: return Brand.accentSoft
         case .noTarget: return Brand.fill
         }
     }

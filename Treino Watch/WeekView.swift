@@ -383,8 +383,9 @@ private struct UndatedSheet: View {
                     ids.forEach { store.delete($0) }
                 }
             }
-            // Linhas com o cartão da marca, no lugar do cinza do sistema.
+            // Linhas com o cartão da marca, no lugar do cinza do sistema, e interruptores na cor da marca (não no verde).
             .listRowBackground(Brand.surface)
+            .tint(Color.accentColor)
             }
             .scrollContentBackground(.hidden)
             .background(Brand.background)
@@ -412,8 +413,9 @@ struct MoveSheet: View {
                 DatePicker("Dia e hora", selection: $date)
                     .datePickerStyle(.graphical)
             }
-            // Linhas com o cartão da marca, no lugar do cinza do sistema.
+            // Linhas com o cartão da marca, no lugar do cinza do sistema, e interruptores na cor da marca (não no verde).
             .listRowBackground(Brand.surface)
+            .tint(Color.accentColor)
             }
             .scrollContentBackground(.hidden)
             .background(Brand.background)

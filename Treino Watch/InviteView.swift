@@ -81,7 +81,7 @@ struct InviteView: View {
                     Image(uiImage: logo).resizable().scaledToFit().padding(8).background(.white)
                 } else {
                     Text(verbatim: String((info?.brand?.name ?? inviter).prefix(1)).uppercased())
-                        .font(.system(size: 40, weight: .black, design: .rounded))
+                        .font(.system(size: 40, weight: .black))
                         .foregroundStyle(tint)
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                         .background(.white)
@@ -119,6 +119,7 @@ struct InviteView: View {
                 item(String(localized: "Vai poder"), String(localized: "Montar e mudar os treinos que ela prescrever no seu calendário (eles vão sozinhos para o relógio) e ver o seu perfil de atleta, sem os dados de saúde."), icon: "calendar.badge.checkmark")
                 item(String(localized: "Só se você deixar"), String(localized: "Escolha abaixo o que \(organization) pode ver. Está tudo desligado; você pode mudar quando quiser em Você → Ajustes → Conta e privacidade."), icon: "hand.raised.fill")
                 Toggle("Treinos realizados", isOn: $shareDone)
+                    .tint(Color.accentColor)
                 if info?.hasOtherCoaches == true {
                     Text("Se você liberar, a \(organization) recebe os dados de tudo o que você treinar, inclusive treinos de outros treinadores. Ela não vê o que os outros prescreveram.")
                         .font(.caption)
@@ -126,9 +127,11 @@ struct InviteView: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 Toggle("Lesões, restrições e medidas", isOn: $shareHealth)
+                    .tint(Color.accentColor)
                 if needsAge {
                     Toggle("Tenho 18 anos ou mais, ou tenho autorização do meu responsável legal", isOn: $adult)
                         .font(.subheadline)
+                        .tint(Color.accentColor)
                 }
             case "ATHLETE":
                 item(String(localized: "Vai poder"), String(localized: "Montar e mudar os treinos do seu calendário (eles vão sozinhos para o relógio) e ver o seu perfil de atleta."), icon: "calendar.badge.checkmark")

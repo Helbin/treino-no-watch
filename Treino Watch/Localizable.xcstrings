@@ -10601,6 +10601,16 @@
         }
       }
     },
+    "distância · %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "distance · %@"
+          }
+        }
+      }
+    },
     "e mais %lld.": {
       "localizations": {
         "en": {
