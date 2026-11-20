@@ -5,7 +5,7 @@ Brasil, e não só a quem tem Apple Watch. Este documento traz o diagnóstico, o
 frente (celular, relógios, empresas, ciclismo), o modelo de negócio, o layout das telas e a ordem sugerida.
 A situação de cada parte fica na seção [Situação](#situação), no fim.
 
-Telas desenhadas: protótipo "Treino no Watch — Expansão" (https://claude.ai/artifact/T18ze7k7iDn9kdCQmh7nHm; privado, só o Helbert abre até compartilhar).
+Telas desenhadas: protótipo "SportOS Training — Expansão" (https://claude.ai/artifact/T18ze7k7iDn9kdCQmh7nHm; privado, só o Helbert abre até compartilhar).
 
 ## 1. Diagnóstico
 
@@ -95,7 +95,7 @@ Pontos que valem para todas:
    aparelhos reais. Sugestão: pedir a amigos da assessoria com Coros, Amazfit, Huawei e Xiaomi que liguem a
    sincronização e mandem um print do treino no app Saúde.
 2. **A "ponte" do Intervals.icu**: é uma plataforma de treino com API aberta que já entrega treinos planejados
-   a Zepp, Coros, Garmin e outras, e recentemente passou a ler Huawei. O servidor do Treino no Watch publicaria o
+   a Zepp, Coros, Garmin e outras, e recentemente passou a ler Huawei. O servidor do SportOS Training publicaria o
    calendário do atleta no Intervals.icu (o atleta liga a conta dele uma vez) e o Intervals entrega ao relógio.
    Resolve Amazfit e Coros de uma vez sem esperar parceria. Riscos: depender de um terceiro, um passo a mais para
    o atleta e as condições de uso comercial da API, que precisam ser lidas antes.
@@ -122,7 +122,7 @@ Etapas:
 
 Um programa de atividade física para funcionários, com a marca da empresa: cada pessoa grava caminhadas,
 corridas e pedaladas (pelo celular ou pelo relógio que tiver), participa de desafios entre colegas e equipes, e
-o RH acompanha a adesão por números agregados. Nome de trabalho: **Treino no Watch Empresas** (vale pensar num
+o RH acompanha a adesão por números agregados. Nome de trabalho: **SportOS Training Empresas** (vale pensar num
 nome que não cite "Watch", já que a maioria vai usar só o celular).
 
 O que a empresa compra:
@@ -138,9 +138,9 @@ O que a empresa compra:
 
 ### 4.2 Duas formas de entregar a marca
 
-| | A. Espaço da empresa no app Treino no Watch | B. App próprio da empresa nas lojas |
+| | A. Espaço da empresa no app SportOS Training | B. App próprio da empresa nas lojas |
 |---|---|---|
-| Como é | O funcionário baixa o Treino no Watch, entra com o código (ou e-mail corporativo) e o app assume cores, logo e desafios da empresa | Um app com nome e ícone da empresa |
+| Como é | O funcionário baixa o SportOS Training, entra com o código (ou e-mail corporativo) e o app assume cores, logo e desafios da empresa | Um app com nome e ícone da empresa |
 | Prazo por cliente | Minutos (cadastro no painel) | Semanas (build, revisão das lojas, manutenção a cada versão) |
 | Regras das lojas | Sem obstáculo | A regra 4.2.6 da App Store rejeita apps feitos de um modelo, a menos que sejam enviados pelo dono do conteúdo: cada empresa precisa da própria conta de desenvolvedor, ou da distribuição privada do Apple Business Manager (confirmar no site da Apple). No Android há o equivalente em app privado |
 | Custo para nós | Baixo | Alto (uma esteira de build por cliente) |
@@ -329,7 +329,7 @@ Teste do Helbert: corrida curta (sexta, 13/11, ~500 m) com o app Saúde, o Apple
 Pro ligados ao mesmo tempo. **Só anotação por enquanto — nada corrigido ainda.** Comparação com o Strava (que leu
 o treino do Apple Watch):
 
-| | Treino no Watch (app) | Strava (Apple Watch) |
+| | SportOS Training (app) | Strava (Apple Watch) |
 |---|---|---|
 | Distância | 0,62 km | 0,48 km |
 | Tempo | 3:11 | 2:59 (tempo de movimentação) |

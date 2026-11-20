@@ -71,7 +71,7 @@ struct ChallengeRing: View {
                     .stroke(challenge.tint, style: StrokeStyle(lineWidth: size * 0.12, lineCap: .round))
                     .rotationEffect(.degrees(-90))
                 Text(verbatim: challenge.progressText)
-                    .font(.system(size: size * 0.22, weight: .black, design: .rounded).monospacedDigit())
+                    .font(.system(size: size * 0.22, weight: .black).monospacedDigit())
                     .minimumScaleFactor(0.6)
                     .lineLimit(1)
                     .padding(size * 0.14)

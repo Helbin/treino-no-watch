@@ -119,11 +119,11 @@ enum Journey {
         let longMarks = marks([5_000, 10_000, 16_000, 21_097, 30_000, 42_195, 50_000], step: 10_000, value: longest)
         if let reached = longMarks.reached {
             list.append(Achievement(id: "longa", icon: "mountain.2.fill",
-                                    title: longTitle(reached), unlocked: true, tint: Brand.cyan,
+                                    title: longTitle(reached), unlocked: true, tint: Brand.aqua,
                                     detail: (runs.filter { ($0.meters ?? 0) >= reached }.map(\.start).min()).map { Fmt.format($0, "d/M/yy") }))
         }
         list.append(Achievement(id: "longa-proxima", icon: "mountain.2.fill",
-                                title: longTitle(longMarks.next), unlocked: false, tint: Brand.cyan,
+                                title: longTitle(longMarks.next), unlocked: false, tint: Brand.aqua,
                                 progress: longest / longMarks.next,
                                 detail: String(localized: "faltam \(Fmt.km(longMarks.next - longest))")))
 
@@ -142,10 +142,10 @@ enum Journey {
         let countMarks = marks([10, 25, 50, 100, 200], step: 100, value: Double(count))
         if let reached = countMarks.reached {
             list.append(Achievement(id: "treinos", icon: "checkmark.seal.fill",
-                                    title: String(localized: "\(Int(reached)) treinos"), unlocked: true, tint: Brand.lime))
+                                    title: String(localized: "\(Int(reached)) treinos"), unlocked: true, tint: Brand.primary))
         }
         list.append(Achievement(id: "treinos-proxima", icon: "checkmark.seal.fill",
-                                title: String(localized: "\(Int(countMarks.next)) treinos"), unlocked: false, tint: Brand.lime,
+                                title: String(localized: "\(Int(countMarks.next)) treinos"), unlocked: false, tint: Brand.primary,
                                 progress: Double(count) / countMarks.next,
                                 detail: String(localized: "faltam \(Int(countMarks.next) - count) treinos")))
         return list
@@ -220,7 +220,7 @@ extension MonthChallenge {
     var tint: Color {
         switch kind {
         case .volume: return Brand.sky
-        case .days: return Brand.lime
+        case .days: return Brand.primary
         default: return Brand.flame
         }
     }

@@ -25,7 +25,7 @@ O app não usa microfone, contatos, rastreamento (ATT) nem localização "Sempre
 ## 2. Texto para "Notes" do App Review (colar em inglês)
 
 ```
-Treino no Watch is a running training calendar that sends structured workouts to the Apple Watch Workout app
+SportOS Training is a running training calendar that sends structured workouts to the Apple Watch Workout app
 (WorkoutKit) and, for people without a watch, records runs and walks with the iPhone.
 
 Background modes are used only while the user is recording a run or walk that they started themselves

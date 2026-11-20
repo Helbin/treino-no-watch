@@ -47,6 +47,23 @@ enum ServerSettings {
     /// Endereço que a pessoa cola no Claude para ligar o conector.
     static var connectorURL: String { baseURL.absoluteString + "/mcp" }
 
+    /// Abre no Claude a janela "Adicionar conector personalizado" com o nome e o endereço já preenchidos. A pessoa só
+    /// confere e confirma lá; depois o Claude chama a tela de permissão do SportOS.
+    static var claudeInstallURL: URL {
+        var parts = URLComponents(string: "https://claude.ai/customize/connectors")!
+        parts.queryItems = [
+            URLQueryItem(name: "modal", value: "add-custom-connector"),
+            URLQueryItem(name: "connectorName", value: "SportOS Training"),
+            URLQueryItem(name: "connectorUrl", value: connectorURL),
+        ]
+        // O Claude espera o endereço com ":" e "/" codificados.
+        parts.percentEncodedQuery = parts.queryItems?.map { item in
+            let value = (item.value ?? "").addingPercentEncoding(withAllowedCharacters: .alphanumerics.union(CharacterSet(charactersIn: "-._~"))) ?? ""
+            return "\(item.name)=\(value)"
+        }.joined(separator: "&")
+        return parts.url!
+    }
+
     static var token: String? { Keychain.get(accessKey) }
     static var isSignedIn: Bool { Keychain.get(refreshKey) != nil }
     static let userIDKey = "contaUsuarioID"
@@ -566,6 +583,20 @@ struct RemoteWorkout: Codable, Identifiable {
     /// Quem está vendo é o atleta e o treino é de um treinador: pode ajustar dizendo o motivo.
     var adjustable: Bool? = nil
     var adjustment: WorkoutAdjustment? = nil
+    /// Presente enquanto `status` for SKIPPED: o atleta pulou o treino, e por quê.
+    var skip: RemoteSkip? = nil
+}
+
+struct RemoteSkip: Codable, Hashable {
+    let reasonCode: String
+    var note: String? = nil
+
+    /// "Dor ou lesão · “Panturrilha dolorida”"
+    var text: String {
+        let reason = SkipReason(wire: reasonCode).label
+        guard let note, !note.isEmpty else { return reason }
+        return "\(reason) · “\(note)”"
+    }
 }
 
 struct UserCalendar: Codable {
@@ -581,10 +612,16 @@ struct SyncRequest: Encodable {
         /// Obrigatório quando a mudança é num treino prescrito por um treinador.
         var adjustmentReason: String? = nil
     }
+    struct Skip: Encodable {
+        let reasonCode: String
+        let note: String?
+    }
     struct Status: Encodable {
         let id: String
         let status: String
         let completion: Completion?
+        /// Vai junto com SKIPPED.
+        var skip: Skip? = nil
     }
     let since: Double
     let changes: [Change]
@@ -1107,6 +1144,46 @@ extension ServerClient {
     /// Logo de um professor (o próprio ou um professor de quem a pessoa é aluna).
     static func brandLogo(of userID: String) async throws -> Data {
         try await send(try request("/me/coaches/\(userID)/brand/logo"))
+    }
+}
+
+// MARK: - Tênis
+
+extension ServerClient {
+    private struct ShoeBody: Encodable {
+        let name: String
+        let brand: String
+        let startedOn: String
+        let initialKm: Double
+        let limitKm: Double?
+        let usedKm: Double
+        let isDefault: Bool
+        let retired: Bool
+    }
+    private struct ShoeAssignmentsBody: Encodable {
+        let set: [RemoteShoeAssignment]
+        let remove: [String]
+    }
+
+    static func shoes() async throws -> RemoteShoes {
+        try await get(RemoteShoes.self, "/me/training/shoes")
+    }
+
+    static func putShoe(_ shoe: Shoe, usedKm: Double) async throws {
+        try await call("/me/training/shoes/\(shoe.id.uuidString.lowercased())", method: "PUT",
+                       ShoeBody(name: shoe.name, brand: shoe.brand, startedOn: shoe.startedOn ?? "", initialKm: shoe.initialKm,
+                                limitKm: shoe.limitKm, usedKm: usedKm, isDefault: shoe.isDefault, retired: shoe.retired))
+    }
+
+    static func deleteShoe(_ id: UUID) async throws {
+        try await call("/me/training/shoes/\(id.uuidString.lowercased())", method: "DELETE")
+    }
+
+    /// `set`: (id da atividade no app Saúde, par). Devolve como ficou na conta.
+    static func assignShoes(set: [(String, UUID)], remove: [String]) async throws -> RemoteShoes {
+        let body = ShoeAssignmentsBody(set: set.map { RemoteShoeAssignment(activityId: $0.0, shoeId: $0.1.uuidString.lowercased()) },
+                                       remove: remove)
+        return try decode(RemoteShoes.self, try await send(try request("/me/training/shoes/assignments", method: "PUT", body: try encode(body))))
     }
 }
 

@@ -19,7 +19,7 @@ struct HealthIntroView: View {
                     Text("Ligar o app Saúde?")
                         .font(.title2.bold())
                         .frame(maxWidth: .infinity)
-                    Text("O Treino no Watch pode ler no app Saúde os treinos que você fez (corridas e musculação): distância, tempo, ritmo, frequência cardíaca, calorias, cadência, potência, VO2 máx e a rota do GPS. Também lê quanto você dormiu, para comparar com o seu normal, e as medidas do corpo (idade, altura, peso e composição), que só saem do iPhone se você escolher incluí-las no perfil de atleta.")
+                    Text("O SportOS Training pode ler no app Saúde os treinos que você fez (corridas e musculação): distância, tempo, ritmo, frequência cardíaca, calorias, cadência, potência, VO2 máx e a rota do GPS. Também lê quanto você dormiu, para comparar com o seu normal, e as medidas do corpo (idade, altura, peso e composição), que só saem do iPhone se você escolher incluí-las no perfil de atleta.")
                     VStack(alignment: .leading, spacing: 12) {
                         point("checkmark.circle", "Para quê", "Marcar o que foi feito no calendário e mostrar seu histórico.")
                         point("eye", "Grava só o que você gravar", "O app só escreve no app Saúde as corridas que você gravar pelo iPhone. O resto é leitura.")
@@ -41,7 +41,7 @@ struct HealthIntroView: View {
                     } label: {
                         Text("Continuar")
                     }
-                    .buttonStyle(LimeButtonStyle())
+                    .buttonStyle(PrimaryButtonStyle())
                     Button("Agora não") {
                         health.dismissIntro()
                         dismiss()
@@ -102,7 +102,7 @@ struct ExportDataRow: View {
         defer { working = false }
         do {
             let data = try await ServerClient.exportData()
-            let name = "treino-no-watch-dados-\(Fmt.format(Date(), "yyyy-MM-dd")).json"
+            let name = "sportos-training-dados-\(Fmt.format(Date(), "yyyy-MM-dd")).json"
             let url = FileManager.default.temporaryDirectory.appendingPathComponent(name)
             try data.write(to: url, options: [.atomic, .completeFileProtection])
             fileURL = url
@@ -120,7 +120,7 @@ struct AccountActivityView: View {
     @State private var error: String?
 
     var body: some View {
-        List {
+        List { Group {
             Section {
                 if !loaded {
                     ProgressView()
@@ -147,6 +147,12 @@ struct AccountActivityView: View {
                 Text("Fica registrado por 1 ano: logins, mudanças de privacidade, conexões e cada vez que um professor, uma organização ou o Claude vê seu calendário, perfil ou dados de saúde.")
             }
         }
+        // Linhas com o cartão da marca, no lugar do cinza do sistema, e interruptores na cor da marca (não no verde).
+        .listRowBackground(Brand.surface)
+        .tint(Color.accentColor)
+        }
+        .scrollContentBackground(.hidden)
+        .background(Brand.background)
         .navigationTitle("Atividade da conta")
         .navigationBarTitleDisplayMode(.inline)
         .task { await load() }

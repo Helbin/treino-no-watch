@@ -13,7 +13,7 @@ struct TodayDashboard: View {
     @State private var undoAction: (label: String, run: () -> Void)?
 
     var body: some View {
-        let goal = Journey.weekGoal(health: health, plan: store.workouts)
+        let goal = Journey.weekGoal(health: health, plan: store.plannedWorkouts)
         let streak = Journey.streakWeeks(health.entries)
         VStack(alignment: .leading, spacing: 12) {
             ChipFlow {
@@ -22,10 +22,10 @@ struct TodayDashboard: View {
                          icon: "flame.fill", foreground: Brand.onAccentSoft, background: Brand.accentSoft)
                         .accessibilityLabel(String(localized: "\(streak) semanas seguidas com treino"))
                 }
-                chip(goalText(goal), icon: "target", foreground: .primary, background: Color(.secondarySystemGroupedBackground))
+                chip(goalText(goal), icon: "target", foreground: .primary, background: Brand.surface)
                     .accessibilityLabel(String(localized: "Meta da semana: \(goal.done) de \(goal.planned) treinos"))
                 if let night = sleep.lastNight {
-                    chip(sleepText(night), icon: "bed.double.fill", foreground: .primary, background: Color(.secondarySystemGroupedBackground))
+                    chip(sleepText(night), icon: "bed.double.fill", foreground: .primary, background: Brand.surface)
                 }
             }
 
@@ -92,7 +92,7 @@ struct TodayDashboard: View {
 
     /// A primeira observação desta semana que vira ação (as que só informam ficam em Você → Evolução).
     private var suggestion: Insight? {
-        let all = Insights.make(health: health, plan: store.workouts, store: store).filter { $0.tone == .warning }
+        let all = Insights.make(health: health, plan: store.plannedWorkouts, store: store).filter { $0.tone == .warning }
         guard let pick = all.first(where: { $0.action != nil }) else { return nil }
         return dismissedSuggestion == "\(weekKey)|\(pick.id)" ? nil : pick
     }
@@ -119,7 +119,7 @@ struct TodayDashboard: View {
                         }
                         dismissedSuggestion = "\(weekKey)|\(insight.id)"
                     }
-                    .buttonStyle(NavyButtonStyle())
+                    .buttonStyle(InkButtonStyle())
                 }
                 Button("Agora não") {
                     withAnimation { dismissedSuggestion = "\(weekKey)|\(insight.id)" }

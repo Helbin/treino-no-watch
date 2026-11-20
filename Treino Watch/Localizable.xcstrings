@@ -297,22 +297,38 @@
         }
       }
     },
-    "%@ quer passar seus treinos pelo Treino no Watch": {
+    "%@ pulou este treino: %@": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ wants to send your workouts through Treino no Watch"
+            "value": "%1$@ skipped this workout: %2$@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ pulou este treino: %2$@"
           }
         }
       }
     },
-    "%@ quer ser seu professor no Treino no Watch": {
+    "%@ quer passar seus treinos pelo SportOS Training": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ wants to be your coach on Treino no Watch"
+            "value": "%@ wants to send your workouts through SportOS Training"
+          }
+        }
+      }
+    },
+    "%@ quer ser seu professor no SportOS Training": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ wants to be your coach on SportOS Training"
           }
         }
       }
@@ -327,12 +343,12 @@
         }
       }
     },
-    "%@ quer você como professor(a) no Treino no Watch": {
+    "%@ quer você como professor(a) no SportOS Training": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ wants you as their coach on Treino no Watch"
+            "value": "%@ wants you as their coach on SportOS Training"
           }
         }
       }
@@ -415,6 +431,16 @@
         }
       }
     },
+    "%@ é avisado(a) e lê o motivo. O treino sai do relógio e continua no calendário; dá para desfazer.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ is notified and reads the reason. The workout leaves the watch and stays in the calendar; you can undo this."
+          }
+        }
+      }
+    },
     "%@, %lld treino(s)": {
       "localizations": {
         "en": {
@@ -479,6 +505,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@: done"
+          }
+        }
+      }
+    },
+    "%@: hora de trocar": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: time to replace"
+          }
+        }
+      }
+    },
+    "%@: perto do limite": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: close to the limit"
           }
         }
       }
@@ -1115,6 +1161,16 @@
         }
       }
     },
+    "0": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "0"
+          }
+        }
+      }
+    },
     "1 alterado": {
       "localizations": {
         "en": {
@@ -1215,6 +1271,16 @@
         }
       }
     },
+    "700": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "700"
+          }
+        }
+      }
+    },
     ":": {},
     "A Apple não devolveu o token de login.": {
       "localizations": {
@@ -1266,6 +1332,16 @@
         }
       }
     },
+    "A maioria dos tênis de corrida dura de 500 a 800 km. O app avisa quando o par chega a 85% do limite.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Most running shoes last 500 to 800 km (300 to 500 mi). The app warns you when the pair reaches 85% of the limit."
+          }
+        }
+      }
+    },
     "A nuvem recusou %lld treino(s): %@": {
       "localizations": {
         "en": {
@@ -1292,12 +1368,12 @@
         }
       }
     },
-    "A planilha vai por WhatsApp, e-mail ou AirDrop. O link abre uma página com o treino; quem tem o Treino no Watch importa com um toque. Com conta, você também manda direto para as pessoas conectadas.": {
+    "A planilha vai por WhatsApp, e-mail ou AirDrop. O link abre uma página com o treino; quem tem o SportOS Training importa com um toque. Com conta, você também manda direto para as pessoas conectadas.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The spreadsheet goes by WhatsApp, email or AirDrop. The link opens a page with the workout; anyone with Treino no Watch imports it with one tap. With an account, you can also send it straight to your connected people."
+            "value": "The spreadsheet goes by WhatsApp, email or AirDrop. The link opens a page with the workout; anyone with SportOS Training imports it with one tap. With an account, you can also send it straight to your connected people."
           }
         }
       }
@@ -1765,6 +1841,16 @@
         }
       }
     },
+    "Apagar este tênis": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete these shoes"
+          }
+        }
+      }
+    },
     "Apagar sua conta?": {
       "localizations": {
         "en": {
@@ -1775,12 +1861,68 @@
         }
       }
     },
+    "Apagar tira o par e desliga as corridas dele. Para guardar o histórico, aposente em vez de apagar.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deleting removes the pair and unlinks its runs. To keep the history, retire it instead."
+          }
+        }
+      }
+    },
+    "Apagar treino": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete workout"
+          }
+        }
+      }
+    },
     "Apagar treinos passados": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Delete past workouts"
+          }
+        }
+      }
+    },
+    "Apagar tênis": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete shoes"
+          }
+        }
+      }
+    },
+    "Apagar “%@” do calendário de %@?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete “%1$@” from %2$@’s calendar?"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apagar “%1$@” do calendário de %2$@?"
+          }
+        }
+      }
+    },
+    "Apagar “%@”?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete “%@”?"
           }
         }
       }
@@ -1821,6 +1963,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Clap"
+          }
+        }
+      }
+    },
+    "Aposentado": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retired"
+          }
+        }
+      }
+    },
+    "Aposentados": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retired"
           }
         }
       }
@@ -1902,6 +2064,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Activities come from the Health app: whatever your watch, iPhone or other apps recorded."
+          }
+        }
+      }
+    },
+    "As corridas do app Saúde a partir do primeiro uso entram neste par quando ele é o padrão. Se o par já rodou antes disso, diga quanto em “Já tinha”.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Runs from the Health app since the first use go to this pair while it is the default. If the pair had already been used before that, say how much in “Already had”."
+          }
+        }
+      }
+    },
+    "As corridas ligadas a ele ficam sem tênis. Não dá para desfazer.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The runs linked to it are left without shoes. This can’t be undone."
+          }
+        }
+      }
+    },
+    "As corridas novas entram no par padrão. Para trocar o par de uma corrida, abra os detalhes do treino feito.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New runs go to the default pair. To change the pair of a run, open the details of the completed workout."
           }
         }
       }
@@ -2002,6 +2194,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Advanced"
+          }
+        }
+      }
+    },
+    "Avisar a hora de trocar": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Warn me when to replace"
           }
         }
       }
@@ -2136,6 +2338,26 @@
         }
       }
     },
+    "Cadastrar tênis": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add shoes"
+          }
+        }
+      }
+    },
+    "Cadastre o par que você usa. Cada corrida soma nele sozinha, e o app avisa quando estiver perto da hora de trocar.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add the pair you run in. Each run adds to it automatically, and the app warns you when it is close to time to replace it."
+          }
+        }
+      }
+    },
     "Cadência": {
       "localizations": {
         "en": {
@@ -2256,6 +2478,16 @@
         }
       }
     },
+    "Cansaço": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tiredness"
+          }
+        }
+      }
+    },
     "Canto inferior direito": {
       "localizations": {
         "en": {
@@ -2342,6 +2574,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Claude and website"
+          }
+        }
+      }
+    },
+    "Clima": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weather"
           }
         }
       }
@@ -2556,6 +2798,16 @@
         }
       }
     },
+    "Compartilhar o treino feito": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Share the completed workout"
+          }
+        }
+      }
+    },
     "Compartilhar seus dados de saúde?": {
       "localizations": {
         "en": {
@@ -2616,6 +2868,16 @@
         }
       }
     },
+    "Conectar ao Claude": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connect to Claude"
+          }
+        }
+      }
+    },
     "Conecte seu relógio": {
       "localizations": {
         "en": {
@@ -2652,6 +2914,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Claude connections"
+          }
+        }
+      }
+    },
+    "Confira os dados e confirme para adicionar o conector.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check the details and confirm to add the connector."
+          }
+        }
+      }
+    },
+    "Confirmar": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirm"
           }
         }
       }
@@ -2736,6 +3018,16 @@
         }
       }
     },
+    "Contar a partir de uma data": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Count from a date"
+          }
+        }
+      }
+    },
     "Contato com o solo": {
       "localizations": {
         "en": {
@@ -2782,6 +3074,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Keep editing"
+          }
+        }
+      }
+    },
+    "Continuar no mural": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stay on the team feed"
           }
         }
       }
@@ -3463,6 +3765,26 @@
         }
       }
     },
+    "Doença": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Illness"
+          }
+        }
+      }
+    },
+    "Dor ou lesão": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pain or injury"
+          }
+        }
+      }
+    },
     "Dormiu %@": {
       "localizations": {
         "en": {
@@ -3533,6 +3855,16 @@
         }
       }
     },
+    "Editar tênis": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edit shoes"
+          }
+        }
+      }
+    },
     "Ela deixa de ver seus dados na hora. Os treinos que já prescreveu ficam no seu calendário.": {
       "localizations": {
         "en": {
@@ -3569,6 +3901,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "On each workout, tap \"Record with iPhone\": it records the route and announces each step."
+          }
+        }
+      }
+    },
+    "Em uso": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In use"
           }
         }
       }
@@ -4351,6 +4693,16 @@
         }
       }
     },
+    "Falta de tempo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No time"
+          }
+        }
+      }
+    },
     "Faltam %@ para o nível %lld": {
       "localizations": {
         "en": {
@@ -4910,6 +5262,16 @@
         }
       }
     },
+    "Já tinha": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Already had"
+          }
+        }
+      }
+    },
     "Lembrete": {
       "localizations": {
         "en": {
@@ -5410,6 +5772,16 @@
         }
       }
     },
+    "Marca (opcional)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Brand (optional)"
+          }
+        }
+      }
+    },
     "Marca da assessoria": {
       "localizations": {
         "en": {
@@ -5602,6 +5974,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "My coaches"
+          }
+        }
+      }
+    },
+    "Meus tênis": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "My shoes"
           }
         }
       }
@@ -5986,12 +6368,12 @@
         }
       }
     },
-    "Nenhum treino encontrado. Se você negou o acesso, libere em Ajustes > Saúde > Acesso a Dados > Treino no Watch.": {
+    "Nenhum treino encontrado. Se você negou o acesso, libere em Ajustes > Saúde > Acesso a Dados > SportOS Training.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "No workouts found. If you denied access, allow it in Settings > Health > Data Access > Treino no Watch."
+            "value": "No workouts found. If you denied access, allow it in Settings > Health > Data Access > SportOS Training."
           }
         }
       }
@@ -6146,6 +6528,16 @@
         }
       }
     },
+    "Nome (ex.: Novablast 5 azul)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Name (e.g. blue Novablast 5)"
+          }
+        }
+      }
+    },
     "Nome da assessoria": {
       "localizations": {
         "en": {
@@ -6196,12 +6588,12 @@
         }
       }
     },
-    "Nome: Treino no Watch. Endereço:": {
+    "Nome: SportOS Training. Endereço:": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Name: Treino no Watch. Address:"
+            "value": "Name: SportOS Training. Address:"
           }
         }
       }
@@ -6242,6 +6634,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "New workout"
+          }
+        }
+      }
+    },
+    "Novo tênis": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New shoes"
           }
         }
       }
@@ -6456,6 +6858,16 @@
         }
       }
     },
+    "Não consegui sincronizar os tênis: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn’t sync your shoes: %@"
+          }
+        }
+      }
+    },
     "Não deu certo": {
       "localizations": {
         "en": {
@@ -6622,22 +7034,22 @@
         }
       }
     },
-    "O Treino no Watch executa o plano de treino; não substitui a avaliação de um profissional de educação física ou de saúde. Pare e procure ajuda se sentir dor, tontura ou falta de ar.": {
+    "O SportOS Training executa o plano de treino; não substitui a avaliação de um profissional de educação física ou de saúde. Pare e procure ajuda se sentir dor, tontura ou falta de ar.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Treino no Watch runs your training plan; it doesn't replace assessment by a fitness or health professional. Stop and seek help if you feel pain, dizziness or shortness of breath."
+            "value": "SportOS Training runs your training plan; it doesn't replace assessment by a fitness or health professional. Stop and seek help if you feel pain, dizziness or shortness of breath."
           }
         }
       }
     },
-    "O Treino no Watch pode ler no app Saúde os treinos que você fez (corridas e musculação): distância, tempo, ritmo, frequência cardíaca, calorias, cadência, potência, VO2 máx e a rota do GPS. Também lê quanto você dormiu, para comparar com o seu normal, e as medidas do corpo (idade, altura, peso e composição), que só saem do iPhone se você escolher incluí-las no perfil de atleta.": {
+    "O SportOS Training pode ler no app Saúde os treinos que você fez (corridas e musculação): distância, tempo, ritmo, frequência cardíaca, calorias, cadência, potência, VO2 máx e a rota do GPS. Também lê quanto você dormiu, para comparar com o seu normal, e as medidas do corpo (idade, altura, peso e composição), que só saem do iPhone se você escolher incluí-las no perfil de atleta.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Treino no Watch can read from the Health app the workouts you did (runs and strength): distance, time, pace, heart rate, calories, cadence, power, VO2 max and the GPS route. It also reads how long you slept, to compare with your usual, and your body measurements (age, height, weight and composition), which only leave the iPhone if you choose to include them in your athlete profile."
+            "value": "SportOS Training can read from the Health app the workouts you did (runs and strength): distance, time, pace, heart rate, calories, cadence, power, VO2 max and the GPS route. It also reads how long you slept, to compare with your usual, and your body measurements (age, height, weight and composition), which only leave the iPhone if you choose to include them in your athlete profile."
           }
         }
       }
@@ -6732,6 +7144,16 @@
         }
       }
     },
+    "O botão não funcionou? Adicione pelo endereço": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Did the button not work? Add it by address"
+          }
+        }
+      }
+    },
     "O calendário continua no iPhone e na nuvem. Para voltar, é só entrar de novo.": {
       "localizations": {
         "en": {
@@ -6742,12 +7164,12 @@
         }
       }
     },
-    "O conector orienta o Claude a agir como um treinador cauteloso: ele avisa quando um objetivo parece arriscado para o seu momento e pede confirmação antes de mudar o plano. As sugestões são do Claude; o Treino no Watch executa o plano e não substitui um profissional.": {
+    "O conector orienta o Claude a agir como um treinador cauteloso: ele avisa quando um objetivo parece arriscado para o seu momento e pede confirmação antes de mudar o plano. As sugestões são do Claude; o SportOS Training executa o plano e não substitui um profissional.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The connector guides Claude to act as a cautious coach: it warns you when a goal looks risky for where you are now and asks for confirmation before changing the plan. The suggestions are Claude's; Treino no Watch runs the plan and doesn't replace a professional."
+            "value": "The connector guides Claude to act as a cautious coach: it warns you when a goal looks risky for where you are now and asks for confirmation before changing the plan. The suggestions are Claude's; SportOS Training runs the plan and doesn't replace a professional."
           }
         }
       }
@@ -6922,12 +7344,12 @@
         }
       }
     },
-    "O treino de hoje foi pesado. Ajuste o resto da semana no Treino no Watch.": {
+    "O treino de hoje foi pesado. Ajuste o resto da semana no SportOS Training.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Today's workout was hard. Adjust the rest of the week in Treino no Watch."
+            "value": "Today's workout was hard. Adjust the rest of the week in SportOS Training."
           }
         }
       }
@@ -6964,6 +7386,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "The longest run of the week"
+          }
+        }
+      }
+    },
+    "O treino sai do calendário e do relógio de %@ na próxima sincronização. Não dá para desfazer.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The workout leaves %@’s calendar and watch on the next sync. This can’t be undone."
+          }
+        }
+      }
+    },
+    "O treino sai do relógio e continua no calendário, marcado como pulado. Dá para desfazer.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The workout leaves the watch and stays in the calendar, marked as skipped. You can undo this."
           }
         }
       }
@@ -7089,6 +7531,16 @@
         }
       }
     },
+    "Outro motivo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Another reason"
+          }
+        }
+      }
+    },
     "Outro relógio": {
       "localizations": {
         "en": {
@@ -7109,12 +7561,32 @@
         }
       }
     },
-    "Para gravar o percurso, libere a localização para o Treino no Watch nos Ajustes do iPhone.": {
+    "Padrão": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "To record the route, allow location access for Treino no Watch in iPhone Settings."
+            "value": "Default"
+          }
+        }
+      }
+    },
+    "Par padrão das corridas novas": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Default pair for new runs"
+          }
+        }
+      }
+    },
+    "Para gravar o percurso, libere a localização para o SportOS Training nos Ajustes do iPhone.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To record the route, allow location access for SportOS Training in iPhone Settings."
           }
         }
       }
@@ -7169,6 +7641,16 @@
         }
       }
     },
+    "Parar de aparecer no mural?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stop appearing on the team feed?"
+          }
+        }
+      }
+    },
     "Parar de compartilhar?": {
       "localizations": {
         "en": {
@@ -7195,6 +7677,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Stop and delete from server"
+          }
+        }
+      }
+    },
+    "Parar e apagar minhas publicações": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stop and delete my posts"
           }
         }
       }
@@ -7479,6 +7971,16 @@
         }
       }
     },
+    "Por quê?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Why?"
+          }
+        }
+      }
+    },
     "Por semana": {
       "localizations": {
         "en": {
@@ -7571,6 +8073,16 @@
           "stringUnit": {
             "state": "new",
             "value": "Prescrito: %1$@ · %2$@"
+          }
+        }
+      }
+    },
+    "Primeiro uso": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "First use"
           }
         }
       }
@@ -7801,12 +8313,52 @@
         }
       }
     },
+    "Pulado": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skipped"
+          }
+        }
+      }
+    },
+    "Pulado · %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skipped · %@"
+          }
+        }
+      }
+    },
     "Pular por agora": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Skip for now"
+          }
+        }
+      }
+    },
+    "Pular treino": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skip workout"
+          }
+        }
+      }
+    },
+    "Pular treino…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skip workout…"
           }
         }
       }
@@ -7827,6 +8379,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "What is the reason for the change?"
+          }
+        }
+      }
+    },
+    "Quantos quilômetros tem o seu tênis?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "How far have your shoes run?"
           }
         }
       }
@@ -7867,6 +8429,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Whoever you turned off stops seeing this data. What no longer has any destination is deleted from the server."
+          }
+        }
+      }
+    },
+    "Quer contar mais? (opcional)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Want to say more? (optional)"
           }
         }
       }
@@ -8547,12 +9119,12 @@
         }
       }
     },
-    "Sem acesso ao Calendário. Libere em Ajustes do iPhone → Apps → Treino no Watch → Calendários → Acesso Total.": {
+    "Sem acesso ao Calendário. Libere em Ajustes do iPhone → Apps → SportOS Training → Calendários → Acesso Total.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "No access to Calendar. Allow it in iPhone Settings → Apps → Treino no Watch → Calendars → Full Access."
+            "value": "No access to Calendar. Allow it in iPhone Settings → Apps → SportOS Training → Calendars → Full Access."
           }
         }
       }
@@ -8657,12 +9229,12 @@
         }
       }
     },
-    "Sem permissão para agendar treinos. Libere nos Ajustes do iPhone, na seção do Treino no Watch.": {
+    "Sem permissão para agendar treinos. Libere nos Ajustes do iPhone, na seção do SportOS Training.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "No permission to schedule workouts. Allow it in iPhone Settings, under Treino no Watch."
+            "value": "No permission to schedule workouts. Allow it in iPhone Settings, under SportOS Training."
           }
         }
       }
@@ -9091,6 +9663,16 @@
         }
       }
     },
+    "SportOS Training: mude o treino no app e este evento acompanha.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SportOS Training: change the workout in the app and this event follows."
+          }
+        }
+      }
+    },
     "Stories": {},
     "Sua conta": {
       "localizations": {
@@ -9128,6 +9710,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Your session expired. Sign in again."
+          }
+        }
+      }
+    },
+    "Suas publicações somem do mural na hora, para todo mundo. Você continua vendo as dos outros.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your posts disappear from the team feed right away, for everyone. You still see other people’s posts."
           }
         }
       }
@@ -9462,12 +10054,32 @@
         }
       }
     },
+    "Toque em Conectar ao Claude: ele abre com o nome e o endereço do conector já preenchidos. Se pedir, entre na sua conta do Claude.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap Connect to Claude: it opens with the connector name and address already filled in. If asked, sign in to your Claude account."
+          }
+        }
+      }
+    },
     "Toque em Conectar e entre com esta mesma conta (Apple, Google ou e-mail e senha). Confira na tela de permissão que o destino é o Claude e toque em Permitir. Depois, o conector aparece também no Claude do celular.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Tap Connect and sign in with this same account (Apple, Google or e-mail and password). Check on the permission screen that the destination is Claude and tap Allow. After that, the connector also appears in Claude on your phone."
+          }
+        }
+      }
+    },
+    "Toque em Conectar e entre com esta mesma conta do SportOS. Confira na tela de permissão que o destino é o Claude e toque em Permitir.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap Connect and sign in with this same SportOS account. On the permission screen, check that the destination is Claude and tap Allow."
           }
         }
       }
@@ -9632,16 +10244,6 @@
         }
       }
     },
-    "Treino no Watch: mude o treino no app e este evento acompanha.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Treino no Watch: change the workout in the app and this event follows."
-          }
-        }
-      }
-    },
     "Treino pausado.": {
       "localizations": {
         "en": {
@@ -9668,6 +10270,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Workout resumed."
+          }
+        }
+      }
+    },
+    "Treino “%@” pulado.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skipped “%@”."
           }
         }
       }
@@ -9762,6 +10374,16 @@
         }
       }
     },
+    "Trocar com": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Replace at"
+          }
+        }
+      }
+    },
     "Trocar foto": {
       "localizations": {
         "en": {
@@ -9778,6 +10400,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Change logo"
+          }
+        }
+      }
+    },
+    "Tênis": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shoes"
           }
         }
       }
@@ -9842,12 +10474,12 @@
         }
       }
     },
-    "Use o texto modelo em qualquer IA: ela devolve uma planilha CSV. Abra o arquivo no iPhone e escolha Treino no Watch.": {
+    "Use o texto modelo em qualquer IA: ela devolve uma planilha CSV. Abra o arquivo no iPhone e escolha SportOS Training.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Use the template prompt with any AI: it returns a CSV spreadsheet. Open the file on the iPhone and choose Treino no Watch."
+            "value": "Use the template prompt with any AI: it returns a CSV spreadsheet. Open the file on the iPhone and choose SportOS Training."
           }
         }
       }
@@ -10004,6 +10636,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "View profile"
+          }
+        }
+      }
+    },
+    "Viagem": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Travel"
           }
         }
       }
@@ -10475,6 +11117,16 @@
         }
       }
     },
+    "distância · %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "distance · %@"
+          }
+        }
+      }
+    },
     "e mais %lld.": {
       "localizations": {
         "en": {
@@ -10515,6 +11167,16 @@
         }
       }
     },
+    "faltam %@ para o limite": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ to the limit"
+          }
+        }
+      }
+    },
     "faltam %lld": {
       "localizations": {
         "en": {
@@ -10545,12 +11207,12 @@
         }
       }
     },
-    "feito com Treino no Watch": {
+    "feito com SportOS Training": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "made with Treino no Watch"
+            "value": "made with SportOS Training"
           }
         }
       }
@@ -10571,6 +11233,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "injuries and measurements"
+          }
+        }
+      }
+    },
+    "limite de %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "limit of %@"
           }
         }
       }
@@ -10692,6 +11364,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "steps/min"
+          }
+        }
+      }
+    },
+    "passou do limite de %@: hora de trocar": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "past the %@ limit: time to replace"
           }
         }
       }
