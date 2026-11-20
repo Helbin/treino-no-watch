@@ -251,22 +251,6 @@
         }
       }
     },
-    "%@ não vai fazer: %@": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ will skip it: %2$@"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ não vai fazer: %2$@"
-          }
-        }
-      }
-    },
     "%@ planejados": {
       "localizations": {
         "en": {
@@ -309,6 +293,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@ spm"
+          }
+        }
+      }
+    },
+    "%@ pulou este treino: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ skipped this workout: %2$@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ pulou este treino: %2$@"
           }
         }
       }
@@ -6978,46 +6978,6 @@
         }
       }
     },
-    "Não vou fazer": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Skipping"
-          }
-        }
-      }
-    },
-    "Não vou fazer hoje": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "I won’t do it today"
-          }
-        }
-      }
-    },
-    "Não vou fazer · %@": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Skipping · %@"
-          }
-        }
-      }
-    },
-    "Não vou fazer…": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Skip this workout…"
-          }
-        }
-      }
-    },
     "Nível %lld": {
       "localizations": {
         "en": {
@@ -7440,7 +7400,7 @@
         }
       }
     },
-    "O treino sai do relógio e continua no calendário, marcado como “não vou fazer”. Dá para desfazer.": {
+    "O treino sai do relógio e continua no calendário, marcado como pulado. Dá para desfazer.": {
       "localizations": {
         "en": {
           "stringUnit": {
@@ -8353,12 +8313,52 @@
         }
       }
     },
+    "Pulado": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skipped"
+          }
+        }
+      }
+    },
+    "Pulado · %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skipped · %@"
+          }
+        }
+      }
+    },
     "Pular por agora": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Skip for now"
+          }
+        }
+      }
+    },
+    "Pular treino": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skip workout"
+          }
+        }
+      }
+    },
+    "Pular treino…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skip workout…"
           }
         }
       }
@@ -10274,6 +10274,16 @@
         }
       }
     },
+    "Treino “%@” pulado.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skipped “%@”."
+          }
+        }
+      }
+    },
     "Treinos": {
       "localizations": {
         "en": {
@@ -11679,16 +11689,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "“%@” created."
-          }
-        }
-      }
-    },
-    "“%@” marcado como “não vou fazer”.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "“%@” marked as skipped."
           }
         }
       }

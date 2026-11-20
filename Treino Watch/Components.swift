@@ -297,7 +297,7 @@ struct WorkoutFullCard: View {
         }
     }
 
-    /// Dá para dizer "não vou fazer": treino com data, ainda não feito e não marcado.
+    /// Dá para pular: treino com data, ainda não feito e não marcado.
     private func canSkip(done: HealthStore.Entry?) -> Bool {
         done == nil && spec.fullDate != nil && store.skip(for: spec) == nil
     }
@@ -368,7 +368,7 @@ struct WorkoutFullCard: View {
                         Button {
                             skipping = true
                         } label: {
-                            Label("Não vou fazer…", systemImage: "minus.circle")
+                            Label("Pular treino…", systemImage: "minus.circle")
                         }
                     }
                     Button(role: .destructive) {
@@ -419,7 +419,7 @@ struct WorkoutFullCard: View {
                 Button {
                     skipping = true
                 } label: {
-                    Text("Não vou fazer hoje")
+                    Text("Pular treino")
                         .font(.footnote.weight(.bold))
                         .frame(maxWidth: .infinity, minHeight: 44)
                         .contentShape(Rectangle())

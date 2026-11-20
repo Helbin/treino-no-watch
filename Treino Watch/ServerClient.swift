@@ -583,7 +583,7 @@ struct RemoteWorkout: Codable, Identifiable {
     /// Quem está vendo é o atleta e o treino é de um treinador: pode ajustar dizendo o motivo.
     var adjustable: Bool? = nil
     var adjustment: WorkoutAdjustment? = nil
-    /// Presente enquanto `status` for SKIPPED: o atleta disse que não vai fazer, e por quê.
+    /// Presente enquanto `status` for SKIPPED: o atleta pulou o treino, e por quê.
     var skip: RemoteSkip? = nil
 }
 

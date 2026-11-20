@@ -73,7 +73,7 @@ enum WireCodes {
         case "Enviando…": return "SENDING"
         case "Fora do relógio": return "NOT_SYNCED"
         case "Sem data": return "NO_DATE"
-        case "Não vou fazer": return "SKIPPED"
+        case "Pulado", "Não vou fazer": return "SKIPPED"   // o segundo é o nome antigo
         default: return code.hasPrefix(laterPrefix) ? "SCHEDULED" : nil
         }
     }
@@ -87,7 +87,7 @@ enum WireCodes {
         case "SENDING": return "Enviando…"
         case "NOT_SYNCED": return "Fora do relógio"
         case "NO_DATE": return "Sem data"
-        case "SKIPPED": return "Não vou fazer"
+        case "SKIPPED": return "Pulado"
         case "SCHEDULED": return "Agendado para o relógio"
         default: return nil
         }

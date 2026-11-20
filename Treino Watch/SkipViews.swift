@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// "Não vou fazer este treino": a pessoa escolhe o motivo e, se quiser, escreve uma frase.
+/// "Pular treino": a pessoa escolhe o motivo e, se quiser, escreve uma frase.
 /// Em treino de treinador, o motivo vai para quem prescreveu.
 struct SkipSheet: View {
     let spec: WorkoutSpec
@@ -53,7 +53,7 @@ struct SkipSheet: View {
                     if let coach {
                         Text("\(coach) é avisado(a) e lê o motivo. O treino sai do relógio e continua no calendário; dá para desfazer.")
                     } else {
-                        Text("O treino sai do relógio e continua no calendário, marcado como “não vou fazer”. Dá para desfazer.")
+                        Text("O treino sai do relógio e continua no calendário, marcado como pulado. Dá para desfazer.")
                     }
                 }
             }
@@ -64,7 +64,7 @@ struct SkipSheet: View {
             .scrollContentBackground(.hidden)
             .background(Brand.background)
             .scrollDismissesKeyboard(.interactively)
-            .navigationTitle("Não vou fazer")
+            .navigationTitle("Pular treino")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -86,7 +86,7 @@ struct SkipSheet: View {
     }
 }
 
-/// O "não vou fazer" de um treino, com o motivo e o botão de desfazer.
+/// O treino pulado, com o motivo e o botão de desfazer.
 struct SkipNote: View {
     let skip: WorkoutSkip
     let onUndo: () -> Void
@@ -94,7 +94,7 @@ struct SkipNote: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             Label {
-                Text("Não vou fazer · \(skip.reason.label)")
+                Text("Pulado · \(skip.reason.label)")
             } icon: {
                 Image(systemName: "minus.circle.fill")
             }

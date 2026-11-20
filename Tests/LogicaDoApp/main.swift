@@ -729,7 +729,7 @@ do {
     confere((seisHoras.series?.t.count ?? 2000) <= 1000 && seisHoras.series?.intervalS == 30, "treino de 6 h: o intervalo da série aumenta para caber em 1.000 pontos")
 }
 
-// MARK: - Não vou fazer
+// MARK: - Pular treino
 
 do {
     let dia = SkipRules.day(DateComponents(year: 2026, month: 11, day: 5))
@@ -749,7 +749,7 @@ do {
             "pular: treino que já estava no aparelho não é pulado pelo servidor (a pessoa pode ter acabado de desfazer)")
     confere(SkipRules.merged(local: pulado, serverReason: "SICK", serverNote: nil, workoutDay: "2026-11-05", isNewHere: true, now: agora) == pulado,
             "pular: o que está marcado no aparelho ganha do servidor")
-    confere(WireCodes.status(local: "Não vou fazer") == "SKIPPED" && WireCodes.localStatus(wire: "SKIPPED") == "Não vou fazer" && !WireCodes.isHealthStatus("SKIPPED"),
+    confere(WireCodes.status(local: "Pulado") == "SKIPPED" && WireCodes.status(local: "Não vou fazer") == "SKIPPED" && WireCodes.localStatus(wire: "SKIPPED") == "Pulado" && !WireCodes.isHealthStatus("SKIPPED"),
             "pular: SKIPPED vai e volta do servidor e não é dado de saúde")
 }
 

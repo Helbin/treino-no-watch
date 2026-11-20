@@ -293,7 +293,7 @@ do {
     let valor4 = try await ServerClient.connectors()
     confere(valor4.isEmpty, "conexões do Claude: nenhuma")
 
-    // ---- Não vou fazer: o atleta pula o treino prescrito com motivo; o professor lê e é avisado; desfazer limpa
+    // ---- Pular treino: o atleta pula o treino prescrito com motivo; o professor lê e é avisado; desfazer limpa
     agirComo("atleta")
     let pulo = SyncRequest.Status(id: prescrito.id.uuidString, status: "SKIPPED", completion: nil,
                                   skip: .init(reasonCode: SkipReason.pain.rawValue, note: "Panturrilha dolorida"))

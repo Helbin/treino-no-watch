@@ -1,6 +1,6 @@
 import Foundation
 
-/// Motivo de "não vou fazer este treino". O valor é o código que vai ao servidor (`skip.reasonCode`).
+/// Motivo de "pular treino". O valor é o código que vai ao servidor (`skip.reasonCode`).
 enum SkipReason: String, Codable, CaseIterable, Identifiable {
     case tired = "TIRED"
     case pain = "PAIN_OR_INJURY"
@@ -40,7 +40,7 @@ enum SkipReason: String, Codable, CaseIterable, Identifiable {
     }
 }
 
-/// A pessoa disse que não vai fazer um treino. Vale para o treino no dia em que foi marcado (`day`): se o treino
+/// A pessoa pulou um treino. Vale para o treino no dia em que foi marcado (`day`): se o treino
 /// muda de dia (a pessoa move, o treinador remarca), ele volta a valer.
 struct WorkoutSkip: Codable, Equatable {
     var reason: SkipReason
@@ -66,7 +66,7 @@ enum SkipRules {
         return String(joined.prefix(maxNote))
     }
 
-    /// O "não vou fazer" continua valendo: o treino ainda está no mesmo dia.
+    /// O treino continua pulado: o treino ainda está no mesmo dia.
     static func isActive(_ skip: WorkoutSkip?, workoutDay: String?) -> Bool {
         guard let skip, let workoutDay else { return false }
         return skip.day == workoutDay

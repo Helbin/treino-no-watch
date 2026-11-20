@@ -225,7 +225,7 @@ struct WorkoutDetailView: View {
                     Button {
                         skipping = true
                     } label: {
-                        Label("Não vou fazer…", systemImage: "minus.circle")
+                        Label("Pular treino…", systemImage: "minus.circle")
                     }
                 }
             }

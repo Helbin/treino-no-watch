@@ -724,7 +724,7 @@ struct StudentCalendarView: View {
         let completion: Completion?
         /// O aluno ajustou este treino, dizendo o motivo.
         var adjustment: WorkoutAdjustment? = nil
-        /// O aluno disse que não vai fazer este treino.
+        /// O aluno pulou este treino.
         var skip: RemoteSkip? = nil
     }
 
@@ -907,7 +907,7 @@ struct StudentCalendarView: View {
                     AdjustmentNote(adjustment: adjustment, byAthlete: student.name)
                 }
                 if let skip = entry.skip {
-                    Label(String(localized: "\(student.name) não vai fazer: \(skip.text)"), systemImage: "minus.circle.fill")
+                    Label(String(localized: "\(student.name) pulou este treino: \(skip.text)"), systemImage: "minus.circle.fill")
                         .font(.caption.weight(.semibold))
                         .foregroundStyle(Brand.warningText)
                 }
