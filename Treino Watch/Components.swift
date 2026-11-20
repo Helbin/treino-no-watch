@@ -152,11 +152,31 @@ struct StepsDescription: View {
 struct DoneSummary: View {
     let entry: HealthStore.Entry
     var spec: WorkoutSpec? = nil
+    /// Aba Hoje: só a linha com distância, tempo e ritmo. O resto fica nos detalhes do treino.
+    var compact = false
     @Environment(HealthStore.self) private var health
     @State private var metrics: WorkoutMetrics?
     @State private var showAnalysis = false
 
     var body: some View {
+        if compact {
+            mainNumbers
+        } else {
+            full
+        }
+    }
+
+    private var mainNumbers: some View {
+        HStack(spacing: 14) {
+            if let m = entry.meters, m > 0 { Text(Fmt.km(m)) }
+            Text(Fmt.duration(entry.duration))
+            if let p = entry.pace { Text(Fmt.paceUnit(p)) }
+            if let hr = entry.averageHeartRate { Text("FC \(Int(hr.rounded()))") }
+        }
+        .font(.subheadline.monospacedDigit())
+    }
+
+    private var full: some View {
         VStack(alignment: .leading, spacing: 4) {
             Label("Registrado no app Saúde", systemImage: "heart.text.square.fill")
                 .font(.subheadline.weight(.semibold))
@@ -166,13 +186,7 @@ struct DoneSummary: View {
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
-            HStack(spacing: 14) {
-                if let m = entry.meters, m > 0 { Text(Fmt.km(m)) }
-                Text(Fmt.duration(entry.duration))
-                if let p = entry.pace { Text(Fmt.paceUnit(p)) }
-                if let hr = entry.averageHeartRate { Text("FC \(Int(hr.rounded()))") }
-            }
-            .font(.subheadline.monospacedDigit())
+            mainNumbers
 
             if let items = metrics?.items, !items.isEmpty {
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 104), alignment: .leading)],
@@ -362,8 +376,10 @@ struct WorkoutFullCard: View {
                 StatusBadge(status: store.status(for: spec, health: health))
             }
 
+            // Treino feito: só a confirmação e os números principais. Etapas, métricas, mapa e compartilhar
+            // ficam em "Detalhes do treino".
             if let done {
-                DoneSummary(entry: done, spec: spec)
+                DoneSummary(entry: done, spec: spec, compact: true)
             }
 
             // Com letra grande a lista de etapas ocupa a tela: a ação principal sobe para não ficar abaixo da dobra.
@@ -371,12 +387,14 @@ struct WorkoutFullCard: View {
                 primaryAction(done: done, usesPhone: usesPhone, canRecord: canRecord)
             }
 
-            StepsDescription(spec: spec)
-                .environment(\.hidesStepAlert, featured)
-                .padding(featured ? 12 : 0)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .background(featured ? Color.black.opacity(0.25) : Color.clear,
-                            in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            if done == nil {
+                StepsDescription(spec: spec)
+                    .environment(\.hidesStepAlert, featured)
+                    .padding(featured ? 12 : 0)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(featured ? Color.black.opacity(0.25) : Color.clear,
+                                in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            }
 
             if !actionFirst {
                 primaryAction(done: done, usesPhone: usesPhone, canRecord: canRecord)

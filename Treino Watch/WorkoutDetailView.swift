@@ -1,3 +1,4 @@
+import CoreLocation
 import SwiftUI
 import WorkoutKit
 
@@ -18,6 +19,10 @@ struct WorkoutDetailView: View {
     @State private var confirmDelete = false
     @State private var editor: EditorRequest?
     @State private var sendTo = false
+    @Environment(RecordsStore.self) private var records
+    @Environment(AccountStore.self) private var account
+    @State private var route: [CLLocation] = []
+    @State private var sharingDone = false
 
     var body: some View {
         if let spec = store.workout(id: id) {
@@ -40,6 +45,38 @@ struct WorkoutDetailView: View {
             if let done {
                 Section {
                     DoneSummary(entry: done, spec: spec)
+                }
+                if route.count > 1 {
+                    Section {
+                        RouteMapView(locations: route)
+                            .frame(height: 240)
+                            .listRowInsets(EdgeInsets())
+                    } footer: {
+                        Text("Cores pelo ritmo: azul nos trechos mais lentos, vermelho nos mais rápidos.")
+                    }
+                }
+                Section {
+                    Button {
+                        sharingDone = true
+                    } label: {
+                        Label("Compartilhar o treino feito", systemImage: "square.and.arrow.up")
+                    }
+                    .buttonStyle(PrimaryButtonStyle())
+                    .listRowInsets(EdgeInsets())
+                    .listRowBackground(Color.clear)
+                }
+                .task(id: done.id) {
+                    if !done.isIndoor { route = await health.route(for: done.id) }
+                }
+                .sheet(isPresented: $sharingDone) {
+                    let record = records.records(setBy: done.id).first.map(WorkoutDoneView.recordText)
+                    ShareCardSheet(stats: ShareCardStats(title: spec.name,
+                                                         date: Fmt.format(done.start, "EEEE, d/M"),
+                                                         distance: done.meters.flatMap { $0 > 0 ? Fmt.km($0) : nil },
+                                                         duration: Fmt.duration(done.duration),
+                                                         pace: done.pace.map { Fmt.paceUnit($0) },
+                                                         record: record),
+                                   locations: route, brands: ShareCardStats.brands(account))
                 }
             } else if showWatch || canRecord {
                 Section {

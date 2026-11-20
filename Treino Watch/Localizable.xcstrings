@@ -2582,6 +2582,16 @@
         }
       }
     },
+    "Compartilhar o treino feito": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Share the completed workout"
+          }
+        }
+      }
+    },
     "Compartilhar seus dados de saúde?": {
       "localizations": {
         "en": {
