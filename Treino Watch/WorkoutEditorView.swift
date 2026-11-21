@@ -9,6 +9,8 @@ struct WorkoutEditorView: View {
     var onSave: ((WorkoutSpec) async throws -> Void)? = nil
     /// Texto acima do formulário (ex.: "Calendário de Maria").
     var context: String? = nil
+    /// Treino já feito: o dia e a hora são os de quando aconteceu e não mudam aqui.
+    var lockDate = false
     @State private var reason = ""
     @Environment(PlanStore.self) private var store
     @Environment(\.dismiss) private var dismiss
@@ -29,7 +31,9 @@ struct WorkoutEditorView: View {
     private let originalHasTime: Bool
     private let originalDate: Date
 
-    init(spec: WorkoutSpec, isNew: Bool, context: String? = nil, onSave: ((WorkoutSpec) async throws -> Void)? = nil) {
+    init(spec: WorkoutSpec, isNew: Bool, context: String? = nil, lockDate: Bool = false,
+         onSave: ((WorkoutSpec) async throws -> Void)? = nil) {
+        self.lockDate = lockDate
         self.isNew = isNew
         self.context = context
         self.onSave = onSave
@@ -91,12 +95,16 @@ struct WorkoutEditorView: View {
                             Label("Esteira", systemImage: "figure.run.treadmill").tag(true)
                         }
                     }
-                    Toggle("Marcar no calendário", isOn: $hasDate)
-                    if hasDate {
-                        DatePicker("Dia", selection: $date, displayedComponents: .date)
-                        Toggle("Definir horário", isOn: $hasTime)
-                        if hasTime {
-                            DatePicker("Hora", selection: $date, displayedComponents: .hourAndMinute)
+                    if lockDate {
+                        LabeledContent("Dia", value: Fmt.dayTitle(date))
+                    } else {
+                        Toggle("Marcar no calendário", isOn: $hasDate)
+                        if hasDate {
+                            DatePicker("Dia", selection: $date, displayedComponents: .date)
+                            Toggle("Definir horário", isOn: $hasTime)
+                            if hasTime {
+                                DatePicker("Hora", selection: $date, displayedComponents: .hourAndMinute)
+                            }
                         }
                     }
                 } header: {

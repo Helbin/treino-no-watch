@@ -92,7 +92,7 @@ struct WorkoutDoneView: View {
         .task {
             // O percurso vem primeiro: é o que o cartão de compartilhar precisa (antes chegava depois da análise,
             // e quem tocava em Compartilhar logo via um cartão preto, sem mapa).
-            if !entry.isIndoor { route = await health.route(for: entry.id) }
+            if !entry.isIndoor { route = await health.routeWhenReady(for: entry) }
             await records.update(health: health)
             analysis = await health.analysis(for: entry.id)
         }

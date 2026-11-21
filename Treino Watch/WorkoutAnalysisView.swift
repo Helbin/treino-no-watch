@@ -53,7 +53,7 @@ struct WorkoutAnalysisView: View {
             analysis = await health.analysis(for: entry.id)
             isLoading = false
             if !entry.isIndoor {
-                route = await health.route(for: entry.id)
+                route = await health.routeWhenReady(for: entry)
             }
         }
     }
