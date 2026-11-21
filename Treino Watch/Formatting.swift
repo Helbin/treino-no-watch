@@ -124,12 +124,16 @@ enum Fmt {
     }
 
     static func activityIcon(_ activity: ActivityKind) -> String {
-        activity == .strength ? "dumbbell.fill" : "figure.run"
+        switch activity {
+        case .running: return "figure.run"
+        case .strength: return "dumbbell.fill"
+        case .rest: return "bed.double.fill"
+        }
     }
 
-    /// Resumo curto: "10 etapas · 10,0 km" ou "Musculação".
+    /// Resumo curto: "10 etapas · 10,0 km", "Musculação" ou "Descanso".
     static func summary(_ spec: WorkoutSpec) -> String {
-        if spec.activity == .strength { return ActivityKind.strength.label }
+        if spec.activity != .running { return spec.activity.label }
         var parts = [spec.stepCount == 1 ? String(localized: "1 etapa") : String(localized: "\(spec.stepCount) etapas")]
         if spec.totalMeters > 0 { parts.append(km(spec.totalMeters)) }
         if spec.isIndoor { parts.append(String(localized: "esteira")) }

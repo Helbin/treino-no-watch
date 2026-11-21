@@ -892,5 +892,32 @@ do {
     confere(semFases.count == 1 && semFases[0].deepMin == nil && semFases[0].sleepMin == 480, "prontidão: sono estimado vai sem fases")
 }
 
+// MARK: - Descanso programado (21/11): a folga que o professor marca, diferente do dia vazio
+do {
+    confere(ValueParser.activity("Descanso") == .rest && ValueParser.activity("folga") == .rest, "descanso: planilha reconhece Descanso e folga")
+    confere(ValueParser.kind("Descanso") == .recovery, "descanso: na coluna Etapa continua sendo recuperação")
+    let planilha: [[String]] = [
+        ["Treino", "Data", "Hora", "Atividade", "Etapa", "Meta", "Ritmo rápido", "Ritmo lento", "Bloco", "Repetições", "Observações"],
+        ["Descanso", "23/11/2026", "", "Descanso", "", "", "", "", "", "", "Alongar 15 min"],
+        ["Folga com etapa", "24/11/2026", "", "Descanso", "Esforço", "5 km", "", "", "", "", ""],
+    ]
+    let lido = PlanParser.parse(rows: planilha)
+    confere(lido.issues.isEmpty, "descanso: sem etapa não é problema (\(lido.issues.map(\.message)))")
+    confere(lido.workouts.count == 2 && lido.workouts.allSatisfy { $0.isRest && $0.blocks.isEmpty && $0.stepCount == 0 },
+            "descanso: vira um item sem etapas (etapa escrita por engano é ignorada)")
+    confere(lido.workouts.first?.notes == "Alongar 15 min" && lido.workouts.first?.date?.day == 23, "descanso: guarda a data e a observação")
+
+    let descanso = lido.workouts[0]
+    let wire = WireWorkout(spec: descanso)
+    confere(wire.activity == "REST" && (wire.steps ?? []).isEmpty, "descanso: no servidor é REST, sem etapas")
+    let voltou = wire.spec(id: descanso.id)
+    confere(voltou?.isRest == true && voltou?.notes == "Alongar 15 min" && voltou?.id == descanso.id, "descanso: volta do servidor como descanso")
+    confere(PlanExporter.csv(for: [descanso]) == PlanExporter.csv(for: PlanParser.parse(rows: TreinoDTO.rows([TreinoDTO(spec: descanso)])).workouts),
+            "descanso: CSV ida e volta")
+    confere(TreinoDTO(spec: descanso).atividade == "descanso" && WireCodes.sheetActivity("REST") == "descanso", "descanso: texto da planilha")
+    confere(Fmt.summary(descanso) == "Descanso" && Fmt.activityIcon(.rest) == "bed.double.fill", "descanso: resumo e ícone")
+    confere(descanso.totalMeters == 0 && descanso.estimatedDuration == nil, "descanso: não soma distância nem tempo")
+}
+
 print("\n\(total - falhas) de \(total) verificações passaram.")
 exit(falhas == 0 ? 0 : 1)

@@ -23,7 +23,7 @@ struct WireWorkout: Codable, Equatable {
     var name: String
     var date: String?         // "2026-11-10"
     var time: String?         // "06:55"
-    var activity: String?     // RUN | STRENGTH
+    var activity: String?     // RUN | STRENGTH | REST
     var location: String?     // TREADMILL (ausente = rua)
     var notes: String?
     var steps: [Step]?
@@ -31,7 +31,22 @@ struct WireWorkout: Codable, Equatable {
 
 /// Tradução entre os valores gravados no aparelho e os do servidor.
 enum WireCodes {
-    static func activity(_ kind: ActivityKind) -> String { kind == .strength ? "STRENGTH" : "RUN" }
+    static func activity(_ kind: ActivityKind) -> String {
+        switch kind {
+        case .running: return "RUN"
+        case .strength: return "STRENGTH"
+        case .rest: return "REST"
+        }
+    }
+
+    /// Atividade no texto da planilha, a partir do valor do servidor.
+    static func sheetActivity(_ wire: String?) -> String {
+        switch (wire ?? "RUN").uppercased() {
+        case "STRENGTH": return "musculacao"
+        case "REST": return "descanso"
+        default: return "corrida"
+        }
+    }
 
     static func stepKind(_ kind: StepKind) -> String {
         switch kind {
@@ -139,7 +154,7 @@ extension WireWorkout {
     /// O mesmo treino no formato da planilha, que é por onde passam as validações do app.
     var sheet: TreinoDTO {
         var out = TreinoDTO(nome: name, data: date, hora: time,
-                            atividade: (activity ?? "RUN").uppercased() == "STRENGTH" ? "musculacao" : "corrida",
+                            atividade: WireCodes.sheetActivity(activity),
                             notas: notes,
                             local: (location ?? "").uppercased() == "TREADMILL" ? "esteira" : nil,
                             etapas: nil)

@@ -12,6 +12,7 @@ enum SyncStatus: Equatable {
     case notSynced         // sincronização desligada ou sem permissão
     case noDate
     case skipped           // a pessoa pulou o treino (com motivo)
+    case rest              // descanso programado (não vai ao relógio)
 
     var label: String {
         switch self {
@@ -23,6 +24,7 @@ enum SyncStatus: Equatable {
         case .notSynced: return String(localized: "Fora do relógio")
         case .noDate: return String(localized: "Sem data")
         case .skipped: return String(localized: "Pulado")
+        case .rest: return String(localized: "Descanso")
         }
     }
 
@@ -37,6 +39,7 @@ enum SyncStatus: Equatable {
         case .notSynced: return "Fora do relógio"
         case .noDate: return "Sem data"
         case .skipped: return "Pulado"
+        case .rest: return "Descanso"
         }
     }
 
@@ -74,6 +77,7 @@ enum SyncStatus: Equatable {
         case .notSynced: return "applewatch.slash"
         case .noDate: return "questionmark.circle"
         case .skipped: return "minus.circle.fill"
+        case .rest: return "bed.double.fill"
         }
     }
 }
@@ -207,7 +211,7 @@ final class PlanStore {
     func nextWorkout(after day: Date) -> WorkoutSpec? {
         let cal = Calendar.current
         guard let tomorrow = cal.date(byAdding: .day, value: 1, to: cal.startOfDay(for: day)) else { return nil }
-        return sortedWorkouts.first { ($0.fullDate ?? .distantPast) >= tomorrow }
+        return sortedWorkouts.first { !$0.isRest && ($0.fullDate ?? .distantPast) >= tomorrow }
     }
 
     // MARK: - Autor, vários treinos no dia e ajuste de treino prescrito
@@ -235,8 +239,8 @@ final class PlanStore {
         UserDefaults.standard.set(try? JSONEncoder().encode(plain), forKey: Self.skipsKey)
     }
 
-    /// O plano sem os treinos que a pessoa pulou: é o que conta para a meta e o progresso da semana.
-    var plannedWorkouts: [WorkoutSpec] { skips.isEmpty ? workouts : workouts.filter { skip(for: $0) == nil } }
+    /// O plano sem os dias de descanso e sem os treinos que a pessoa pulou: é o que conta para a meta e o progresso da semana.
+    var plannedWorkouts: [WorkoutSpec] { workouts.filter { !$0.isRest && skip(for: $0) == nil } }
 
     /// O "pular treino" em vigor para o treino (nil se não há, ou se o treino mudou de dia desde então).
     func skip(for spec: WorkoutSpec) -> WorkoutSkip? {
@@ -283,7 +287,7 @@ final class PlanStore {
 
     /// Outros treinos do mesmo dia e da mesma modalidade (de outros autores, por exemplo).
     func siblings(of spec: WorkoutSpec) -> [WorkoutSpec] {
-        guard let date = spec.fullDate else { return [] }
+        guard !spec.isRest, let date = spec.fullDate else { return [] }
         return workouts(on: date).filter { $0.id != spec.id && $0.activity == spec.activity }
     }
 
@@ -340,6 +344,7 @@ final class PlanStore {
     }
 
     func status(for spec: WorkoutSpec, health: HealthStore) -> SyncStatus {
+        if spec.isRest { return .rest }
         if completedOnWatch.contains(spec.id) || completion(for: spec, health: health) != nil { return .done }
         // Feito ganha de pulado: a pessoa pode ter mudado de ideia e treinado.
         if skip(for: spec) != nil { return .skipped }
@@ -648,7 +653,7 @@ final class PlanStore {
         let windowStart = Calendar.current.startOfDay(for: Date())
         let windowEnd = Calendar.current.date(byAdding: .day, value: windowDays, to: windowStart) ?? windowStart
         let hasUpcoming = workouts.contains { spec in
-            guard let d = spec.fullDate else { return false }
+            guard let d = spec.fullDate, !spec.isRest else { return false }
             return d >= windowStart && d < windowEnd
         }
         guard await Self.isAuthorized(requestIfNeeded: hasUpcoming) else {
@@ -675,7 +680,7 @@ final class PlanStore {
         let today = cal.startOfDay(for: Date())
         let horizon = cal.date(byAdding: .day, value: windowDays, to: today) ?? today
         let desired = sortedWorkouts.filter { spec in
-            guard let d = spec.fullDate, skip(for: spec) == nil else { return false }
+            guard let d = spec.fullDate, !spec.isRest, skip(for: spec) == nil else { return false }
             return d >= today && d < horizon
         }
         let desiredByID = Dictionary(uniqueKeysWithValues: desired.map { ($0.id, $0) })
@@ -957,8 +962,14 @@ final class PlanStore {
             defaults.set(known, forKey: Self.cloudKnownKey)
             defaults.set(response.cursor, forKey: Self.cloudCursorKey)
             lastCloudSync = Date()
-            let refused = rejected.count - missingReason.count
-            if refused > 0, let first = response.rejected.first(where: { $0.code != "ADJUSTMENT_REASON_REQUIRED" }) {
+            // Servidor que ainda não aceita descanso programado: o descanso fica só no aparelho e tenta de novo
+            // na próxima rodada (sobe sozinho quando o servidor passar a aceitar). Não é erro para mostrar.
+            let restIDs = Set(changes.filter(\.isRest).map(\.id.uuidString))
+            let restRefused = response.rejected.filter { restIDs.contains($0.id?.uppercased() ?? "") }
+            let refused = rejected.count - missingReason.count - restRefused.count
+            if refused > 0, let first = response.rejected.first(where: { r in
+                r.code != "ADJUSTMENT_REASON_REQUIRED" && !restRefused.contains { $0.id == r.id }
+            }) {
                 cloudMessage = String(localized: "A nuvem recusou \(refused) treino(s): \(first.message ?? first.code)")
             } else {
                 cloudMessage = nil
@@ -988,7 +999,7 @@ final class PlanStore {
         let shareHealth = ServerSettings.healthSharingAllowed
         let from = Calendar.current.date(byAdding: .day, value: -60, to: Date()) ?? Date()
         return workouts.compactMap { spec in
-            guard let date = spec.fullDate, date >= from else { return nil }
+            guard let date = spec.fullDate, date >= from, !spec.isRest else { return nil }
             let current = self.status(for: spec, health: health)
             let wire = WireCodes.status(local: current.code) ?? ""
             if current == .skipped, let skip = self.skip(for: spec) {

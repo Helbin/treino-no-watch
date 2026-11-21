@@ -211,7 +211,7 @@ private struct DayCell: View {
         let status = store.status(for: spec, health: health)
         if status == .done { return Brand.successText }
         if status == .skipped { return Color.secondary.opacity(0.5) }
-        return spec.activity == .strength ? Brand.strengthText : .accentColor
+        return spec.activity.tint
     }
 }
 
@@ -223,18 +223,30 @@ private struct DayWorkouts: View {
     @Environment(PlanStore.self) private var store
     @Environment(HealthStore.self) private var health
 
+    @Environment(AccountStore.self) private var account
+
     private var isPast: Bool { day < Calendar.current.startOfDay(for: Date()) }
+    private var hasCoach: Bool { !(account.people?.coaches.isEmpty ?? true) }
 
     var body: some View {
         let list = store.workouts(on: day)
         VStack(alignment: .leading, spacing: 14) {
             if list.isEmpty {
+                // Dia vazio não é descanso: descanso é o que alguém programou (cartão "Dia de descanso").
                 VStack(alignment: .leading, spacing: 10) {
-                    Label(isPast ? "Nenhum treino neste dia" : "Dia de descanso", systemImage: "bed.double.fill")
+                    Label(isPast ? "Nenhum treino neste dia" : "Sem treino programado", systemImage: "calendar.badge.exclamationmark")
                         .font(.title3.weight(.bold))
                     if !isPast {
-                        Text("Descansar também é treino.")
+                        Text(hasCoach ? "Seu professor ainda não mandou nada para este dia. Se for folga, ele pode marcar como descanso."
+                                      : "Se for folga, marque como descanso para o plano ficar completo.")
                             .foregroundStyle(.secondary)
+                        Button {
+                            editor = .new(.rest, on: day)
+                        } label: {
+                            Label("Marcar como descanso", systemImage: "bed.double.fill")
+                                .font(.subheadline.weight(.semibold))
+                                .frame(minHeight: 44)
+                        }
                         NewWorkoutMenu(day: day, onPick: { editor = $0 }) {
                             Label("Criar um treino neste dia", systemImage: "plus.circle.fill")
                                 .font(.subheadline.weight(.semibold))

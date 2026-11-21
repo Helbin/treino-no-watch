@@ -41,7 +41,7 @@ struct WorkoutDetailView: View {
         let done = health.match(for: spec)
         // O iPhone grava e guia por voz corrida ao ar livre (esteira não tem GPS).
         let canRecord = spec.activity == .running && !spec.isIndoor && done == nil
-        let showWatch = !usesPhone
+        let showWatch = !usesPhone && !spec.isRest
         List { Group {
             // Treino feito: o resultado e a análise abrem a tela, no lugar de "Abrir no relógio".
             if let done {
@@ -144,14 +144,18 @@ struct WorkoutDetailView: View {
                         get: { spec.fullDate ?? Date() },
                         set: { store.setDate(spec.id, to: $0) }
                     ))
-                    HStack {
-                        Text("Relógio")
-                        Spacer()
-                        StatusBadge(status: store.status(for: spec, health: health))
+                    if !spec.isRest {
+                        HStack {
+                            Text("Relógio")
+                            Spacer()
+                            StatusBadge(status: store.status(for: spec, health: health))
+                        }
                     }
                 }
             } footer: {
-                if done == nil {
+                if spec.isRest {
+                    Text("Descanso programado: não vai ao relógio e não conta como treino.")
+                } else if done == nil {
                     Text("Mudou o dia ou a hora? O app reenvia ao relógio sozinho.")
                 }
             }
@@ -227,7 +231,7 @@ struct WorkoutDetailView: View {
                     Label("Duplicar", systemImage: "plus.square.on.square")
                 }
             }
-            if done == nil, spec.fullDate != nil, store.skip(for: spec) == nil {
+            if done == nil, !spec.isRest, spec.fullDate != nil, store.skip(for: spec) == nil {
                 ToolbarItem(placement: .secondaryAction) {
                     Button {
                         skipping = true

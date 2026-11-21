@@ -1851,6 +1851,16 @@
         }
       }
     },
+    "Apagar o descanso de %@?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete the rest day on %@?"
+          }
+        }
+      }
+    },
     "Apagar sua conta?": {
       "localizations": {
         "en": {
@@ -2119,11 +2129,22 @@
       }
     },
     "Atividade '%@' não reconhecida. Use Corrida ou Musculação; considerei Corrida.": {
+      "extractionState": "stale",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Activity '%@' not recognized. Use Running or Strength; I assumed Running."
+          }
+        }
+      }
+    },
+    "Atividade '%@' não reconhecida. Use Corrida, Musculação ou Descanso; considerei Corrida.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activity '%@' not recognized. Use Running, Strength or Rest; treated as Running."
           }
         }
       }
@@ -3516,6 +3537,7 @@
       }
     },
     "Descansar também é treino.": {
+      "extractionState": "stale",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -3531,6 +3553,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Rest"
+          }
+        }
+      }
+    },
+    "Descanso programado. Descansar também é treino.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Planned rest. Resting is part of training too."
+          }
+        }
+      }
+    },
+    "Descanso programado: não vai ao relógio e não conta como treino.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Planned rest: it isn't sent to the watch and doesn't count as a workout."
           }
         }
       }
@@ -3661,6 +3703,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Rest day"
+          }
+        }
+      }
+    },
+    "Dia de folga no plano: não vai ao relógio e não conta como treino. Quem segue o plano vê que o descanso foi programado.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A day off in the plan: it isn't sent to the watch and doesn't count as a workout. Whoever follows the plan sees that the rest was planned."
           }
         }
       }
@@ -4569,6 +4621,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "E.g. 10 km under 55 min"
+          }
+        }
+      }
+    },
+    "Ex.: descanso total, ou alongar 15 min": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "E.g. full rest, or stretch for 15 min"
           }
         }
       }
@@ -5662,6 +5724,16 @@
         }
       }
     },
+    "Mais opções do descanso": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "More rest day options"
+          }
+        }
+      }
+    },
     "Mais opções do treino": {
       "localizations": {
         "en": {
@@ -5818,6 +5890,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Brand saved."
+          }
+        }
+      }
+    },
+    "Marcar como descanso": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mark as rest day"
           }
         }
       }
@@ -6984,6 +7066,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Not saved: %@ Your changes are still here; try again."
+          }
+        }
+      }
+    },
+    "Não salvei: o servidor ainda não aceita descanso programado no calendário de outra pessoa. No seu calendário ele já funciona.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not saved: the server doesn't accept planned rest on someone else's calendar yet. It already works on your own calendar."
           }
         }
       }
@@ -9099,6 +9191,16 @@
         }
       }
     },
+    "Se for folga, marque como descanso para o plano ficar completo.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "If it is a day off, mark it as rest so the plan is complete."
+          }
+        }
+      }
+    },
     "Se o calendário \"%@\" foi criado pelo app, ele é apagado inteiro.": {
       "localizations": {
         "en": {
@@ -9249,6 +9351,16 @@
         }
       }
     },
+    "Sem plano": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No plan"
+          }
+        }
+      }
+    },
     "Sem plano para a próxima semana": {
       "localizations": {
         "en": {
@@ -9279,7 +9391,27 @@
         }
       }
     },
+    "Sem treino": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No workout"
+          }
+        }
+      }
+    },
     "Sem treino planejado": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No workout planned"
+          }
+        }
+      }
+    },
+    "Sem treino programado": {
       "localizations": {
         "en": {
           "stringUnit": {
@@ -9529,6 +9661,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Your training plan changed"
+          }
+        }
+      }
+    },
+    "Seu professor ainda não mandou nada para este dia. Se for folga, ele pode marcar como descanso.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your coach hasn't sent anything for this day yet. If it is a day off, they can mark it as rest."
           }
         }
       }

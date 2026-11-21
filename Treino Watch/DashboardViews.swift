@@ -45,7 +45,7 @@ struct ThisWeekSection: View {
             }
             if let next = progress.next, let date = next.fullDate {
                 let row = HStack {
-                        Image(systemName: next.activity == .strength ? "dumbbell.fill" : "figure.run")
+                        Image(systemName: Fmt.activityIcon(next.activity))
                             .foregroundStyle(.tint)
                             .frame(width: 24)
                         VStack(alignment: .leading, spacing: 2) {

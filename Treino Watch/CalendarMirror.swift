@@ -270,9 +270,9 @@ final class CalendarMirror {
             event.url = url
             changed = true
         }
-        // Lembrete só para treino com hora, ainda por vir e não feito.
+        // Lembrete só para treino com hora, ainda por vir e não feito (descanso não lembra).
         let minutes = Self.alertMinutes
-        let offsets: [TimeInterval] = (timed && !done && start > Date() && minutes >= 0) ? [TimeInterval(-minutes * 60)] : []
+        let offsets: [TimeInterval] = (timed && !done && !spec.isRest && start > Date() && minutes >= 0) ? [TimeInterval(-minutes * 60)] : []
         if (event.alarms ?? []).map(\.relativeOffset) != offsets {
             event.alarms = offsets.map { EKAlarm(relativeOffset: $0) }
             changed = true

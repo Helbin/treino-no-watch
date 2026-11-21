@@ -198,3 +198,14 @@ extension Color {
         return String(format: "#%02x%02x%02x", byte(r), byte(g), byte(b))
     }
 }
+
+extension ActivityKind {
+    /// Cor do ícone da modalidade: corrida na cor de destaque, força em roxo, descanso discreto.
+    var tint: Color {
+        switch self {
+        case .running: return .accentColor
+        case .strength: return Brand.strengthText
+        case .rest: return .secondary
+        }
+    }
+}

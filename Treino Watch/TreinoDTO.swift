@@ -54,7 +54,7 @@ struct TreinoDTO: Codable {
     var nome: String
     var data: String?        // "2026-11-10"
     var hora: String?        // "06:55"
-    var atividade: String?   // corrida | musculacao
+    var atividade: String?   // corrida | musculacao | descanso
     var notas: String?
     var local: String?       // rua | esteira (vazio = rua)
     var etapas: [Etapa]?
@@ -109,7 +109,11 @@ extension TreinoDTO {
             data = nil
             hora = nil
         }
-        atividade = spec.activity == .strength ? "musculacao" : "corrida"
+        switch spec.activity {
+        case .running: atividade = "corrida"
+        case .strength: atividade = "musculacao"
+        case .rest: atividade = "descanso"
+        }
         notas = spec.notes
         local = spec.isIndoor ? "esteira" : nil
 

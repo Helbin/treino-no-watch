@@ -7,7 +7,7 @@ extension SyncStatus {
         case .done: return Brand.successText
         case .onWatch: return Brand.infoText
         case .pending: return Brand.warningText
-        case .later, .noDate, .notSynced, .skipped: return .secondary
+        case .later, .noDate, .notSynced, .skipped, .rest: return .secondary
         case .missed: return Brand.dangerText
         }
     }
@@ -37,7 +37,7 @@ struct WorkoutRow: View {
         HStack(alignment: .top, spacing: 10) {
             Image(systemName: Fmt.activityIcon(spec.activity))
                 .font(.title3)
-                .foregroundStyle(spec.activity == .strength ? Brand.strengthText : Color.accentColor)
+                .foregroundStyle(spec.activity.tint)
                 .frame(width: 28)
             VStack(alignment: .leading, spacing: 3) {
                 Text(spec.name)
@@ -103,7 +103,13 @@ struct StepsDescription: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            if spec.activity == .strength {
+            if spec.isRest {
+                if spec.notes == nil {
+                    Text("Descanso programado. Descansar também é treino.")
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                }
+            } else if spec.activity == .strength {
                 if spec.notes == nil {
                     Text("Treino de força. O relógio registra duração, frequência cardíaca e calorias; os exercícios ficam com você.")
                         .font(.subheadline)
@@ -248,6 +254,86 @@ enum Week {
     }
 }
 
+// MARK: - Descanso programado
+
+/// Dia de descanso que alguém programou (a pessoa, o professor ou o Claude). Diferente do dia vazio, que é só
+/// "sem treino programado": aqui fica claro que a folga faz parte do plano, e de quem veio.
+struct RestDayCard: View {
+    let spec: WorkoutSpec
+    @Binding var editor: EditorRequest?
+    @Binding var moving: WorkoutSpec?
+    @Environment(PlanStore.self) private var store
+    @State private var confirmDelete = false
+    @State private var sendTo = false
+
+    private var isDefaultName: Bool {
+        TextNorm.key(spec.name) == TextNorm.key(ActivityKind.rest.label) || TextNorm.key(spec.name) == "descanso"
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(alignment: .top) {
+                VStack(alignment: .leading, spacing: 4) {
+                    Label("Dia de descanso", systemImage: "bed.double.fill")
+                        .font(.title3.weight(.bold))
+                    if !isDefaultName {
+                        Text(spec.name)
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(.secondary)
+                    }
+                    WorkoutOriginInfo(spec: spec)
+                }
+                Spacer()
+                Menu {
+                    Button {
+                        editor = .edit(spec)
+                    } label: {
+                        Label("Editar", systemImage: "pencil")
+                    }
+                    Button {
+                        moving = spec
+                    } label: {
+                        Label("Mover para…", systemImage: "calendar")
+                    }
+                    Button {
+                        sendTo = true
+                    } label: {
+                        Label("Enviar para…", systemImage: "paperplane")
+                    }
+                    Button(role: .destructive) {
+                        confirmDelete = true
+                    } label: {
+                        Label("Apagar", systemImage: "trash")
+                    }
+                } label: {
+                    Image(systemName: "ellipsis")
+                        .font(.headline.weight(.bold))
+                        .frame(width: 44, height: 44)
+                        .contentShape(Rectangle())
+                }
+                .accessibilityLabel("Mais opções do descanso")
+            }
+            if let notes = spec.notes?.trimmingCharacters(in: .whitespacesAndNewlines), !notes.isEmpty {
+                Text(notes)
+            } else {
+                Text("Descanso programado. Descansar também é treino.")
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .brandCard(padding: 18)
+        .sheet(isPresented: $sendTo) {
+            SendToPersonSheet(spec: spec)
+        }
+        .confirmationDialog("Apagar o descanso de \(Fmt.date(spec.date))?",
+                            isPresented: $confirmDelete, titleVisibility: .visible) {
+            Button("Apagar", role: .destructive) {
+                store.delete(spec.id)
+            }
+        }
+    }
+}
+
 // MARK: - Treino aberto
 
 /// Cartão completo de um treino: situação, o que foi feito, descrição e uma ação principal.
@@ -303,6 +389,15 @@ struct WorkoutFullCard: View {
     }
 
     var body: some View {
+        if spec.isRest {
+            RestDayCard(spec: spec, editor: $editor, moving: $moving)
+        } else {
+            workoutCard
+        }
+    }
+
+    @ViewBuilder
+    private var workoutCard: some View {
         let done = health.match(for: spec)
         let usesPhone = TrainingDevice(rawValue: trainingDevice)?.usesPhone ?? false
         // Sem relógio, o iPhone grava e guia por voz (esteira não tem GPS).
@@ -320,7 +415,7 @@ struct WorkoutFullCard: View {
                     HStack(alignment: .firstTextBaseline, spacing: 8) {
                         if !featured {
                             Image(systemName: Fmt.activityIcon(spec.activity))
-                                .foregroundStyle(spec.activity == .strength ? Brand.strengthText : Color.accentColor)
+                                .foregroundStyle(spec.activity.tint)
                         }
                         Text(spec.name)
                             .font(featured ? .title2.weight(.black) : .title3.weight(.bold))

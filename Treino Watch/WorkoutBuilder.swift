@@ -55,7 +55,8 @@ enum WorkoutBuilder {
         switch spec.activity {
         case .running:
             return WorkoutPlan(.custom(runningWorkout(for: spec)), id: spec.id)
-        case .strength:
+        case .strength, .rest:
+            // Descanso nunca é agendado (`PlanStore.syncWatch`); o plano só existe porque a prévia o pede.
             return WorkoutPlan(strengthWorkout(for: spec), id: spec.id)
         }
     }

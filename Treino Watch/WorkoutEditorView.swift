@@ -72,7 +72,7 @@ struct WorkoutEditorView: View {
     private var isValid: Bool {
         guard !draft.name.trimmingCharacters(in: .whitespaces).isEmpty else { return false }
         if needsReason && reason.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { return false }
-        if draft.activity == .strength { return true }
+        if draft.activity != .running { return true }
         return !draft.blocks.isEmpty && draft.blocks.allSatisfy { !$0.steps.isEmpty }
     }
 
@@ -84,6 +84,7 @@ struct WorkoutEditorView: View {
                     Picker("Atividade", selection: $draft.activity) {
                         Text("Corrida").tag(ActivityKind.running)
                         Text("Musculação").tag(ActivityKind.strength)
+                        Text("Descanso").tag(ActivityKind.rest)
                     }
                     .pickerStyle(.segmented)
                     if draft.activity == .running {
@@ -112,6 +113,9 @@ struct WorkoutEditorView: View {
                         Text(context)
                     }
                 } footer: {
+                    if draft.isRest {
+                        Text("Dia de folga no plano: não vai ao relógio e não conta como treino. Quem segue o plano vê que o descanso foi programado.")
+                    }
                     if draft.isIndoor {
                         Text("Na esteira o relógio abre a corrida em ambiente fechado: mede a distância pelo movimento do braço, sem GPS e sem rota. Os alertas de ritmo continuam valendo.")
                     }
@@ -125,7 +129,8 @@ struct WorkoutEditorView: View {
                 }
 
                 Section("Observações") {
-                    TextField(draft.activity == .strength ? "Exercícios, séries, cargas…" : "Rota, dicas, sensação esperada…",
+                    TextField(draft.activity == .strength ? "Exercícios, séries, cargas…"
+                              : draft.isRest ? "Ex.: descanso total, ou alongar 15 min" : "Rota, dicas, sensação esperada…",
                               text: notesBinding, axis: .vertical)
                         .lineLimit(2...8)
                 }
@@ -318,6 +323,12 @@ struct WorkoutEditorView: View {
         } else {
             spec.date = nil
         }
+        if spec.isRest {
+            spec.indoor = nil
+            spec.warmup = nil
+            spec.cooldown = nil
+            spec.blocks = []
+        }
         if spec.activity == .strength {
             spec.indoor = nil
             spec.warmup = nil
@@ -332,6 +343,9 @@ struct WorkoutEditorView: View {
                     try await onSave(spec)
                     saved = true
                     dismiss()
+                } catch ServerError.server(let status, _, _) where spec.isRest && (400..<500).contains(status) {
+                    // Servidor que ainda não conhece o descanso programado (recusa a atividade).
+                    saveError = String(localized: "Não salvei: o servidor ainda não aceita descanso programado no calendário de outra pessoa. No seu calendário ele já funciona.")
                 } catch {
                     saveError = String(localized: "Não salvei: \(error.localizedDescription) Suas mudanças continuam aqui; tente de novo.")
                 }

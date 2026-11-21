@@ -782,8 +782,9 @@ struct StudentCalendarView: View {
                 Section {
                     let list = entries.filter { e in e.spec.fullDate.map { Calendar.current.isDate($0, inSameDayAs: day) } ?? false }
                     if list.isEmpty {
-                        Text("Descanso")
-                            .foregroundStyle(.secondary)
+                        // Vazio é "falta planejar"; o descanso programado aparece como um item do dia.
+                        Label("Sem plano", systemImage: "calendar.badge.exclamationmark")
+                            .foregroundStyle(day >= Calendar.current.startOfDay(for: Date()) ? Brand.warningText : .secondary)
                     }
                     ForEach(list) { entry in
                         Button {
@@ -882,7 +883,7 @@ struct StudentCalendarView: View {
     private func entryRow(_ entry: Entry) -> some View {
         HStack(alignment: .top, spacing: 10) {
             Image(systemName: Fmt.activityIcon(entry.spec.activity))
-                .foregroundStyle(entry.spec.activity == .strength ? Brand.strengthText : Color.accentColor)
+                .foregroundStyle(entry.spec.activity.tint)
                 .frame(width: 24)
             VStack(alignment: .leading, spacing: 3) {
                 Text(entry.spec.name).font(.body.weight(.semibold))

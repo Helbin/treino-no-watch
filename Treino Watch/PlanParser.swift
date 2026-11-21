@@ -94,7 +94,7 @@ enum PlanParser {
                 if let activity = ValueParser.activity(activityText) {
                     workout.activity = activity
                 } else {
-                    issues.append(ParseIssue(row: line, message: String(localized: "Atividade '\(activityText)' não reconhecida. Use Corrida ou Musculação; considerei Corrida.")))
+                    issues.append(ParseIssue(row: line, message: String(localized: "Atividade '\(activityText)' não reconhecida. Use Corrida, Musculação ou Descanso; considerei Corrida.")))
                 }
             }
 
@@ -102,6 +102,9 @@ enum PlanParser {
             if ValueParser.indoor(value(row, .location)) == true {
                 workout.indoor = true
             }
+
+            // Descanso não tem etapas: o resto da linha (além das observações) não conta.
+            if workout.activity == .rest { continue }
 
             // Etapa (em musculação pode ficar vazia: vira uma etapa livre)
             let kindText = value(row, .kind)
@@ -199,7 +202,14 @@ enum PlanParser {
         // O app Exercício exige pelo menos uma etapa de esforço ou recuperação.
         var valid: [WorkoutSpec] = []
         for var workout in workouts {
-            if workout.blocks.isEmpty && workout.activity == .strength {
+            if workout.activity == .rest {
+                // Descanso programado: sem etapas, nem para o relógio.
+                workout.indoor = nil
+                workout.warmup = nil
+                workout.blocks = []
+                workout.cooldown = nil
+                valid.append(workout)
+            } else if workout.blocks.isEmpty && workout.activity == .strength {
                 // Musculação sem etapas: uma etapa livre, só para o treino aparecer com nome no relógio.
                 let free = StepSpec(kind: .work, goal: .open, pace: nil, blockKey: nil, repetitions: 1, sourceRow: 0)
                 workout.blocks = [BlockSpec(key: nil, steps: [free], iterations: 1)]
@@ -248,6 +258,7 @@ enum ValueParser {
         let k = TextNorm.key(raw)
         if ["muscul", "forca", "academia", "strength", "peso", "funcional", "gym", "weights"].contains(where: { k.hasPrefix($0) }) { return .strength }
         if ["corrida", "correr", "run", "corr"].contains(where: { k.hasPrefix($0) }) { return .running }
+        if ["descanso", "folga", "rest", "off", "repouso"].contains(where: { k.hasPrefix($0) }) { return .rest }
         return nil
     }
 

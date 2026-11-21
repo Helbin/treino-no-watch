@@ -267,7 +267,7 @@ private struct WeekDayRow: View {
             .accessibilityHint("Abre este dia na aba Hoje")
 
             if list.isEmpty {
-                Text(isTargeted ? "Solte aqui" : "Descanso")
+                Text(isTargeted ? "Solte aqui" : "Sem treino")
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
             } else {
@@ -331,7 +331,7 @@ private struct WeekDayRow: View {
         return HStack(spacing: 6) {
             Image(systemName: Fmt.activityIcon(spec.activity))
                 .font(.caption)
-                .foregroundStyle(spec.activity == .strength ? Brand.strengthText : Color.accentColor)
+                .foregroundStyle(spec.activity.tint)
                 .frame(width: 18)
             Text(spec.name)
                 .font(.subheadline.weight(.semibold))
@@ -344,10 +344,12 @@ private struct WeekDayRow: View {
                     .layoutPriority(1)
             }
             Spacer(minLength: 4)
-            Image(systemName: status.icon)
-                .font(.caption)
-                .foregroundStyle(status.color)
-                .accessibilityLabel(status.label)
+            if !spec.isRest {
+                Image(systemName: status.icon)
+                    .font(.caption)
+                    .foregroundStyle(status.color)
+                    .accessibilityLabel(status.label)
+            }
             Image(systemName: "chevron.right")
                 .font(.caption2.weight(.bold))
                 .foregroundStyle(.tertiary)

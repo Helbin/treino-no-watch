@@ -9,6 +9,7 @@ enum WorkoutTemplate: String, CaseIterable, Identifiable {
     case progressive = "Progressivo"
     case longRun = "Longão"
     case strength = "Musculação"
+    case rest = "Descanso"
     case blank = "Em branco"
 
     static let easyPaceKey = "ritmoLevePadrao"
@@ -30,6 +31,7 @@ enum WorkoutTemplate: String, CaseIterable, Identifiable {
         case .progressive: return String(localized: "Progressivo")
         case .longRun: return String(localized: "Longão")
         case .strength: return String(localized: "Musculação")
+        case .rest: return String(localized: "Descanso")
         case .blank: return String(localized: "Em branco")
         }
     }
@@ -42,6 +44,7 @@ enum WorkoutTemplate: String, CaseIterable, Identifiable {
         case .progressive: return "chart.line.uptrend.xyaxis"
         case .longRun: return "road.lanes"
         case .strength: return "dumbbell.fill"
+        case .rest: return "bed.double.fill"
         case .blank: return "square.dashed"
         }
     }
@@ -83,6 +86,9 @@ enum WorkoutTemplate: String, CaseIterable, Identifiable {
             spec = WorkoutSpec(name: String(localized: "Musculação"))
             spec.activity = .strength
             spec.blocks = [Self.block([Self.work(.open)])]
+        case .rest:
+            spec = WorkoutSpec(name: String(localized: "Descanso"))
+            spec.activity = .rest
         case .blank:
             spec = WorkoutSpec(name: "")
             spec.blocks = [Self.block([Self.work(.distance(meters: 5000))])]

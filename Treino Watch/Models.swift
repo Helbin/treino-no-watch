@@ -13,6 +13,9 @@ enum StepKind: String, Codable {
 enum ActivityKind: String, Codable {
     case running = "Corrida"
     case strength = "Musculação"
+    /// Descanso programado: o dia de folga é parte do plano (não vai ao relógio nem conta como treino).
+    /// Dia sem nada continua sendo só "sem treino programado".
+    case rest = "Descanso"
 }
 
 extension StepKind {
@@ -31,6 +34,7 @@ extension ActivityKind {
         switch self {
         case .running: return String(localized: "Corrida")
         case .strength: return String(localized: "Musculação")
+        case .rest: return String(localized: "Descanso")
         }
     }
 }
@@ -78,6 +82,8 @@ struct WorkoutSpec: Identifiable, Codable {
     var cooldown: StepSpec?
 
     var isIndoor: Bool { activity == .running && indoor == true }
+    /// Dia de descanso programado (sem etapas; não vai ao relógio).
+    var isRest: Bool { activity == .rest }
 
     /// Data completa (6:00 quando a planilha não tem hora), se houver data.
     var fullDate: Date? {
