@@ -17,6 +17,9 @@ struct RecordedRun: Codable {
     var points: [TrackPoint] = []
     /// Frequência cardíaca do sensor Bluetooth, quando houve.
     var heart: [HeartSample]? = nil
+    /// Leituras do pedômetro (a distância sai delas). Guardadas para recuperar uma corrida interrompida
+    /// e, na cópia de teste, para comparar com o relógio.
+    var pedometer: [PedometerSample]? = nil
 }
 
 /// Gravação de corrida só com o iPhone: GPS, tempo, etapas do treino com avisos por voz e gravação no app Saúde.
@@ -162,10 +165,15 @@ final class RunRecorder: NSObject, CLLocationManagerDelegate, AVSpeechSynthesize
         timer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in
             MainActor.assumeIsolated { self?.tick() }
         }
-        if CMPedometer.isCadenceAvailable() {
+        if CMPedometer.isCadenceAvailable() || CMPedometer.isDistanceAvailable() {
             pedometer.startUpdates(from: run.start) { [weak self] data, _ in
                 let stepsPerSecond = data?.currentCadence?.doubleValue
-                Task { @MainActor in self?.cadence = stepsPerSecond.map { $0 * 60 } }
+                let meters = data?.distance?.doubleValue, time = data?.endDate
+                Task { @MainActor in
+                    guard let self else { return }
+                    self.cadence = stepsPerSecond.map { $0 * 60 }
+                    if let meters, let time { self.notePedometer(meters, at: time) }
+                }
             }
         }
         startBarometer()
@@ -241,7 +249,8 @@ final class RunRecorder: NSObject, CLLocationManagerDelegate, AVSpeechSynthesize
             WorkoutNotifier.suppressUntil = Date().addingTimeInterval(120)
             try await Self.save(run, tracker: tracker, weightKg: health.body?.weightKg, store: store, live: liveBuilder)
             #if DEBUG
-            // Cópia da gravação com todos os pontos aceitos (inclusive o erro da velocidade), para comparar com o relógio.
+            // Cópia da gravação com todos os pontos aceitos (inclusive o erro da velocidade) e as leituras do pedômetro,
+            // para comparar com o relógio.
             if let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first {
                 let copy = docs.appendingPathComponent("ultima-gravacao.json")
                 try? FileManager.default.removeItem(at: copy)
@@ -270,7 +279,15 @@ final class RunRecorder: NSObject, CLLocationManagerDelegate, AVSpeechSynthesize
         guard let lastPoint = saved.points.last else { return }
         saved.end = saved.end ?? lastPoint.time
         var replay = RunTracker()
-        for point in saved.points { _ = replay.update(elapsed: point.time.timeIntervalSince(saved.start), point: point) }
+        // Pontos e leituras do pedômetro na ordem em que aconteceram, como na corrida.
+        var readings = (saved.pedometer ?? [])[...]
+        for point in saved.points {
+            while let reading = readings.first, reading.time <= point.time {
+                replay.pedometer(meters: reading.meters, at: reading.time)
+                readings = readings.dropFirst()
+            }
+            _ = replay.update(elapsed: point.time.timeIntervalSince(saved.start), point: point)
+        }
         guard replay.meters >= 200 else { return }
         WorkoutNotifier.suppressUntil = Date().addingTimeInterval(120)
         if (try? await Self.save(saved, tracker: replay, weightKg: health.body?.weightKg, store: store)) != nil {
@@ -359,6 +376,15 @@ final class RunRecorder: NSObject, CLLocationManagerDelegate, AVSpeechSynthesize
         synthesizer.stopSpeaking(at: .immediate)
         resumedAt = nil
         pausedAt = nil
+    }
+
+    /// Distância do pedômetro: vai para as contas da corrida e, a cada 5 s, para a gravação.
+    private func notePedometer(_ meters: Double, at time: Date) {
+        guard phase == .running || phase == .paused else { return }
+        tracker.pedometer(meters: meters, at: time)
+        if time.timeIntervalSince(run.pedometer?.last?.time ?? .distantPast) >= 5 {
+            run.pedometer = (run.pedometer ?? []) + [PedometerSample(time: time, meters: meters)]
+        }
     }
 
     private func writeCheckpoint() {
