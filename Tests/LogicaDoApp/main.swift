@@ -400,6 +400,67 @@ do {
     confere(HeartRateParser.bpm(from: [0x10, 148, 0x20, 0x03]) == 148, "sensor de FC: ignora os intervalos entre batimentos")
     confere(HeartRateParser.bpm(from: [0x00, 0]) == nil && HeartRateParser.bpm(from: [0x01, 0x98]) == nil && HeartRateParser.bpm(from: []) == nil,
             "sensor de FC: sem contato ou leitura incompleta não vira batimento")
+
+    // Correção de 21/11 (corrida real de 20/11: iPhone 10,89 km × Apple Watch 9,73 km no mesmo trecho, e o alerta de
+    // "rápido demais" a corrida toda). A velocidade do GPS vem 12% acima da real; o pedômetro anda na distância certa.
+    struct Simulado { var t: Double = 0; var real: Double = 0; var passos: Double = 0 }
+    func trecho(_ tr: inout RunTracker, _ s: inout Simulado, segundos: Int, real: Double, gps: Double,
+                pedometro: Bool = true, precisao: Double = 5, pausado: Bool = false) -> [RunEvent] {
+        var eventos: [RunEvent] = []
+        for _ in 0..<segundos {
+            s.t += 1
+            s.real += real
+            s.passos += real
+            if pedometro, Int(s.t) % 2 == 0 { tr.pedometer(meters: s.passos, at: inicio.addingTimeInterval(s.t)) }
+            if pausado { s.real -= real; continue }
+            eventos += tr.update(elapsed: s.t, point: pontoGPS(s.t, metros: s.passos, velocidade: gps, erroVelocidade: 0.5, precisao: precisao))
+        }
+        return eventos
+    }
+    let leve = PaceRange(fastSecondsPerKm: 370, slowSecondsPerKm: nil)   // "não mais rápido que 6:10"
+    let rapidos: ([RunEvent]) -> Int = { $0.filter { if case .tooFast = $0 { return true } else { return false } }.count }
+
+    var comPassos = RunTracker(steps: [GuidedStep(kind: .work, goal: .distance(meters: 10_000), limits: leve)])
+    var sp = Simulado()
+    _ = comPassos.update(elapsed: 0, point: pontoGPS(0, metros: 0, velocidade: 0, erroVelocidade: 0.5))
+    let eventosPassos = trecho(&comPassos, &sp, segundos: 600, real: 2.44, gps: 2.79)   // 6:50/km de verdade
+    confere(abs(comPassos.meters - sp.real) / sp.real < 0.01, "pedômetro: distância pelos passos (\(Int(comPassos.meters)) m de \(Int(sp.real)) m)")
+    confere(comPassos.gpsMeters > sp.real * 1.08, "pedômetro: a distância do GPS fica guardada à parte para comparar")
+    confere(rapidos(eventosPassos) == 0, "pedômetro: correndo a 6:50 com limite de 6:10, nenhum aviso de rápido demais")
+
+    var soGPS = RunTracker(steps: [GuidedStep(kind: .work, goal: .distance(meters: 10_000), limits: leve)])
+    var sg = Simulado()
+    _ = soGPS.update(elapsed: 0, point: pontoGPS(0, metros: 0, velocidade: 0, erroVelocidade: 0.5))
+    let eventosGPS = trecho(&soGPS, &sg, segundos: 600, real: 2.44, gps: 2.79, pedometro: false)
+    confere(soGPS.meters > sg.real * 1.08 && rapidos(eventosGPS) > 0, "pedômetro: sem ele, a distância volta a ser a do GPS (o erro de 20/11)")
+
+    // Pedômetro para de responder por 60 s: o GPS conta o trecho, e a volta dele não soma o mesmo trecho de novo.
+    var falha = RunTracker()
+    var sf = Simulado()
+    _ = falha.update(elapsed: 0, point: pontoGPS(0, metros: 0, velocidade: 0, erroVelocidade: 0.5))
+    _ = trecho(&falha, &sf, segundos: 120, real: 2.5, gps: 2.5)
+    _ = trecho(&falha, &sf, segundos: 60, real: 2.5, gps: 2.5, pedometro: false)
+    _ = trecho(&falha, &sf, segundos: 120, real: 2.5, gps: 2.5)
+    confere(abs(falha.meters - sf.real) < 15, "pedômetro: falha dele no meio não conta nada duas vezes (\(Int(falha.meters)) m de \(Int(sf.real)) m)")
+
+    // Sem GPS por 60 s (sinal ruim): o que o pedômetro andou entra quando o GPS volta.
+    var tunel = RunTracker()
+    var st = Simulado()
+    _ = tunel.update(elapsed: 0, point: pontoGPS(0, metros: 0, velocidade: 0, erroVelocidade: 0.5))
+    _ = trecho(&tunel, &st, segundos: 120, real: 2.5, gps: 2.8)
+    _ = trecho(&tunel, &st, segundos: 60, real: 2.5, gps: 2.8, precisao: 80)
+    _ = trecho(&tunel, &st, segundos: 120, real: 2.5, gps: 2.8)
+    confere(abs(tunel.meters - st.real) < 15, "pedômetro: trecho sem GPS não se perde (\(Int(tunel.meters)) m de \(Int(st.real)) m)")
+
+    // Pausa: os passos dados com a gravação pausada não contam.
+    var pausaPassos = RunTracker()
+    var sq = Simulado()
+    _ = pausaPassos.update(elapsed: 0, point: pontoGPS(0, metros: 0, velocidade: 0, erroVelocidade: 0.5))
+    _ = trecho(&pausaPassos, &sq, segundos: 120, real: 2.5, gps: 2.5)
+    _ = trecho(&pausaPassos, &sq, segundos: 60, real: 1.2, gps: 1.2, pausado: true)
+    pausaPassos.resume()
+    _ = trecho(&pausaPassos, &sq, segundos: 120, real: 2.5, gps: 2.5)
+    confere(abs(pausaPassos.meters - sq.real) < 15, "pedômetro: o que andou na pausa não entra (\(Int(pausaPassos.meters)) m de \(Int(sq.real)) m)")
 }
 
 

@@ -50,11 +50,16 @@ struct RunTracker {
     /// Subida pelo barômetro: degraus de 1 m. Pelo GPS (sem barômetro): 5 m, com precisão vertical de até 10 m.
     static let barometerStep: Double = 1
     static let gpsAltitudeStep: Double = 5
-    /// Janela do ritmo atual, em segundos de movimento.
+    /// Janela do ritmo atual mostrado na tela, em segundos de movimento.
     static let paceWindow: TimeInterval = 20
+    /// Janela do ritmo que decide o alerta: mais longa que a da tela, para o vaivém de poucos segundos não virar aviso.
+    /// Em 20/11, com 20 s, o ritmo do iPhone oscilou entre 5:49 e 6:37 numa corrida constante.
+    static let alertWindow: TimeInterval = 50
     /// O alerta só sai depois de tanto tempo fora da faixa, e não se repete antes do intervalo.
-    static let alertAfter: TimeInterval = 8
+    static let alertAfter: TimeInterval = 20
     static let alertEvery: TimeInterval = 45
+    /// Leitura do pedômetro mais velha que isso não vale: a distância volta a sair do GPS.
+    static let pedometerStale: TimeInterval = 10
     /// Começo de etapa: tempo para a pessoa acertar o ritmo antes de qualquer alerta.
     static let settleTime: TimeInterval = 25
 
@@ -65,6 +70,15 @@ struct RunTracker {
     var steps: [GuidedStep] = []
 
     private(set) var meters: Double = 0
+    /// Distância só pelo GPS (velocidade do GPS ou posições), guardada à parte para comparar com o pedômetro.
+    private(set) var gpsMeters: Double = 0
+    /// Última leitura do pedômetro: distância pelos passos desde o início da gravação (CMPedometer).
+    private(set) var pedometerMeters: Double?
+    private var pedometerTime: Date?
+    /// Leitura do pedômetro já contada na distância (nil: a próxima só serve de referência, sem somar).
+    private var pedometerBase: Double?
+    /// Distância do GPS quando o pedômetro andou pela última vez: se ele parar de responder, o GPS cobre desde ali.
+    private var gpsAtPedometerMove: Double = 0
     /// Pontos aceitos (os que formam a rota).
     private(set) var route: [TrackPoint] = []
     /// Distância acumulada ao longo do tempo de movimento, para o ritmo atual e para gravar as amostras.
@@ -107,12 +121,45 @@ struct RunTracker {
     }
 
     /// Ritmo dos últimos segundos de movimento (s/km). Nil enquanto não há deslocamento suficiente para confiar.
-    func currentPace(elapsed: TimeInterval) -> Double? {
-        guard let first = series.first(where: { $0.elapsed >= elapsed - Self.paceWindow }), let lastSample = series.last else { return nil }
+    func currentPace(elapsed: TimeInterval, window: TimeInterval = paceWindow) -> Double? {
+        guard let first = series.first(where: { $0.elapsed >= elapsed - window }), let lastSample = series.last else { return nil }
         let seconds = elapsed - first.elapsed, distance = lastSample.meters - first.meters
         // Parado há um tempo: sem ritmo, em vez de um ritmo absurdo.
-        guard seconds >= 8, distance >= 12, elapsed - lastSample.elapsed < 6 else { return nil }
+        guard seconds >= min(8, window * 0.4), distance >= 12, elapsed - lastSample.elapsed < 6 else { return nil }
         return seconds / (distance / 1000)
+    }
+
+    /// Nova leitura do pedômetro do iPhone: distância pelos passos desde o início da gravação.
+    /// Quando ele está em dia, a distância sai dele, e não do GPS. Em 20/11 a velocidade do GPS do iPhone deu
+    /// 10,89 km contra 9,73 km do Apple Watch no mesmo trecho (+12%), e o ritmo saía uns 40 s/km rápido demais.
+    mutating func pedometer(meters: Double, at time: Date) {
+        guard meters >= (pedometerMeters ?? 0) else { return }
+        pedometerMeters = meters
+        pedometerTime = time
+    }
+
+    /// Quanto o pedômetro andou desde a última conta, ou nil quando ele não serve (sem leitura recente).
+    /// Trecho contado pelo GPS (pedômetro parado) faz a próxima leitura servir só de referência, para nada ser somado
+    /// duas vezes. Sem GPS por um tempo (túnel, sinal ruim), o que o pedômetro andou entra quando o GPS volta.
+    private mutating func pedometerStep(at time: Date) -> Double? {
+        guard let reading = freshPedometer(at: time) else {
+            // Acabou de parar de responder: o GPS cobre também os segundos em que ele ficou parado antes de vencer.
+            defer { pedometerBase = nil }
+            return pedometerBase == nil ? nil : max(0, gpsMeters - gpsAtPedometerMove)
+        }
+        defer { pedometerBase = reading }
+        guard let base = pedometerBase else {
+            gpsAtPedometerMove = gpsMeters
+            return nil
+        }
+        if reading > base { gpsAtPedometerMove = gpsMeters }
+        return reading - base
+    }
+
+    private func freshPedometer(at time: Date) -> Double? {
+        guard let reading = pedometerMeters, let readingTime = pedometerTime,
+              time.timeIntervalSince(readingTime) <= Self.pedometerStale else { return nil }
+        return reading
     }
 
     /// Quanto falta na etapa atual: metros, segundos ou nada (etapa livre).
@@ -145,6 +192,7 @@ struct RunTracker {
         last = nil
         rejected = 0
         outSince = nil
+        pedometerBase = nil
         segment += 1
         barometerReference = nil
     }
@@ -207,6 +255,8 @@ struct RunTracker {
         guard point.accuracy >= 0, point.accuracy <= Self.maxAccuracy else { return }
         guard let previous = last else {
             guard point.accuracy <= Self.firstFixAccuracy else { return }
+            // Começo (ou volta da pausa): o pedômetro passa a contar daqui.
+            pedometerBase = freshPedometer(at: point.time)
             last = point
             route.append(point)
             series.append((elapsed, meters, point.time, segment))
@@ -228,16 +278,18 @@ struct RunTracker {
         // Distância pela velocidade do GPS (Doppler) vezes o tempo. Somar a distância entre posições infla o total:
         // o erro de posição (alguns metros para cada lado) vira zigue-zague e cada zigue soma. No teste de 13/11 isso
         // deu 0,62 km contra 0,48 km do Apple Watch. Sem velocidade confiável, volta para as posições.
-        let step: Double
+        var gpsStep: Double = 0
         if let speed = Self.doppler(previous, point) {
             last = point
-            guard speed >= Self.stillSpeed else { return }
-            step = min(speed, maxSpeed) * seconds
-        } else {
-            guard positional >= max(Self.minStep, point.accuracy * 0.4) else { return }
+            if speed >= Self.stillSpeed { gpsStep = min(speed, maxSpeed) * seconds }
+        } else if positional >= max(Self.minStep, point.accuracy * 0.4) {
             last = point
-            step = positional
+            gpsStep = positional
         }
+        gpsMeters += gpsStep
+        // Com o pedômetro em dia, a distância é a dele (o GPS fica para o mapa); sem ele, a do GPS.
+        let step = pedometerStep(at: point.time) ?? gpsStep
+        guard step > 0 else { return }
         meters += step
         route.append(point)
         series.append((elapsed, meters, point.time, segment))
@@ -277,12 +329,15 @@ struct RunTracker {
 
     private mutating func paceAlert(elapsed: TimeInterval) -> RunEvent? {
         guard let limits = currentStep?.limits, elapsed - stepStartElapsed >= Self.settleTime,
-              let pace = currentPace(elapsed: elapsed) else {
+              let pace = currentPace(elapsed: elapsed, window: Self.alertWindow) else {
             outSince = nil
             return nil
         }
-        let fast = limits.fastSecondsPerKm.map { pace < $0 } ?? false
-        let slow = limits.slowSecondsPerKm.map { pace > $0 } ?? false
+        // Fora da faixa no ritmo longo e também no curto: quem acabou de corrigir o ritmo não recebe mais um aviso
+        // só porque a janela longa ainda guarda o trecho de antes.
+        let now = currentPace(elapsed: elapsed) ?? pace
+        let fast = limits.fastSecondsPerKm.map { pace < $0 && now < $0 } ?? false
+        let slow = limits.slowSecondsPerKm.map { pace > $0 && now > $0 } ?? false
         guard fast || slow else {
             outSince = nil
             return nil
@@ -428,4 +483,10 @@ enum HeartRateParser {
 struct HeartSample: Codable, Equatable {
     var time: Date
     var bpm: Int
+}
+
+/// Leitura do pedômetro: distância pelos passos desde o início da gravação.
+struct PedometerSample: Codable, Equatable {
+    var time: Date
+    var meters: Double
 }
