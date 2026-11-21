@@ -827,6 +827,7 @@ final class PlanStore {
         if defaults.string(forKey: Self.cloudUserKey) != account {
             defaults.removeObject(forKey: Self.cloudKnownKey)
             defaults.removeObject(forKey: Self.historySignatureKey)
+            defaults.removeObject(forKey: Self.daysSignatureKey)
             defaults.set(0.0, forKey: Self.cloudCursorKey)
             defaults.set(account, forKey: Self.cloudUserKey)
             origins = [:]
@@ -850,7 +851,8 @@ final class PlanStore {
             },
             deleted: Array(deleted),
             statuses: statusesForCloud(),
-            activities: historyForCloud()
+            activities: historyForCloud(),
+            days: daysForCloud()
         )
 
         do {
@@ -947,6 +949,9 @@ final class PlanStore {
             if let history = request.activities {
                 defaults.set(historySignature(history), forKey: Self.historySignatureKey)
             }
+            if let days = request.days {
+                defaults.set(daysSignature(days), forKey: Self.daysSignatureKey)
+            }
             pruneSkips()
             saveSkips()
             defaults.set(known, forKey: Self.cloudKnownKey)
@@ -1033,7 +1038,8 @@ final class PlanStore {
                 avgHr: e.averageHeartRate.map { Int($0.rounded()) },
                 indoor: e.isIndoor ? true : nil,
                 splits: health.detail(for: e.id)?.splits,
-                zones: health.detail(for: e.id)?.zones
+                zones: health.detail(for: e.id)?.zones,
+                effort: health.efforts[e.id]
             )
         }
         guard !items.isEmpty else { return nil }
@@ -1041,7 +1047,21 @@ final class PlanStore {
     }
 
     private func historySignature(_ items: [ActivityUpload]) -> String {
-        items.map { "\($0.id)|\($0.km ?? 0)|\($0.durationS ?? 0)\($0.indoor == true ? "|i" : "")\($0.splits == nil ? "" : "|d")" }.sorted().joined(separator: ";")
+        items.map { "\($0.id)|\($0.km ?? 0)|\($0.durationS ?? 0)\($0.indoor == true ? "|i" : "")\($0.splits == nil ? "" : "|d")\($0.effort.map { "|e\($0)" } ?? "")" }.sorted().joined(separator: ";")
+    }
+
+    static let daysSignatureKey = "nuvemDiasAssinatura"
+
+    /// Sono e sinais de recuperação por dia, só quando mudaram desde o último envio. O servidor guarda cada parte só
+    /// com o consentimento da categoria (sono; frequência cardíaca).
+    private func daysForCloud() -> [DayUpload]? {
+        guard ServerSettings.healthSharingAllowed, let health, !health.readinessDays.isEmpty else { return nil }
+        let days = health.readinessDays
+        return daysSignature(days) == UserDefaults.standard.string(forKey: Self.daysSignatureKey) ? nil : days
+    }
+
+    private func daysSignature(_ days: [DayUpload]) -> String {
+        (try? String(decoding: JSONEncoder().encode(days), as: UTF8.self)) ?? ""
     }
 
     /// Rotina ao abrir o app: envios recebidos, nuvem, relógio e Calendário do iPhone.

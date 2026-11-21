@@ -19,7 +19,7 @@ struct HealthIntroView: View {
                     Text("Ligar o app Saúde?")
                         .font(.title2.bold())
                         .frame(maxWidth: .infinity)
-                    Text("O SportOS Training pode ler no app Saúde os treinos que você fez (corridas e musculação): distância, tempo, ritmo, frequência cardíaca, calorias, cadência, potência, VO2 máx e a rota do GPS. Também lê quanto você dormiu, para comparar com o seu normal, e as medidas do corpo (idade, altura, peso e composição), que só saem do iPhone se você escolher incluí-las no perfil de atleta.")
+                    Text("O SportOS Training pode ler no app Saúde os treinos que você fez (corridas e musculação): distância, tempo, ritmo, frequência cardíaca, calorias, cadência, potência, esforço, VO2 máx e a rota do GPS. Também lê o seu sono e os sinais de recuperação (frequência cardíaca de repouso, variabilidade da frequência cardíaca, respiração e temperatura do pulso durante o sono), para o plano aliviar quando você está cansado, e as medidas do corpo (idade, altura, peso e composição), que só saem do iPhone se você escolher incluí-las no perfil de atleta.")
                     VStack(alignment: .leading, spacing: 12) {
                         point("checkmark.circle", "Para quê", "Marcar o que foi feito no calendário e mostrar seu histórico.")
                         point("eye", "Grava só o que você gravar", "O app só escreve no app Saúde as corridas que você gravar pelo iPhone. O resto é leitura.")

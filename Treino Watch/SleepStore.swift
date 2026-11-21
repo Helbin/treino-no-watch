@@ -2,7 +2,8 @@ import Foundation
 import HealthKit
 import Observation
 
-/// Noites de sono lidas do app Saúde (só leitura). Nesta fase o sono fica só no iPhone: nada sobe para o servidor.
+/// Noites de sono lidas do app Saúde (só leitura). O resumo por dia sobe para o servidor em `HealthStore.readinessDays`,
+/// só com o consentimento de sono.
 @MainActor
 @Observable
 final class SleepStore {
@@ -32,24 +33,30 @@ final class SleepStore {
     func load() async {
         guard HKHealthStore.isHealthDataAvailable(),
               UserDefaults.standard.bool(forKey: HealthStore.allowedKey) else { return }
-        let start = Calendar.current.date(byAdding: .day, value: -60, to: Date()) ?? Date()
+        guard let read = await Self.nights(days: 60, store: store) else { return }
+        nights = read
+        lastLoad = Date()
+    }
+
+    /// Noites dos últimos `days` dias, com as fases quando o relógio registra. Nil se o app Saúde não respondeu.
+    static func nights(days: Int, store: HKHealthStore) async -> [SleepNight]? {
+        let start = Calendar.current.date(byAdding: .day, value: -days, to: Date()) ?? Date()
         let descriptor = HKSampleQueryDescriptor(
             predicates: [.categorySample(type: HKCategoryType(.sleepAnalysis),
                                          predicate: HKQuery.predicateForSamples(withStart: start, end: nil))],
             sortDescriptors: [SortDescriptor(\.startDate)]
         )
-        guard let samples = try? await descriptor.result(for: store) else { return }
+        guard let samples = try? await descriptor.result(for: store) else { return nil }
         let intervals = samples.compactMap { sample -> SleepInterval? in
             guard let value = HKCategoryValueSleepAnalysis(rawValue: sample.value) else { return nil }
-            let kind: SleepInterval.Kind
             switch value {
-            case .inBed: kind = .inBed
-            case .awake: kind = .awake
-            default: kind = .asleep
+            case .inBed: return SleepInterval(start: sample.startDate, end: sample.endDate, kind: .inBed)
+            case .awake: return SleepInterval(start: sample.startDate, end: sample.endDate, kind: .awake)
+            case .asleepDeep: return SleepInterval(start: sample.startDate, end: sample.endDate, kind: .asleep, stage: .deep)
+            case .asleepREM: return SleepInterval(start: sample.startDate, end: sample.endDate, kind: .asleep, stage: .rem)
+            default: return SleepInterval(start: sample.startDate, end: sample.endDate, kind: .asleep)
             }
-            return SleepInterval(start: sample.startDate, end: sample.endDate, kind: kind)
         }
-        nights = SleepMath.nights(from: intervals)
-        lastLoad = Date()
+        return SleepMath.nights(from: intervals)
     }
 }

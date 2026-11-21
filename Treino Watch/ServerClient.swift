@@ -398,6 +398,8 @@ struct ActivityUpload: Encodable {
     var splits: [Int]? = nil
     /// Segundos em cada zona de FC, da Z1 à Z5.
     var zones: [Int]? = nil
+    /// Pontuação de esforço do treino (1 a 10), quando o relógio registra.
+    var effort: Double? = nil
 }
 
 /// Quais logins o servidor aceita.
@@ -629,6 +631,8 @@ struct SyncRequest: Encodable {
     let statuses: [Status]
     /// Histórico do app Saúde. Nil = não mexe no que está no servidor.
     let activities: [ActivityUpload]?
+    /// Resumo por dia (sono e sinais de recuperação). Nil = não mexe no que está no servidor.
+    var days: [DayUpload]? = nil
 }
 
 struct SyncResponse: Decodable {
