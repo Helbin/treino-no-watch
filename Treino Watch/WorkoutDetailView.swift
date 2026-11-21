@@ -71,7 +71,7 @@ struct WorkoutDetailView: View {
                     .listRowBackground(Color.clear)
                 }
                 .task(id: done.id) {
-                    if !done.isIndoor { route = await health.route(for: done.id) }
+                    if !done.isIndoor { route = await health.routeWhenReady(for: done) }
                 }
                 .sheet(isPresented: $sharingDone) {
                     let record = records.records(setBy: done.id).first.map(WorkoutDoneView.recordText)
@@ -136,17 +136,24 @@ struct WorkoutDetailView: View {
                 if spec.activity == .running && spec.totalMeters > 0 {
                     LabeledContent("Distância", value: Fmt.km(spec.totalMeters))
                 }
-                DatePicker("Dia e hora", selection: Binding(
-                    get: { spec.fullDate ?? Date() },
-                    set: { store.setDate(spec.id, to: $0) }
-                ))
-                HStack {
-                    Text("Relógio")
-                    Spacer()
-                    StatusBadge(status: store.status(for: spec, health: health))
+                if let done {
+                    // Treino feito: vale o dia e a hora em que aconteceu, e não dá mais para mudar.
+                    LabeledContent("Feito em", value: "\(Fmt.dayTitle(done.start)) · \(Fmt.time(done.start))")
+                } else {
+                    DatePicker("Dia e hora", selection: Binding(
+                        get: { spec.fullDate ?? Date() },
+                        set: { store.setDate(spec.id, to: $0) }
+                    ))
+                    HStack {
+                        Text("Relógio")
+                        Spacer()
+                        StatusBadge(status: store.status(for: spec, health: health))
+                    }
                 }
             } footer: {
-                Text("Mudou o dia ou a hora? O app reenvia ao relógio sozinho.")
+                if done == nil {
+                    Text("Mudou o dia ou a hora? O app reenvia ao relógio sozinho.")
+                }
             }
 
             Section("Descrição") {
@@ -234,7 +241,8 @@ struct WorkoutDetailView: View {
             SkipSheet(spec: spec)
         }
         .sheet(item: $editor) { request in
-            WorkoutEditorView(spec: request.spec, isNew: request.isNew)
+            WorkoutEditorView(spec: request.spec, isNew: request.isNew,
+                              lockDate: !request.isNew && health.match(for: request.spec) != nil)
         }
         .workoutPreview(WorkoutBuilder.plan(for: spec), isPresented: $showPreview)
         .sheet(isPresented: $sendTo) {

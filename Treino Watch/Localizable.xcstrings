@@ -4749,6 +4749,16 @@
         }
       }
     },
+    "Feito em": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Done on"
+          }
+        }
+      }
+    },
     "Fica no iPhone": {
       "localizations": {
         "en": {

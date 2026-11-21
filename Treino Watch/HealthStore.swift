@@ -193,7 +193,28 @@ final class HealthStore {
         if let cached = routeCache[id] { return cached }
         guard let workout = workouts[id] else { return [] }
         let route = await RouteLoader.load(workout, store: store)
-        routeCache[id] = route
+        // Vazia não fica guardada: o relógio passa o GPS ao iPhone depois do treino, às vezes bem depois,
+        // e guardar o vazio deixava o treino sem mapa até o app ser fechado.
+        if !route.isEmpty { routeCache[id] = route }
+        return route
+    }
+
+    /// Rota de um treino feito, esperando o GPS chegar do relógio. Logo depois do treino o app Saúde
+    /// costuma ter o treino e ainda não a rota: enquanto a tela estiver aberta, tenta de novo por uns minutos.
+    /// Só para treinos das últimas 24 horas; os mais antigos já chegaram, ou não têm rota.
+    func routeWhenReady(for entry: Entry) async -> [CLLocation] {
+        let delays: [Duration] = [.seconds(5), .seconds(5), .seconds(10), .seconds(20), .seconds(30),
+                                  .seconds(30), .seconds(60), .seconds(60), .seconds(60)]
+        var route = await route(for: entry.id)
+        guard route.isEmpty, entry.start.addingTimeInterval(entry.duration) > Date().addingTimeInterval(-24 * 3600) else {
+            return route
+        }
+        for delay in delays {
+            try? await Task.sleep(for: delay)
+            if Task.isCancelled { break }
+            route = await self.route(for: entry.id)
+            if !route.isEmpty { break }
+        }
         return route
     }
 
