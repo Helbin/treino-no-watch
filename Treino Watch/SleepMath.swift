@@ -6,9 +6,15 @@ struct SleepInterval {
         case asleep, awake, inBed
     }
 
+    enum Stage {
+        case deep, rem
+    }
+
     let start: Date
     let end: Date
     let kind: Kind
+    /// Fase do sono (só com relógio): profundo ou REM. O resto do sono não tem fase aqui.
+    var stage: Stage? = nil
 }
 
 /// Uma noite de sono, já somada. `day` é o dia em que a pessoa acordou.
@@ -22,6 +28,9 @@ struct SleepNight: Identifiable {
     let wake: Date
     /// Sem fases de sono (quem dorme sem relógio): estimado pelo tempo na cama menos o tempo acordado.
     let estimated: Bool
+    /// Sono profundo e REM (segundos), quando o relógio registra as fases.
+    var deep: TimeInterval = 0
+    var rem: TimeInterval = 0
 
     var id: Date { day }
 }
@@ -55,7 +64,9 @@ enum SleepMath {
             let total = estimated ? max(0, duration(inBed) - duration(awake)) : duration(asleep) - overlap(asleep, awake)
             guard total >= minimumNight else { return nil }
             return SleepNight(day: day, asleep: total, awake: duration(awake),
-                              bedtime: first.start, wake: last.end, estimated: estimated)
+                              bedtime: first.start, wake: last.end, estimated: estimated,
+                              deep: duration(union(list.filter { $0.stage == .deep })),
+                              rem: duration(union(list.filter { $0.stage == .rem })))
         }
         .sorted { $0.day < $1.day }
     }

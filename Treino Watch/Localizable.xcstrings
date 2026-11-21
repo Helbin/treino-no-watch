@@ -7054,12 +7054,12 @@
         }
       }
     },
-    "O SportOS Training pode ler no app Saúde os treinos que você fez (corridas e musculação): distância, tempo, ritmo, frequência cardíaca, calorias, cadência, potência, VO2 máx e a rota do GPS. Também lê quanto você dormiu, para comparar com o seu normal, e as medidas do corpo (idade, altura, peso e composição), que só saem do iPhone se você escolher incluí-las no perfil de atleta.": {
+    "O SportOS Training pode ler no app Saúde os treinos que você fez (corridas e musculação): distância, tempo, ritmo, frequência cardíaca, calorias, cadência, potência, esforço, VO2 máx e a rota do GPS. Também lê o seu sono e os sinais de recuperação (frequência cardíaca de repouso, variabilidade da frequência cardíaca, respiração e temperatura do pulso durante o sono), para o plano aliviar quando você está cansado, e as medidas do corpo (idade, altura, peso e composição), que só saem do iPhone se você escolher incluí-las no perfil de atleta.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "SportOS Training can read from the Health app the workouts you did (runs and strength): distance, time, pace, heart rate, calories, cadence, power, VO2 max and the GPS route. It also reads how long you slept, to compare with your usual, and your body measurements (age, height, weight and composition), which only leave the iPhone if you choose to include them in your athlete profile."
+            "value": "SportOS Training can read the workouts you did in the Health app (runs and strength): distance, time, pace, heart rate, calories, cadence, power, effort, VO2 max and the GPS route. It also reads your sleep and recovery signals (resting heart rate, heart rate variability, breathing and wrist temperature during sleep), so the plan can ease off when you are tired, and your body measurements (age, height, weight and composition), which only leave the iPhone if you choose to include them in your athlete profile."
           }
         }
       }

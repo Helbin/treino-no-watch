@@ -82,6 +82,10 @@ final class HealthStore {
     private(set) var vo2Max: (current: Double, previous: Double?)?
     /// Medidas do corpo registradas no app Saúde (idade, altura, peso, composição).
     private(set) var body: BodyMeasures?
+    /// Resumo por dia (sono e sinais de recuperação) das últimas 8 semanas, para o servidor.
+    private(set) var readinessDays: [DayUpload] = []
+    /// Esforço de cada treino (1 a 10), quando o relógio registra: o informado pela pessoa vale mais que o estimado.
+    private(set) var efforts: [UUID: Double] = [:]
 
     /// Parciais por km (s) e tempo em cada zona (s) de uma corrida: o resumo que vai para o professor e o Claude.
     struct HistoryDetail {
@@ -103,6 +107,43 @@ final class HealthStore {
     }
 
     /// Idade, sexo, altura e as medidas mais recentes de peso e composição. Fica nil quando não há nada registrado.
+    /// Sinais de recuperação das últimas 8 semanas (mais 4 para o normal da temperatura) e o esforço dos treinos.
+    private func loadReadiness() async {
+        let since = Calendar.current.date(byAdding: .day, value: -56, to: Date()) ?? Date()
+        let withBaseline = Calendar.current.date(byAdding: .day, value: -84, to: Date()) ?? Date()
+        func samples(_ id: HKQuantityTypeIdentifier, _ unit: HKUnit, from start: Date) async -> [(date: Date, value: Double)] {
+            let descriptor = HKSampleQueryDescriptor(
+                predicates: [.quantitySample(type: HKQuantityType(id), predicate: HKQuery.predicateForSamples(withStart: start, end: nil))],
+                sortDescriptors: [SortDescriptor(\.startDate)]
+            )
+            let found = (try? await descriptor.result(for: store)) ?? []
+            // O dia é o da manhã: a leitura da noite conta para o dia em que a pessoa acordou.
+            return found.map { ($0.endDate, $0.quantity.doubleValue(for: unit)) }
+        }
+        let bpm = HKUnit.count().unitDivided(by: .minute())
+        let resting = ReadinessMath.dailyAverages(await samples(.restingHeartRate, bpm, from: since))
+        let hrv = ReadinessMath.dailyAverages(await samples(.heartRateVariabilitySDNN, .secondUnit(with: .milli), from: since))
+        let breathing = ReadinessMath.dailyAverages(await samples(.respiratoryRate, bpm, from: since))
+        let temperature = ReadinessMath.dailyAverages(await samples(.appleSleepingWristTemperature, .degreeCelsius(), from: withBaseline))
+        let nights = await SleepStore.nights(days: 56, store: store) ?? []
+        readinessDays = ReadinessMath.days(nights: nights, restingHr: resting, hrv: hrv, respiratory: breathing,
+                                           wristTemperature: temperature, since: since)
+
+        // Esforço: a amostra cobre o horário do treino. O informado pela pessoa ganha do estimado.
+        let effortUnit = HKUnit.appleEffortScore()
+        let estimated = await samples(.estimatedWorkoutEffortScore, effortUnit, from: withBaseline)
+        let rated = await samples(.workoutEffortScore, effortUnit, from: withBaseline)
+        var found: [UUID: Double] = [:]
+        for entry in allEntries {
+            let end = entry.start.addingTimeInterval(entry.duration)
+            let inside = { (s: (date: Date, value: Double)) in s.date >= entry.start && s.date <= end.addingTimeInterval(600) }
+            if let value = rated.last(where: inside)?.value ?? estimated.last(where: inside)?.value {
+                found[entry.id] = (value * 10).rounded() / 10
+            }
+        }
+        efforts = found
+    }
+
     private func loadBody() async {
         var body = BodyMeasures()
         if let birth = try? store.dateOfBirthComponents(), let date = Calendar.current.date(from: birth) {
@@ -168,6 +209,14 @@ final class HealthStore {
         HKQuantityType(.heartRateRecoveryOneMinute),
         // Sono: para comparar a noite passada com o normal da pessoa (ver SleepStore).
         HKCategoryType(.sleepAnalysis),
+        // Prontidão: sinais de recuperação para o plano aliviar a semana quando pioram juntos (ver ReadinessMath).
+        HKQuantityType(.restingHeartRate),
+        HKQuantityType(.heartRateVariabilitySDNN),
+        HKQuantityType(.respiratoryRate),
+        HKQuantityType(.appleSleepingWristTemperature),
+        // Esforço de cada treino (1 a 10): o informado pela pessoa no relógio e o estimado.
+        HKQuantityType(.workoutEffortScore),
+        HKQuantityType(.estimatedWorkoutEffortScore),
         // Medidas do corpo: para o plano considerar idade, peso, altura e composição (ver BodyMeasures).
         HKQuantityType(.bodyMass),
         HKQuantityType(.height),
@@ -464,6 +513,7 @@ final class HealthStore {
             lastLoad = Date()
             await loadVO2Max()
             await loadBody()
+            await loadReadiness()
         } catch {
             message = String(localized: "Erro ao ler o app Saúde: \(error.localizedDescription)")
         }

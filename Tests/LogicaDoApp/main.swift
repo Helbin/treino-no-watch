@@ -852,5 +852,45 @@ do {
     confere(normal.filter(\.isDefault).map(\.id) == [outro.id] && normal[0].dirty && !normal[2].isDefault, "tênis: só um par é o padrão, e aposentado nunca é")
 }
 
+// MARK: - Prontidão (sono e sinais de recuperação por dia)
+do {
+    var cal = Calendar(identifier: .gregorian)
+    cal.timeZone = TimeZone(identifier: "America/Sao_Paulo")!
+    func dia(_ d: Int, _ h: Int = 0, _ m: Int = 0) -> Date {
+        cal.date(from: DateComponents(year: 2026, month: 11, day: d, hour: h, minute: m))!
+    }
+    // Noite de 19 para 20/11 com fases: 1h de profundo (em dois trechos, um repetido por outra fonte) e 1h30 de REM.
+    let fases = [
+        SleepInterval(start: dia(19, 23), end: dia(20, 6), kind: .asleep),
+        SleepInterval(start: dia(19, 23, 30), end: dia(20, 0), kind: .asleep, stage: .deep),
+        SleepInterval(start: dia(20, 1), end: dia(20, 1, 30), kind: .asleep, stage: .deep),
+        SleepInterval(start: dia(20, 1, 10), end: dia(20, 1, 30), kind: .asleep, stage: .deep),
+        SleepInterval(start: dia(20, 3), end: dia(20, 4, 30), kind: .asleep, stage: .rem),
+    ]
+    let noites = SleepMath.nights(from: fases, calendar: cal)
+    confere(noites.count == 1 && noites[0].deep == 3600 && noites[0].rem == 5400, "prontidão: fases do sono somadas sem contar duas vezes")
+
+    // Temperatura do pulso: diferença para a mediana das noites anteriores, só a partir da 6ª noite.
+    var temperaturas: [Date: Double] = [:]
+    for d in 1...6 { temperaturas[dia(d)] = 34.0 + (d == 6 ? 0.6 : Double(d % 2) * 0.1) }
+    let deltas = ReadinessMath.temperatureDeltas(temperaturas)
+    confere(deltas[dia(5)] == nil && abs((deltas[dia(6)] ?? 0) - 0.5) < 0.001, "prontidão: temperatura comparada ao normal da pessoa (+0,5 °C)")
+
+    let medias = ReadinessMath.dailyAverages([(dia(20, 3), 60), (dia(20, 5), 64), (dia(21, 4), 70)], calendar: cal)
+    confere(medias[dia(20)] == 62 && medias[dia(21)] == 70, "prontidão: média por dia das leituras soltas")
+
+    let dias = ReadinessMath.days(nights: noites, restingHr: [dia(20): 51.6, dia(10): 50], hrv: [dia(20): 61.54],
+                                  respiratory: [dia(21): 14.26], wristTemperature: [:], since: dia(15), calendar: cal)
+    confere(dias.map(\.date) == ["2026-11-20", "2026-11-21"], "prontidão: um registro por dia, do mais antigo, sem os de antes do período")
+    confere(dias.first == DayUpload(date: "2026-11-20", sleepMin: 420, deepMin: 60, remMin: 90, awakeMin: 0, restingHr: 52, hrvMs: 61.5),
+            "prontidão: sono, fases, FC de repouso e VFC arredondados no dia em que a pessoa acordou")
+    confere(dias.last?.respiratoryRate == 14.3 && dias.last?.sleepMin == nil, "prontidão: dia só com respiração vai sem sono")
+
+    // Sem relógio no pulso (sono estimado pela cama), não há fases.
+    let cama = SleepMath.nights(from: [SleepInterval(start: dia(21, 23), end: dia(22, 7), kind: .inBed)], calendar: cal)
+    let semFases = ReadinessMath.days(nights: cama, restingHr: [:], hrv: [:], respiratory: [:], wristTemperature: [:], since: dia(15), calendar: cal)
+    confere(semFases.count == 1 && semFases[0].deepMin == nil && semFases[0].sleepMin == 480, "prontidão: sono estimado vai sem fases")
+}
+
 print("\n\(total - falhas) de \(total) verificações passaram.")
 exit(falhas == 0 ? 0 : 1)
